@@ -50,6 +50,16 @@ const descViolations = [];
 const h1Violations = [];
 const thinPages = [];
 const altViolations = [];
+const footerViolations = [];
+const guideProdViolations = [];
+const guideCatViolations = [];
+const guideBloatViolations = [];
+const catGuideViolations = [];
+const prodGuideViolations = [];
+const guideSlugs = new Set();
+const guideReferrers = new Map();
+const guideSiblingReferrers = new Map();
+let maxFooterLinks = 0;
 let checkedPages = 0;
 let canonicalStore = null;
 
@@ -92,8 +102,50 @@ for (const file of htmlFiles) {
   if (h1Count !== 1) h1Violations.push([rel, h1Count]);
 
   const mainM = html.match(/<main[^>]*>([\s\S]*?)<\/main>/);
-  const words = (mainM ? mainM[1] : html).replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().split(" ").filter(Boolean).length;
+  const mainHtml = mainM ? mainM[1] : "";
+  const mainHrefs = [...mainHtml.matchAll(/href="(\/[^"#?]*)"/g)].map((m) => m[1]);
+  const words = mainHtml.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().split(" ").filter(Boolean).length;
   if (words < 180) thinPages.push([rel, words]);
+
+  const ftrM = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/);
+  const ftrLinks = ftrM ? [...ftrM[1].matchAll(/<a\b[^>]*href="/g)].length : 0;
+  if (ftrLinks > maxFooterLinks) maxFooterLinks = ftrLinks;
+  if (ftrLinks > 40) footerViolations.push([rel, ftrLinks]);
+
+  const isGuidePage = /^\/guide\/([^/]+)\/$/.exec(rel);
+  const uniqueMainGuides = new Set(mainHrefs.filter((h) => /^\/guide\/[^/]+\/$/.test(h)));
+  for (const h of uniqueMainGuides) {
+    const targetSlug = h.slice("/guide/".length, -1);
+    if (h === rel) continue;
+    if (!guideReferrers.has(targetSlug)) guideReferrers.set(targetSlug, new Set());
+    guideReferrers.get(targetSlug).add(rel);
+    if (isGuidePage) {
+      if (!guideSiblingReferrers.has(targetSlug)) guideSiblingReferrers.set(targetSlug, new Set());
+      guideSiblingReferrers.get(targetSlug).add(rel);
+    }
+  }
+  if (isGuidePage) {
+    const gSlug = isGuidePage[1];
+    guideSlugs.add(gSlug);
+    const prodLinks = new Set(mainHrefs.filter((h) => /^\/p\/\d+\/$/.test(h)));
+    const catLinks = new Set(mainHrefs.filter((h) => /^\/c\/[^/]+\/$/.test(h)));
+    const otherGuides = new Set([...uniqueMainGuides].filter((h) => h !== rel));
+    if (prodLinks.size < 6) guideProdViolations.push([rel, prodLinks.size]);
+    if (catLinks.size < 1) guideCatViolations.push([rel, catLinks.size]);
+    if (otherGuides.size > 10) guideBloatViolations.push([rel, otherGuides.size]);
+  }
+  if (/^\/c\/[^/]+\/$/.test(rel)) {
+    if (uniqueMainGuides.size < 1 || uniqueMainGuides.size > 6) {
+      catGuideViolations.push([rel, uniqueMainGuides.size]);
+    }
+  }
+  if (/^\/p\/\d+\/$/.test(rel)) {
+    const prodGuideHrefs = mainHrefs.filter((h) => /^\/guide\/[^/]+\/$/.test(h));
+    const uniqueProdGuides = new Set(prodGuideHrefs);
+    if (uniqueProdGuides.size < 1 || uniqueProdGuides.size > 3 || prodGuideHrefs.length !== uniqueProdGuides.size) {
+      prodGuideViolations.push([rel, prodGuideHrefs.length, uniqueProdGuides.size]);
+    }
+  }
 
   for (const m of html.matchAll(/<img\b[^>]*>/gi)) {
     const tag = m[0];
@@ -170,6 +222,27 @@ assert.deepEqual([...descs.entries()].filter(([, v]) => v.length > 1), [], "Dupl
 assert.deepEqual(thinPages, [], `Thin pages (<180 words): ${JSON.stringify(thinPages)}`);
 assert.deepEqual(altViolations, [], `Invalid/missing image alt text: ${JSON.stringify(altViolations.slice(0, 10))}`);
 
+const lowGuideReferrers = [];
+const lowGuideSiblingReferrers = [];
+let minGuideSiblingReferrers = Infinity;
+for (const slug of guideSlugs) {
+  const totalRefs = (guideReferrers.get(slug) || new Set()).size;
+  const siblingRefs = (guideSiblingReferrers.get(slug) || new Set()).size;
+  if (siblingRefs < minGuideSiblingReferrers) minGuideSiblingReferrers = siblingRefs;
+  if (totalRefs < 2) lowGuideReferrers.push([slug, totalRefs]);
+  if (siblingRefs < 2) lowGuideSiblingReferrers.push([slug, siblingRefs]);
+}
+if (!guideSlugs.size) minGuideSiblingReferrers = 0;
+
+assert.deepEqual(footerViolations, [], `Footer link count > 40: ${JSON.stringify(footerViolations)}`);
+assert.deepEqual(guideProdViolations, [], `Guides with < 6 unique /p/<id>/ links in <main>: ${JSON.stringify(guideProdViolations)}`);
+assert.deepEqual(guideCatViolations, [], `Guides with < 1 /c/<slug>/ link in <main>: ${JSON.stringify(guideCatViolations)}`);
+assert.deepEqual(guideBloatViolations, [], `Guides with > 10 other /guide/<slug>/ links in <main>: ${JSON.stringify(guideBloatViolations)}`);
+assert.deepEqual(catGuideViolations, [], `Category pages without 1-6 /guide/<slug>/ links in <main>: ${JSON.stringify(catGuideViolations)}`);
+assert.deepEqual(prodGuideViolations, [], `Product pages without 1-3 distinct /guide/<slug>/ links in <main>: ${JSON.stringify(prodGuideViolations.slice(0, 10))}`);
+assert.deepEqual(lowGuideReferrers, [], `Guides with < 2 referring pages across docs/: ${JSON.stringify(lowGuideReferrers)}`);
+assert.deepEqual(lowGuideSiblingReferrers, [], `Guides with < 2 referring sibling guides across docs/: ${JSON.stringify(lowGuideSiblingReferrers)}`);
+
 const robots = fs.readFileSync(path.join(DOCS, "robots.txt"), "utf8");
 for (const token of ["OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Disallow: /admin/", "Sitemap: https://ellmarrt.ir/sitemap.xml"]) {
   assert(robots.includes(token), `robots.txt missing: ${token}`);
@@ -221,4 +294,4 @@ const aiCat = JSON.parse(fs.readFileSync(path.join(DOCS, "assets/ai-catalog.json
 assert(aiCat.store && Array.isArray(aiCat.products) && aiCat.products.length > 0, "Invalid assets/ai-catalog.json");
 assert(Array.isArray(aiCat.guides) && aiCat.guides.length > 0 && aiCat.sizeChart && Array.isArray(aiCat.sizeChart.tops), "Missing guides or sizeChart in assets/ai-catalog.json");
 
-console.log(`PASS: ${checkedPages} indexable pages, ${aiCat.products.length} AI-catalog products, ${imageLocs.length} sitemap images, ${distinctLastmods.size} distinct lastmod dates, 0 broken links, 0 duplicate titles/descs, 0 thin pages, 0 alt issues, full schema & GEO verified.`);
+console.log(`PASS: ${checkedPages} indexable pages, ${guideSlugs.size} guides (min ${minGuideSiblingReferrers} sibling referrers), max ${maxFooterLinks} footer links, ${aiCat.products.length} AI-catalog products, ${imageLocs.length} sitemap images, ${distinctLastmods.size} distinct lastmod dates, 0 broken links, 0 duplicate titles/descs, 0 thin pages, 0 alt issues, full schema & GEO verified.`);

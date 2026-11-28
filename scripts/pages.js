@@ -245,7 +245,6 @@ const storeReviewsBlock = (ctx, p) => {
 // the booth rating exactly as Basalam reports it; empty when the sync has no reviews
 const storeRating = (ctx, href) => { const RV = ctx.storeReviews; return RV && RV.count ? `<a class="srating" href="${href}">${stars(RV.average)}<b class="num">${fa(RV.average)}</b><span>از ${fa(RV.count)} امتیاز خریداران در باسلام</span></a>` : ""; };
 const catOf = (ctx, p) => ctx.CATEGORIES[p.cat];
-const guideFor = (p) => guides.find((g) => g.cats.includes(p.cat));
 const short = (p) => p.title.split(" | ")[0];
 const mainBase = (p) => (p.mainColor != null ? `${p.id}-k${p.mainColor}` : `${p.id}`);
 const pUrl = (ctx, p) => `${ctx.BASE}/p/${p.id}/`;
@@ -292,6 +291,52 @@ const liveSizes = (p) => { if (!p.inStock) return p.sizes; const ok = new Set(p.
 // long size runs keep the smallest and the three largest, so 6XL is never cut off a card
 const cardSizes = (z) => (z.length > 5 ? [z[0], "…", ...z.slice(-3)] : z);
 const isBig = (p) => liveSizes(p).some((s) => ["4XL", "5XL", "6XL"].includes(s));
+const BIG_3XL = ["3XL", "4XL", "5XL", "6XL"];
+const has3XLPlus = (p) => liveSizes(p).some((z) => BIG_3XL.includes(z));
+function guidesFor(p, limit = 3) {
+  const hay = `${p.title} ${p.keyword || ""} ${p.material || ""} ${p.basalamTitle || ""}`.replace(/\u200c/g, " ");
+  const hasBig = isBig(p) || has3XLPlus(p);
+  const picks = [];
+  const addSlug = (slug) => {
+    if (picks.length >= limit) return;
+    const hit = guides.find((g) => g.slug === slug);
+    if (hit && !picks.includes(hit)) picks.push(hit);
+  };
+  if (/مراکشی/.test(hay)) addSlug("moroccan-fabric-men");
+  if (p.cat === "shirt") addSlug("shirt-fabric-guide");
+  if (p.cat === "polo") addSlug("polo-shirt");
+  if (p.cat === "shorts") addSlug("mens-shorts-buying-guide");
+  if (p.cat === "pants" && /کارگو|شش ?جیب|چهار ?جیب|بگ|راسته|دمپا ?ساده/.test(hay)) addSlug("cargo-and-baggy-pants-men");
+  if (p.cat === "pants" && /زیپ/.test(hay)) addSlug("gym-and-walking-outfit-men");
+  if (p.cat === "pants" && /بغل ?نوار|سه ?خط/.test(hay)) addSlug("slash-pants-style");
+  if (p.cat === "sweat" && /زیپ/.test(hay)) addSlug("sweatshirt-buying-guide");
+  if (p.cat === "tshirt" && /باکسی|اورسایز/.test(hay)) addSlug("tshirt-fit");
+  if (hasBig) {
+    if (p.cat === "pants") {
+      addSlug("best-mens-pants-for-big-thighs-and-belly");
+      addSlug("big-size-shirt-pants-size-guide");
+    } else if (p.cat === "sweat") {
+      addSlug("big-size-winter-men");
+    } else if (p.cat === "tshirt") {
+      addSlug("big-size-men");
+      addSlug("big-size-shirt-pants-size-guide");
+    } else if (p.cat === "shirt" || p.cat === "polo") {
+      addSlug("big-size-shirt-pants-size-guide");
+    } else if (p.cat === "shorts") {
+      addSlug("big-size-men");
+    }
+  }
+  for (const g of guides.filter((x) => x.cats[0] === p.cat)) addSlug(g.slug);
+  for (const g of guides.filter((x) => x.cats.includes(p.cat))) addSlug(g.slug);
+  return picks.slice(0, limit);
+}
+function guideLinksFor(ctx, slugs) {
+  return [...new Set(slugs || [])]
+    .map((slug) => guides.find((g) => g.slug === slug))
+    .filter(Boolean)
+    .map((g) => `<a class="link" href="${ctx.BASE}/guide/${g.slug}/">${g.title}</a>`)
+    .join(" · ");
+}
 const tagFor = (p) => {
   if (!p.inStock) return ["ناموجود", "tag-ink"];
   if (p.sales >= 10) return ["پرفروش", "tag-gold"];
@@ -663,7 +708,15 @@ function category(ctx, c) {
 <header class="phead banner"><div class="wrap bt"><span class="kicker">کالکشن ${c.name} · ${fa(list.length)} مدل</span><h1>${c.h1}</h1><p>${c.desc} قیمت‌ها از <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان.</p></div></header>
 <section id="shop" data-cat="${key}">${filters(ctx, key)}<div class="wrap"><h2 class="sr">محصولات</h2><div class="grid" id="shop-grid">${list.map((p, i) => card(ctx, p, i === 0)).join("")}</div></div></section>
 <section class="sec-sm"><div class="wrap prose">${copy.long.map((paragraph) => `<p>${esc(paragraph)}</p>`).join("")}</div></section>
-${guides.some((g) => g.cats.includes(key)) ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"><h2>پیش از خرید بخوانید</h2></div><div class="gcards">${guides.filter((g) => g.cats.includes(key)).map((g) => gcard(ctx, g)).join("")}</div></div></section>` : ""}
+${(() => {
+  const catGuides = guides
+    .filter((g) => g.cats.includes(key))
+    .sort((a, b) => (b.cats[0] === key) - (a.cats[0] === key))
+    .slice(0, 6);
+  return catGuides.length
+    ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"><h2>پیش از خرید بخوانید</h2><a class="link" href="${ctx.BASE}/guide/">همه راهنماها</a></div><div class="gcards">${catGuides.map((g) => gcard(ctx, g)).join("")}</div></div></section>`
+    : "";
+})()}
 ${sz.bigCats(ctx).includes(c.key || Object.keys(ctx.CATEGORIES).find((k) => ctx.CATEGORIES[k] === c)) ? `<section class="sec-sm" style="padding-bottom:0"><div class="wrap"><p class="note-sm">سایز 3XL به بالا می‌خواهید؟ <a class="link" href="${ctx.BASE}/big-size/${c.slug}/">${sz.BIG_CATS[Object.keys(ctx.CATEGORIES).find((k) => ctx.CATEGORIES[k] === c)].h1}</a></p></div></section>` : ""}
 ${sty.styleLinks(ctx, key) + col.colorLinks(ctx, key) + price.priceLinks(ctx, key) ? `<section class="sec-sm" style="padding-bottom:0"><div class="wrap">${sty.styleLinks(ctx, key)}${col.colorLinks(ctx, key)}${price.priceLinks(ctx, key)}</div></section>` : ""}
 ${qa.length ? `<section class="sec-sm"><div class="wrap faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>` : ""}`,
@@ -673,7 +726,7 @@ ${qa.length ? `<section class="sec-sm"><div class="wrap faq">${qa.map(([q, a]) =
 function product(ctx, p) {
   const { BASE, SITE_URL, products: P } = ctx;
   const c = catOf(ctx, p);
-  const g = guideFor(p);
+  const pGuides = guidesFor(p);
   const items = [["/", "خانه"], [`/c/${c.slug}/`, c.name], [`/p/${p.id}/`, short(p)]];
   const hero = `${BASE}/assets/p/${mainBase(p)}-960.webp`;
   // gallery = main studio shot + one studio shot per colour (no duplicate crops)
@@ -789,7 +842,7 @@ ${(() => {
   const keys = new Set(p.copy.facts.map(([k]) => k));
   const rows = [...p.copy.facts, ...p.attrs.filter(([k]) => !["سایز", "رنگ", "برند", "سایر توضیحات"].includes(k) && !keys.has(k))];
   return `<section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">پیش از خرید</span><h2>مشخصات و نگهداری</h2></div></div>
-<div class="copy">${rows.length ? `<table class="spec">${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>` : ""}<p class="note-sm"><b>نکته سایز:</b> ${esc(p.copy.sizeNote)}</p><p class="note-sm"><b>نگهداری:</b> ${esc(p.copy.care)}</p><p class="note-sm"><a class="link" href="${BASE}/size-guide/">سایزیاب و جدول سایز</a>${Object.entries(gar.GARMENTS).filter(([k, G]) => G.cats.includes(p.cat) && gar.garmentKinds(ctx).includes(k)).map(([k, G]) => ` · <a class="link" href="${BASE}/size/${k}/">${G.h1}</a>`).join("")}${(() => { if (p.cat === "shoes" && sz.shoeChart(ctx)) return ` · <a class="link" href="${BASE}/size/shoes/">جدول سایز کفش به سانتی‌متر</a>`; const z = liveSizes(p).filter((x) => sz.sizePages.includes(x)).pop(); return z ? ` · <a class="link" href="${BASE}/size/${z.toLowerCase()}/">سایز ${z} چند کیلو است؟</a>` : ""; })()} · <a class="link" href="${BASE}/c/${c.slug}/">همه ${c.plural}</a>${col.colorPages(ctx).filter((x) => x.cat === p.cat && x.list.includes(p) && p.colors.some((k, i) => p.colorInStock.includes(i) && col.colorGroup(k) === x.g)).map((x) => ` · <a class="link" href="${BASE}${col.colorPath(ctx, x.cat, x.g)}">${x.g === "" ? "" : col.colorTitle(x.cat, x.g)}</a>`).join("")}${sty.stylesOf(ctx, p).map((x) => ` · <a class="link" href="${BASE}${sty.stylePath(ctx, x)}">${x.h1}</a>`).join("")}${g ? ` · <a class="link" href="${BASE}/guide/${g.slug}/">${g.title}</a>` : ""}</p></div></div></section>`;
+<div class="copy">${rows.length ? `<table class="spec">${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>` : ""}<p class="note-sm"><b>نکته سایز:</b> ${esc(p.copy.sizeNote)}</p><p class="note-sm"><b>نگهداری:</b> ${esc(p.copy.care)}</p><p class="note-sm"><a class="link" href="${BASE}/size-guide/">سایزیاب و جدول سایز</a>${Object.entries(gar.GARMENTS).filter(([k, G]) => G.cats.includes(p.cat) && gar.garmentKinds(ctx).includes(k)).map(([k, G]) => ` · <a class="link" href="${BASE}/size/${k}/">${G.h1}</a>`).join("")}${(() => { if (p.cat === "shoes" && sz.shoeChart(ctx)) return ` · <a class="link" href="${BASE}/size/shoes/">جدول سایز کفش به سانتی‌متر</a>`; const z = liveSizes(p).filter((x) => sz.sizePages.includes(x)).pop(); return z ? ` · <a class="link" href="${BASE}/size/${z.toLowerCase()}/">سایز ${z} چند کیلو است؟</a>` : ""; })()} · <a class="link" href="${BASE}/c/${c.slug}/">همه ${c.plural}</a>${col.colorPages(ctx).filter((x) => x.cat === p.cat && x.list.includes(p) && p.colors.some((k, i) => p.colorInStock.includes(i) && col.colorGroup(k) === x.g)).map((x) => ` · <a class="link" href="${BASE}${col.colorPath(ctx, x.cat, x.g)}">${x.g === "" ? "" : col.colorTitle(x.cat, x.g)}</a>`).join("")}${sty.stylesOf(ctx, p).map((x) => ` · <a class="link" href="${BASE}${sty.stylePath(ctx, x)}">${x.h1}</a>`).join("")}${pGuides.map((g) => ` · <a class="link" href="${BASE}/guide/${g.slug}/">${g.title}</a>`).join("")}</p></div></div></section>`;
 })()}
 ${real.length ? `<section class="sec-sm real"><div class="wrap"><div class="sec-head"><div><span class="kicker">بدون روتوش</span><h2>عکس‌های واقعی از غرفه</h2><p>همین کالا، عکاسی‌شده در حجره المارت در بازار تبریز؛ برای دیدن رنگ‌ها و جزئیات بزنید.</p></div></div>
 <div class="real-g">${real.map((src, i) => `<button class="real-i" data-real="${i}" aria-label="عکس واقعی ${fa(i + 1)}"><img src="${src}" alt="${esc(imgAlt(ctx, p, { color: "", suffix: `عکس واقعی ${fa(i + 1)}` }))}" loading="lazy" width="${p.images.gallery[i].w}" height="${p.images.gallery[i].h}" decoding="async"></button>`).join("")}</div></div></section>` : ""}
@@ -797,7 +850,7 @@ ${p.inStock ? `<div class="mbar"><b class="num" id="mobile-price">${fa(p.price)}
 ${p.reviews.length ? `<section class="sec-sm" id="reviews"><div class="wrap"><div class="sec-head"><div><span class="kicker">نظر خریداران</span><h2>${fa(p.rating.avg)} از ۵ <small class="h-sub">از ${fa(p.reviews.length)} امتیاز در باسلام</small></h2></div></div><div class="rv-grid">${p.reviews.filter((r) => r.text).map((r) => reviewCard(ctx, r, false)).join("") || `<p class="note-sm">${fa(p.reviews.length)} خریدار به این محصول امتیاز داده‌اند (بدون متن).</p>`}</div></div></section>` : storeReviewsBlock(ctx, p)}
 ${pair.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">ست کامل</span><h2>با این ست کنید</h2><p>${pair.some((x) => fit(x)) && sizes.length ? "اول مدل‌هایی که در سایزهای همین محصول موجودند." : "انتخاب‌های پرفروش برای کامل کردن استایل."}</p></div></div><div class="grid">${pair.map((x) => card(ctx, x)).join("")}</div></div></section>` : ""}
 ${pfaq.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">پرسش و پاسخ</span><h2>سوالات خریداران درباره این مدل</h2></div></div><div class="faq">${pfaq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></div></section>` : ""}
-<section class="sec-sm bg-cream"><div class="wrap"><div class="sec-head"><div><span class="kicker">پیشنهاد ما</span><h2>محصولات مشابه</h2></div><a class="link" href="${BASE}/c/${c.slug}/">همه ${c.plural}</a></div><div class="grid">${[...related, ...more].map((x) => card(ctx, x)).join("")}</div>${g ? `<p class="note-sm">راهنمای خرید: <a href="${BASE}/guide/${g.slug}/">${g.title}</a></p>` : ""}</div></section>
+<section class="sec-sm bg-cream"><div class="wrap"><div class="sec-head"><div><span class="kicker">پیشنهاد ما</span><h2>محصولات مشابه</h2></div><a class="link" href="${BASE}/c/${c.slug}/">همه ${c.plural}</a></div><div class="grid">${[...related, ...more].map((x) => card(ctx, x)).join("")}</div></div></section>
 <section class="sec-sm" id="recent" hidden><div class="wrap"><div class="sec-head"><h2>اخیراً دیده‌اید</h2></div><div class="grid"></div></div></section>
 <script type="application/json" id="pdp-data">${json(data)}</script>`;
   return layout(ctx, {
@@ -844,7 +897,7 @@ function bigSize(ctx) {
 <header class="phead banner"><div class="wrap bt"><span class="kicker">کالکشن ویژه · 3XL تا {MAX}</span><h1>لباس سایز بزرگ مردانه؛ واقعاً بزرگ.</h1><p>پیدا کردن لباسی که هم اندازه باشد و هم شیک، برای خیلی از آقایان سخت است. در المارت سایز بزرگ یک برچسب نیست؛ قواره سینه، قد و دمپا برای هیکل درشت دوخته شده است. همه محصولات 4XL تا {MAX} را اینجا ببینید.</p></div></header>
 <section class="sec-sm" style="padding-top:20px"><div class="wrap"><div class="grid">${list.map((p, i) => card(ctx, p, i < 2)).join("")}</div></div></section>
 <section class="sec-sm"><div class="wrap"><div class="fit rv"><div class="fit-copy"><h2>سایز دقیق خودت رو بدون حدس بخر.</h2><p>سایزیاب بر اساس قد و وزن، از L تا {MAX} پیشنهاد می‌دهد.</p></div>${sizer()}</div></div></section>
-<section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">بر اساس نوع لباس</span><h2>سایز بزرگ هر دسته</h2></div></div><p class="note-sm">${sz.bigCats(ctx).map((k) => `<a class="link" href="${BASE}/big-size/${ctx.CATEGORIES[k].slug}/">${sz.BIG_CATS[k].h1}</a>`).join(" · ")}</p><p class="note-sm">هر سایز چند کیلو است؟ ${["3XL", "4XL", "5XL", "6XL"].map((z) => `<a class="link" href="${BASE}/size/${z.toLowerCase()}/">سایز ${z}</a>`).join(" · ")} · <a class="link" href="${BASE}/size/weight/">سایز بر اساس وزن</a> · <a class="link" href="${BASE}/guide/big-size-shirt-pants-size-guide/">راهنمای سایز پیراهن و شلوار سایز بزرگ</a></p><p class="note-sm"><a class="link" href="${BASE}/big-size/tabriz/">لباس سایز بزرگ مردانه در تبریز (خرید حضوری)</a></p></div></section>
+<section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">بر اساس نوع لباس</span><h2>سایز بزرگ هر دسته</h2></div></div><p class="note-sm">${sz.bigCats(ctx).map((k) => `<a class="link" href="${BASE}/big-size/${ctx.CATEGORIES[k].slug}/">${sz.BIG_CATS[k].h1}</a>`).join(" · ")}</p><p class="note-sm">هر سایز چند کیلو است؟ ${["3XL", "4XL", "5XL", "6XL"].map((z) => `<a class="link" href="${BASE}/size/${z.toLowerCase()}/">سایز ${z}</a>`).join(" · ")} · <a class="link" href="${BASE}/size/weight/">سایز بر اساس وزن</a></p><p class="note-sm">راهنماهای سایز بزرگ: ${guideLinksFor(ctx, ["big-size-men", "best-mens-pants-for-big-thighs-and-belly", "big-size-winter-men", "big-size-shirt-pants-size-guide"])}</p><p class="note-sm"><a class="link" href="${BASE}/big-size/tabriz/">لباس سایز بزرگ مردانه در تبریز (خرید حضوری)</a></p></div></section>
 <section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">تا 3XL</span><h2>مدل‌های دیگر با سایز 3XL</h2></div></div><div class="grid">${xl3.slice(0, 8).map((p) => card(ctx, p)).join("")}</div></div></section>
 <section class="sec-sm bg-cream"><div class="wrap faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>`,
   });
@@ -1213,7 +1266,7 @@ const guides = [
       ["وقتی زیر سویشرت بلوز یا پیراهن می‌پوشیم سایز را چطور انتخاب کنیم؟", "عرض سینه یک سویشرت اندازه خودتان را اندازه بگیرید؛ اگر فقط تیشرت می‌پوشید همان سایز و اگر پیراهن یا بلوز ضخیم‌تر زیرش می‌آید یک سایز بالاتر راحت‌تر است."],
     ],
     html: (ctx) => {
-      const p = (id) => ctx.products.find((x) => x.id === id);
+      const p = (id) => ctx.products.find((x) => x.id === id && x.inStock);
       const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
       return `<p>این صفحه فقط درباره جزئیاتی است که هنگام خرید سویشرت به چشم نمی‌آیند ولی هر روز حسشان می‌کنید: زیپ، یقه، سرآستین و سایز. اگر هنوز بین هودی، سویشرت و دورس مردد هستید یا درباره جنس پارچه سؤال دارید، اول <a href="${ctx.BASE}/guide/hoodie-sweatshirt/">مقایسه هودی، سویشرت و دورس</a> را بخوانید.</p>
 <div class="note"><b>خلاصه سریع:</b> برای استفاده روزمره و لایه‌پوشی آسان <b>تمام‌زیپ</b>، برای پوشیدن زیر کاپشن <b>نیم‌زیپ بی‌کلاه</b> و برای گرم نگه داشتن مچ و کمر مدل‌های دارای <b>کشباف برگشت‌پذیر</b> انتخاب‌های بهتری هستند.</div>
@@ -1320,12 +1373,12 @@ const guides = [
       ["هودی و دورس را چطور بشوییم تا سرشانه از فرم نیفتد؟", "پشت‌ورو و با آب سرد بشویید و به جای آویزان کردن با چوب‌لباسی در حالت خیس، روی بند پهن کنید تا کش نیاید."],
     ],
     html: (ctx) => {
-      const p = (id) => ctx.products.find((x) => x.id === id);
+      const p = (id) => ctx.products.find((x) => x.id === id && x.inStock);
       const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
       return `<p>ست کردن لباس در پاییز و زمستان سخت‌تر از تابستان نیست؛ فقط یک قاعده دارد: <b>یک تکه رنگی یا طرح‌دار، بقیه ساده</b>. اگر بالاتنه رنگ پررنگ یا چاپ دارد، شلوار را ساده و تیره بگیرید و برعکس. در ادامه چند ست آماده از همین کالکشن آمده است.</p>
 <div class="note"><b>خلاصه سریع:</b> برای ست بی‌دردسر پاییز و زمستان، یک تکه را ساده نگه دارید: <b>هودی ساده + اسلش بغل‌نوار</b>، <b>دورس نیم‌زیپ + کارگو</b> یا <b>بلوز آستین‌بلند + شلوار بگ</b> زیر کاپشن.</div>
 <h2>۱. هودی ساده + شلوار اسلش</h2>
-<p>راحت‌ترین ست روزمره است. ${a(62560754, "هودی بیسیک توکرک")} یا ${a(63645940, "هودی مشکی ساده")} را با ${a(36616362, "شلوار اسلش بغل‌نوار")} بپوشید؛ نوار کناری شلوار، ست ساده را از یکنواختی درمی‌آورد. کفش اسپرت سفید این ست را کامل می‌کند.</p>
+<p>راحت‌ترین ست روزمره است. ${a(62560754, "هودی بیسیک توکرک")} یا ${a(63645940, "هودی مشکی ساده")} را با ${a(50425812, "شلوار اسلش بغل‌نوار کنفی")} بپوشید؛ نوار کناری شلوار، ست ساده را از یکنواختی درمی‌آورد. کفش اسپرت سفید این ست را کامل می‌کند.</p>
 <h2>۲. دورس نیم‌زیپ + شلوار کارگو</h2>
 <p>${a(64343889, "دورس نیم‌زیپ پشت‌چاپ")} یقه مرتب‌تری از هودی دارد و با ${a(54126455, "شلوار کارگو شش جیب")} ظاهری اسپرت ولی جمع‌وجور می‌سازد. رنگ‌های خاکی و سبز شلوار کارگو با دورس مشکی، سفید یا کرمی بیشترین هماهنگی را دارند.</p>
 <h2>۳. بلوز آستین‌بلند + شلوار بگ</h2>
@@ -1369,13 +1422,13 @@ const guides = [
 <ul><li><b>نخ پنبه</b> از الیاف طبیعی پنبه است؛ عرق را جذب می‌کند، خنک است و حساسیت پوستی کمتری دارد. در شست‌وشوی داغ ممکن است کمی آب برود.</li><li><b>اسپان</b> (در بازار ایران) معمولاً به پارچه‌ای گفته می‌شود که الیاف مصنوعی یا ترکیبی دارد؛ ارزان‌تر است، کمتر چروک می‌شود و رنگش بادوام است، اما به خنکی پنبه نیست.</li></ul>
 <p>برای تیشرت تابستانی و لباسی که مستقیم روی پوست است، نخ پنبه بهتر است؛ برای شلوار راحتی و ورزشی که زیاد شسته می‌شود، اسپان هم انتخاب خوبی است، مثل ${a(36854712, "شلوار اسپان دمپا ساده")}.</p>
 <h2>نخ پنبه ۲۸ و ۳۰ یعنی چه؟</h2>
-<p>عدد، نمره نخ است: هرچه عدد <b>کوچک‌تر</b> باشد، نخ کلفت‌تر و پارچه ضخیم‌تر است. پنبه ۲۸ کمی ضخیم‌تر از ۳۰ و ۳۲ است، دیرتر فرمش را از دست می‌دهد و بدن‌نما نیست؛ مثل ${a(44440219, "تیشرت ساده پنبه ۲۸")}. نمره‌های بالاتر نازک‌تر و خنک‌ترند و برای گرمای شدید مناسب‌ترند.</p>
+<p>عدد، نمره نخ است: هرچه عدد <b>کوچک‌تر</b> باشد، نخ کلفت‌تر و پارچه ضخیم‌تر است. پنبه ۲۸ کمی ضخیم‌تر از ۳۰ و ۳۲ است، دیرتر فرمش را از دست می‌دهد و بدن‌نما نیست؛ مثل ${a(54235165, "تیشرت مشکی پنبه ۲۸")}. نمره‌های بالاتر نازک‌تر و خنک‌ترند و برای گرمای شدید مناسب‌ترند.</p>
 <h2>کتان کشی چیست؟</h2>
 <p>کتان در بازار پوشاک ایران به پارچه بافته‌شده (تاری‌پودی) محکم با بافت مورب گفته می‌شود که برای شلوار استفاده می‌شود. «کشی» یعنی کمی الیاف کشسان دارد؛ پس هم فرم مرتب شلوار را دارد و هم هنگام نشستن و راه رفتن راحت است. ${a(54126455, "شلوار کارگو شش جیب کتان")} و <a href="${ctx.BASE}/c/pants/katan/">شلوارهای کتان مردانه</a> را ببینید.</p>
 <h2>کبریتی و مراکشی</h2>
-<p><b>کبریتی</b> بافتی با خط‌های ریز برجسته و موازی است (شبیه چوب کبریت‌های کنار هم) که به لباس جلوه می‌دهد. <b>مراکشی</b> در بازار به پارچه کشبافی با بافت ریز برجسته و خنک گفته می‌شود که بیشتر در تیشرت و پیراهن تابستانی به کار می‌رود؛ مثل ${a(45325429, "تیشرت کبریتی مراکشی")}. درباره پیراهن مراکشی بیشتر در <a href="${ctx.BASE}/guide/moroccan-fabric-men/">این راهنما</a> بخوانید.</p>
+<p><b>کبریتی</b> بافتی با خط‌های ریز برجسته و موازی است (شبیه چوب کبریت‌های کنار هم) که به لباس جلوه می‌دهد؛ مثل ${a(60467399, "پولوشرت کبریتی یقه سفید")}. <b>مراکشی</b> در بازار به پارچه کشبافی با بافت ریز برجسته و خنک گفته می‌شود که بیشتر در تیشرت و پیراهن تابستانی به کار می‌رود؛ مثل ${a(47475290, "پیراهن آستین کوتاه مراکشی")}. درباره پیراهن مراکشی بیشتر در <a href="${ctx.BASE}/guide/moroccan-fabric-men/">این راهنما</a> بخوانید.</p>
 <h2>سنگشور یعنی چه؟</h2>
-<p>سنگشور (استون‌واش) یعنی لباس بعد از دوخت با سنگ یا مواد مخصوص شسته شده تا رنگش کمی کهنه و نرم شود. نتیجه، لباسی با ظاهر وینتیج است که از همان روز اول جمع نمی‌شود؛ مثل ${a(46296076, "تیشرت سنگشور باکسی")}.</p>
+<p>سنگشور (استون‌واش) یعنی لباس بعد از دوخت با سنگ یا مواد مخصوص شسته شده تا رنگش کمی کهنه و نرم شود. نتیجه، لباسی با ظاهر وینتیج است که از همان روز اول جمع نمی‌شود.</p>
 <h2>کدام را بخرم؟</h2>
 <ul><li>تابستان و تیشرت روزمره: نخ پنبه (۲۸ تا ۳۰).</li><li>پاییز: دورس دو نخ یا بلوز پنبه آستین‌بلند.</li><li>زمستان: دورس سه نخ یا هودی توکرک.</li><li>شلوار بیرون: کتان کشی؛ شلوار خانه و ورزش: نخی یا اسپان.</li></ul>
 <p>برای مقایسه هودی، سویشرت و دورس از نظر کاربرد، <a href="${ctx.BASE}/guide/hoodie-sweatshirt/">این راهنما</a> را بخوانید.</p>`;
@@ -1441,7 +1494,7 @@ const guides = [
 <h2>مراکشی بهتر است یا نخ پنبه؟</h2>
 <p>نخ پنبه خالص عرق را بهتر جذب می‌کند و برای گرمای شدید و پوست حساس بهتر است. مراکشی مرتب‌تر و کم‌چروک‌تر است و ظاهر رسمی‌تری دارد. اگر لباسی می‌خواهید که هم برای کار و مهمانی مناسب باشد و هم راحت، پیراهن مراکشی انتخاب خوبی است؛ برای ورزش و پیاده‌روی، تیشرت نخ پنبه.</p>
 <h2>مدل‌های مراکشی المارت</h2>
-<ul><li>${a(47475290, "پیراهن آستین کوتاه یقه انگلیسی مراکشی با بافت بیسکویتی")}: یقه پیراهنی و دکمه‌دار، برای ظاهر نیمه‌رسمی.</li><li>${a(45025631, "پیراهن آستین کوتاه یقه انگلیسی مشکی")}: همان فرم، در رنگ مشکی.</li><li>${a(45325429, "تیشرت کبریتی مراکشی")}: یقه گرد و راحت‌تر، برای استفاده روزمره.</li></ul>
+<ul><li>${a(47475290, "پیراهن آستین کوتاه یقه انگلیسی مراکشی با بافت بیسکویتی")}: یقه پیراهنی و دکمه‌دار با بافت برجسته، برای ظاهر نیمه‌رسمی و تابستانی.</li><li>${a(53614296, "تیشرت یقه انگلیسی مردانه با پارچه خنک و کشسان")}: اگر همین فرم یقه انگلیسی را در تیشرت سبک‌تر و کشسان برای استفاده روزمره می‌خواهید، انتخاب کاربردی و راحتی است.</li><li>${a(60467399, "پولوشرت کبریتی یقه سفید")}: بافت برجسته کبریتی با ایستایی مرتب برای فصل خنک‌تر.</li></ul>
 <p>همه پیراهن‌ها را در <a href="${ctx.BASE}/c/shirt/">پیراهن مردانه</a> ببینید.</p>
 <h2>با چه ست کنیم؟</h2>
 <p>پیراهن مراکشی با شلوار کتان، جین و شلوار پارچه‌ای ست می‌شود. برای مهمانی، پیراهن تیره را با شلوار روشن‌تر بپوشید؛ برای روزمره، با شلوار اسلش ساده و کفش اسپرت.</p>
@@ -1471,7 +1524,7 @@ const guides = [
 <h2>قاعده اول: یک تکه ساده، یک تکه جذاب</h2>
 <p>اگر شلوار نوار کناری، جیب کارگو یا رنگ خاص دارد، بالاتنه را ساده بپوشید. اگر تیشرت طرح‌دار یا رنگی است، شلوار ساده و تیره باشد. دو تکه شلوغ کنار هم، ست را به هم می‌ریزد.</p>
 <h2>شلوار اسلش با تیشرت</h2>
-<ul><li><b>اسلش بغل‌نوار + تیشرت ساده:</b> ${a(36616362, "شلوار بغل‌نوار")} با ${a(54235165, "تیشرت مشکی ساده")} یا سفید؛ رنگ تیشرت را هم‌رنگ نوار شلوار انتخاب کنید تا ست کامل شود.</li><li><b>اسلش کارگو + تیشرت باکسی:</b> ${a(54126455, "شلوار کارگو شش جیب")} با ${a(54127749, "تیشرت باکسی")}؛ استایل خیابانی امروز همین است. تیشرت را داخل شلوار نکنید.</li><li><b>اسلش ساده + تیشرت طرح‌دار:</b> شلوار مشکی یا طوسی بهترین زمینه برای <a href="${ctx.BASE}/c/tshirt/printed/">تیشرت طرح‌دار</a> است.</li></ul>
+<ul><li><b>اسلش بغل‌نوار + تیشرت ساده:</b> ${a(53762676, "شلوار بگ کتان کشی بغل‌نوار")} با ${a(54235165, "تیشرت مشکی ساده")} یا سفید؛ رنگ تیشرت را هم‌رنگ نوار شلوار انتخاب کنید تا ست کامل شود.</li><li><b>اسلش کارگو + تیشرت باکسی:</b> ${a(54126455, "شلوار کارگو شش جیب")} با ${a(54127749, "تیشرت باکسی")}؛ استایل خیابانی امروز همین است. تیشرت را داخل شلوار نکنید.</li><li><b>اسلش ساده + تیشرت طرح‌دار:</b> شلوار مشکی یا طوسی بهترین زمینه برای <a href="${ctx.BASE}/c/tshirt/printed/">تیشرت طرح‌دار</a> است.</li></ul>
 <h2>شلوار اسلش با پولوشرت و پیراهن</h2>
 <p>برای جایی که کمی مرتب‌تر باید بود (محل کار نیمه‌رسمی، دیدن اقوام)، اسلش کتان کشی تیره را با <a href="${ctx.BASE}/c/polo/collar/">تیشرت یقه‌دار</a> یا پیراهن آستین کوتاه بپوشید. اسلش اسپان و نخی برای این موقعیت‌ها زیادی راحتی به نظر می‌رسد.</p>
 <h2>شلوار اسلش با هودی و دورس</h2>
@@ -1928,17 +1981,183 @@ function gcard(ctx, g, h = "h3") {
   return `<a class="gcard" href="${ctx.BASE}/guide/${g.slug}/">${p ? `<img src="${ctx.BASE}/assets/p/${mainBase(p)}-480.webp" srcset="${ctx.BASE}/assets/p/${mainBase(p)}-480.webp 480w, ${ctx.BASE}/assets/p/${mainBase(p)}-960.webp 960w" sizes="(max-width:600px) 100vw, 33vw" alt="${esc(g.title)}" width="480" height="600" loading="lazy" decoding="async">` : ""}<div><span class="kicker">${fa(readMin(ctx, g))} دقیقه مطالعه</span><${h}>${g.title}</${h}><p>${g.desc}</p></div></a>`;
 }
 
+const BIG_GUIDE_SLUGS = new Set([
+  "big-size-men",
+  "big-size-winter-men",
+  "best-mens-pants-for-big-thighs-and-belly",
+  "big-size-shirt-pants-size-guide",
+]);
+const WINTER_GUIDE_SLUGS = new Set([
+  "hoodie-sweatshirt",
+  "sweatshirt-buying-guide",
+  "winter-outfit-men",
+  "winter-hoodie-dorce-size-guide",
+  "big-size-winter-men",
+  "yalda-outfit-men",
+  "yalda-fathers-day-gift-men",
+]);
+const GIFT_GUIDE_SLUGS = new Set([
+  "gift-for-men-clothing",
+  "yalda-fathers-day-gift-men",
+  "yalda-outfit-men",
+  "mens-budget-outfit-guide",
+]);
+const FABRIC_CARE_SLUGS = new Set([
+  "fabric-guide",
+  "shirt-fabric-guide",
+  "moroccan-fabric-men",
+  "how-to-wash-hoodie-dorce-tshirt",
+]);
+const GUIDE_AFFINITY = {
+  "slash-pants": ["slash-pants-style", "cargo-and-baggy-pants-men", "best-mens-pants-for-big-thighs-and-belly", "gym-and-walking-outfit-men", "boys-pants-guide", "mens-shorts-buying-guide"],
+  "big-size-men": ["big-size-shirt-pants-size-guide", "best-mens-pants-for-big-thighs-and-belly", "big-size-winter-men", "slash-pants-style", "tshirt-fit", "mens-shorts-buying-guide"],
+  "hoodie-sweatshirt": ["sweatshirt-buying-guide", "winter-hoodie-dorce-size-guide", "winter-outfit-men", "big-size-winter-men", "fabric-guide", "how-to-wash-hoodie-dorce-tshirt"],
+  "tshirt-fit": ["tshirt-vs-polo", "fabric-guide", "cargo-and-baggy-pants-men", "slash-pants-style", "how-to-wash-hoodie-dorce-tshirt", "mens-shorts-buying-guide"],
+  "polo-shirt": ["tshirt-vs-polo", "shirt-fabric-guide", "moroccan-fabric-men", "big-size-shirt-pants-size-guide", "slash-pants-style", "mens-shorts-buying-guide"],
+  "tshirt-vs-polo": ["polo-shirt", "tshirt-fit", "shirt-fabric-guide", "fabric-guide", "how-to-wash-hoodie-dorce-tshirt", "mens-budget-outfit-guide"],
+  "shirt-fabric-guide": ["moroccan-fabric-men", "fabric-guide", "polo-shirt", "big-size-shirt-pants-size-guide", "how-to-wash-hoodie-dorce-tshirt", "tshirt-vs-polo"],
+  "sweatshirt-buying-guide": ["hoodie-sweatshirt", "winter-hoodie-dorce-size-guide", "winter-outfit-men", "big-size-winter-men", "how-to-wash-hoodie-dorce-tshirt", "fabric-guide"],
+  "mens-shoe-size-guide": ["gym-and-walking-outfit-men", "slash-pants-style", "cargo-and-baggy-pants-men", "yalda-fathers-day-gift-men", "how-to-wash-hoodie-dorce-tshirt", "mens-shorts-buying-guide"],
+  "mens-shorts-buying-guide": ["slash-pants", "gym-and-walking-outfit-men", "tshirt-fit", "big-size-men", "mens-shoe-size-guide", "fabric-guide"],
+  "boys-pants-guide": ["slash-pants", "yalda-outfit-men", "how-to-wash-hoodie-dorce-tshirt", "fabric-guide", "slash-pants-style", "tabriz-menswear-direct-buying"],
+  "winter-outfit-men": ["hoodie-sweatshirt", "sweatshirt-buying-guide", "winter-hoodie-dorce-size-guide", "big-size-winter-men", "slash-pants-style", "yalda-outfit-men"],
+  "fabric-guide": ["how-to-wash-hoodie-dorce-tshirt", "moroccan-fabric-men", "shirt-fabric-guide", "hoodie-sweatshirt", "slash-pants", "tshirt-fit"],
+  "yalda-outfit-men": ["yalda-fathers-day-gift-men", "winter-outfit-men", "boys-pants-guide", "gift-for-men-clothing", "big-size-winter-men", "hoodie-sweatshirt"],
+  "moroccan-fabric-men": ["shirt-fabric-guide", "fabric-guide", "polo-shirt", "big-size-shirt-pants-size-guide", "tshirt-vs-polo", "how-to-wash-hoodie-dorce-tshirt"],
+  "slash-pants-style": ["slash-pants", "cargo-and-baggy-pants-men", "mens-shoe-size-guide", "tshirt-fit", "winter-outfit-men", "polo-shirt"],
+  "big-size-winter-men": ["big-size-men", "winter-hoodie-dorce-size-guide", "big-size-shirt-pants-size-guide", "best-mens-pants-for-big-thighs-and-belly", "hoodie-sweatshirt", "winter-outfit-men"],
+  "gift-for-men-clothing": ["yalda-fathers-day-gift-men", "yalda-outfit-men", "mens-budget-outfit-guide", "tabriz-menswear-direct-buying", "polo-shirt", "winter-hoodie-dorce-size-guide"],
+  "cargo-and-baggy-pants-men": ["slash-pants", "slash-pants-style", "tshirt-fit", "best-mens-pants-for-big-thighs-and-belly", "winter-outfit-men", "mens-shoe-size-guide"],
+  "tabriz-menswear-direct-buying": ["mens-budget-outfit-guide", "big-size-men", "gift-for-men-clothing", "slash-pants", "boys-pants-guide", "yalda-fathers-day-gift-men"],
+  "gym-and-walking-outfit-men": ["mens-shoe-size-guide", "mens-shorts-buying-guide", "slash-pants", "tshirt-fit", "fabric-guide", "how-to-wash-hoodie-dorce-tshirt"],
+  "winter-hoodie-dorce-size-guide": ["hoodie-sweatshirt", "sweatshirt-buying-guide", "big-size-winter-men", "winter-outfit-men", "how-to-wash-hoodie-dorce-tshirt", "big-size-shirt-pants-size-guide"],
+  "how-to-wash-hoodie-dorce-tshirt": ["fabric-guide", "hoodie-sweatshirt", "tshirt-fit", "shirt-fabric-guide", "boys-pants-guide", "mens-shoe-size-guide"],
+  "best-mens-pants-for-big-thighs-and-belly": ["big-size-men", "big-size-shirt-pants-size-guide", "slash-pants", "cargo-and-baggy-pants-men", "big-size-winter-men", "mens-shorts-buying-guide"],
+  "mens-budget-outfit-guide": ["tabriz-menswear-direct-buying", "yalda-fathers-day-gift-men", "gift-for-men-clothing", "slash-pants", "tshirt-vs-polo", "boys-pants-guide"],
+  "yalda-fathers-day-gift-men": ["yalda-outfit-men", "gift-for-men-clothing", "mens-budget-outfit-guide", "mens-shoe-size-guide", "big-size-winter-men", "tabriz-menswear-direct-buying"],
+  "big-size-shirt-pants-size-guide": ["big-size-men", "best-mens-pants-for-big-thighs-and-belly", "big-size-winter-men", "shirt-fabric-guide", "moroccan-fabric-men", "polo-shirt"],
+};
+let relatedGuidesCache = null;
+function guideAffinityScore(src, cand) {
+  let score = 0;
+  const aff = GUIDE_AFFINITY[src.slug] || [];
+  const idx = aff.indexOf(cand.slug);
+  if (idx >= 0) score += 30 - idx;
+  if (cand.cats[0] === src.cats[0]) score += 6;
+  if (cand.cats.includes(src.cats[0])) score += 4;
+  if (src.cats.includes(cand.cats[0])) score += 3;
+  score += cand.cats.filter((c) => src.cats.includes(c)).length * 2;
+  const srcPairs = new Set(src.cats.flatMap((c) => PAIRS[c] || []));
+  if (cand.cats.some((c) => srcPairs.has(c))) score += 1;
+  if (BIG_GUIDE_SLUGS.has(src.slug) && BIG_GUIDE_SLUGS.has(cand.slug)) score += 6;
+  if (WINTER_GUIDE_SLUGS.has(src.slug) && WINTER_GUIDE_SLUGS.has(cand.slug)) score += 3;
+  if (GIFT_GUIDE_SLUGS.has(src.slug) && GIFT_GUIDE_SLUGS.has(cand.slug)) score += 4;
+  if (FABRIC_CARE_SLUGS.has(src.slug) && FABRIC_CARE_SLUGS.has(cand.slug)) score += 4;
+  return score;
+}
+function relatedGuides(g, limit = 6) {
+  if (!relatedGuidesCache || relatedGuidesCache.limit !== limit) {
+    const map = new Map();
+    for (const src of guides) {
+      const ranked = guides
+        .filter((x) => x.slug !== src.slug)
+        .sort((a, b) => guideAffinityScore(src, b) - guideAffinityScore(src, a));
+      map.set(src.slug, ranked.slice(0, limit));
+    }
+    // Guarantee minimum in-degree >= 2 from topical sibling guides even if new guides are added later
+    const MIN_IN = 2;
+    const inCount = (slug) => {
+      let n = 0;
+      for (const list of map.values()) if (list.some((x) => x.slug === slug)) n++;
+      return n;
+    };
+    for (const target of guides) {
+      while (inCount(target.slug) < MIN_IN) {
+        const donor = guides
+          .filter((src) => src.slug !== target.slug && !map.get(src.slug).some((x) => x.slug === target.slug))
+          .sort((a, b) => (guideAffinityScore(b, target) + guideAffinityScore(target, b)) - (guideAffinityScore(a, target) + guideAffinityScore(target, a)))
+          .find((src) => {
+            const list = map.get(src.slug);
+            return list.some((x) => inCount(x.slug) > MIN_IN);
+          });
+        if (!donor) break;
+        const list = map.get(donor.slug);
+        for (let i = list.length - 1; i >= 0; i--) {
+          if (inCount(list[i].slug) > MIN_IN) {
+            list[i] = target;
+            break;
+          }
+        }
+      }
+    }
+    relatedGuidesCache = { limit, map };
+  }
+  return relatedGuidesCache.map.get(g.slug) || [];
+}
+
 function guide(ctx, g) {
   const items = [["/", "خانه"], ["/guide/", "راهنمای خرید"], [`/guide/${g.slug}/`, g.title]];
-  // best sellers of the guide's own categories first; small categories (shirt, shoes) are topped up with
-  // what pairs with them, so every guide links at least 3-4 products
-  const best = (a, b) => (b.featured - a.featured) || (b.sales - a.sales);
-  const own = ctx.products.filter((p) => g.cats.includes(p.cat) && p.inStock && (g.slug !== "big-size-men" || isBig(p))).sort(best);
-  const pairCats = [...new Set(g.cats.flatMap((c) => PAIRS[c] || []))];
-  const prods = [...own, ...ctx.products.filter((p) => p.inStock && pairCats.includes(p.cat) && !own.includes(p)).sort(best)].slice(0, 4);
+  const TARGET = 8;
+  const best = (a, b) => (b.featured - a.featured) || ((b.sales || 0) - (a.sales || 0)) || (a.price - b.price);
+  const maxSizeRank = (p) => Math.max(-1, ...liveSizes(p).map((z) => LETTER.indexOf(z)));
+  const bigBest = (a, b) => (has3XLPlus(b) - has3XLPlus(a)) || (isBig(b) - isBig(a)) || (maxSizeRank(b) - maxSizeRank(a)) || best(a, b);
+  const isBigGuide = BIG_GUIDE_SLUGS.has(g.slug);
+  const primaryCat = (g.cats || [])[0];
+  const secondaryCats = (g.cats || []).slice(1);
+  const prods = [];
+  const addProds = (list, cap = TARGET) => {
+    for (const p of list) {
+      if (prods.length >= cap) break;
+      if (!prods.includes(p)) prods.push(p);
+    }
+  };
+  if (isBigGuide) {
+    const primaryCap = secondaryCats.length ? 6 : TARGET;
+    if (primaryCat) {
+      addProds(ctx.products.filter((p) => p.inStock && p.cat === primaryCat && has3XLPlus(p)).sort(bigBest), primaryCap);
+    }
+    if (secondaryCats.length) {
+      addProds(ctx.products.filter((p) => p.inStock && secondaryCats.includes(p.cat) && has3XLPlus(p)).sort(bigBest));
+    }
+    addProds(ctx.products.filter((p) => p.inStock && g.cats.includes(p.cat) && has3XLPlus(p)).sort(bigBest));
+    addProds(ctx.products.filter((p) => p.inStock && g.cats.includes(p.cat)).sort(bigBest));
+  } else {
+    const primaryCap = secondaryCats.length ? 5 : TARGET;
+    if (primaryCat) {
+      addProds(ctx.products.filter((p) => p.inStock && p.cat === primaryCat).sort(best), primaryCap);
+    }
+    if (secondaryCats.length) {
+      addProds(ctx.products.filter((p) => p.inStock && secondaryCats.includes(p.cat)).sort(best));
+    }
+    addProds(ctx.products.filter((p) => p.inStock && g.cats.includes(p.cat)).sort(best));
+  }
+  const pairCats = [...new Set(g.cats.flatMap((c) => PAIRS[c] || []))].filter((c) => !g.cats.includes(c));
+  if (prods.length < TARGET && pairCats.length) {
+    addProds(ctx.products.filter((p) => p.inStock && pairCats.includes(p.cat)).sort(isBigGuide ? bigBest : best));
+  }
+  if (prods.length < TARGET && g.cats.includes("kids")) {
+    const teenOrder = ["pants", "sweat", "tshirt"];
+    addProds(
+      ctx.products
+        .filter((p) => p.inStock && teenOrder.includes(p.cat) && liveSizes(p).includes("L"))
+        .sort((a, b) => (teenOrder.indexOf(a.cat) - teenOrder.indexOf(b.cat)) || best(a, b))
+    );
+  }
+  if (prods.length < TARGET) {
+    addProds(ctx.products.filter((p) => p.inStock && p.cat !== "kids").sort(isBigGuide ? bigBest : best));
+  }
   const cov = guideCover(ctx, g);
   const ogImg = cov ? `${ctx.SITE_URL}/assets/og/${cov.id}.jpg` : `${ctx.SITE_URL}/assets/og/site.jpg`;
   const htmlBody = g.html(ctx);
+  const customSections = g.sections ? g.sections(ctx) : "";
+  const hasRichSections = Boolean(
+    customSections &&
+    new Set([...customSections.matchAll(/href="[^"]*\/p\/(\d+)\/"/g)].map((m) => m[1])).size >= 6
+  );
+  const catLinks = (g.cats || [])
+    .filter((k) => ctx.CATEGORIES[k] && ctx.products.some((p) => p.cat === k))
+    .map((k) => `<a class="link" href="${ctx.BASE}/c/${ctx.CATEGORIES[k].slug}/">${ctx.CATEGORIES[k].name}</a>`)
+    .join(" · ");
   const wordCount = htmlBody.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
   const datePub = g.date || "2026-10-12";
   const dateMod = g.updated || g.date || "2026-11-26";
@@ -1965,11 +2184,11 @@ function guide(ctx, g) {
     image: ogImg,
     extraHead: `<meta property="article:published_time" content="${datePub}">\n<meta property="article:modified_time" content="${dateMod}">`,
     schema: schemaList,
-    body: `${crumbs(ctx, items)}<article class="sec-sm"><div class="wrap prose"><h1 style="font-size:clamp(28px,4vw,42px)">${g.title}</h1><p class="gmeta">${fa(readMin(ctx, g))} دقیقه مطالعه · ${new Intl.DateTimeFormat("fa-IR", { day: "numeric", month: "long", year: "numeric" }).format(new Date(dateMod))}</p>${htmlBody}${(g.cats || []).includes("shoes") && sz.shoeChart(ctx) ? `<p>جدول دقیق: <a href="${ctx.BASE}/size/shoes/">سایز کفش مردانه به سانتی‌متر</a></p>` : ""}${(g.cats || []).some((k) => sz.bigCats(ctx).includes(k)) ? `<p>سایز بزرگ: ${(g.cats || []).filter((k) => sz.bigCats(ctx).includes(k)).map((k) => `<a href="${ctx.BASE}/big-size/${ctx.CATEGORIES[k].slug}/">${sz.BIG_CATS[k].h1}</a>`).join(" · ")}</p>` : ""}</div></article>
-${g.sections ? g.sections(ctx) : ""}
-${g.faq && g.faq.length ? `<section class="sec-sm${g.sections ? "" : " bg-cream"}"><div class="wrap faq"><h2>سوالات پرتکرار</h2>${g.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>` : ""}
-${g.sections ? "" : `<section class="sec-sm${g.faq && g.faq.length ? "" : " bg-cream"}"><div class="wrap"><div class="sec-head"><h2>محصولات مرتبط</h2></div><div class="grid">${prods.map((p) => card(ctx, p)).join("")}</div></div></section>`}
-<section class="sec-sm${g.sections ? " bg-cream" : ""}"><div class="wrap prose"><h2>راهنماهای بیشتر</h2><ul>${guides.filter((x) => x.slug !== g.slug).map((x) => `<li><a href="${ctx.BASE}/guide/${x.slug}/">${x.title}</a></li>`).join("")}</ul></div></section>`,
+    body: `${crumbs(ctx, items)}<article class="sec-sm"><div class="wrap prose"><h1 style="font-size:clamp(28px,4vw,42px)">${g.title}</h1><p class="gmeta">${fa(readMin(ctx, g))} دقیقه مطالعه · ${new Intl.DateTimeFormat("fa-IR", { day: "numeric", month: "long", year: "numeric" }).format(new Date(dateMod))}</p>${htmlBody}${catLinks ? `<p class="note-sm">دسته‌بندی‌های مرتبط: ${catLinks}</p>` : ""}${(g.cats || []).includes("shoes") && sz.shoeChart(ctx) ? `<p>جدول دقیق: <a href="${ctx.BASE}/size/shoes/">سایز کفش مردانه به سانتی‌متر</a></p>` : ""}${(g.cats || []).some((k) => sz.bigCats(ctx).includes(k)) ? `<p>سایز بزرگ: ${(g.cats || []).filter((k) => sz.bigCats(ctx).includes(k)).map((k) => `<a href="${ctx.BASE}/big-size/${ctx.CATEGORIES[k].slug}/">${sz.BIG_CATS[k].h1}</a>`).join(" · ")}</p>` : ""}</div></article>
+${customSections}
+${g.faq && g.faq.length ? `<section class="sec-sm${hasRichSections ? "" : " bg-cream"}"><div class="wrap faq"><h2>سوالات پرتکرار</h2>${g.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>` : ""}
+${hasRichSections ? "" : `<section class="sec-sm${g.faq && g.faq.length ? "" : " bg-cream"}"><div class="wrap"><div class="sec-head"><h2>محصولات مرتبط</h2></div><div class="grid">${prods.map((p) => card(ctx, p)).join("")}</div></div></section>`}
+<section class="sec-sm${hasRichSections ? " bg-cream" : ""}"><div class="wrap prose"><h2>راهنماهای بیشتر</h2><ul>${relatedGuides(g, 6).map((x) => `<li><a href="${ctx.BASE}/guide/${x.slug}/">${x.title}</a></li>`).join("")}</ul><p class="note-sm"><a class="link" href="${ctx.BASE}/guide/">مشاهده همه راهنماهای خرید</a></p></div></section>`,
   });
 }
 
@@ -2184,13 +2403,13 @@ function aiCatalog(ctx) {
   };
 }
 
-const sz = require("./pages-sizes")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0 });
+const sz = require("./pages-sizes")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor });
 const info = require("./pages-info")({ layout, crumbs, crumbSchema, faqSchema, STORE, I, fa0, fa });
 const col = require("./pages-colors")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, SIZE_ROWS, imgAlt, mainBase });
 
 const price = require("./pages-price")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, imgAlt, mainBase });
 const gar = require("./pages-garments")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE_ROWS, fa, fa0 });
 const wt = require("./pages-weight")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc });
-const sty = require("./pages-styles")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, imgAlt, mainBase });
+const sty = require("./pages-styles")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, imgAlt, mainBase, guideLinksFor });
 
 module.exports = { ...info, ...sz, ...col, ...price, ...sty, ...gar, ...wt, catalog: (ctx) => ctx.products.map((p) => cardData(ctx, p)), aiCatalog, fillSizes, imgAlt, mainBase, guideCover, realPick, liveSizes, isBig, fa, SIZE_ROWS, home, shop, category, product, bigSize, sizeGuide, about, tabrizBazaar, faq, guide, guideIndex, guides, notFound, llms, llmsFull };
