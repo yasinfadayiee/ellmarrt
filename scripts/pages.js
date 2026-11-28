@@ -844,7 +844,7 @@ function bigSize(ctx) {
 <header class="phead banner"><div class="wrap bt"><span class="kicker">کالکشن ویژه · 3XL تا {MAX}</span><h1>لباس سایز بزرگ مردانه؛ واقعاً بزرگ.</h1><p>پیدا کردن لباسی که هم اندازه باشد و هم شیک، برای خیلی از آقایان سخت است. در المارت سایز بزرگ یک برچسب نیست؛ قواره سینه، قد و دمپا برای هیکل درشت دوخته شده است. همه محصولات 4XL تا {MAX} را اینجا ببینید.</p></div></header>
 <section class="sec-sm" style="padding-top:20px"><div class="wrap"><div class="grid">${list.map((p, i) => card(ctx, p, i < 2)).join("")}</div></div></section>
 <section class="sec-sm"><div class="wrap"><div class="fit rv"><div class="fit-copy"><h2>سایز دقیق خودت رو بدون حدس بخر.</h2><p>سایزیاب بر اساس قد و وزن، از L تا {MAX} پیشنهاد می‌دهد.</p></div>${sizer()}</div></div></section>
-<section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">بر اساس نوع لباس</span><h2>سایز بزرگ هر دسته</h2></div></div><p class="note-sm">${sz.bigCats(ctx).map((k) => `<a class="link" href="${BASE}/big-size/${ctx.CATEGORIES[k].slug}/">${sz.BIG_CATS[k].h1}</a>`).join(" · ")}</p><p class="note-sm">هر سایز چند کیلو است؟ ${["3XL", "4XL", "5XL", "6XL"].map((z) => `<a class="link" href="${BASE}/size/${z.toLowerCase()}/">سایز ${z}</a>`).join(" · ")} · <a class="link" href="${BASE}/size/weight/">سایز بر اساس وزن</a></p><p class="note-sm"><a class="link" href="${BASE}/big-size/tabriz/">لباس سایز بزرگ مردانه در تبریز (خرید حضوری)</a></p></div></section>
+<section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">بر اساس نوع لباس</span><h2>سایز بزرگ هر دسته</h2></div></div><p class="note-sm">${sz.bigCats(ctx).map((k) => `<a class="link" href="${BASE}/big-size/${ctx.CATEGORIES[k].slug}/">${sz.BIG_CATS[k].h1}</a>`).join(" · ")}</p><p class="note-sm">هر سایز چند کیلو است؟ ${["3XL", "4XL", "5XL", "6XL"].map((z) => `<a class="link" href="${BASE}/size/${z.toLowerCase()}/">سایز ${z}</a>`).join(" · ")} · <a class="link" href="${BASE}/size/weight/">سایز بر اساس وزن</a> · <a class="link" href="${BASE}/guide/big-size-shirt-pants-size-guide/">راهنمای سایز پیراهن و شلوار سایز بزرگ</a></p><p class="note-sm"><a class="link" href="${BASE}/big-size/tabriz/">لباس سایز بزرگ مردانه در تبریز (خرید حضوری)</a></p></div></section>
 <section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">تا 3XL</span><h2>مدل‌های دیگر با سایز 3XL</h2></div></div><div class="grid">${xl3.slice(0, 8).map((p) => card(ctx, p)).join("")}</div></div></section>
 <section class="sec-sm bg-cream"><div class="wrap faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>`,
   });
@@ -896,7 +896,7 @@ ${chartLine(["pants", "shorts"])}
 <div class="faq">${qa.map(([q, a], i) => `<details><summary>${q}</summary><p>${i === 4 ? a.replace("اینستاگرام المارت", `<a href="${STORE.igDm}" target="_blank" rel="noopener">اینستاگرام المارت</a>`).replace("لباس سایز بزرگ مردانه", `<a href="${ctx.BASE}/big-size/">لباس سایز بزرگ مردانه</a>`) : a}</p></details>`).join("")}</div>
 <h2>هر سایز چند کیلو است؟</h2>
 <p>${sz.sizePages.map((z) => `<a href="${ctx.BASE}/size/${z.toLowerCase()}/">سایز ${z} چند کیلو است؟</a>`).join(" · ")}${gar.garmentKinds(ctx).map((k) => ` · <a href="${ctx.BASE}/size/${k}/">${gar.GARMENTS[k].h1}</a>`).join("")} · <a href="${ctx.BASE}/size/weight/">سایز لباس بر اساس وزن</a>${sz.shoeChart(ctx) ? ` · <a href="${ctx.BASE}/size/shoes/">جدول سایز کفش مردانه</a>` : ""}</p>
-<p>ادامه مسیر: <a href="${ctx.BASE}/big-size/">لباس سایز بزرگ مردانه</a> · <a href="${ctx.BASE}/c/${ctx.CATEGORIES.pants.slug}/">شلوار مردانه</a> · <a href="${ctx.BASE}/c/${ctx.CATEGORIES.tshirt.slug}/">تیشرت مردانه</a> · <a href="${ctx.BASE}/guide/">راهنماهای خرید</a></p>
+<p>ادامه مسیر: <a href="${ctx.BASE}/big-size/">لباس سایز بزرگ مردانه</a> · <a href="${ctx.BASE}/guide/big-size-shirt-pants-size-guide/">راهنمای سایز پیراهن و شلوار سایز بزرگ</a> · <a href="${ctx.BASE}/c/${ctx.CATEGORIES.pants.slug}/">شلوار مردانه</a> · <a href="${ctx.BASE}/c/${ctx.CATEGORIES.tshirt.slug}/">تیشرت مردانه</a> · <a href="${ctx.BASE}/guide/">راهنماهای خرید</a></p>
 </div></section>`,
   });
 }
@@ -1068,7 +1068,7 @@ const guides = [
 <h2>۸. برای زمستان</h2>
 <p>هودی یا دورس را در سایز همیشگی بگیرید، نه بزرگ‌تر؛ برای لایه‌پوشی، سویشرت زیپ‌دار را باز بپوشید تا خط عمودی بسازد. ${a(63645940, "هودی مشکی ساده")} از سایزهای بزرگ‌تر هم دارد.</p>
 <h2>سایز من چیست؟</h2>
-<p>سایز را با وزن پیدا کنید: <a href="${ctx.BASE}/size/weight/100/">۱۰۰ کیلو</a>، <a href="${ctx.BASE}/size/weight/110/">۱۱۰ کیلو</a>، <a href="${ctx.BASE}/size/weight/120/">۱۲۰ کیلو</a>، <a href="${ctx.BASE}/size/weight/130/">۱۳۰ کیلو</a> یا <a href="${ctx.BASE}/size/weight/">جدول کامل وزن و سایز</a>. اگر شکم دارید و روی مرز دو سایز هستید، سایز بزرگ‌تر را ببینید و عرض سینه‌اش را با لباسی که اندازه‌تان است مقایسه کنید.</p>
+<p>سایز را با وزن پیدا کنید: <a href="${ctx.BASE}/size/weight/100/">۱۰۰ کیلو</a>، <a href="${ctx.BASE}/size/weight/110/">۱۱۰ کیلو</a>، <a href="${ctx.BASE}/size/weight/120/">۱۲۰ کیلو</a>، <a href="${ctx.BASE}/size/weight/130/">۱۳۰ کیلو</a> یا <a href="${ctx.BASE}/size/weight/">جدول کامل وزن و سایز</a>. اگر شکم دارید و روی مرز دو سایز هستید، سایز بزرگ‌تر را ببینید و عرض سینه‌اش را با لباسی که اندازه‌تان است مقایسه کنید. برای اندازه‌گیری دقیق سانتی‌متری بالاتنه و پایین‌تنه و مقایسه اندازه واقعی مدل‌ها، <a href="${ctx.BASE}/guide/big-size-shirt-pants-size-guide/">راهنمای انتخاب سایز پیراهن، پولوشرت و شلوار سایز بزرگ</a> را ببینید.</p>
 <p><a href="${ctx.BASE}/big-size/">کالکشن سایز بزرگ المارت</a>: تیشرت تا {MAX:tshirt}، شلوار تا {MAX:pants}. اگر در تبریز هستید، <a href="${ctx.BASE}/big-size/tabriz/">حضوری در بازار تبریز</a> امتحان کنید.</p>`;
     },
   },
@@ -1699,7 +1699,7 @@ const guides = [
 </tbody></table>
 <h2>۲. مدل‌های پیشنهادی المارت در سایز 3XL تا {MAX:pants}</h2>
 <ul><li><b>برای بیرون و مهمانی:</b> ${a(54125344, "شلوار اسلش کتان کشی سایز بزرگ ۴XL تا ۶XL")}، ${a(45029484, "شلوار کتان شسته کمرکش و بنددار")} و ${a(50425812, "شلوار بغل‌نوار کنفی کتان کشی")}.</li><li><b>برای خانه، سفر و رانندگی:</b> ${a(42728145, "شلوار اسلش اسپان نخی سایز بزرگ")} با نرمی بالا و کمر راحت.</li></ul>
-<p>سایز دقیق خودتان را بر اساس <a href="${ctx.BASE}/size/weight/110/">وزن ۱۱۰ کیلو</a> یا <a href="${ctx.BASE}/size/weight/120/">۱۲۰ کیلو</a> ببینید و اندازه واقعی هر مدل را با <a href="${ctx.BASE}/size/4xl/">سایز 4XL</a>، <a href="${ctx.BASE}/size/5xl/">5XL</a>، <a href="${ctx.BASE}/size/6xl/">6XL</a> و <a href="${ctx.BASE}/size/pants/">جدول کامل سایز شلوار</a> مقایسه کنید.</p>`;
+<p>سایز دقیق خودتان را بر اساس <a href="${ctx.BASE}/size/weight/110/">وزن ۱۱۰ کیلو</a> یا <a href="${ctx.BASE}/size/weight/120/">۱۲۰ کیلو</a> ببینید و اندازه واقعی هر مدل را با <a href="${ctx.BASE}/size/4xl/">سایز 4XL</a>، <a href="${ctx.BASE}/size/5xl/">5XL</a>، <a href="${ctx.BASE}/size/6xl/">6XL</a> و <a href="${ctx.BASE}/size/pants/">جدول کامل سایز شلوار</a> مقایسه کنید. اگر هم‌زمان دنبال انتخاب سایز بالاتنه و شلوار در قواره‌های بزرگ هستید، <a href="${ctx.BASE}/guide/big-size-shirt-pants-size-guide/">راهنمای انتخاب سایز پیراهن و شلوار مردانه سایز بزرگ</a> روش اندازه‌گیری کمرکش، فاق و مقایسه مدل‌ها را یک‌جا آورده است.</p>`;
     },
   },
   {
@@ -1806,6 +1806,104 @@ const guides = [
         },
       ].filter((t) => t.items.length);
       return tiers.map((t, i) => `<section class="sec-sm${i % 2 === 0 ? " bg-cream" : ""}" id="${t.id}"><div class="wrap"><div class="sec-head"><div><span class="kicker">${t.kicker}</span><h2>${t.title}</h2></div><a class="link" href="${t.href}">${t.linkText}</a></div><div class="grid">${t.items.map((x) => card(ctx, x)).join("")}</div></div></section>`).join("\n");
+    },
+  },
+  {
+    slug: "big-size-shirt-pants-size-guide",
+    date: "2026-11-28",
+    updated: "2026-11-28",
+    seoTitle: "راهنمای سایز پیراهن و شلوار مردانه سایز بزرگ تا {MAX}",
+    title: "راهنمای انتخاب سایز پیراهن، پولوشرت و شلوار مردانه سایز بزرگ (3XL تا {MAX})",
+    desc: "راهنمای انتخاب سایز پیراهن، پولوشرت و شلوار مردانه سایز بزرگ (3XL تا {MAX}) با جدول قد، وزن، عرض سینه، دور کمر و اندازه واقعی مدل‌های المارت.",
+    cats: ["shirt", "pants", "polo", "tshirt"],
+    faq: [
+      ["آیا سایز پیراهن و شلوار مردانه سایز بزرگ همیشه یکی است؟", "خیر؛ الگوی بالاتنه و پایین‌تنه جداگانه اندازه‌گیری می‌شود و ممکن است برای فردی با سرشانه پهن یا شکم پر، بالاتنه و شلوار یک سایز اختلاف داشته باشند. برای پیراهن و پولوشرت، عرض سینه و سرشانه را مبنا بگذارید و برای شلوار اسلش و راحتی، دور کمر، فاق و عرض ران را جداگانه چک کنید."],
+      ["چرا عرض سینه سایز 3XL در دو مدل پولوشرت یا تیشرت با هم فرق دارد؟", "برچسب 3XL در همه الگوها یک عدد ثابت نیست؛ نوع برش (راسته، اسپرت یا آستین‌بلند) و کشسانی بافت باعث می‌شود عرض سینه دو مدل مختلف چند سانتی‌متر تفاوت داشته باشد. قبل از ثبت سفارش، جدول سانتی‌متری زیر انتخاب سایز در صفحه همان مدل را با لباس اندازه خودتان تطبیق دهید."],
+      ["دو عدد کنار «دور کمر» در جدول شلوارهای کمرکش سایز بزرگ چه معنایی دارد؟", "عدد کوچکتر پهنای کمر شلوار در حالت صاف و بدون کشش است و عدد بزرگتر بیشترین حد باز شدن کش کمر را نشان می‌دهد (برای دور کامل کمر، هر عدد را دو برابر حساب کنید). انتخاب مناسب سایزی است که دور کمر شما در میانه این بازه قرار بگیرد تا کش روی شکم فشار نیاورد."],
+      ["بین دو سایز بزرگ، برای پیراهن مراکشی و شلوار کتان کشی کدام انتخاب بهتر است؟", "در پیراهن‌های دکمه‌دار و پارچه‌های کم‌کش مثل پیراهن مراکشی، رفتن سراغ سایز بزرگ‌تر از کشیده شدن دکمه‌ها روی شکم و سینه جلوگیری می‌کند. در شلوارهای کتان کشی، چون پارچه انعطاف عرضی دارد، در صورت کافی بودن فاق و عرض ران می‌توانید برای ایستایی مرتب‌تر سایز کوچکتر و برای آزادی بیشتر در نشستن طولانی سایز بزرگ‌تر را بردارید."],
+    ],
+    html: (ctx) => {
+      const BIG = ["3XL", "4XL", "5XL", "6XL"];
+      const p = (id) => ctx.products.find((x) => x.id === id && x.inStock);
+      const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
+      const bigRowsFor = (cats) => ctx.products
+        .filter((x) => x.inStock && cats.includes(x.cat))
+        .flatMap((x) => {
+          const m = measures(x);
+          if (!m) return [];
+          return m.rows.filter(([z]) => BIG.includes(z)).map(([z, v]) => ({ p: x, z, v }));
+        })
+        .sort((x, y) => Object.keys(y.v).length - Object.keys(x.v).length || LETTER.indexOf(x.z) - LETTER.indexOf(y.z));
+      const topMsr = bigRowsFor(["shirt", "polo", "tshirt"]);
+      const topCols = ["عرض سینه", "عرض شانه", "قد", "قد آستین"].filter((k) => topMsr.some((r) => r.v[k]));
+      const lowMsr = bigRowsFor(["pants"]);
+      const lowCols = ["دور کمر", "فاق", "عرض ران", "عرض دمپا", "قد"].filter((k) => lowMsr.some((r) => r.v[k]));
+      const ch3 = topMsr.filter((r) => r.z === "3XL" && r.v["عرض سینه"]).map((r) => parseFloat(r.v["عرض سینه"])).filter((n) => !isNaN(n));
+      const msrTbl = (rows, cols) => `<div class="msr-t"><table><thead><tr><th>مدل</th><th>سایز</th>${cols.map((k) => `<th>${k}</th>`).join("")}</tr></thead><tbody>${rows.map(({ p: item, z, v }) => `<tr><td style="text-align:start;white-space:normal"><a href="${pUrl(ctx, item)}">${esc(short(item))}</a></td><td style="direction:ltr;font-weight:800">${z}</td>${cols.map((k) => `<td class="num">${v[k] ? fa0(v[k]) : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+      return `<p>انتخاب سایز درست در قواره‌های 3XL تا {MAX} فقط به یک عدد روی برچسب محدود نمی‌شود؛ خیلی از آقایان درشت‌اندام یا شکم‌دار در بالاتنه یک سایز و در شلوار سایز دیگری می‌پوشند. این راهنما بر پایه تجربه {YEARS} ساله حجره المارت در بازار سرپوشیده تبریز و اندازه‌های واقعی مدل‌های ما نوشته شده است.</p>
+<div class="note"><b>خلاصه سریع:</b> سایز بالاتنه و پایین‌تنه را مستقل از هم انتخاب کنید؛ برای پیراهن، پولوشرت و تیشرت، <b>عرض سینه، عرض شانه و قد لباس</b> ملاک است و برای شلوار، <b>دور کمر آزاد و کشیده، فاق، عرض ران و قد شلوار</b>. در المارت پیراهن آستین کوتاه تا {MAX:shirt}، پولوشرت تا {MAX:polo}، تیشرت تا {MAX:tshirt} و شلوار اسلش و راحتی تا {MAX:pants} عرضه می‌شود.</div>
+<h2>۱. اندازه‌گیری درست لباس سایز بزرگ در خانه (روی میز)</h2>
+<p>مطمئن‌ترین راه برای خرید بی‌خطا، متر کردن یک لباس خوش‌اندازه از کمد خودتان است. لباس را بدون کشیدن، صاف روی میز یا زمین پهن کنید و اندازه‌ها را به سانتی‌متر یادداشت کنید.</p>
+<h3>اندازه‌گیری پیراهن، پولوشرت و تیشرت</h3>
+<ol>
+<li><b>عرض سینه:</b> فاصله دوخت زیر بغل چپ تا زیر بغل راست را اندازه بگیرید. این عدد تقریباً نصف دور سینه است و نشان می‌دهد لباس روی سینه و شکم آزاد می‌ایستد یا خیر.</li>
+<li><b>عرض شانه:</b> از سر دوخت شانه چپ تا شانه راست از پشت لباس. شانه تنگ باعث کشیدگی یقه و فشار هنگام حرکت بازوها می‌شود.</li>
+<li><b>قد لباس:</b> از بالاترین نقطه سرشانه کنار یقه تا پایین لبه. در سایزهای بزرگ، قد کافی مانع بالا رفتن لبه لباس هنگام نشستن و رانندگی می‌شود.</li>
+<li><b>قد آستین:</b> از دوخت سرشانه تا انتهای آستین؛ در مدل‌های آستین‌بلند مهم است که سرآستین با خم شدن آرنج از مچ بالا نرود.</li>
+</ol>
+<h3>اندازه‌گیری شلوار اسلش و راحتی</h3>
+<ol>
+<li><b>دور کمر (آزاد و کشیده):</b> روی شلوار کمرکش، ابتدا پهنای کمر را بدون کشش و سپس با کشیدن کامل کش اندازه بگیرید؛ دور واقعی کمر حدود دو برابر همین اعداد است.</li>
+<li><b>فاق:</b> از درز وسط پا تا لبه بالای کمر. فاق استاندارد در قواره‌های بزرگ مانع پایین آمدن شلوار هنگام نشستن می‌شود.</li>
+<li><b>عرض ران:</b> حدود سه سانتی‌متر پایین‌تر از فاق، از لبه بیرونی تا درز داخلی؛ مهم‌ترین شاخص راحتی برای ران‌های پر.</li>
+<li><b>عرض دمپا:</b> پهنای دهانه پایین شلوار؛ دمپای متعادل تناسب ران و ساق پا را حفظ می‌کند.</li>
+<li><b>قد شلوار:</b> از بالای کش کمر تا پایین دمپا در راستای درز بیرونی پا.</li>
+</ol>
+<h2>۲. جدول عمومی سایز بزرگ مردانه (3XL تا {MAX})</h2>
+<h3>بالاتنه: پیراهن، پولوشرت و تیشرت</h3>
+<table><thead><tr><th>سایز</th><th>قد شما (سانتی‌متر)</th><th>وزن (کیلوگرم)</th><th>عرض سینه (سانت)</th><th>قد لباس (سانت)</th></tr></thead><tbody>${SIZE_ROWS.slice(3).map((r) => `<tr><td style="direction:ltr;font-weight:800"><a href="${ctx.BASE}/size/${r[0].toLowerCase()}/">${r[0]}</a></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</tbody></table>
+<h3>پایین‌تنه: شلوار اسلش و راحتی</h3>
+<table><thead><tr><th>سایز</th><th>وزن تقریبی (کیلوگرم)</th><th>قد شلوار (سانتی‌متر)</th></tr></thead><tbody>
+<tr><td style="direction:ltr;font-weight:800"><a href="${ctx.BASE}/size/3xl/">3XL</a></td><td>۹۰ تا ۱۰۵</td><td>۱۱۰</td></tr>
+<tr><td style="direction:ltr;font-weight:800"><a href="${ctx.BASE}/size/4xl/">4XL</a></td><td>۱۰۵ تا ۱۲۰</td><td>۱۱۰</td></tr>
+<tr><td style="direction:ltr;font-weight:800"><a href="${ctx.BASE}/size/5xl/">5XL</a> – <a href="${ctx.BASE}/size/6xl/">6XL</a></td><td>۱۲۰ به بالا</td><td>۱۱۰</td></tr>
+</tbody></table>
+<p>این دو جدول نقطه شروع برای پیدا کردن سایز تقریبی بر اساس قد و وزن هستند. برای بررسی بازه‌های بیشتر، <a href="${ctx.BASE}/size-guide/">سایزیاب و جدول کامل سایز</a> و <a href="${ctx.BASE}/size/weight/">سایز لباس بر اساس وزن</a> را ببینید.</p>
+${topMsr.length || lowMsr.length ? `<h2>۳. مقایسه اندازه واقعی مدل‌های سایز بزرگ در المارت</h2>
+<p>اعداد زیر مستقیم از جدول سانتی‌متری هر محصول خوانده شده‌اند (لباس صاف روی میز). ${ch3.length >= 2 && Math.min(...ch3) !== Math.max(...ch3) ? `در همین جدول می‌بینید که عرض سینه سایز 3XL بین مدل‌های مختلف از ${fa0(Math.min(...ch3))} تا ${fa0(Math.max(...ch3))} سانتی‌متر متغیر است؛ چون الگو، میزان کشسانی پارچه و برش آستین در هر مدل فرق دارد.` : "الگو و کشسانی پارچه باعث می‌شود دو مدل با یک برچسب سایز چند سانتی‌متر تفاوت داشته باشند."}</p>
+${topMsr.length ? `<h3>اندازه واقعی بالاتنه (پولوشرت و تیشرت)</h3>${msrTbl(topMsr, topCols)}` : ""}
+${lowMsr.length ? `<h3>اندازه واقعی شلوار سایز بزرگ</h3>${msrTbl(lowMsr, lowCols)}<p>در ستون دور کمر شلوارهای کمرکش، عدد اول حالت آزاد و عدد دوم بیشترین بازشدن کش روی میز است. قد شلوارهای سایز بزرگ نیز بلندتر در نظر گرفته می‌شود تا برای آقایان قدبلند کوتاه نایستد.</p>` : ""}` : ""}
+<h2>۴. بین دو سایز هستید؟ تصمیم‌گیری بر اساس جنس پارچه</h2>
+<ul>
+<li><b>پارچه بدون کش یا کم‌کش (مثل پیراهن مراکشی):</b> در پیراهن دکمه‌دار مانند ${a(47475290, "پیراهن آستین کوتاه یقه انگلیسی مراکشی")} در دسته <a href="${ctx.BASE}/c/shirt/">پیراهن مردانه</a>، اگر روی مرز دو سایز قرار دارید سایز بزرگ‌تر را انتخاب کنید تا دکمه‌ها روی سینه و شکم کش نیایند.</li>
+<li><b>کتان کشی در شلوار اسلش و کارگو:</b> چون پارچه انعطاف عرضی دارد، در صورت آزاد بودن فاق و ران می‌توانید برای ایستایی مرتب‌تر در بیرون سایز کوچک‌تر بردارید؛ اما برای رانندگی طولانی یا ران پر، سایز بزرگ‌تر راحت‌تر است. مدل‌های <a href="${ctx.BASE}/c/pants/">شلوار مردانه</a> و <a href="${ctx.BASE}/big-size/pants/">شلوار اسلش سایز بزرگ</a> را ببینید.</li>
+<li><b>نخ پنبه، نخ سوزنی، پنبه لاکرا و اسپان نخی:</b> در تیشرت‌های روزمره و شلوارهای اسپان نخی، انتخاب سایز بزرگ‌تر در مرز دو سایز مانع چسبیدن پارچه به شکم می‌شود؛ در تیشرت‌های باکسی به‌خاطر عرض بیشتر الگو، سایز همیشگی کفایت می‌کند.</li>
+</ul>
+<h2>۵. مدل‌های شاخص سایز بزرگ برای بالاتنه و پایین‌تنه</h2>
+<ul>
+<li><b>بالاتنه (پیراهن، پولوشرت و تیشرت):</b> برای استایل یقه‌دار و نیمه‌رسمی، ${a(47475290, "پیراهن آستین کوتاه یقه انگلیسی مراکشی")} (تا {MAX:shirt})، ${a(43994736, "تیشرت یقه‌دار دو دکمه نخ سوزنی")} و ${a(60192679, "پولوشرت آستین‌بلند یقه‌دار")} در بخش <a href="${ctx.BASE}/big-size/polo/">پولوشرت سایز بزرگ</a> (تا {MAX:polo}) کاربردی هستند؛ برای استفاده روزمره هم ${a(53718702, "تیشرت سایز بزرگ نخ پنبه")} و ${a(54127749, "تیشرت باکسی مشکی نخ ۳۰")} در بخش <a href="${ctx.BASE}/big-size/tshirt/">تیشرت سایز بزرگ</a> (تا {MAX:tshirt}) قواره استانداردی دارند.</li>
+<li><b>پایین‌تنه (شلوار اسلش و راحتی):</b> در بخش <a href="${ctx.BASE}/big-size/pants/">شلوار اسلش سایز بزرگ</a> (تا {MAX:pants})، برای بیرون و ظاهر مرتب ${a(54125344, "شلوار اسلش کتان کشی سایز بزرگ")} و ${a(50425812, "شلوار اسلش بغل‌نوار کنفی کتان کشی")}، برای پیاده‌روی و هوای گرم ${a(50436324, "شلوار اسلش تمام‌نخ")} و برای خانه و سفر ${a(42728145, "شلوار اسلش اسپان نخی سایز بزرگ")} انتخاب‌های مطمئنی هستند.</li>
+</ul>
+<p>همه مدل‌های 3XL تا {MAX} را یک‌جا در <a href="${ctx.BASE}/big-size/">کالکشن لباس سایز بزرگ مردانه</a> ببینید یا پیش از خرید، اندازه‌هایتان را در <a href="${STORE.igDm}" target="_blank" rel="noopener">اینستاگرام المارت</a> بفرستید تا راهنمایی‌تان کنیم.</p>`;
+    },
+    sections: (ctx) => {
+      const BIG = ["3XL", "4XL", "5XL", "6XL"];
+      const hasBig = (x) => liveSizes(x).some((z) => BIG.includes(z));
+      const pickBig = (ids, cats, n = 4) => {
+        const chosen = ids.map((id) => ctx.products.find((x) => x.id === id && x.inStock && hasBig(x))).filter(Boolean);
+        const rest = ctx.products
+          .filter((x) => x.inStock && cats.includes(x.cat) && hasBig(x) && !chosen.includes(x))
+          .sort((a, b) => LETTER.indexOf(liveSizes(b).slice(-1)[0]) - LETTER.indexOf(liveSizes(a).slice(-1)[0]) || (b.sales || 0) - (a.sales || 0) || a.price - b.price);
+        return [...chosen, ...rest].slice(0, n);
+      };
+      const topCards = pickBig([47475290, 53718702, 43994736, 60192679], ["shirt", "polo", "tshirt"], 4);
+      const pantsCards = pickBig([54125344, 50425812, 50436324, 42728145], ["pants"], 4);
+      const bigAvail = sz.bigCats(ctx);
+      const topsHref = bigAvail.includes("tshirt") ? `${ctx.BASE}/big-size/tshirt/` : `${ctx.BASE}/big-size/`;
+      const pantsHref = bigAvail.includes("pants") ? `${ctx.BASE}/big-size/pants/` : `${ctx.BASE}/big-size/`;
+      return `<section class="sec-sm bg-cream" id="big-sizer"><div class="wrap" style="max-width:640px"><div class="sec-head"><div><span class="kicker">محاسبه سریع</span><h2>سایزیاب آنلاین قد و وزن تا {MAX}</h2><p>قد و وزن خود را وارد کنید تا سایز پیشنهادی و لینک مدل‌های همان سایز نمایش داده شود.</p></div></div>${sizer("سایزیاب لباس سایز بزرگ المارت")}</div></section>
+${topCards.length ? `<section class="sec-sm" id="big-tops"><div class="wrap"><div class="sec-head"><div><span class="kicker">بالاتنه سایز بزرگ · 3XL تا {MAX:tshirt}</span><h2>پیراهن، پولوشرت و تیشرت سایز بزرگ</h2></div><a class="link" href="${topsHref}">همه تیشرت‌های سایز بزرگ</a></div><div class="grid">${topCards.map((x) => card(ctx, x)).join("")}</div></div></section>` : ""}
+${pantsCards.length ? `<section class="sec-sm bg-cream" id="big-pants"><div class="wrap"><div class="sec-head"><div><span class="kicker">پایین‌تنه سایز بزرگ · 3XL تا {MAX:pants}</span><h2>شلوار اسلش و راحتی سایز بزرگ</h2></div><a class="link" href="${pantsHref}">همه شلوارهای سایز بزرگ</a></div><div class="grid">${pantsCards.map((x) => card(ctx, x)).join("")}</div></div></section>` : ""}`;
     },
   },
 ];
