@@ -5,7 +5,7 @@
 // measurements from measures() (the seller's own chart), products and prices from the live catalogue.
 const { measures } = require("./measures");
 
-module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0 }) => {
+module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor }) => {
   const ORDER = SIZE_ROWS.map((r) => r[0]);
   const ALIAS = { L: ["لارج"], XL: ["ایکس لارج"], "2XL": ["XXL", "دو ایکس لارج"], "3XL": ["XXXL", "سه ایکس لارج"], "4XL": ["XXXXL", "چهار ایکس لارج"], "5XL": ["XXXXXL", "پنج ایکس لارج"], "6XL": ["XXXXXXL", "شش ایکس لارج"] };
   // same groups as the pants table on /size-guide/
@@ -74,6 +74,12 @@ ${real.length ? `<h2>اندازه واقعی سایز ${s} در مدل‌های 
     sweat: { h1: "هودی و دورس سایز بزرگ مردانه", what: "هودی و دورس" },
     polo: { h1: "پولوشرت سایز بزرگ مردانه", what: "پولوشرت" },
   };
+  const BIG_CAT_GUIDES = {
+    pants: ["best-mens-pants-for-big-thighs-and-belly", "big-size-shirt-pants-size-guide"],
+    tshirt: ["big-size-men", "big-size-shirt-pants-size-guide"],
+    sweat: ["big-size-winter-men", "winter-hoodie-dorce-size-guide"],
+    polo: ["big-size-shirt-pants-size-guide", "polo-shirt"],
+  };
   const bigList = (ctx, cat) => ctx.products.filter((p) => p.inStock && p.cat === cat && liveSizes(p).some((z) => BIG.includes(z)))
     .sort((a, b) => ORDER.indexOf(liveSizes(b).slice(-1)[0]) - ORDER.indexOf(liveSizes(a).slice(-1)[0]) || rank(a, b));
   const bigCats = (ctx) => Object.keys(BIG_CATS).filter((k) => bigList(ctx, k).length >= 4);
@@ -105,6 +111,7 @@ ${real.length ? `<h2>اندازه واقعی سایز ${s} در مدل‌های 
       B.h1,
     ];
     const pageTitle = titleOpts.find((t) => t.length + 9 <= 68) || titleOpts[titleOpts.length - 1];
+    const gLinks = guideLinksFor ? guideLinksFor(ctx, BIG_CAT_GUIDES[cat] || ["big-size-men"]) : "";
     return layout(ctx, {
       path,
       title: pageTitle,
@@ -116,7 +123,7 @@ ${real.length ? `<h2>اندازه واقعی سایز ${s} در مدل‌های 
 ${real.length ? `<section class="sec-sm"><div class="wrap prose"><h2>اندازه واقعی سایزهای بزرگ</h2><p>عددها از جدول سایز خود هر مدل است (سانتی‌متر). سایز هر ردیف کنار نام مدل آمده است.</p>${realTable(ctx, real.map((r) => ({ ...r, p: { ...r.p, title: `${r.p.title} — ${r.z}` } })), cols)}</div></section>` : ""}
 <section class="sec-sm"><div class="wrap prose"><h2>کدام سایز؟</h2><table><thead><tr><th>سایز</th><th>وزن (کیلوگرم)</th><th>قد (سانتی‌متر)</th></tr></thead><tbody>${sizes.map((z) => { const r = SIZE_ROWS[ORDER.indexOf(z)]; return `<tr><td style="direction:ltr;font-weight:800"><a href="${BASE}/size/${slug(z)}/">${z}</a></td><td>${r[2]}</td><td>${r[1]}</td></tr>`; }).join("")}</tbody></table></div></section>
 <section class="sec-sm bg-cream"><div class="wrap faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>
-<section class="sec-sm"><div class="wrap"><p class="note-sm">${bigCats(ctx).filter((k) => k !== cat).map((k) => `<a class="link" href="${BASE}/big-size/${CATEGORIES[k].slug}/">${BIG_CATS[k].h1}</a>`).join(" · ")} · <a class="link" href="${BASE}/big-size/">همه لباس‌های سایز بزرگ</a> · <a class="link" href="${BASE}/c/${c.slug}/">همه ${c.plural}</a>${["pants", "polo", "tshirt"].includes(cat) ? ` · <a class="link" href="${BASE}/guide/big-size-shirt-pants-size-guide/">راهنمای سایز پیراهن و شلوار سایز بزرگ</a>` : ""}</p></div></section>`,
+<section class="sec-sm"><div class="wrap"><p class="note-sm">${bigCats(ctx).filter((k) => k !== cat).map((k) => `<a class="link" href="${BASE}/big-size/${CATEGORIES[k].slug}/">${BIG_CATS[k].h1}</a>`).join(" · ")} · <a class="link" href="${BASE}/big-size/">همه لباس‌های سایز بزرگ</a> · <a class="link" href="${BASE}/c/${c.slug}/">همه ${c.plural}</a></p>${gLinks ? `<p class="note-sm">راهنماهای مرتبط: ${gLinks}</p>` : ""}</div></section>`,
     });
   }
 

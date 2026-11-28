@@ -62,7 +62,32 @@ const ALT = {
   "zip-pocket": "اسلش جیب‌دار",
 };
 
-module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, imgAlt, mainBase }) => {
+const STYLE_GUIDES = {
+  "pants/side-stripe": ["slash-pants-style", "slash-pants"],
+  "pants/cargo": ["cargo-and-baggy-pants-men", "slash-pants"],
+  "pants/katan": ["fabric-guide", "slash-pants"],
+  "pants/cotton": ["fabric-guide", "slash-pants"],
+  "pants/straight": ["cargo-and-baggy-pants-men", "best-mens-pants-for-big-thighs-and-belly"],
+  "pants/zip-pocket": ["gym-and-walking-outfit-men", "slash-pants"],
+  "pants/span": ["fabric-guide", "slash-pants"],
+  "tshirt/boxy": ["tshirt-fit", "cargo-and-baggy-pants-men"],
+  "tshirt/printed": ["tshirt-fit", "how-to-wash-hoodie-dorce-tshirt"],
+  "tshirt/cotton": ["fabric-guide", "tshirt-fit"],
+  "tshirt/plain": ["tshirt-fit", "fabric-guide"],
+  "polo/collar": ["polo-shirt", "tshirt-vs-polo"],
+  "polo/half-zip": ["polo-shirt", "tshirt-vs-polo"],
+  "polo/english-collar": ["polo-shirt", "tshirt-vs-polo"],
+  "sweat/hoodie": ["hoodie-sweatshirt", "winter-hoodie-dorce-size-guide"],
+  "sweat/dorce": ["hoodie-sweatshirt", "winter-hoodie-dorce-size-guide"],
+  "sweat/fleece": ["hoodie-sweatshirt", "winter-hoodie-dorce-size-guide"],
+  "sweat/two-thread": ["hoodie-sweatshirt", "winter-hoodie-dorce-size-guide"],
+  "sweat/zip": ["sweatshirt-buying-guide", "hoodie-sweatshirt"],
+  "sweat/long-sleeve": ["winter-outfit-men", "winter-hoodie-dorce-size-guide"],
+  "sweat/set": ["winter-outfit-men", "yalda-outfit-men"],
+  "kids/slash": ["boys-pants-guide"],
+};
+
+module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, imgAlt, mainBase, guideLinksFor }) => {
   const rank = (a, b) => (b.sales || 0) - (a.sales || 0) || a.price - b.price;
   const hay = (p) => `${p.title} ${p.keyword || ""} ${p.basalamTitle || ""}`.replace(/‌/g, " ");
   const listOf = (ctx, s) => ctx.products.filter((p) => p.inStock && p.cat === s[0] && s[3].test(hay(p))).sort(rank);
@@ -102,6 +127,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const sizeTxt = sizes.length > 1 ? `از ${sizes[0]} تا ${sizes[sizes.length - 1]}` : sizes[0] || "";
     const first = list[0];
     const others = stylePages(ctx).filter((x) => x.cat === cat && x.slug !== pg.slug);
+    const gLinks = guideLinksFor ? guideLinksFor(ctx, STYLE_GUIDES[`${cat}/${pg.slug}`] || []) : "";
     const qa = [
       ...(pg.slug === "collar" ? [["فرق تیشرت یقه‌دار و پولوشرت چیست؟", "پولوشرت نام رایج تیشرت یقه‌دار است. برای انتخاب بین مدل‌ها، نوع بسته‌شدن یقه، بلندی آستین، جنس پارچه و اندازه‌های هر محصول را مقایسه کنید؛ یقه‌دار بودن به‌تنهایی جنس یا ضخامت لباس را مشخص نمی‌کند."]] : []),
       [`قیمت ${h1} چقدر است؟`, nIn ? `${fa(nIn)} مدل موجود از ${fa(min)} تا ${fa(max)} تومان است. قیمت نهایی را در باسلام بررسی کنید.` : `این مدل‌ها فعلاً ناموجودند. موجودی به‌روز را در صفحه محصول بررسی کنید.`],
@@ -137,7 +163,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
 <section class="sec-sm" style="padding-top:8px"><div class="wrap"><div class="grid">${list.map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>
 <section class="sec-sm"><div class="wrap prose"><h2>${h1} چیست و با چه ست می‌شود؟</h2><p>${note}</p><p>همه این مدل‌ها از ${c.name} المارت هستند و مستقیم از ${STORE.bazaar} ارسال می‌شوند. اگر سایزتان را نمی‌دانید، <a href="${BASE}/size-guide/">سایزیاب</a> را با قد و وزنتان امتحان کنید.</p></div></section>
 <section class="sec-sm bg-cream"><div class="wrap faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>
-<section class="sec-sm"><div class="wrap">${others.length ? `<p class="note-sm">مدل‌های دیگر: ${others.map((x) => link(ctx, x)).join(" · ")}</p>` : ""}<p class="note-sm"><a class="link" href="${BASE}/c/${c.slug}/">همه ${c.plural}</a> · <a class="link" href="${BASE}/shop/">فروشگاه</a> · <a class="link" href="${BASE}/size-guide/">سایزیاب</a></p></div></section>`,
+<section class="sec-sm"><div class="wrap">${others.length ? `<p class="note-sm">مدل‌های دیگر: ${others.map((x) => link(ctx, x)).join(" · ")}</p>` : ""}${gLinks ? `<p class="note-sm">راهنمای خرید: ${gLinks}</p>` : ""}<p class="note-sm"><a class="link" href="${BASE}/c/${c.slug}/">همه ${c.plural}</a> · <a class="link" href="${BASE}/shop/">فروشگاه</a> · <a class="link" href="${BASE}/size-guide/">سایزیاب</a></p></div></section>`,
     });
   }
 
