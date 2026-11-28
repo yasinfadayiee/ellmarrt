@@ -71,7 +71,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE
 <section class="sec-sm"><div class="wrap prose" style="max-width:820px">
 ${charts.length ? `<h2>اندازه واقعی هر مدل (سانتی‌متر)</h2><p>این اعداد را فروشنده برای هر مدل با لباس صاف روی میز نوشته است؛ دو مدل با یک اسم سایز می‌توانند چند سانت فرق داشته باشند.</p>${charts.map(modelTable).join("")}` : ""}
 <h2>سوالات سایز ${G.noun}</h2><div class="faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
-<p>بیشتر: <a href="${BASE}/size-guide/">سایزیاب با قد و وزن</a> · <a href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a>${others}</p>
+<p>بیشتر: <a href="${BASE}/size-guide/">سایزیاب با قد و وزن</a> · <a href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a>${others}${["tshirt", "pants"].includes(k) ? ` · <a href="${BASE}/guide/big-size-shirt-pants-size-guide/">راهنمای سایز پیراهن و شلوار سایز بزرگ</a>` : ""}</p>
 </div></section>`,
     });
   }
