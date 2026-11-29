@@ -193,6 +193,7 @@ ${o.body}
       <div><h2>المارت</h2><ul><li><a href="${BASE}/about/">داستان ما</a></li><li><a href="${BASE}/tabriz-bazaar/">حجره بازار تبریز</a></li><li><a href="${BASE}/wholesale/">خرید عمده</a></li><li><a href="${STORE.instagram}" target="_blank" rel="noopener">اینستاگرام <bdi dir="ltr" class="handle">@${STORE.igHandle}</bdi></a></li><li><a href="${STORE.basalam}" target="_blank" rel="noopener">غرفه در باسلام</a></li><li><a href="${STORE.rubika}" target="_blank" rel="noopener">کانال روبیکا</a></li>${STORE.phones.map((p)=>`<li><a href="tel:${p}" class="num">${fa0(p)}</a></li>`).join("")}<li>${STORE.address}</li></ul></div>
     </div>
     <div class="ftr-wordmark" aria-hidden="true">ELLMARRT</div>
+    <div class="ftr-enamad"><a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=8231857&Code=ZQzntmutXA6bnrpxEt6ENwwiuT1SjqJ3'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=8231857&Code=ZQzntmutXA6bnrpxEt6ENwwiuT1SjqJ3' alt='' style='cursor:pointer' code='ZQzntmutXA6bnrpxEt6ENwwiuT1SjqJ3'></a></div>
     <div class="ftr-b"><span>© ${new Intl.DateTimeFormat("fa-IR", { year: "numeric" }).format(new Date())} ${STORE.latin} — ${STORE.name}. همه حقوق محفوظ است.</span><span>بازار سرپوشیده تبریز · راسته بازار</span></div>
   </div>
 </footer>

@@ -884,3 +884,8 @@ p{margin:0 0 1em}
   html.js .rv.in{opacity:1;transform:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html.js .rv{opacity:1;transform:none}}
+
+/* Enamad trust seal */
+.ftr-enamad{display:flex;justify-content:center;margin:28px 0 6px}
+.ftr-enamad a{display:inline-flex;background:#fff;border-radius:12px;padding:6px;line-height:0}
+.ftr-enamad img{width:96px;height:auto}
