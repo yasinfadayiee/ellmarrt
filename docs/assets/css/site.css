@@ -887,5 +887,5 @@ p{margin:0 0 1em}
 
 /* Enamad trust seal */
 .ftr-enamad{display:flex;justify-content:center;margin:28px 0 6px}
-.ftr-enamad a{display:inline-flex;background:#fff;border-radius:12px;padding:6px;line-height:0}
-.ftr-enamad img{width:96px;height:auto}
+.ftr-enamad a{display:block;min-width:108px;min-height:108px;background:#fff;border-radius:12px;padding:6px;line-height:0}
+.ftr-enamad img{width:96px;min-width:96px;max-width:none;height:auto;min-height:96px}
