@@ -44,7 +44,10 @@ const upload = (rel) => { const f = rel && path.join(ROOT, rel); return f && fs.
 
 (async () => {
   const meta = {};
-  const logoPng = await sharp(logo, { density: 300 }).resize({ height: 220 }).png().toBuffer();
+  const logoPng = await sharp(logo, { density: 300 }).resize({ width: 520, height: 220, fit: "inside" }).png().toBuffer();
+  const logoMeta = await sharp(logoPng).metadata();
+  const logoLeft = Math.round((696 - logoMeta.width) / 2);
+  const logoTop = Math.round((630 - logoMeta.height) / 2);
   const stats = { built: 0, skipped: 0 };
   const count = (b) => (b ? stats.built++ : stats.skipped++);
 
@@ -71,7 +74,7 @@ const upload = (rel) => { const f = rel && path.join(ROOT, rel); return f && fs.
       count(await build(src, og, async () => {
         const photo = await sharp(src).resize(504, 630, { fit: "cover" }).toBuffer();
         await sharp({ create: { width: 1200, height: 630, channels: 3, background: "#F4F7FB" } })
-          .composite([{ input: photo, left: 696, top: 0 }, { input: logoPng, left: 150, top: 205 }])
+          .composite([{ input: photo, left: 696, top: 0 }, { input: logoPng, left: logoLeft, top: logoTop }])
           .jpeg({ quality: 82, mozjpeg: true }).toFile(og);
       }));
     }
@@ -115,7 +118,7 @@ const upload = (rel) => { const f = rel && path.join(ROOT, rel); return f && fs.
 
   // site-wide OG card
   await sharp({ create: { width: 1200, height: 630, channels: 3, background: "#F4F7FB" } })
-    .composite([{ input: await sharp(logo, { density: 300 }).resize({ height: 380 }).png().toBuffer(), gravity: "center" }])
+    .composite([{ input: await sharp(logo, { density: 300 }).resize({ width: 960, height: 380, fit: "inside" }).png().toBuffer(), gravity: "center" }])
     .jpeg({ quality: 85 }).toFile(path.join(OG, "site.jpg"));
 
   // drop map entries whose output no longer exists, keep the file stable (sorted)
