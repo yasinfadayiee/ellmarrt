@@ -14,6 +14,10 @@ User-agent: PerplexityBot
 Allow: /
 Disallow: /admin/
 
+User-agent: Perplexity-User
+Allow: /
+Disallow: /admin/
+
 User-agent: ClaudeBot
 Allow: /
 Disallow: /admin/
@@ -26,7 +30,35 @@ User-agent: Google-Extended
 Allow: /
 Disallow: /admin/
 
+User-agent: GoogleOther
+Allow: /
+Disallow: /admin/
+
 User-agent: Applebot-Extended
+Allow: /
+Disallow: /admin/
+
+User-agent: DuckAssistBot
+Allow: /
+Disallow: /admin/
+
+User-agent: MistralAI-User
+Allow: /
+Disallow: /admin/
+
+User-agent: Meta-ExternalAgent
+Allow: /
+Disallow: /admin/
+
+User-agent: Meta-ExternalFetcher
+Allow: /
+Disallow: /admin/
+
+User-agent: YouBot
+Allow: /
+Disallow: /admin/
+
+User-agent: Amazonbot
 Allow: /
 Disallow: /admin/
 

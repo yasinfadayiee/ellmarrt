@@ -13,6 +13,8 @@ const requiredFiles = [
   "feed.xml",
   "robots.txt",
   "llms.txt",
+  ".well-known/llms.txt",
+  ".nojekyll",
   "llms-full.txt",
   "size/hoodie/index.html",
   "assets/catalog.json",
@@ -27,7 +29,7 @@ const requiredFiles = [
 for (const rel of requiredFiles) {
   const full = path.join(DOCS, rel);
   assert(fs.existsSync(full), `Missing required file: docs/${rel}`);
-  if (rel !== "25394575.txt") assert(fs.statSync(full).size > 0, `Empty required file: docs/${rel}`);
+  if (rel !== "25394575.txt" && rel !== ".nojekyll") assert(fs.statSync(full).size > 0, `Empty required file: docs/${rel}`);
 }
 
 const htmlFiles = [];
@@ -88,6 +90,7 @@ for (const file of htmlFiles) {
   assert(dm, `Missing meta description on ${rel}`);
   assert(cm, `Missing canonical on ${rel}`);
   assert(html.includes('hreflang="fa-IR"'), `Missing hreflang="fa-IR" on ${rel}`);
+  assert(html.includes("max-snippet:-1"), `Missing max-snippet:-1 on ${rel}`);
   assert(html.includes('property="og:title"'), `Missing og:title on ${rel}`);
   assert(html.includes('name="twitter:title"'), `Missing twitter:title on ${rel}`);
   assert(html.includes("llms.txt"), `Missing llms.txt discovery link on ${rel}`);
@@ -246,7 +249,7 @@ assert.deepEqual(lowGuideReferrers, [], `Guides with < 2 referring pages across 
 assert.deepEqual(lowGuideSiblingReferrers, [], `Guides with < 2 referring sibling guides across docs/: ${JSON.stringify(lowGuideSiblingReferrers)}`);
 
 const robots = fs.readFileSync(path.join(DOCS, "robots.txt"), "utf8");
-for (const token of ["OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Disallow: /admin/", "Sitemap: https://ellmarrt.ir/sitemap.xml"]) {
+for (const token of ["OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Perplexity-User", "Google-Extended", "DuckAssistBot", "Disallow: /admin/", "Sitemap: https://ellmarrt.ir/sitemap.xml"]) {
   assert(robots.includes(token), `robots.txt missing: ${token}`);
 }
 
@@ -297,6 +300,7 @@ assert(!/\{MAX(?::\w+)?\}|\{YEARS\}/.test(aiCatRaw), "Unreplaced token in assets
 const aiCat = JSON.parse(aiCatRaw);
 assert(aiCat.store && Array.isArray(aiCat.products) && aiCat.products.length > 0, "Invalid assets/ai-catalog.json");
 assert(Array.isArray(aiCat.guides) && aiCat.guides.length > 0 && aiCat.sizeChart && Array.isArray(aiCat.sizeChart.tops), "Missing guides or sizeChart in assets/ai-catalog.json");
+assert(Array.isArray(aiCat.buyerScenarios) && aiCat.buyerScenarios.length >= 4, "Missing buyerScenarios in assets/ai-catalog.json");
 
 const prodFeed = fs.readFileSync(path.join(DOCS, "products-feed.xml"), "utf8");
 assert(prodFeed.includes("<g:id>") && prodFeed.includes("<g:price>") && !/\{MAX(?::\w+)?\}|\{YEARS\}/.test(prodFeed), "Invalid docs/products-feed.xml");

@@ -101,7 +101,7 @@ function main() {
     "/big-size/tabriz/",
   ].map((route) => ({ route, internalInLinks: inLinks.get(route) || 0 }));
 
-  const geoFiles = ["llms.txt", "llms-full.txt", "assets/ai-catalog.json", "products-feed.xml", "assets/torob-feed.json", "feed.xml", "sitemap.xml", "robots.txt"]
+  const geoFiles = ["llms.txt", ".well-known/llms.txt", "llms-full.txt", "assets/ai-catalog.json", "products-feed.xml", "assets/torob-feed.json", "feed.xml", "sitemap.xml", "robots.txt"]
     .map((rel) => ({ file: rel, exists: fs.existsSync(path.join(DOCS, rel)), bytes: fs.existsSync(path.join(DOCS, rel)) ? fs.statSync(path.join(DOCS, rel)).size : 0 }));
 
   let nextTask = null;

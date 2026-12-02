@@ -279,7 +279,7 @@ ${feedItems.join("\n")}
 </channel>
 </rss>
 `));
-const aiBots = ["OAI-SearchBot", "ChatGPT-User", "GPTBot", "PerplexityBot", "ClaudeBot", "Claude-SearchBot", "Google-Extended", "Applebot-Extended", "Bingbot", "Googlebot"];
+const aiBots = ["OAI-SearchBot", "ChatGPT-User", "GPTBot", "PerplexityBot", "Perplexity-User", "ClaudeBot", "Claude-SearchBot", "Google-Extended", "GoogleOther", "Applebot-Extended", "DuckAssistBot", "MistralAI-User", "Meta-ExternalAgent", "Meta-ExternalFetcher", "YouBot", "Amazonbot", "Bingbot", "Googlebot"];
 write("robots.txt", [
   ...aiBots.map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /admin/\n`),
   `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
@@ -290,6 +290,7 @@ write("manifest.webmanifest", JSON.stringify({
   icons: [{ src: `${BASE}/assets/img/icon-192.png`, sizes: "192x192", type: "image/png" }, { src: `${BASE}/assets/img/icon-512.png`, sizes: "512x512", type: "image/png" }],
 }));
 write("llms.txt", pages.llms(ctx));
+write(".well-known/llms.txt", pages.llms(ctx));
 write("llms-full.txt", pages.llmsFull(ctx));
 write("assets/catalog.json", JSON.stringify(pages.catalog(ctx)));
 write("assets/ai-catalog.json", JSON.stringify(pages.aiCatalog(ctx)));
