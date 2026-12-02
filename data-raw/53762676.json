@@ -1,7 +1,7 @@
 {
  "id": 53762676,
  "title": "شلوار بک کتان کشی بغل نوار سه خط ",
- "price": 11900000,
+ "price": 14500000,
  "photo": {
   "id": 379861765,
   "original": "https://statics.basalam.com/public-231/users/X6zxOW/08-06/bBqao3dU3QBZy4ReJDo79UNV5sYNTI6CJY2cI5Bk4PpthThSHP.jpg",
@@ -176,16 +176,16 @@
    "slug": "شلوارک-مردانه"
   }
  ],
- "inventory": 18,
+ "inventory": 16,
  "net_weight": 600,
  "net_weight_decimal": 600,
  "created_at": "2026-08-04T11:12:42+03:30",
- "updated_at": "2026-10-10T22:05:21+03:30",
+ "updated_at": "2026-11-29T00:06:55+03:30",
  "description": "شلوار بگ پارچه‌ای کتان کشی بغل نوار سه‌خط\n\nداداش اگه دنبال یه شلوار شیک و راحت هستی که هم اسپرت باشه هم با هر استایلی ست بشه، این مدل یه انتخاب عالیه 👌\n\nجنس کار کتان کشی با کیفیت هست؛ پارچه‌ای خوش‌فرم، راحت و مقاوم که روی تن\n ایستایی خوبی داره و به‌خاطر حالت کشی، موقع حرکت احساس راحتی بیشتری میده.\n\nطراحی بغل نوار سه‌خط باعث شده ظاهر شلوار خاص‌تر بشه؛ دو نوار ظریف در کنار یک نوار پهن‌تر وسط، یه ترکیب اسپرت و جذاب ایجاد کرده که خیلی راحت با تیشرت، هودی، پیراهن و انواع کتانی ست میشه.\n\nویژگی‌های محصول:\n\n* جنس: کتان کشی درجه یک\n* مدل: بگ با بغل نوار سه‌خط\n* دارای دوخت دقیق و تمیز\n* تن‌خور مرتب \nو خوش‌فرم\n* راحت و مناسب استفاده طولانی‌مدت\n* بدون پرزدهی\n* بدون آبرفت\n* رنگ‌بندی متنوع\n\nموجود در 4 رنگ مختلف\n\nسایزبندی:\nز.L | XL | 2XL | 3XL\n\nیه شلوار کاربردی برای استفاده روزمره، بیرون، خرید و استایل اسپرت که هم راحتی داره هم ظاهر شیک ",
  "is_saleable": true,
  "is_showable": true,
  "is_available": true,
- "primary_price": 11900000,
+ "primary_price": 14500000,
  "shipping_area": null,
  "packaged_weight": 900,
  "preparation_day": 0,
@@ -301,9 +301,9 @@
  "variants": [
   {
    "id": 59115698,
-   "price": 11900000,
-   "primary_price": 11900000,
-   "stock": 2,
+   "price": 14500000,
+   "primary_price": 14500000,
+   "stock": 1,
    "order": null,
    "properties": [
     {
@@ -325,9 +325,9 @@
   },
   {
    "id": 59115701,
-   "price": 11900000,
-   "primary_price": 11900000,
-   "stock": 2,
+   "price": 14500000,
+   "primary_price": 14500000,
+   "stock": 1,
    "order": null,
    "properties": [
     {
@@ -349,8 +349,8 @@
   },
   {
    "id": 59115702,
-   "price": 11900000,
-   "primary_price": 11900000,
+   "price": 14500000,
+   "primary_price": 14500000,
    "stock": 2,
    "order": null,
    "properties": [
@@ -373,8 +373,8 @@
   },
   {
    "id": 59115703,
-   "price": 11900000,
-   "primary_price": 11900000,
+   "price": 14500000,
+   "primary_price": 14500000,
    "stock": 2,
    "order": null,
    "properties": [
@@ -397,8 +397,8 @@
   },
   {
    "id": 59115704,
-   "price": 11900000,
-   "primary_price": 11900000,
+   "price": 14500000,
+   "primary_price": 14500000,
    "stock": 2,
    "order": null,
    "properties": [
@@ -421,8 +421,8 @@
   },
   {
    "id": 59115705,
-   "price": 11900000,
-   "primary_price": 11900000,
+   "price": 14500000,
+   "primary_price": 14500000,
    "stock": 2,
    "order": null,
    "properties": [
@@ -445,8 +445,8 @@
   },
   {
    "id": 59115706,
-   "price": 11900000,
-   "primary_price": 11900000,
+   "price": 14500000,
+   "primary_price": 14500000,
    "stock": 2,
    "order": null,
    "properties": [
@@ -469,8 +469,8 @@
   },
   {
    "id": 59115707,
-   "price": 11900000,
-   "primary_price": 11900000,
+   "price": 14500000,
+   "primary_price": 14500000,
    "stock": 2,
    "order": null,
    "properties": [
@@ -493,8 +493,8 @@
   },
   {
    "id": 59115708,
-   "price": 11900000,
-   "primary_price": 11900000,
+   "price": 14500000,
+   "primary_price": 14500000,
    "stock": 2,
    "order": null,
    "properties": [
@@ -517,8 +517,8 @@
   },
   {
    "id": 59115693,
-   "price": 11900000,
-   "primary_price": 11900000,
+   "price": 14500000,
+   "primary_price": 14500000,
    "stock": 0,
    "order": null,
    "properties": [
@@ -541,8 +541,8 @@
   },
   {
    "id": 59115694,
-   "price": 11900000,
-   "primary_price": 11900000,
+   "price": 14500000,
+   "primary_price": 14500000,
    "stock": 0,
    "order": null,
    "properties": [
@@ -565,8 +565,8 @@
   },
   {
    "id": 59115695,
-   "price": 11900000,
-   "primary_price": 11900000,
+   "price": 14500000,
+   "primary_price": 14500000,
    "stock": 0,
    "order": null,
    "properties": [
@@ -589,8 +589,8 @@
   },
   {
    "id": 59115696,
-   "price": 11900000,
-   "primary_price": 11900000,
+   "price": 14500000,
+   "primary_price": 14500000,
    "stock": 0,
    "order": null,
    "properties": [
@@ -613,8 +613,8 @@
   },
   {
    "id": 59115697,
-   "price": 11900000,
-   "primary_price": 11900000,
+   "price": 14500000,
+   "primary_price": 14500000,
    "stock": 0,
    "order": null,
    "properties": [
@@ -637,8 +637,8 @@
   },
   {
    "id": 59115699,
-   "price": 11900000,
-   "primary_price": 11900000,
+   "price": 14500000,
+   "primary_price": 14500000,
    "stock": 0,
    "order": null,
    "properties": [
@@ -661,8 +661,8 @@
   },
   {
    "id": 59115700,
-   "price": 11900000,
-   "primary_price": 11900000,
+   "price": 14500000,
+   "primary_price": 14500000,
    "stock": 0,
    "order": null,
    "properties": [

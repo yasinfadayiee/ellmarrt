@@ -18,7 +18,7 @@
   "id": 53718702,
   "name": "تیشرت سایز خیلی بزرگ مردانه (4XL و 5XL)",
   "price": 11500000,
-  "stock": 16,
+  "stock": 10,
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
@@ -44,21 +44,6 @@
    "signals": 0
   },
   "categoryTitle": "تیشرت و پولوشرت مردانه",
-  "video": null
- },
- {
-  "id": 47475290,
-  "name": "پیراهن آستین کوتاه یقه انگلیسی مراکشی بیسکویتی سایزLتا3xl",
-  "price": 11500000,
-  "stock": 39,
-  "sales_count": 0,
-  "sales_count_week": 0,
-  "rating": {
-   "average": 0,
-   "count": 0,
-   "signals": 0
-  },
-  "categoryTitle": "بلوز و پیراهن مردانه",
   "video": null
  },
  {
@@ -111,26 +96,9 @@
   "video": null
  },
  {
-  "id": 44438897,
-  "name": "تیشرت مردانه نخ پنبه مرغوب طرح s",
-  "price": 7950000,
-  "stock": 43,
-  "sales_count": 1,
-  "sales_count_week": 0,
-  "rating": {
-   "average": 5,
-   "count": 1,
-   "signals": 1
-  },
-  "categoryTitle": "تیشرت و پولوشرت مردانه",
-  "video": {
-   "PRIMARY": "https://statics.basalam.com/public-190/video/product/X6zxOW/05-05/kbLEK8Gy2GfGSpFk6N7xT8lWsSPMe82Hr9Tj3y8UWoIqQUbFzz.mp4"
-  }
- },
- {
   "id": 44438413,
   "name": "شلوار راحتی نخی+پنبه 3 جیب زیپدار سایز L تا XXL",
-  "price": 9500000,
+  "price": 13300000,
   "stock": 27,
   "sales_count": 2,
   "sales_count_week": 0,
@@ -141,38 +109,6 @@
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": null
- },
- {
-  "id": 43998508,
-  "name": "تیشرت مردانه نخ پنبه مرغوب طرح boston",
-  "price": 6900000,
-  "stock": 149,
-  "sales_count": 1,
-  "sales_count_week": 0,
-  "rating": {
-   "average": 0,
-   "count": 0,
-   "signals": 0
-  },
-  "categoryTitle": "تیشرت و پولوشرت مردانه",
-  "video": null
- },
- {
-  "id": 43995129,
-  "name": "تیشرت مردانه نخ پنبه مرغوب طرح فانتزی",
-  "price": 6900000,
-  "stock": 3,
-  "sales_count": 0,
-  "sales_count_week": 0,
-  "rating": {
-   "average": 0,
-   "count": 0,
-   "signals": 0
-  },
-  "categoryTitle": "تیشرت و پولوشرت مردانه",
-  "video": {
-   "PRIMARY": "https://statics.basalam.com/public-190/video/product/X6zxOW/05-05/KOPhCJH0hFKevgnNRpYrDKEEBbhS19ambfuJy8iVPMfHxfB3Pt.mp4"
-  }
  },
  {
   "id": 42724724,
@@ -187,21 +123,6 @@
    "signals": 0
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
-  "video": null
- },
- {
-  "id": 42722666,
-  "name": "تیشرت نخ پنبه طرح ابروباد طرح امسال",
-  "price": 6900000,
-  "stock": 7,
-  "sales_count": 0,
-  "sales_count_week": 0,
-  "rating": {
-   "average": 0,
-   "count": 0,
-   "signals": 0
-  },
-  "categoryTitle": "تیشرت و پولوشرت مردانه",
   "video": null
  },
  {
@@ -256,27 +177,10 @@
   }
  },
  {
-  "id": 53765502,
-  "name": "نیم زیپ جردن گلدوزیدار مردانه",
-  "price": 8950000,
-  "stock": 10,
-  "sales_count": 2,
-  "sales_count_week": 0,
-  "rating": {
-   "average": 5,
-   "count": 1,
-   "signals": 1
-  },
-  "categoryTitle": "تیشرت و پولوشرت مردانه",
-  "video": {
-   "PRIMARY": "https://statics.basalam.com/public-230/video/product/X6zxOW/08-04/40BZ3SQnVeb41SHXl80L3L80BVTFKUghp4VoLKYAh31niyQn9A.mov"
-  }
- },
- {
-  "id": 53762920,
-  "name": "نیم زیپ مردانه بدون طرح جنس خارجی درجه یک",
-  "price": 8900000,
-  "stock": 18,
+  "id": 68950017,
+  "name": "بلوز دورس مردانه دونخ لاکرا سایز بزرگ 4XL و 5XL قواره آزاد",
+  "price": 24750000,
+  "stock": 16,
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
@@ -284,26 +188,58 @@
    "count": 0,
    "signals": 0
   },
-  "categoryTitle": "تیشرت و پولوشرت مردانه",
+  "categoryTitle": "بلوز و پیراهن مردانه",
   "video": {
-   "PRIMARY": "https://statics.basalam.com/public-230/video/product/X6zxOW/08-04/aDYAJG9CpR3mPH0MzMcYpJNS5F0v5Ou2kHGj1sCHVDSdPSE0nH.mov"
+   "PRIMARY": "https://statics.basalam.com/public-287/video/product/X6zxOW/11-29/9e378a58-4b22-47d1-9b13-f284b5feb032.mov"
   }
  },
  {
-  "id": 53614296,
-  "name": "تیشرت یقه انگلیسی مردانه خنک",
-  "price": 8950000,
-  "stock": 12,
-  "sales_count": 3,
+  "id": 68948864,
+  "name": "شلوار اسلش مردانه مازراتی دبل کمر کشی بنددار سایز بزرگ",
+  "price": 20300000,
+  "stock": 35,
+  "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
-   "average": 4.6,
-   "count": 3,
-   "signals": 3
+   "average": 0,
+   "count": 0,
+   "signals": 0
   },
-  "categoryTitle": "تیشرت و پولوشرت مردانه",
+  "categoryTitle": "شلوار و شلوارک مردانه",
   "video": {
-   "PRIMARY": "https://statics.basalam.com/public-230/video/product/X6zxOW/08-02/LiBS7CUoQKnAbumm7N7WyCXOnrRT3hkYXv54uGa7YqLxvJNQE3.mov"
+   "PRIMARY": "https://statics.basalam.com/public-287/video/product/X6zxOW/11-29/e2331eac-79c5-4ae6-8069-da9075f65449.mov"
+  }
+ },
+ {
+  "id": 68414794,
+  "name": "شلوار مردانه اسپرت Sportive کتان کشی دکمهدار کمر کشی بنددار",
+  "price": 8060000,
+  "stock": 2,
+  "sales_count": 0,
+  "sales_count_week": 0,
+  "rating": {
+   "average": 0,
+   "count": 0,
+   "signals": 0
+  },
+  "categoryTitle": "شلوار و شلوارک مردانه",
+  "video": null
+ },
+ {
+  "id": 68406079,
+  "name": "شلوار بگ نایک مردانه زنانه بیسکویتی مربعی کشی کمر بنددار L و XL",
+  "price": 7020000,
+  "stock": 2,
+  "sales_count": 0,
+  "sales_count_week": 0,
+  "rating": {
+   "average": 0,
+   "count": 0,
+   "signals": 0
+  },
+  "categoryTitle": "شلوار و شلوارک مردانه",
+  "video": {
+   "PRIMARY": "https://statics.basalam.com/public-287/video/product/X6zxOW/11-29/d6cb3f69-f269-4693-9f99-b692e8a7f0d9.mov"
   }
  },
  {
@@ -334,15 +270,17 @@
    "signals": 0
   },
   "categoryTitle": "لباس ورزشی مردانه و پسرانه",
-  "video": null
+  "video": {
+   "PRIMARY": "https://statics.basalam.com/public-287/video/product/X6zxOW/11-29/88fb47c8-9b9e-45ef-9359-601bb858b94e.mov"
+  }
  },
  {
   "id": 65851800,
   "name": "هودی سه نخ باکسی بیسیک نایک",
   "price": 26650000,
-  "stock": 31,
-  "sales_count": 0,
-  "sales_count_week": 0,
+  "stock": 29,
+  "sales_count": 1,
+  "sales_count_week": 1,
   "rating": {
    "average": 0,
    "count": 0,
@@ -364,7 +302,9 @@
    "signals": 0
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
-  "video": null
+  "video": {
+   "PRIMARY": "https://statics.basalam.com/public-287/video/product/X6zxOW/11-29/a8b25cb9-7ce6-4d1b-9fce-1cbba55d9ab6.mov"
+  }
  },
  {
   "id": 65848769,
@@ -412,21 +352,6 @@
   "video": null
  },
  {
-  "id": 64343889,
-  "name": "دورس نیم زییپ پشت چاپ مردانه",
-  "price": 19520000,
-  "stock": 6,
-  "sales_count": 0,
-  "sales_count_week": 0,
-  "rating": {
-   "average": 0,
-   "count": 0,
-   "signals": 0
-  },
-  "categoryTitle": "سویشرت ، هودی و ژاکت مردانه",
-  "video": null
- },
- {
   "id": 63645940,
   "name": "هودی مردانه مشکی ساده",
   "price": 27000000,
@@ -460,9 +385,9 @@
   "id": 60937967,
   "name": "سویشرت تمام زیپ کلاهدار داخل کرکی",
   "price": 26500000,
-  "stock": 203,
-  "sales_count": 5,
-  "sales_count_week": 0,
+  "stock": 199,
+  "sales_count": 7,
+  "sales_count_week": 2,
   "rating": {
    "average": 4,
    "count": 3,
@@ -475,7 +400,7 @@
   "id": 60467399,
   "name": "پولوشرت کبریتی یقه سفید ترند ",
   "price": 18560000,
-  "stock": 29,
+  "stock": 22,
   "sales_count": 3,
   "sales_count_week": 0,
   "rating": {
@@ -524,9 +449,9 @@
   "id": 60209573,
   "name": "ست دو دکمه یقه دار مردانه",
   "price": 23000000,
-  "stock": 16,
-  "sales_count": 0,
-  "sales_count_week": 0,
+  "stock": 8,
+  "sales_count": 1,
+  "sales_count_week": 1,
   "rating": {
    "average": 0,
    "count": 0,
@@ -617,8 +542,8 @@
  {
   "id": 58203280,
   "name": "شلوار اسلش نیم بگو پنبهای دخترانه و پسرانه",
-  "price": 12800000,
-  "stock": 6,
+  "price": 16500000,
+  "stock": 15,
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
@@ -700,10 +625,10 @@
  {
   "id": 53762676,
   "name": "شلوار بک کتان کشی بغل نوار سه خط ",
-  "price": 11900000,
-  "stock": 18,
-  "sales_count": 0,
-  "sales_count_week": 0,
+  "price": 14500000,
+  "stock": 16,
+  "sales_count": 1,
+  "sales_count_week": 1,
   "rating": {
    "average": 0,
    "count": 0,
@@ -718,9 +643,9 @@
   "id": 50436324,
   "name": "شلوار اسلش راحتی مخصوص پیادهروی تمام نخ ",
   "price": 14500000,
-  "stock": 17,
-  "sales_count": 6,
-  "sales_count_week": 0,
+  "stock": 16,
+  "sales_count": 8,
+  "sales_count_week": 1,
   "rating": {
    "average": 4.5,
    "count": 4,
