@@ -468,6 +468,11 @@ function home(ctx) {
   const heroPreloadSet = `${BASE}/assets/img/hero-campaign-800.webp 800w, ${BASE}/assets/img/hero-campaign-1600.webp 1600w`;
   const heroPreloadSizes = "(max-width:980px) 100vw, 1320px";
 
+  const now = new Date();
+  const yaldaWindow = (now.getMonth() === 10 && now.getDate() >= 20) || (now.getMonth() === 11 && now.getDate() <= 26);
+  const giftIds = [60937967, 60094668, 60209573, 68137613, 68950017];
+  const giftPicks = yaldaWindow ? giftIds.map((id) => P.find((p) => p.id === id && p.inStock)).filter(Boolean).slice(0, 3) : [];
+
   const body = `
 <section class="hero-sec"><div class="wrap">
   <div class="hero-stage">
@@ -508,6 +513,19 @@ function home(ctx) {
   <div>${I.ruler}<p style="margin:0"><em>تا {MAX} واقعی</em><b>الگوی استاندارد و سایزیاب دقیق</b><span>اندازه دقیق هر مدل در سانتی‌متر</span></p></div>
   <div>${I.camera}<p style="margin:0"><em>کنترل کیفیت حجره</em><b>تصاویر واقعی و دوخت مطمئن</b><span>بررسی تک‌به‌تک پیش از بسته‌بندی</span></p></div>
 </div></div></section>
+
+${yaldaWindow ? `<section class="sec-sm" aria-label="پیشنهاد ویژه شب یلدا و روز مرد"><div class="wrap"><div class="season-box rv">
+  <div class="season-copy">
+    <span class="kicker">ویژه آذر و دی ۱۴۰۵ · شب یلدا و روز مرد</span>
+    <h2>ست یلدایی و کادوی روز پدر با انتخاب دقیق سایز</h2>
+    <p>از ست‌های زرشکی، یشمی و مشکی برای شب یلدا (۳۰ آذر) تا هودی، دورس و پولوشرت کادویی برای روز مرد و پدر (۱ تا ۲ دی ۱۴۰۵) با ارسال روز اول کاری از بازار تبریز.</p>
+    <div class="season-actions">
+      <a class="btn btn-ink" href="${BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی یلدا و روز پدر ${I.arrow}</a>
+      <a class="btn btn-ghost" href="${BASE}/guide/yalda-outfit-men/">ست لباس شب یلدا ۱۴۰۵</a>
+    </div>
+  </div>
+  ${giftPicks.length ? `<div class="season-picks">${giftPicks.map((gp) => `<a class="season-pick" href="${pUrl(ctx, gp)}"><img src="${BASE}/assets/p/${mainBase(gp)}-480.webp" width="56" height="70" loading="lazy" decoding="async" alt="${esc(imgAlt(ctx, gp))}"><div><b>${esc(short(gp))}</b><small>${esc(catOf(ctx, gp).name)}${liveSizes(gp).length ? ` · سایز ${liveSizes(gp)[0]} تا ${liveSizes(gp).slice(-1)[0]}` : ""}</small></div><span class="num">${fa(gp.price)} تومان</span></a>`).join("")}</div>` : ""}
+</div></div></section>` : ""}
 
 ${winterGrid.length ? `<section class="sec lookbook-sec"><div class="wrap">
   <div class="lookbook-box rv">
@@ -641,6 +659,8 @@ function shop(ctx) {
   const sorted = [...P].sort((a, b) => (b.featured - a.featured) || (b.inStock - a.inStock) || (b.sales - a.sales));
   const items = [["/", "خانه"], ["/shop/", "فروشگاه"]];
   const topColors = col.colorPages(ctx).sort((x, y) => y.list.length - x.list.length).slice(0, 10);
+  const now = new Date();
+  const yaldaWindow = (now.getMonth() === 10 && now.getDate() >= 20) || (now.getMonth() === 11 && now.getDate() <= 26);
   return layout(ctx, {
     path: "/shop/",
     title: "فروشگاه پوشاک مردانه المارت؛ همه محصولات از بازار تبریز",
@@ -648,6 +668,7 @@ function shop(ctx) {
     schema: [crumbSchema(ctx, items), itemList(ctx, sorted)],
     body: `${crumbs(ctx, items)}
 <header class="phead banner"><div class="wrap bt"><span class="kicker">کالکشن کامل · ${fa(P.length)} مدل</span><h1>فروشگاه المارت</h1><p>کل کالکشن پوشاک مردانه در یک صفحه. با فیلتر سایز و دسته‌بندی، مدل‌های موجود در سایز خودتان را فوری پیدا کنید.</p></div></header>
+${yaldaWindow ? `<div class="wrap"><div class="season-strip"><div class="season-strip-t"><span class="kicker" style="margin:0">یلدا و روز مرد ۱۴۰۵</span><b>دنبال کادوی شیک یا ست یلدایی هستید؟</b></div><div class="season-strip-links"><a class="link" href="${BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی یلدا و روز پدر</a><a class="link" href="${BASE}/guide/yalda-outfit-men/">ست شب یلدا</a><a class="link" href="${BASE}/c/sweatshirt/">هودی و دورس پاییزه</a></div></div></div>` : ""}
 <section id="shop">${filters(ctx, null)}<div class="wrap"><h2 class="sr">محصولات</h2><div class="grid" id="shop-grid">${sorted.map((p, i) => card(ctx, p, i < 2)).join("")}</div></div></section>
 <section class="sec-sm bg-cream"><div class="wrap"><div class="sec-head"><div><span class="kicker">دسترسی سریع</span><h2>جست‌وجو بر اساس مدل، رنگ و بودجه</h2></div></div>
 ${sty.styleLinks(ctx, null)}
@@ -808,6 +829,11 @@ function product(ctx, p) {
     ...(pcol.length ? [[`${short(p)} چه رنگ‌هایی دارد؟`, pcol.length > 1 ? `رنگ‌های موجود: ${pcol.join("، ")}. برای رنگ‌هایی که عکس جداگانه دارند، با انتخاب رنگ تصویر آن نمایش داده می‌شود.` : `رنگ موجود این مدل ${pcol[0]} است.`]] : []),
     [`${short(p)} را چطور بخرم؟`, `سایز و رنگ را انتخاب کنید و روی «خرید امن از غرفه المارت در باسلام» بزنید. در باسلام دوباره سایز و رنگ را انتخاب و قیمت و موجودی نهایی را بررسی کنید. برای سفارش تلفنی یا پیامکی هم می‌توانید از دکمه مربوط استفاده کنید.`],
   ].filter(([, a]) => a) : [];
+  const now = new Date();
+  const yaldaWindow = (now.getMonth() === 10 && now.getDate() >= 20) || (now.getMonth() === 11 && now.getDate() <= 26);
+  const giftIds = [60937967, 60094668, 60209573, 68137613, 68950017];
+  const giftPicks = yaldaWindow ? giftIds.map((id) => P.find((p) => p.id === id && p.inStock)).filter(Boolean).slice(0, 3) : [];
+
   const body = `${crumbs(ctx, items)}
 <div class="wrap pdp" id="pdp">
   <div class="gal">
