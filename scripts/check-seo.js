@@ -17,6 +17,8 @@ const requiredFiles = [
   "size/hoodie/index.html",
   "assets/catalog.json",
   "assets/ai-catalog.json",
+  "products-feed.xml",
+  "assets/torob-feed.json",
   "CNAME",
   "25394575.txt",
   "5553601b0a9b596a60aaaad7a46fb679.txt",
@@ -151,7 +153,7 @@ for (const file of htmlFiles) {
     const tag = m[0];
     const attrs = Object.fromEntries([...tag.matchAll(/([\w-]+)\s*=\s*(["'])(.*?)\2/g)].map((x) => [x[1].toLowerCase(), x[3]]));
     const src = attrs.src || "", alt = attrs.alt ?? "";
-    if (!src || src.endsWith("/assets/img/mark.svg") || attrs.width === "28") continue;
+    if (!src || src.endsWith("/assets/img/mark.svg") || src.includes("trustseal.enamad.ir") || attrs.width === "28") continue;
     if (!alt.trim() || !/[\u0600-\u06FF]/.test(alt) || alt.includes("|") || (src.includes("/assets/p/") && alt.length > 125)) {
       altViolations.push([rel, src, alt]);
     }
@@ -290,8 +292,17 @@ for (const route of requiredLlmsRoutes) {
   assert(re.test(llmsFull), `docs/llms-full.txt missing key route with description: ${route}`);
 }
 
-const aiCat = JSON.parse(fs.readFileSync(path.join(DOCS, "assets/ai-catalog.json"), "utf8"));
+const aiCatRaw = fs.readFileSync(path.join(DOCS, "assets/ai-catalog.json"), "utf8");
+assert(!/\{MAX(?::\w+)?\}|\{YEARS\}/.test(aiCatRaw), "Unreplaced token in assets/ai-catalog.json");
+const aiCat = JSON.parse(aiCatRaw);
 assert(aiCat.store && Array.isArray(aiCat.products) && aiCat.products.length > 0, "Invalid assets/ai-catalog.json");
 assert(Array.isArray(aiCat.guides) && aiCat.guides.length > 0 && aiCat.sizeChart && Array.isArray(aiCat.sizeChart.tops), "Missing guides or sizeChart in assets/ai-catalog.json");
+
+const prodFeed = fs.readFileSync(path.join(DOCS, "products-feed.xml"), "utf8");
+assert(prodFeed.includes("<g:id>") && prodFeed.includes("<g:price>") && !/\{MAX(?::\w+)?\}|\{YEARS\}/.test(prodFeed), "Invalid docs/products-feed.xml");
+const torobRaw = fs.readFileSync(path.join(DOCS, "assets/torob-feed.json"), "utf8");
+assert(!/\{MAX(?::\w+)?\}|\{YEARS\}/.test(torobRaw), "Unreplaced token in assets/torob-feed.json");
+const torob = JSON.parse(torobRaw);
+assert(Array.isArray(torob.products) && torob.products.length > 0, "Invalid assets/torob-feed.json");
 
 console.log(`PASS: ${checkedPages} indexable pages, ${guideSlugs.size} guides (min ${minGuideSiblingReferrers} sibling referrers), max ${maxFooterLinks} footer links, ${aiCat.products.length} AI-catalog products, ${imageLocs.length} sitemap images, ${distinctLastmods.size} distinct lastmod dates, 0 broken links, 0 duplicate titles/descs, 0 thin pages, 0 alt issues, full schema & GEO verified.`);

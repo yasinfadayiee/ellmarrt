@@ -293,6 +293,8 @@ write("llms.txt", pages.llms(ctx));
 write("llms-full.txt", pages.llmsFull(ctx));
 write("assets/catalog.json", JSON.stringify(pages.catalog(ctx)));
 write("assets/ai-catalog.json", JSON.stringify(pages.aiCatalog(ctx)));
+write("products-feed.xml", pages.productsFeed(ctx));
+write("assets/torob-feed.json", JSON.stringify(pages.torobFeed(ctx)));
 // admin panel (static app + data snapshot); never indexed
 copyDir(path.join(ROOT, "admin"), path.join(OUT, "admin"));
 const adminIndex = path.join(OUT, "admin/index.html");

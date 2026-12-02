@@ -126,6 +126,7 @@ ${o.noindex ? '<meta name="robots" content="noindex">' : `<meta name="robots" co
 <link rel="alternate" hreflang="x-default" href="${url}">`}
 <link rel="alternate" type="text/plain" href="${SITE_URL}/llms.txt" title="LLM Context — ELLMARRT">
 <link rel="alternate" type="application/rss+xml" href="${SITE_URL}/feed.xml" title="${STORE.name} — محصولات و راهنماهای خرید">
+<link rel="alternate" type="application/rss+xml" href="${SITE_URL}/products-feed.xml" title="${STORE.name} — خوراک محصولات فروشگاهی">
 <meta name="theme-color" content="#1D4ED8">
 <meta name="google-site-verification" content="uXxAD7CF1q8Fo0xZpy1_uE84WzXJWtndZYkGuYqUT9A">
 <meta name="msvalidate.01" content="E832DBD41A08E553E3013637AB159DEE">
@@ -856,8 +857,12 @@ ${pfaq.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"
 <script type="application/json" id="pdp-data">${json(data)}</script>`;
   return layout(ctx, {
     path: `/p/${p.id}/`,
-    // «خرید …» matches how people search; only when it still fits the SERP width with « | المارت»
-    title: p.inStock && !/^خرید/.test(p.title) && p.title.length <= 56 ? `خرید ${p.title}` : p.title,
+    // «خرید …» matches how people search; trim raw uncurated titles safely to stay under 70 chars with « | المارت»
+    title: (() => {
+      if (p.inStock && !/^خرید/.test(p.title) && p.title.length <= 56) return `خرید ${p.title}`;
+      if (p.title.length <= 61) return p.title;
+      return p.title.slice(0, 61).replace(/\s+\S*$/, "");
+    })(),
     desc: (() => {
       const z = liveSizes(p), nc = p.colorInStock.length;
       const extra = `${z.length ? `سایز ${z[0]}${z.length > 1 ? ` تا ${z[z.length - 1]}` : ""}` : ""}${nc > 1 ? ` در ${fa(nc)} رنگ` : ""}`;
@@ -2155,8 +2160,9 @@ function guide(ctx, g) {
     customSections &&
     new Set([...customSections.matchAll(/href="[^"]*\/p\/(\d+)\/"/g)].map((m) => m[1])).size >= 6
   );
-  const catLinks = (g.cats || [])
-    .filter((k) => ctx.CATEGORIES[k] && ctx.products.some((p) => p.cat === k))
+  const activeCatKeys = (g.cats || []).filter((k) => ctx.CATEGORIES[k] && ctx.products.some((p) => p.cat === k));
+  const linkCatKeys = activeCatKeys.length ? activeCatKeys : ["polo", "tshirt"].filter((k) => ctx.CATEGORIES[k] && ctx.products.some((p) => p.cat === k));
+  const catLinks = linkCatKeys
     .map((k) => `<a class="link" href="${ctx.BASE}/c/${ctx.CATEGORIES[k].slug}/">${ctx.CATEGORIES[k].name}</a>`)
     .join(" · ");
   const wordCount = htmlBody.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
@@ -2263,7 +2269,7 @@ function llms(ctx) {
 - اینستاگرام و روبیکا: ${STORE.instagram} | ${STORE.rubika}
 - ارسال و پرداخت: ارسال از روز اول کاری به سراسر ایران (پست پیشتاز/سفارشی) و پیک موتوری در تبریز؛ خرید امن با ضمانت باسلام یا سفارش مستقیم با کد پیگیری EL-XXXX.
 - کد تأیید دامنه اینماد: ۲۵۳۹۴۵۷۵
-- نسخه کامل برای هوش مصنوعی: ${ctx.SITE_URL}/llms-full.txt | کاتالوگ JSON: ${ctx.SITE_URL}/assets/ai-catalog.json | خوراک RSS: ${ctx.SITE_URL}/feed.xml
+- نسخه کامل برای هوش مصنوعی: ${ctx.SITE_URL}/llms-full.txt | کاتالوگ JSON: ${ctx.SITE_URL}/assets/ai-catalog.json | خوراک RSS: ${ctx.SITE_URL}/feed.xml | خوراک محصولات مرچنت: ${ctx.SITE_URL}/products-feed.xml
 
 ## صفحات اصلی و ابزارها
 ${keyPagesLines(ctx)}
@@ -2381,7 +2387,7 @@ function aiCatalog(ctx) {
       pants: [["L – XL", "۶۵ تا ۸۵", "۱۰۰"], ["2XL", "۸۵ تا ۹۵", "۱۰۵"], ["3XL", "۹۰ تا ۱۰۵", "۱۱۰"], ["4XL", "۱۰۵ تا ۱۲۰", "۱۱۰"], ["5XL – 6XL", "۱۲۰ به بالا", "۱۱۰"]],
       shoes: sz.shoeChart(ctx) ? sz.shoeChart(ctx).rows.map(([z, v]) => ({ size: z, footLengthCm: v["طول پا"] })) : null,
     },
-    guides: guides.map((g) => ({ slug: g.slug, title: g.title, desc: g.desc, updated: g.updated || g.date || "2026-11-26", url: `${ctx.SITE_URL}/guide/${g.slug}/` })),
+    guides: guides.map((g) => ({ slug: g.slug, title: fillSizes(ctx, g.title), desc: fillSizes(ctx, g.desc), updated: g.updated || g.date || "2026-11-26", url: `${ctx.SITE_URL}/guide/${g.slug}/` })),
     products: ctx.products.map((p) => {
       const m = measures(p);
       return {
@@ -2404,6 +2410,56 @@ function aiCatalog(ctx) {
   };
 }
 
+function productsFeed(ctx) {
+  const xmlEsc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const items = ctx.products.map((p) => {
+    const sizes = liveSizes(p);
+    const cols = p.colors.filter((_, i) => p.colorInStock.includes(i));
+    return `<item>
+<g:id>${p.id}</g:id>
+<title>${xmlEsc(p.title)}</title>
+<description>${xmlEsc(p.copy.plain.slice(0, 1000))}</description>
+<link>${ctx.SITE_URL}/p/${p.id}/</link>
+<g:image_link>${ctx.SITE_URL}/assets/p/${mainBase(p)}-960.webp</g:image_link>
+<g:availability>${p.inStock ? "in_stock" : "out_of_stock"}</g:availability>
+<g:price>${p.price * 10} IRR</g:price>
+<g:condition>new</g:condition>
+<g:brand>${xmlEsc(`${STORE.name} (${STORE.latin})`)}</g:brand>
+<g:product_type>${xmlEsc(catOf(ctx, p).name)}</g:product_type>${sizes.length ? `\n<g:size>${xmlEsc(sizes.join(", "))}</g:size>` : ""}${cols.length ? `\n<g:color>${xmlEsc(cols.join(" / "))}</g:color>` : ""}${p.material ? `\n<g:material>${xmlEsc(p.material)}</g:material>` : ""}
+</item>`;
+  }).join("\n");
+  return fillSizes(ctx, `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+<channel>
+<title>${xmlEsc(`${STORE.name} (${STORE.latin}) — خوراک محصولات`)}</title>
+<link>${ctx.SITE_URL}/</link>
+<description>خوراک استاندارد محصولات پوشاک مردانه و سایز بزرگ المارت (بازار سرپوشیده تبریز).</description>
+${items}
+</channel>
+</rss>
+`);
+}
+
+function torobFeed(ctx) {
+  return {
+    generatedAt: ctx.syncedAt || new Date().toISOString(),
+    count: ctx.products.length,
+    products: ctx.products.map((p) => ({
+      product_id: String(p.id),
+      page_url: `${ctx.SITE_URL}/p/${p.id}/`,
+      title: p.title,
+      subtitle: p.keyword || catOf(ctx, p).name,
+      current_price: p.price,
+      price_irr: p.price * 10,
+      availability: p.inStock ? "instock" : "outofstock",
+      image_url: `${ctx.SITE_URL}/assets/p/${mainBase(p)}-960.webp`,
+      category_name: catOf(ctx, p).name,
+      sizes: liveSizes(p),
+      colors: p.colors.filter((_, i) => p.colorInStock.includes(i)),
+    })),
+  };
+}
+
 const sz = require("./pages-sizes")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor });
 const info = require("./pages-info")({ layout, crumbs, crumbSchema, faqSchema, STORE, I, fa0, fa });
 const col = require("./pages-colors")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, SIZE_ROWS, imgAlt, mainBase });
@@ -2413,4 +2469,4 @@ const gar = require("./pages-garments")({ layout, crumbs, crumbSchema, faqSchema
 const wt = require("./pages-weight")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc });
 const sty = require("./pages-styles")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, imgAlt, mainBase, guideLinksFor });
 
-module.exports = { ...info, ...sz, ...col, ...price, ...sty, ...gar, ...wt, catalog: (ctx) => ctx.products.map((p) => cardData(ctx, p)), aiCatalog, fillSizes, imgAlt, mainBase, guideCover, realPick, liveSizes, isBig, fa, SIZE_ROWS, home, shop, category, product, bigSize, sizeGuide, about, tabrizBazaar, faq, guide, guideIndex, guides, notFound, llms, llmsFull };
+module.exports = { ...info, ...sz, ...col, ...price, ...sty, ...gar, ...wt, catalog: (ctx) => ctx.products.map((p) => cardData(ctx, p)), aiCatalog, productsFeed, torobFeed, fillSizes, imgAlt, mainBase, guideCover, realPick, liveSizes, isBig, fa, SIZE_ROWS, home, shop, category, product, bigSize, sizeGuide, about, tabrizBazaar, faq, guide, guideIndex, guides, notFound, llms, llmsFull };

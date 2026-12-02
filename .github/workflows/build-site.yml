@@ -41,12 +41,20 @@ jobs:
         run: node scripts/images.js
       - name: Build site
         run: node scripts/build.js
+      - name: Validate SEO & GEO
+        run: node scripts/check-seo.js
       - name: Commit if anything changed
+        id: publish
         run: |
-          if [ -z "$(git status --porcelain docs assets data)" ]; then echo "no changes"; exit 0; fi
+          if [ -z "$(git status --porcelain docs assets data)" ]; then echo "no changes"; echo "pushed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           git config user.name "ellmarrt-admin"
           git config user.email "actions@users.noreply.github.com"
           git add docs assets data
           git commit -m "Publish admin changes ($(date -u +%Y-%m-%dT%H:%MZ))"
           git pull --rebase -q origin main
           git push
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+      - name: IndexNow ping
+        if: steps.publish.outputs.pushed == 'true'
+        continue-on-error: true
+        run: node scripts/indexnow.js
