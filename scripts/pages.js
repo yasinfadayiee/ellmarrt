@@ -128,6 +128,7 @@ ${o.noindex ? '<meta name="robots" content="noindex">' : `<meta name="robots" co
 <link rel="alternate" type="application/rss+xml" href="${SITE_URL}/feed.xml" title="${STORE.name} — محصولات و راهنماهای خرید">
 <link rel="alternate" type="application/rss+xml" href="${SITE_URL}/products-feed.xml" title="${STORE.name} — خوراک محصولات فروشگاهی">
 <link rel="alternate" type="application/json" href="${SITE_URL}/assets/ai-catalog.json" title="AI Product Catalog — ELLMARRT">
+<link rel="alternate" type="application/x-ndjson" href="${SITE_URL}/assets/openai-products.jsonl" title="OpenAI ChatGPT Shopping Feed — ELLMARRT">
 <meta name="theme-color" content="#1D4ED8">
 <meta name="google-site-verification" content="uXxAD7CF1q8Fo0xZpy1_uE84WzXJWtndZYkGuYqUT9A">
 <meta name="msvalidate.01" content="E832DBD41A08E553E3013637AB159DEE">
@@ -778,6 +779,7 @@ function product(ctx, p) {
   const offerAvail = p.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
   const priceValidUntil = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
   const writtenReviews = (p.reviews || []).filter((r) => r.text && r.text.trim().length >= 3).slice(0, 5);
+  const pz = liveSizes(p), pcol = p.colors.filter((k, i) => p.colorInStock.includes(i));
   const schema = {
     "@context": "https://schema.org", "@type": "Product", "@id": `${SITE_URL}/p/${p.id}/#product`,
     name: p.title, sku: String(p.id), mpn: String(p.id), category: GOOGLE_CAT[p.cat] || "Apparel & Accessories > Clothing",
@@ -787,6 +789,18 @@ function product(ctx, p) {
     ...(p.material ? { material: p.material } : {}),
     ...(colors.length ? { color: colors.join("، ") } : {}),
     ...(sizes.length ? { size: sizes.join(", ") } : {}),
+    additionalProperty: [
+      ...(pz.length ? [{ "@type": "PropertyValue", name: "سایزهای موجود", value: pz.join("، ") }] : []),
+      ...(pcol.length ? [{ "@type": "PropertyValue", name: "رنگ‌های موجود", value: pcol.join("، ") }] : []),
+      { "@type": "PropertyValue", name: "مبدأ تولید و ارسال", value: "بازار سرپوشیده تبریز — تولیدی و پخش المارت" },
+      ...(msr ? msr.rows.slice(0, 6).flatMap(([s, v]) =>
+        msr.cols.slice(0, 2).filter((k) => v[k]).map((k) => ({
+          "@type": "PropertyValue",
+          name: `${k} (${s})`,
+          value: `${fa0(v[k])} سانتی‌متر`,
+        }))
+      ) : []),
+    ],
     audience: { "@type": "PeopleAudience", suggestedGender: p.cat === "kids" ? "unisex" : "male" },
     ...(p.price > 0 ? { offers: {
       "@type": "Offer", url: `${SITE_URL}/p/${p.id}/`, priceCurrency: "IRR", price: p.price * 10,
@@ -824,7 +838,6 @@ function product(ctx, p) {
   };
   const data = { id: p.id, hero: true, variants: p.variants.map(({ color, size, stock, price }) => ({ color, size, stock, price })) };
   const priceBlock = `<div class="pprice" aria-live="polite"><span id="price-from"${new Set(p.variants.filter((v) => v.stock > 0).map((v) => v.price)).size > 1 ? "" : " hidden"}>از</span><b class="num" id="product-price">${fa(p.price)}</b><small>تومان</small><span id="stock" class="stock${p.inStock ? (low ? " low" : "") : " no"}">${p.inStock ? (low ? `فقط ${fa(p.stock)} عدد باقی‌مانده` : "موجود در انبار") : "ناموجود"}</span></div>`;
-  const pz = liveSizes(p), pcol = p.colors.filter((k, i) => p.colorInStock.includes(i));
   const pfaq = p.inStock ? [
     ...(pz.length ? [[`${short(p)} در چه سایزهایی موجود است؟`, `الان سایز ${pz.join("، ")} موجود است. اگر قد و وزنتان را می‌دانید، سایزیاب المارت سایز مناسب را پیشنهاد می‌دهد؛ موجودی هر چند ساعت از غرفه باسلام به‌روز می‌شود.`]] : []),
     ...(pcol.length ? [[`${short(p)} چه رنگ‌هایی دارد؟`, pcol.length > 1 ? `رنگ‌های موجود: ${pcol.join("، ")}. برای رنگ‌هایی که عکس جداگانه دارند، با انتخاب رنگ تصویر آن نمایش داده می‌شود.` : `رنگ موجود این مدل ${pcol[0]} است.`]] : []),
@@ -901,6 +914,12 @@ ${pfaq.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"
       p.price > 0 ? `<meta property="product:price:amount" content="${p.price * 10}">\n<meta property="product:price:currency" content="IRR">` : "",
       `<meta property="product:availability" content="${p.inStock ? "in stock" : "out of stock"}">`,
       `<meta property="product:brand" content="${STORE.latin}">`,
+      `<meta name="product_id" content="${p.id}">`,
+      `<meta name="product_name" content="${esc(p.title)}">`,
+      p.price > 0 ? `<meta name="product_price" content="${p.price}">` : "",
+      p.oldPrice && p.oldPrice > p.price ? `<meta name="product_old_price" content="${p.oldPrice}">` : "",
+      `<meta name="availability" content="${p.inStock ? "instock" : "outofstock"}">`,
+      `<meta name="guarantee" content="ضمانت سلامت و اصالت المارت بازار تبریز و خرید امن باسلام">`,
     ].filter(Boolean).join("\n"),
     image: `${SITE_URL}/assets/og/${p.id}.jpg`,
     preload: hero,
@@ -2339,7 +2358,7 @@ function llms(ctx) {
 - اینستاگرام و روبیکا: ${STORE.instagram} | ${STORE.rubika}
 - ارسال و پرداخت: ارسال از روز اول کاری به سراسر ایران (پست پیشتاز/سفارشی) و پیک موتوری در تبریز؛ خرید امن با ضمانت باسلام یا سفارش مستقیم با کد پیگیری EL-XXXX.
 - کد تأیید دامنه اینماد: ۲۵۳۹۴۵۷۵
-- نسخه کامل برای هوش مصنوعی: ${ctx.SITE_URL}/llms-full.txt | کاتالوگ JSON: ${ctx.SITE_URL}/assets/ai-catalog.json | خوراک RSS: ${ctx.SITE_URL}/feed.xml | خوراک محصولات مرچنت: ${ctx.SITE_URL}/products-feed.xml
+- نسخه کامل برای هوش مصنوعی: ${ctx.SITE_URL}/llms-full.txt | کاتالوگ JSON: ${ctx.SITE_URL}/assets/ai-catalog.json | خوراک RSS: ${ctx.SITE_URL}/feed.xml | خوراک محصولات مرچنت: ${ctx.SITE_URL}/products-feed.xml | خوراک واریانت ChatGPT Shopping: ${ctx.SITE_URL}/assets/openai-products.jsonl
 
 ## صفحات اصلی و ابزارها
 ${keyPagesLines(ctx)}
@@ -2542,6 +2561,47 @@ function torobFeed(ctx) {
   };
 }
 
+function openaiProductsJsonl(ctx) {
+  const rows = [];
+  for (const p of ctx.products) {
+    const gallery = (p.images && p.images.gallery ? p.images.gallery : []).slice(0, 4).map((g) => `${ctx.SITE_URL}/assets/p/${g.file}`);
+    const hasVariants = Array.isArray(p.variants) && p.variants.length > 0;
+    const list = hasVariants ? p.variants : [{ color: p.colors[0] || null, size: p.sizes[0] || null, stock: p.stock || 0, price: p.price }];
+    list.forEach((v, idx) => {
+      const vPrice = v.price > 0 ? v.price : p.price;
+      const vStock = Number(v.stock || 0);
+      const listPrice = p.oldPrice && p.oldPrice > vPrice ? p.oldPrice : vPrice;
+      const row = {
+        item_id: hasVariants ? `${p.id}-${idx + 1}` : String(p.id),
+        group_id: String(p.id),
+        listing_has_variations: hasVariants && list.length > 1,
+        title: fillSizes(ctx, `${p.title}${v.color ? ` — رنگ ${v.color}` : ""}${v.size ? ` — سایز ${v.size}` : ""}`),
+        description: fillSizes(ctx, p.copy.plain.slice(0, 1000)),
+        url: `${ctx.SITE_URL}/p/${p.id}/`,
+        buy_url: p.buyUrl,
+        brand: `${STORE.name} (${STORE.latin})`,
+        seller_name: STORE.full,
+        image_url: `${ctx.SITE_URL}/assets/p/${mainBase(p)}-960.webp`,
+        additional_image_urls: gallery,
+        availability: vStock > 0 ? "in_stock" : "out_of_stock",
+        price: `${listPrice * 10} IRR`,
+        ...(p.oldPrice && p.oldPrice > vPrice ? { sale_price: `${vPrice * 10} IRR` } : {}),
+        price_toman: vPrice,
+        store_country: "IR",
+        target_countries: ["IR"],
+        mpn: String(p.id),
+        variant_dict: {
+          ...(v.color ? { color: v.color } : {}),
+          ...(v.size ? { size: v.size } : {}),
+          ...(p.material ? { material: p.material } : {}),
+        },
+      };
+      rows.push(JSON.stringify(row));
+    });
+  }
+  return rows.join("\n") + "\n";
+}
+
 const sz = require("./pages-sizes")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor });
 const info = require("./pages-info")({ layout, crumbs, crumbSchema, faqSchema, STORE, I, fa0, fa });
 const col = require("./pages-colors")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, SIZE_ROWS, imgAlt, mainBase });
@@ -2551,4 +2611,4 @@ const gar = require("./pages-garments")({ layout, crumbs, crumbSchema, faqSchema
 const wt = require("./pages-weight")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc });
 const sty = require("./pages-styles")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, imgAlt, mainBase, guideLinksFor });
 
-module.exports = { ...info, ...sz, ...col, ...price, ...sty, ...gar, ...wt, catalog: (ctx) => ctx.products.map((p) => cardData(ctx, p)), aiCatalog, productsFeed, torobFeed, fillSizes, imgAlt, mainBase, guideCover, realPick, liveSizes, isBig, fa, SIZE_ROWS, home, shop, category, product, bigSize, sizeGuide, about, tabrizBazaar, faq, guide, guideIndex, guides, notFound, llms, llmsFull };
+module.exports = { ...info, ...sz, ...col, ...price, ...sty, ...gar, ...wt, catalog: (ctx) => ctx.products.map((p) => cardData(ctx, p)), aiCatalog, productsFeed, torobFeed, openaiProductsJsonl, fillSizes, imgAlt, mainBase, guideCover, realPick, liveSizes, isBig, fa, SIZE_ROWS, home, shop, category, product, bigSize, sizeGuide, about, tabrizBazaar, faq, guide, guideIndex, guides, notFound, llms, llmsFull };

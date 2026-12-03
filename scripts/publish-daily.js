@@ -2,6 +2,7 @@
 // Zero-argument CLI entry point so automated Windows runs match exact command grants:
 //   node scripts/publish-daily.js
 const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
 const path = require("node:path");
 
 const ROOT = path.join(__dirname, "..");
@@ -81,6 +82,19 @@ function main() {
   nodeScript("scripts/build.js");
   nodeScript("scripts/check-seo.js");
 
+  const prevSitemap = (() => {
+    try { return git(["show", "HEAD:docs/sitemap.xml"]); } catch { return ""; }
+  })();
+  const prevUrlCount = (prevSitemap.match(/<url>/g) || []).length;
+  const newSitemap = fs.existsSync(path.join(ROOT, "docs", "sitemap.xml"))
+    ? fs.readFileSync(path.join(ROOT, "docs", "sitemap.xml"), "utf8")
+    : "";
+  const newUrlCount = (newSitemap.match(/<url>/g) || []).length;
+  if (prevUrlCount > 0 && newUrlCount - prevUrlCount > 3) {
+    console.error(`Refusing publish: safety lock prevents adding >3 new sitemap URLs in a single shift (${prevUrlCount} -> ${newUrlCount}, anti-doorway safeguard).`);
+    process.exit(1);
+  }
+
   git(["add", "-A"], { stdio: "inherit" });
   const staged = git(["diff", "--cached", "--name-only"])
     .split(/\r?\n/)
@@ -112,7 +126,7 @@ function main() {
   git(["push", "origin", "main"], { stdio: "inherit" });
 
   try {
-    nodeScript("scripts/indexnow.js");
+    execFileSync(process.execPath, [path.join(ROOT, "scripts/indexnow.js"), "--changed"], { cwd: ROOT, stdio: "inherit" });
   } catch (err) {
     console.warn("IndexNow warning (non-fatal):", err.message || err);
   }

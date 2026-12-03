@@ -9,7 +9,7 @@
 - اینستاگرام و روبیکا: https://instagram.com/ellmarrt | https://rubika.ir/ellmarrt
 - ارسال و پرداخت: ارسال از روز اول کاری به سراسر ایران (پست پیشتاز/سفارشی) و پیک موتوری در تبریز؛ خرید امن با ضمانت باسلام یا سفارش مستقیم با کد پیگیری EL-XXXX.
 - کد تأیید دامنه اینماد: ۲۵۳۹۴۵۷۵
-- نسخه کامل برای هوش مصنوعی: https://ellmarrt.ir/llms-full.txt | کاتالوگ JSON: https://ellmarrt.ir/assets/ai-catalog.json | خوراک RSS: https://ellmarrt.ir/feed.xml | خوراک محصولات مرچنت: https://ellmarrt.ir/products-feed.xml
+- نسخه کامل برای هوش مصنوعی: https://ellmarrt.ir/llms-full.txt | کاتالوگ JSON: https://ellmarrt.ir/assets/ai-catalog.json | خوراک RSS: https://ellmarrt.ir/feed.xml | خوراک محصولات مرچنت: https://ellmarrt.ir/products-feed.xml | خوراک واریانت ChatGPT Shopping: https://ellmarrt.ir/assets/openai-products.jsonl
 
 ## صفحات اصلی و ابزارها
 - [فروشگاه کامل](https://ellmarrt.ir/shop/): همه ۴۸ محصول با فیلتر سایز و قیمت

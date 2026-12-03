@@ -21,6 +21,7 @@ const requiredFiles = [
   "assets/ai-catalog.json",
   "products-feed.xml",
   "assets/torob-feed.json",
+  "assets/openai-products.jsonl",
   "CNAME",
   "25394575.txt",
   "5553601b0a9b596a60aaaad7a46fb679.txt",
@@ -145,6 +146,7 @@ for (const file of htmlFiles) {
     }
   }
   if (/^\/p\/\d+\/$/.test(rel)) {
+    assert(html.includes('name="product_price"') && html.includes('name="product_id"'), `Missing Torob meta tags on ${rel}`);
     const prodGuideHrefs = mainHrefs.filter((h) => /^\/guide\/[^/]+\/$/.test(h));
     const uniqueProdGuides = new Set(prodGuideHrefs);
     if (uniqueProdGuides.size < 1 || uniqueProdGuides.size > 3 || prodGuideHrefs.length !== uniqueProdGuides.size) {
@@ -308,5 +310,14 @@ const torobRaw = fs.readFileSync(path.join(DOCS, "assets/torob-feed.json"), "utf
 assert(!/\{MAX(?::\w+)?\}|\{YEARS\}/.test(torobRaw), "Unreplaced token in assets/torob-feed.json");
 const torob = JSON.parse(torobRaw);
 assert(Array.isArray(torob.products) && torob.products.length > 0, "Invalid assets/torob-feed.json");
+
+const oaiRaw = fs.readFileSync(path.join(DOCS, "assets/openai-products.jsonl"), "utf8");
+assert(!/\{MAX(?::\w+)?\}|\{YEARS\}/.test(oaiRaw), "Unreplaced token in assets/openai-products.jsonl");
+const oaiLines = oaiRaw.trim().split(/\r?\n/).filter(Boolean);
+assert(oaiLines.length > 40, `Expected >40 variants in assets/openai-products.jsonl, found ${oaiLines.length}`);
+for (const line of oaiLines) {
+  const row = JSON.parse(line);
+  assert(row.item_id && row.title && row.url && row.availability && row.price, `Missing required OpenAI feed field in row ${row.item_id}`);
+}
 
 console.log(`PASS: ${checkedPages} indexable pages, ${guideSlugs.size} guides (min ${minGuideSiblingReferrers} sibling referrers), max ${maxFooterLinks} footer links, ${aiCat.products.length} AI-catalog products, ${imageLocs.length} sitemap images, ${distinctLastmods.size} distinct lastmod dates, 0 broken links, 0 duplicate titles/descs, 0 thin pages, 0 alt issues, full schema & GEO verified.`);
