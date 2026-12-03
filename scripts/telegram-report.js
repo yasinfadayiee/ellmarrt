@@ -3,6 +3,7 @@
 //   node scripts/telegram-report.js
 //   node scripts/telegram-report.js --dry-run
 const fs = require("node:fs");
+const https = require("node:https");
 const path = require("node:path");
 
 const ROOT = path.join(__dirname, "..");
@@ -95,6 +96,34 @@ function buildMessage() {
   return text.length > 3900 ? text.slice(0, 3897) + "..." : text;
 }
 
+function postTelegram(token, bodyStr) {
+  return new Promise((resolve, reject) => {
+    const req = https.request(
+      {
+        hostname: "api.telegram.org",
+        port: 443,
+        path: `/bot${token}/sendMessage`,
+        method: "POST",
+        family: 4,
+        timeout: 15000,
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          "Content-Length": Buffer.byteLength(bodyStr),
+        },
+      },
+      (res) => {
+        let data = "";
+        res.on("data", (chunk) => { data += chunk; });
+        res.on("end", () => resolve({ status: res.statusCode || 0, ok: res.statusCode >= 200 && res.statusCode < 300, text: data }));
+      }
+    );
+    req.on("timeout", () => req.destroy(new Error("Request timed out")));
+    req.on("error", reject);
+    req.write(bodyStr);
+    req.end();
+  });
+}
+
 async function sendToBot({ label, token, chatIds }, text) {
   const cleanToken = (token || "").trim();
   const chats = (chatIds || "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -105,21 +134,30 @@ async function sendToBot({ label, token, chatIds }, text) {
 
   let sent = 0;
   for (const chatId of chats) {
-    const body = new URLSearchParams({
+    const bodyStr = new URLSearchParams({
       chat_id: chatId,
       text,
       disable_web_page_preview: "true",
-    });
-    const res = await fetch(`https://api.telegram.org/bot${cleanToken}/sendMessage`, {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body,
-    });
-    const respText = await res.text();
-    console.log(`${label} (chat ${chatId}): HTTP ${res.status}`);
-    if (!res.ok) {
-      throw new Error(`${label} failed for chat ${chatId}: HTTP ${res.status} ${respText.slice(0, 300)}`);
+    }).toString();
+
+    let lastErr = null;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const res = await postTelegram(cleanToken, bodyStr);
+        console.log(`${label} (chat ${chatId}): HTTP ${res.status}`);
+        if (res.ok) {
+          lastErr = null;
+          break;
+        }
+        lastErr = new Error(`${label} failed for chat ${chatId}: HTTP ${res.status} ${res.text.slice(0, 300)}`);
+        if (res.status < 500) break;
+      } catch (err) {
+        lastErr = err;
+        console.warn(`${label} (chat ${chatId}) attempt ${attempt}/3 error:`, err.code || err.message);
+      }
+      if (attempt < 3) await new Promise((r) => setTimeout(r, 2000));
     }
+    if (lastErr) throw lastErr;
     sent++;
   }
   return { sent };
