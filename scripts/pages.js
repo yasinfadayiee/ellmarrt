@@ -2473,13 +2473,17 @@ function aiCatalog(ctx) {
         category: catOf(ctx, p).name,
         categorySlug: catOf(ctx, p).slug,
         priceToman: p.price,
+        oldPriceToman: p.oldPrice || null,
+        discountPercent: p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0,
         priceIRR: p.price * 10,
         inStock: p.inStock,
+        salesWeek: p.salesWeek || 0,
         liveSizes: liveSizes(p),
         colorsInStock: p.colors.filter((_, i) => p.colorInStock.includes(i)),
         material: p.material || null,
         measurements: m ? Object.fromEntries(m.rows) : null,
         rating: p.rating,
+        videoUrl: p.video ? p.video.url : null,
         url: `${ctx.SITE_URL}/p/${p.id}/`,
         buyUrl: p.buyUrl,
       };
@@ -2499,7 +2503,7 @@ function productsFeed(ctx) {
 <link>${ctx.SITE_URL}/p/${p.id}/</link>
 <g:image_link>${ctx.SITE_URL}/assets/p/${mainBase(p)}-960.webp</g:image_link>
 <g:availability>${p.inStock ? "in_stock" : "out_of_stock"}</g:availability>
-<g:price>${p.price * 10} IRR</g:price>
+${p.oldPrice && p.oldPrice > p.price ? `<g:price>${p.oldPrice * 10} IRR</g:price>\n<g:sale_price>${p.price * 10} IRR</g:sale_price>` : `<g:price>${p.price * 10} IRR</g:price>`}
 <g:condition>new</g:condition>
 <g:brand>${xmlEsc(`${STORE.name} (${STORE.latin})`)}</g:brand>
 <g:product_type>${xmlEsc(catOf(ctx, p).name)}</g:product_type>${sizes.length ? `\n<g:size>${xmlEsc(sizes.join(", "))}</g:size>` : ""}${cols.length ? `\n<g:color>${xmlEsc(cols.join(" / "))}</g:color>` : ""}${p.material ? `\n<g:material>${xmlEsc(p.material)}</g:material>` : ""}
@@ -2527,6 +2531,7 @@ function torobFeed(ctx) {
       title: p.title,
       subtitle: p.keyword || catOf(ctx, p).name,
       current_price: p.price,
+      old_price: p.oldPrice || null,
       price_irr: p.price * 10,
       availability: p.inStock ? "instock" : "outofstock",
       image_url: `${ctx.SITE_URL}/assets/p/${mainBase(p)}-960.webp`,
