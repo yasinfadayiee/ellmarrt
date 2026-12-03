@@ -131,7 +131,7 @@ async function main() {
 
   const bots = [
     { label: "Bot #1", token: process.env.TELEGRAM_BOT_TOKEN, chatIds: process.env.TELEGRAM_CHAT_ID },
-    { label: "Bot #2", token: process.env.TELEGRAM_BOT_TOKEN_2, chatIds: process.env.TELEGRAM_CHAT_ID_2 },
+    { label: "Recipient #2", token: process.env.TELEGRAM_BOT_TOKEN_2 || process.env.TELEGRAM_BOT_TOKEN, chatIds: process.env.TELEGRAM_CHAT_ID_2 },
   ];
 
   if (dryRun) {
