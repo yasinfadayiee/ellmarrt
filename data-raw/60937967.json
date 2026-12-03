@@ -141,7 +141,7 @@
    "slug": "هودی-مردانه"
   }
  ],
- "inventory": 199,
+ "inventory": 198,
  "net_weight": 700,
  "net_weight_decimal": 700,
  "created_at": "2026-10-02T00:57:44+03:30",
@@ -353,7 +353,7 @@
    "id": 78287251,
    "price": 26500000,
    "primary_price": 26500000,
-   "stock": 49,
+   "stock": 48,
    "order": null,
    "properties": [
     {
