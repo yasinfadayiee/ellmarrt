@@ -2,6 +2,8 @@
 //   /c/<cat>/<colour>/   «تیشرت مشکی مردانه» — in-stock products of one category that come in one colour
 // A page exists only while at least MIN products of that category are in stock in that colour, so it is never empty.
 // The colour shown on each card is the colour being searched (the studio shot of that colour).
+const { measures } = require("./measures");
+const fa0 = (s) => String(s).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]).replace(/([۰-۹])\.(?=[۰-۹])/g, "$1٫");
 const MIN = 2;
 
 // base colour group -> [url slug, short styling note]. Colours not listed here get no page.
@@ -120,31 +122,72 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const nIn = live.length;
     const base = top.mainColor != null ? `${top.id}-k${top.mainColor}` : `${top.id}`;
     const noun = NOUN[cat][0];
+    const isTargetCtr = cat === "sweat" && (g === "سفید" || g === "آبی");
+    const letterSizes = sizes.filter((s) => SIZE_ORDER.includes(s));
+    const numSizes = sizes.filter((s) => !SIZE_ORDER.includes(s));
     const sizeTxt = sizes.length > 1 ? `از ${sizes[0]} تا ${sizes[sizes.length - 1]}` : sizes[0] || "";
-    const L = SIZE_ROWS && SIZE_ROWS.find((r) => r[0] === sizes[0]);
+    const letterSpan = letterSizes.length > 1 ? `${letterSizes[0]} تا ${letterSizes[letterSizes.length - 1]}` : letterSizes[0] || "";
+    const numSpan = numSizes.length > 1 ? `${fa0(numSizes[0])} و ${fa0(numSizes[numSizes.length - 1])}` : (numSizes[0] ? fa0(numSizes[0]) : "");
+    const chestNums = isTargetCtr ? live.flatMap((p) => {
+      const m = measures(p);
+      return m ? m.rows.filter(([z]) => letterSizes.includes(z)).map(([, v]) => parseFloat(v["عرض سینه"])).filter((n) => !isNaN(n)) : [];
+    }) : [];
+    const chestSpan = chestNums.length >= 2 ? `${fa0(Math.min(...chestNums))} تا ${fa0(Math.max(...chestNums))}` : "";
+    const L = SIZE_ROWS && SIZE_ROWS.find((r) => r[0] === (isTargetCtr ? (letterSizes[0] || sizes[0]) : sizes[0]));
+    const blueSizeDesc = [letterSizes.length ? `دورس و هودی در سایزهای ${letterSizes.join("، ")}` : "", numSizes.length ? `بلوز بافت در سایز ${numSizes.map(fa0).join(" و ")}` : ""].filter(Boolean).join(" و ");
     const qa = [
+      ...(isTargetCtr && g === "سفید" ? [[`دورس سفید مردانه در چه جنس و سایزهایی موجود است؟`, nIn ? `الان ${fa(nIn)} مدل دورس سفید، هودی سفید توکرک و بلوز آستین‌بلند سفید از جمله دورس دو نخ لاکرا ۱۰۰٪ پنبه و هودی سه‌نخ در سایزهای ${letterSizes.join("، ")} با قیمت ${fa(min)} تا ${fa(max)} تومان موجود است.` : `مدل‌های دورس و هودی سفید فعلاً ناموجودند؛ موجودی هر چند ساعت از باسلام به‌روز می‌شود.`]] : []),
       ...(cat === "pants" ? [[`برای خرید شلوار ${g} به چه اندازه‌هایی توجه کنم؟`, "دور کمر، قد شلوار و میزان آزادی ران را با یک شلوار خوش‌اندازه خود مقایسه کنید. رنگ مشترک به معنی قواره یکسان نیست؛ مدل بگ، اسلش و راسته را با توجه به فرم پاچه و اندازه‌های همان محصول انتخاب کنید."]] : []),
-      [`${h1} چه سایزهایی دارد؟`, nIn ? `${fa(nIn)} مدل ${noun} ${g} الان موجود است${sizes.length ? ` و سایزهای ${sizes.join("، ")} را دارد` : ""}. اندازه و سایزهای هر مدل را در صفحه همان محصول بررسی کنید. موجودی هر چند ساعت از غرفه باسلام به‌روز می‌شود.` : `مدل‌های ${noun} ${g} الان تمام شده‌اند؛ موجودی هر چند ساعت از غرفه باسلام به‌روز می‌شود و سایز هر مدل در صفحه همان محصول آمده است.`],
+      [`${h1} چه سایزهایی دارد؟`, nIn ? (isTargetCtr && g === "آبی" ? `${fa(nIn)} مدل دورس، هودی و بلوز آبی الان موجود است${blueSizeDesc ? ` (${blueSizeDesc})` : ""}. اندازه و سایزهای هر مدل را در صفحه همان محصول بررسی کنید. موجودی هر چند ساعت از غرفه باسلام به‌روز می‌شود.` : `${fa(nIn)} مدل ${noun} ${g} الان موجود است${sizes.length ? ` و سایزهای ${sizes.join("، ")} را دارد` : ""}. اندازه و سایزهای هر مدل را در صفحه همان محصول بررسی کنید. موجودی هر چند ساعت از غرفه باسلام به‌روز می‌شود.`) : `مدل‌های ${noun} ${g} الان تمام شده‌اند؛ موجودی هر چند ساعت از غرفه باسلام به‌روز می‌شود و سایز هر مدل در صفحه همان محصول آمده است.`],
       ...(cat === "sweat" && L ? [[`${noun} ${g} برای پسر نوجوان هم مناسب است؟`, `کوچک‌ترین سایز این مدل‌ها ${L[0]} است که در جدول المارت برای قد ${L[1]} سانتی‌متر و وزن ${L[2]} کیلوگرم است. این راهنما تقریبی است؛ اندازه‌های خود را با جدول هر مدل مقایسه کنید. برای کوچک‌ترها بخش لباس پسرانه المارت را ببینید.`]] : []),
       [`قیمت ${h1} چقدر است؟`, nIn ? `قیمت مدل‌های موجود ${noun} ${g} از ${fa(min)} تا ${fa(max)} تومان است. قیمت نهایی را در باسلام بررسی کنید.` : `این مدل‌ها فعلاً ناموجودند. قیمت و موجودی نهایی را در صفحه محصول بررسی کنید.`],
       [`${noun} ${g} را از کجا بخرم؟`, `المارت ${fa(STORE.years)} سال سابقه در ${STORE.bazaar} دارد. مدل مورد نظر را باز کنید، سایز و رنگ ${g} را انتخاب کنید و از باسلام یا با «سفارش مستقیم» خرید کنید.`],
     ];
-    const titleOptions = nIn >= MIN
-      ? [
-          `خرید ${h1}${alt} | ${fa(nIn)} مدل از ${fa(min)} تومان`,
-          `خرید ${h1}${alt} | از ${fa(min)} تومان`,
-          `خرید ${h1} | از ${fa(min)} تومان`,
-          `خرید ${h1}`,
-        ]
-      : [`${h1}${alt} | قیمت و مدل‌ها`, `${h1} | قیمت و مدل‌ها`];
-    const pageTitle = titleOptions.find((t) => t.length + 9 <= 68) || titleOptions[titleOptions.length - 1];
+    const titleOptions = isTargetCtr
+      ? (nIn >= MIN
+          ? (g === "سفید"
+              ? [
+                  ...(letterSpan ? [`دورس سفید مردانه (${letterSpan}) | ${fa(nIn)} مدل از ${fa(min)} تومان`, `دورس سفید مردانه ${letterSpan} | از ${fa(min)} تومان`] : []),
+                  `خرید دورس سفید و هودی سفید مردانه | از ${fa(min)} تومان`,
+                  `دورس سفید و هودی سفید مردانه`,
+                ]
+              : [
+                  ...(letterSpan ? [`دورس آبی و هودی مردانه (${letterSpan}) | از ${fa(min)} تومان`, `دورس آبی مردانه (${letterSpan}) | ${fa(nIn)} مدل از ${fa(min)} تومان`] : []),
+                  `خرید دورس آبی و هودی آبی مردانه | از ${fa(min)} تومان`,
+                  `دورس آبی و هودی آبی مردانه`,
+                ])
+          : [`دورس ${g} و هودی ${g} مردانه | قیمت و مدل‌ها`])
+      : (nIn >= MIN
+          ? [
+              `خرید ${h1}${alt} | ${fa(nIn)} مدل از ${fa(min)} تومان`,
+              `خرید ${h1}${alt} | از ${fa(min)} تومان`,
+              `خرید ${h1} | از ${fa(min)} تومان`,
+              `خرید ${h1}`,
+            ]
+          : [`${h1}${alt} | قیمت و مدل‌ها`, `${h1} | قیمت و مدل‌ها`]);
+    const pageTitle = titleOptions.find((t) => t.length + 9 <= (isTargetCtr ? 65 : 68)) || titleOptions[titleOptions.length - 1];
     const leadNoun = cat === "sweat" ? `دورس ${g} و هودی ${g} مردانه` : `${noun} ${g}${alt} ${NOUN[cat][1]}`;
-    const rawDesc = nIn
-      ? `${fa(nIn)} مدل ${leadNoun}${sizeTxt ? `، سایز ${sizeTxt}` : ""}؛ قیمت از ${fa(min)} تومان، ارسال روز اول کاری از بازار تبریز.`
-      : `مدل‌های ${leadNoun} المارت از بازار تبریز؛ قیمت و موجودی هر چند ساعت از باسلام به‌روز می‌شود.`;
-    const pageDesc = rawDesc.length > 160 && nIn
-      ? `${fa(nIn)} مدل ${cat === "sweat" ? `دورس ${g} و هودی ${g}` : `${noun} ${g} ${NOUN[cat][1]}`}${sizeTxt ? ` (${sizeTxt})` : ""} از ${fa(min)} تومان؛ ارسال روز اول کاری.`
-      : rawDesc;
+    const rawDesc = isTargetCtr
+      ? (nIn
+          ? (g === "سفید"
+              ? `خرید دورس سفید مردانه و هودی سفید (${fa(nIn)} مدل موجود${letterSpan ? ` در سایز ${letterSpan}` : ""})؛ قیمت ${min === max ? fa(min) : `${fa(min)} تا ${fa(max)}`} تومان، جدول سانتی‌متر، عکس واقعی و ارسال فوری از بازار تبریز.`
+              : `خرید دورس آبی و هودی آبی مردانه (${fa(nIn)} مدل موجود${letterSpan ? `، سایز ${letterSpan}` : ""}) با قیمت ${min === max ? fa(min) : `${fa(min)} تا ${fa(max)}`} تومان؛ پارچه پنبه و توکرک، عکس واقعی و ارسال فوری از بازار تبریز.`)
+          : `مدل‌های دورس ${g} و هودی ${g} مردانه المارت از بازار تبریز؛ قیمت و موجودی هر چند ساعت از باسلام به‌روز می‌شود.`)
+      : (nIn
+          ? `${fa(nIn)} مدل ${leadNoun}${sizeTxt ? `، سایز ${sizeTxt}` : ""}؛ قیمت از ${fa(min)} تومان، ارسال روز اول کاری از بازار تبریز.`
+          : `مدل‌های ${leadNoun} المارت از بازار تبریز؛ قیمت و موجودی هر چند ساعت از باسلام به‌روز می‌شود.`);
+    const pageDesc = isTargetCtr
+      ? (rawDesc.length > 162 && nIn
+          ? `${fa(nIn)} مدل دورس ${g} و هودی ${g} مردانه${letterSpan ? ` (${letterSpan})` : ""} از ${fa(min)} تومان؛ عکس واقعی و ارسال فوری از بازار تبریز.`
+          : rawDesc)
+      : (rawDesc.length > 160 && nIn
+          ? `${fa(nIn)} مدل ${cat === "sweat" ? `دورس ${g} و هودی ${g}` : `${noun} ${g} ${NOUN[cat][1]}`}${sizeTxt ? ` (${sizeTxt})` : ""} از ${fa(min)} تومان؛ ارسال روز اول کاری.`
+          : rawDesc);
+    const headBlock = isTargetCtr
+      ? (g === "سفید"
+          ? `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>راهنمای خرید و موجودی دورس سفید و هودی سفید مردانه</span></div><p>${nIn ? `الان <b>${fa(nIn)} مدل</b> <b>دورس سفید مردانه</b>، هودی سفید توکرک و بلوز پنبه سفید در سایز <b>${letterSpan}</b>${chestSpan ? ` (عرض سینه <b>${chestSpan}</b> سانتی‌متر)` : ""} و قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان موجود است؛ پرفروش‌ترین مدل‌ها بالای فهرست آمده‌اند.` : `مدل‌های دورس سفید و هودی سفید مردانه فعلاً تمام شده‌اند؛ موجودی هر چند ساعت از باسلام به‌روز می‌شود.`}</p><div class="qans-pills">${letterSpan ? `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${letterSpan}</bdi></span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}<a class="qans-pill" href="${BASE}/size/hoodie/">جدول سایز هودی و دورس ←</a><a class="qans-pill" href="${BASE}/c/sweatshirt/dorce/">همه مدل‌های دورس</a></div></div></header>`
+          : `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>موجودی و سایزبندی دورس آبی، هودی و بافت مردانه</span></div><p>${nIn ? `الان <b>${fa(nIn)} مدل</b> در طیف آبی، آبی روشن، آبی تیره و آبی سیج (دورس دو نخ ۱۰۰٪ پنبه، هودی توکرک و بلوز بافت یقه اسکی) در سایز <b>${letterSpan}</b>${numSpan ? ` (و سایز قدی <b>${numSpan}</b> در مدل بافت)` : ""}${chestSpan ? ` با عرض سینه <b>${chestSpan}</b> سانتی‌متر` : ""} و بازه قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان آماده ارسال است.` : `مدل‌های دورس آبی و هودی آبی مردانه فعلاً تمام شده‌اند؛ موجودی هر چند ساعت از باسلام به‌روز می‌شود.`}</p><div class="qans-pills">${letterSpan ? `<span class="qans-pill">سایز دورس و هودی: <bdi dir="ltr">${letterSpan}</bdi></span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}<a class="qans-pill" href="${BASE}/size/hoodie/">جدول سایز هودی و دورس ←</a><a class="qans-pill" href="${BASE}/c/sweatshirt/sky/">رنگ آبی روشن (هوایی)</a></div></div></header>`)
+      : `<header class="wrap phead"><h1>${h1}</h1><p>${nIn ? `${fa(nIn)} مدل ${leadNoun} که الان موجود است${sizeTxt ? ` در سایز ${sizeTxt}` : ""}. پرفروش‌ترین‌ها اول آمده‌اند.` : `مدل‌های ${leadNoun} المارت فعلاً تمام شده‌اند.`} رنگ و موجودی هر مدل را در صفحه محصول بررسی کنید.</p></header>`;
     return layout(ctx, {
       path,
       title: pageTitle,
@@ -152,7 +195,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       image: `${ctx.SITE_URL}/assets/og/${first.id}.jpg`,
       schema: [crumbSchema(ctx, items), itemList(ctx, list), faqSchema(qa)],
       body: `${crumbs(ctx, items)}
-<header class="wrap phead"><h1>${h1}</h1><p>${nIn ? `${fa(nIn)} مدل ${leadNoun} که الان موجود است${sizeTxt ? ` در سایز ${sizeTxt}` : ""}. پرفروش‌ترین‌ها اول آمده‌اند.` : `مدل‌های ${leadNoun} المارت فعلاً تمام شده‌اند.`} رنگ و موجودی هر مدل را در صفحه محصول بررسی کنید.</p></header>
+${headBlock}
 <section class="sec-sm" style="padding-top:8px"><div class="wrap"><div class="grid">${list.map((p, k) => card(ctx, asColor(p, g), k < 2)).join("")}</div></div></section>
 <section class="sec-sm"><div class="wrap prose"><h2>درباره رنگ ${g}</h2><p>${COLORS[g][1]}</p><p>مدل‌های بالا از ${ctx.CATEGORIES[cat].name} مجموعه المارت هستند. اگر درباره سایز مطمئن نیستید، <a href="${BASE}/size-guide/">سایزیاب</a> را با قد و وزنتان امتحان کنید.</p></div></section>
 <section class="sec-sm bg-cream"><div class="wrap faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>

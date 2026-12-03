@@ -3,6 +3,8 @@
 //   /c/<cat>/<style>/
 // A product belongs to a style when its curated title, focus keyword or Basalam title matches the style's pattern.
 // A page exists only while at least MIN matching products are in stock, so it is never empty.
+const { measures } = require("./measures");
+const fa0 = (s) => String(s).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]).replace(/([۰-۹])\.(?=[۰-۹])/g, "$1٫");
 const MIN = 2;
 
 // [cat, slug, h1, pattern, short note on what the style is and how to wear it]
@@ -23,7 +25,7 @@ const STYLES = [
     "تیشرت نخ پنبه مردانه برای استفاده روزمره و زیر لباس در تمام فصل‌ها مناسب است؛ تنفس‌پذیری بالا و لمس نرم پارچه باعث می‌شود در گرما و استفاده طولانی راحت باشد. برای مقایسه ضخامت و جنس دقیق، مشخصات و جدول سایز هر مدل را در صفحه محصول ببینید."],
   ["tshirt", "plain", "تیشرت ساده مردانه", /ساده|مشکی مردانه پنبه/,
     "تیشرت ساده پایه کمد لباس است؛ زیر سویشرت و پیراهن باز، یا تنها با شلوار اسلش و جین پوشیده می‌شود. برای مقایسه ضخامت، جنس و مشخصات همان مدل را بررسی کنید؛ نمره نخ به‌تنهایی معیار ضخامت پارچه نیست."],
-  ["polo", "collar", "تیشرت یقه‌دار مردانه", /یقه ?دار|یقه انگلیسی|دو دکمه/,
+  ["polo", "collar", "تیشرت یقه‌دار مردانه", /یقه ?دار|یقه انگلیسی|یقه سفید|دو دکمه/,
     "تیشرت یقه‌دار (پولو) از تیشرت معمولی رسمی‌تر و از پیراهن راحت‌تر است؛ برای محل کار، مهمانی ساده و بیرون رفتن مناسب است و با شلوار کتان و جین ست می‌شود."],
   ["polo", "half-zip", "پولوشرت نیم‌زیپ مردانه", /نیم ?زیپ/,
     "نیم‌زیپ یقه‌ای دارد که با زیپ کوتاه باز و بسته می‌شود؛ بسته‌اش مرتب و رسمی است و بازش اسپرت. روی تیشرت سفید یا مشکی و با شلوار کتان خیلی خوب می‌نشیند."],
@@ -125,33 +127,57 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const sizes = [...new Set(list.filter((p) => p.inStock).flatMap((p) => liveSizes(p)))].sort((a, b) => (ORD.indexOf(a) + 1 || 99 + parseFloat(a)) - (ORD.indexOf(b) + 1 || 99 + parseFloat(b)));
     const nIn = list.filter((p) => p.inStock).length;
     const sizeTxt = sizes.length > 1 ? `از ${sizes[0]} تا ${sizes[sizes.length - 1]}` : sizes[0] || "";
+    const sizeSpan = sizes.length > 1 ? `${sizes[0]} تا ${sizes[sizes.length - 1]}` : sizes[0] || "";
+    const isCollar = cat === "polo" && pg.slug === "collar";
+    const chestNums = isCollar ? live.flatMap((p) => {
+      const m = measures(p);
+      return m ? m.rows.filter(([z]) => sizes.includes(z)).map(([, v]) => parseFloat(v["عرض سینه"])).filter((n) => !isNaN(n)) : [];
+    }) : [];
+    const chestSpan = chestNums.length >= 2 ? `${fa0(Math.min(...chestNums))} تا ${fa0(Math.max(...chestNums))}` : "";
     const first = list[0];
     const others = stylePages(ctx).filter((x) => x.cat === cat && x.slug !== pg.slug);
     const gLinks = guideLinksFor ? guideLinksFor(ctx, STYLE_GUIDES[`${cat}/${pg.slug}`] || []) : "";
     const qa = [
-      ...(pg.slug === "collar" ? [["فرق تیشرت یقه‌دار و پولوشرت چیست؟", "پولوشرت نام رایج تیشرت یقه‌دار است. برای انتخاب بین مدل‌ها، نوع بسته‌شدن یقه، بلندی آستین، جنس پارچه و اندازه‌های هر محصول را مقایسه کنید؛ یقه‌دار بودن به‌تنهایی جنس یا ضخامت لباس را مشخص نمی‌کند."]] : []),
+      ...(isCollar ? [["فرق تی‌شرت یقه‌دار مردانه و پولوشرت چیست؟", "پولوشرت نام رایج تی‌شرت یقه‌دار است. برای انتخاب بین مدل‌ها، نوع بسته‌شدن یقه، بلندی آستین، جنس پارچه و اندازه‌های هر محصول را مقایسه کنید؛ یقه‌دار بودن به‌تنهایی جنس یا ضخامت لباس را مشخص نمی‌کند."]] : []),
       [`قیمت ${h1} چقدر است؟`, nIn ? `${fa(nIn)} مدل موجود از ${fa(min)} تا ${fa(max)} تومان است. قیمت نهایی را در باسلام بررسی کنید.` : `این مدل‌ها فعلاً ناموجودند. موجودی به‌روز را در صفحه محصول بررسی کنید.`],
       [`${h1} چه سایزهایی دارد؟`, sizes.length ? `سایزهای ${sizes.join("، ")}. جدول اندازه هر مدل در صفحه همان محصول، زیر انتخاب سایز آمده است.` : `سایز هر مدل در صفحه همان محصول آمده است.`],
       [`${h1} را از کجا بخرم؟`, `المارت ${fa(STORE.years)} سال سابقه در ${STORE.bazaar} دارد. مدل را باز کنید، رنگ و سایز را انتخاب کنید و از غرفه رسمی المارت در باسلام یا با «سفارش مستقیم» (تلفن و پیامک) خرید کنید.`],
     ];
     const altTxt = ALT[pg.slug] ? ` (${ALT[pg.slug]})` : "";
-    const titleOptions = nIn
-      ? [
-          `خرید ${h1}${altTxt} | ${fa(nIn)} مدل از ${fa(min)} تومان`,
-          `خرید ${h1} | ${fa(nIn)} مدل از ${fa(min)} تومان`,
-          `خرید ${h1}${altTxt} | از ${fa(min)} تومان`,
-          `خرید ${h1} | از ${fa(min)} تومان`,
-          `خرید ${h1}`,
-        ]
-      : [`${h1} | مدل‌ها و موجودی`];
-    const pageTitle = titleOptions.find((t) => t.length + 9 <= 68) || titleOptions[titleOptions.length - 1];
-    const collarLead = pg.slug === "collar" ? "تی‌شرت یقه‌دار و پولوشرت مردانه" : `${h1}${ALT[pg.slug] ? ` یا ${ALT[pg.slug]}` : ""}`;
-    const rawDesc = nIn
-      ? `${fa(nIn)} مدل ${collarLead}${sizeTxt ? `، سایز ${sizeTxt}` : ""} از بازار تبریز؛ قیمت از ${fa(min)} تومان، ارسال روز اول کاری و خرید از باسلام.`
-      : `مدل‌های ${h1} المارت فعلاً ناموجودند. جزئیات مدل‌ها و موجودی به‌روز را بررسی کنید.`;
+    const titleOptions = isCollar
+      ? (nIn
+          ? [
+              ...(sizeSpan ? [`خرید تی‌شرت یقه‌دار مردانه (${sizeSpan}) | از ${fa(min)} تومان`, `تی‌شرت یقه‌دار مردانه ${sizeSpan} | از ${fa(min)} تومان`] : []),
+              `خرید تی‌شرت یقه‌دار مردانه | از ${fa(min)} تومان`,
+              `تی‌شرت یقه‌دار مردانه`,
+            ]
+          : [`تی‌شرت یقه‌دار مردانه | پولوشرت و قیمت روز`])
+      : (nIn
+          ? [
+              `خرید ${h1}${altTxt} | ${fa(nIn)} مدل از ${fa(min)} تومان`,
+              `خرید ${h1} | ${fa(nIn)} مدل از ${fa(min)} تومان`,
+              `خرید ${h1}${altTxt} | از ${fa(min)} تومان`,
+              `خرید ${h1} | از ${fa(min)} تومان`,
+              `خرید ${h1}`,
+            ]
+          : [`${h1} | مدل‌ها و موجودی`]);
+    const pageTitle = titleOptions.find((t) => t.length + 9 <= (isCollar ? 65 : 68)) || titleOptions[titleOptions.length - 1];
+    const collarLead = isCollar ? "تی‌شرت یقه‌دار و پولوشرت مردانه" : `${h1}${ALT[pg.slug] ? ` یا ${ALT[pg.slug]}` : ""}`;
+    const rawDesc = isCollar
+      ? (nIn
+          ? `خرید تی‌شرت یقه‌دار مردانه و پولوشرت (${fa(nIn)} مدل موجود${sizeSpan ? `، سایز ${sizeSpan}` : ""}) با قیمت ${min === max ? fa(min) : `${fa(min)} تا ${fa(max)}`} تومان؛ جدول سایز دقیق، عکس واقعی و ارسال فوری از بازار تبریز.`
+          : `مدل‌های تی‌شرت یقه‌دار مردانه و پولوشرت المارت از بازار تبریز؛ موجودی و قیمت روز هر چند ساعت از باسلام به‌روز می‌شود.`)
+      : (nIn
+          ? `${fa(nIn)} مدل ${collarLead}${sizeTxt ? `، سایز ${sizeTxt}` : ""} از بازار تبریز؛ قیمت از ${fa(min)} تومان، ارسال روز اول کاری و خرید از باسلام.`
+          : `مدل‌های ${h1} المارت فعلاً ناموجودند. جزئیات مدل‌ها و موجودی به‌روز را بررسی کنید.`);
     const pageDesc = rawDesc.length > 162 && nIn
-      ? `${fa(nIn)} مدل ${pg.slug === "collar" ? "تی‌شرت یقه‌دار مردانه" : h1}${sizeTxt ? `، سایز ${sizeTxt}` : ""}؛ قیمت از ${fa(min)} تومان، ارسال از بازار تبریز.`
+      ? (isCollar
+          ? `${fa(nIn)} مدل تی‌شرت یقه‌دار مردانه و پولوشرت${sizeSpan ? ` (${sizeSpan})` : ""} از ${fa(min)} تومان؛ جدول سایز و ارسال فوری از بازار تبریز.`
+          : `${fa(nIn)} مدل ${isCollar ? "تی‌شرت یقه‌دار مردانه" : h1}${sizeTxt ? `، سایز ${sizeTxt}` : ""}؛ قیمت از ${fa(min)} تومان، ارسال از بازار تبریز.`)
       : rawDesc;
+    const headBlock = isCollar
+      ? `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه موجودی تی‌شرت یقه‌دار مردانه و پولوشرت</span></div><p>${nIn ? `الان <b>${fa(nIn)} مدل</b> تی‌شرت یقه‌دار مردانه و پولوشرت (آستین کوتاه و آستین‌بلند؛ نخ سوزنی، پنبه لاکرا، کبریتی و یقه انگلیسی) در سایز <b>${sizeSpan}</b>${chestSpan ? ` (عرض سینه <b>${chestSpan}</b> سانتی‌متر)` : ""} و بازه قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان آماده ارسال روز اول کاری از ${STORE.bazaar} است.` : `مدل‌های تی‌شرت یقه‌دار مردانه فعلاً تمام شده‌اند؛ موجودی هر چند ساعت از غرفه باسلام به‌روز می‌شود.`}</p><div class="qans-pills">${sizeSpan ? `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${sizeSpan}</bdi></span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}<a class="qans-pill" href="${BASE}/size-guide/">سایزیاب با قد و وزن ←</a><a class="qans-pill" href="${BASE}/c/polo/">همه پولوشرت‌ها</a></div></div></header>`
+      : `<header class="wrap phead"><h1>${h1}</h1><p>${pg.slug === "collar" ? "تی‌شرت یقه‌دار مردانه؛ " : ""}${fa(list.length)} مدل${sizeTxt ? ` در سایز ${sizeTxt}` : ""}؛ قیمت از <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان، ارسال روز اول کاری. پرفروش‌ترین‌ها اول آمده‌اند.</p></header>`;
     return layout(ctx, {
       path,
       title: pageTitle,
@@ -159,7 +185,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       image: `${ctx.SITE_URL}/assets/og/${first.id}.jpg`,
       schema: [crumbSchema(ctx, items), itemList(ctx, list), faqSchema(qa)],
       body: `${crumbs(ctx, items)}
-<header class="wrap phead"><h1>${h1}</h1><p>${pg.slug === "collar" ? "تی‌شرت یقه‌دار مردانه؛ " : ""}${fa(list.length)} مدل${sizeTxt ? ` در سایز ${sizeTxt}` : ""}؛ قیمت از <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان، ارسال روز اول کاری. پرفروش‌ترین‌ها اول آمده‌اند.</p></header>
+${headBlock}
 <section class="sec-sm" style="padding-top:8px"><div class="wrap"><div class="grid">${list.map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>
 <section class="sec-sm"><div class="wrap prose"><h2>${h1} چیست و با چه ست می‌شود؟</h2><p>${note}</p><p>همه این مدل‌ها از ${c.name} المارت هستند و مستقیم از ${STORE.bazaar} ارسال می‌شوند. اگر سایزتان را نمی‌دانید، <a href="${BASE}/size-guide/">سایزیاب</a> را با قد و وزنتان امتحان کنید.</p></div></section>
 <section class="sec-sm bg-cream"><div class="wrap faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>
