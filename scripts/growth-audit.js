@@ -34,7 +34,7 @@ function seasonalRadar(now = new Date()) {
   const y = now.getUTCFullYear();
   const events = [
     { name: "شب یلدا (۳۰ آذر)", date: new Date(Date.UTC(y, 11, 21)) },
-    { name: "روز مرد و روز پدر (۱۳ رجب)", date: new Date(Date.UTC(y, 11, 22)) },
+    { name: "روز مرد و روز پدر (چهارشنبه ۲ دی / ۱۳ رجب)", date: new Date(Date.UTC(y, 11, 23)) },
     { name: "اوج سرمای دی‌ماه و ست زمستانی", date: new Date(Date.UTC(y + 1, 0, 10)) },
     { name: "خرید نوروز و عید ۱۴۰۶", date: new Date(Date.UTC(y + 1, 2, 1)) },
     { name: "فصل تیشرت و پولوشرت بهار/تابستان", date: new Date(Date.UTC(y + 1, 4, 1)) },

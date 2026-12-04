@@ -115,7 +115,7 @@ ${real.length ? `<h2>اندازه واقعی سایز ${s} در مدل‌های 
     return layout(ctx, {
       path,
       title: pageTitle,
-      desc: `${fa(list.length)} مدل ${B.what} مردانه در سایز ${sizes[0]} تا ${top}، موجود و آماده ارسال از بازار تبریز. اندازه واقعی هر سایز، قیمت از ${fa(min)} تومان و خرید امن از باسلام.`,
+      desc: `${fa(list.length)} مدل ${B.what} مردانه ${sizes.length > 1 ? `در سایز ${sizes[0]} تا ${top}` : `در سایز ${top}`}، موجود و آماده ارسال از بازار تبریز. اندازه واقعی هر سایز، قیمت از ${fa(min)} تومان و خرید امن از باسلام.`,
       schema: [crumbSchema(ctx, items), itemList(ctx, list), faqSchema(qa)],
       body: `${crumbs(ctx, items)}
 <header class="wrap phead"><h1>${B.h1}</h1><p>${fa(list.length)} مدل ${B.what} که الان در سایز ${sizes.join("، ")} موجود است؛ قیمت از <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان. اول بزرگ‌ترین سایزها آمده‌اند.</p></header>

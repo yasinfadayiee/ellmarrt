@@ -90,15 +90,17 @@
   paintFavs(); favBadge();
 
   /* product card template (for shop filtering & recent items) */
+  const fa0 = (s) => String(s).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+  const fmtSize = (s) => (/^\d+$/.test(String(s)) ? fa0(s) : String(s));
   const camI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>';
-  const sizeTags = (p) => { const z = p.s || []; return (z.length > 5 ? [z[0], "…", ...z.slice(-3)] : z).map((s) => (s === "…" ? "<i>…</i>" : `<span>${s}</span>`)).join(""); };
+  const sizeTags = (p) => { const z = p.s || []; return (z.length > 5 ? [z[0], "…", ...z.slice(-3)] : z).map((s) => (s === "…" ? "<i>…</i>" : `<span>${fmtSize(s)}</span>`)).join(""); };
   const escA = (s) => String(s || "").replace(/"/g, "&quot;");
   const card = (p) => `<article class="card rv${p.st ? "" : " out"}">
     <div class="card-media"><img src="${p.img}" srcset="${p.img} 480w, ${p.img.replace(/-480\.webp$/, "-960.webp")} 960w" sizes="(max-width:600px) 50vw, 25vw" alt="${escA(p.imgAlt || p.t)}" width="480" height="600" loading="lazy" decoding="async">${!p.real && p.alt ? `<img class="alt" src="${p.alt}" alt="${escA(p.altImgAlt || "")}" width="480" height="600" loading="lazy" decoding="async">` : ""}
     <div class="card-tags">${p.tag ? `<span class="tag ${p.tagc}">${p.tag}</span>` : ""}</div>
     <button type="button" class="fav" data-id="${p.id}" aria-label="افزودن به علاقه‌مندی‌ها"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1 8 3.4 4.5 7 4.5c2 0 3.5 1.1 5 2.9 1.5-1.8 3-2.9 5-2.9 3.6 0 6 3.5 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg></button>${p.real ? `<button type="button" class="real-tg" data-real="${p.real}" aria-pressed="false" aria-label="نمایش عکس واقعی ${p.t}">${camI}<span>عکس واقعی</span></button>` : ""}</div>
     <div class="card-body"><div class="card-top"><span class="card-cat">${p.cn}${p.msr ? " · جدول سایز دارد" : ""}</span>${p.rate ? `<span class="card-rate num"><i>★</i>${p.rate}</span>` : ""}</div><h3 class="card-title"><a href="${p.url}">${p.t}</a></h3>
-    <div class="price"><b class="num">${fa(p.p)}</b><small>تومان</small><span class="card-cta" aria-hidden="true">مشاهده ←</span></div>${p.dots || ""}<div class="card-sizes">${sizeTags(p)}</div></div></article>`;
+    <div class="price"><b class="num">${fa(p.p)}</b><small>تومان</small><span class="card-cta" aria-hidden="true">مشاهده ←</span>${p.st && p.dp && p.op > p.p ? `<span class="price-old"><s class="old-price num">${fa(p.op)}</s><span class="disc-badge num">${fa(p.dp)}٪ تخفیف</span></span>` : ""}</div>${p.dots || ""}<div class="card-sizes">${sizeTags(p)}</div></div></article>`;
 
   /* live color-swatch photo switch on product cards */
   const applyCardSwatch = (btn) => {
@@ -305,6 +307,18 @@
         $("#product-price").textContent = fa(price);
         $("#price-from").hidden = !from;
         if ($("#mobile-price")) $("#mobile-price").textContent = `${from ? "از " : ""}${fa(price)} تومان`;
+        if (P.oldPrice && P.oldPrice > price) {
+          const pct = Math.round((1 - price / P.oldPrice) * 100);
+          if ($("#product-disc")) { $("#product-disc").hidden = false; $("#product-disc").textContent = `${fa(pct)}٪ تخفیف`; }
+          if ($("#product-old-price")) $("#product-old-price").hidden = false;
+          if ($("#mobile-disc")) { $("#mobile-disc").hidden = false; $("#mobile-disc").textContent = `${fa(pct)}٪`; }
+          if ($("#mobile-old-price")) $("#mobile-old-price").hidden = false;
+        } else {
+          if ($("#product-disc")) $("#product-disc").hidden = true;
+          if ($("#product-old-price")) $("#product-old-price").hidden = true;
+          if ($("#mobile-disc")) $("#mobile-disc").hidden = true;
+          if ($("#mobile-old-price")) $("#mobile-old-price").hidden = true;
+        }
       }
       if (st && (sel.color || sel.size)) { st.className = "stock" + (n === 0 ? " no" : n <= 2 ? " low" : ""); st.textContent = n === 0 ? "ناموجود" : n <= 2 ? `فقط ${fa(n)} عدد باقی‌مانده` : "موجود در انبار"; }
     };

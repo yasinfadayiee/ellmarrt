@@ -341,6 +341,12 @@ function guideLinksFor(ctx, slugs) {
     .map((g) => `<a class="link" href="${ctx.BASE}/guide/${g.slug}/">${g.title}</a>`)
     .join(" · ");
 }
+const discountPct = (p) => (p && p.inStock && p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0);
+const fmtSize = (s) => (/^\d+$/.test(String(s)) ? fa0(s) : String(s));
+const sizeSpanText = (zs) => {
+  const f = (zs || []).map(fmtSize);
+  return f.length > 1 ? `سایز ${f[0]} تا ${f[f.length - 1]}` : f.length === 1 ? `سایز ${f[0]}` : "";
+};
 const tagFor = (p) => {
   if (!p.inStock) return ["ناموجود", "tag-ink"];
   if (p.sales >= 10) return ["پرفروش", "tag-gold"];
@@ -350,11 +356,12 @@ const tagFor = (p) => {
 };
 function cardData(ctx, p) {
   const t = tagFor(p);
+  const dp = discountPct(p);
   const rp = realPick(p);
   const realUrl = rp ? `${ctx.BASE}/assets/p/${rp.file}` : null;
   const altIdx = realUrl ? null : p.colorImages.find((i) => i !== p.mainColor && p.colorInStock.includes(i));
   return {
-    id: p.id, t: short(p), c: p.cat, cn: catOf(ctx, p).name, p: p.price, s: liveSizes(p), st: p.inStock, sales: p.sales, d: p.created, k: p.keyword,
+    id: p.id, t: short(p), c: p.cat, cn: catOf(ctx, p).name, p: p.price, op: dp ? p.oldPrice : null, dp, s: liveSizes(p), st: p.inStock, sales: p.sales, d: p.created, k: p.keyword,
     msr: !!measures(p),
     url: pUrl(ctx, p), img: `${ctx.BASE}/assets/p/${mainBase(p)}-480.webp`,
     imgAlt: imgAlt(ctx, p),
@@ -366,12 +373,13 @@ function cardData(ctx, p) {
 }
 function card(ctx, p, eager = false) {
   const d = cardData(ctx, p);
+  const discHtml = d.dp ? `<span class="price-old"><s class="old-price num">${fa(d.op)}</s><span class="disc-badge num">${fa(d.dp)}٪ تخفیف</span></span>` : "";
   return `<article class="card rv${d.st ? "" : " out"}">
 <div class="card-media"><img src="${d.img}" srcset="${d.img} 480w, ${d.img.replace(/-480\.webp$/, '-960.webp')} 960w" sizes="(max-width:600px) 50vw, 25vw" alt="${esc(d.imgAlt)}" width="480" height="600" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">${!d.real && d.alt ? `<img class="alt" src="${d.alt}" srcset="${d.alt} 480w, ${d.alt.replace(/-480\.webp$/, '-960.webp')} 960w" sizes="(max-width:600px) 50vw, 25vw" alt="${esc(d.altImgAlt || imgAlt(ctx, p, { suffix: "نمای دوم" }))}" width="480" height="600" loading="lazy" decoding="async">` : ""}
 <div class="card-tags">${d.tag ? `<span class="tag ${d.tagc}">${d.tag}</span>` : ""}</div>
 <button type="button" class="fav" data-id="${p.id}" aria-label="افزودن ${esc(p.title)} به علاقه‌مندی‌ها">${I.heart}</button>${d.real ? `<button type="button" class="real-tg" data-real="${d.real}" aria-pressed="false" aria-label="${esc(`نمایش عکس واقعی ${short(p)}`)}">${I.camera}<span>عکس واقعی</span></button>` : ""}</div>
 <div class="card-body"><div class="card-top"><span class="card-cat">${d.cn}${d.msr ? " · جدول سایز دارد" : ""}</span>${d.rate ? `<span class="card-rate num"><i>★</i>${d.rate}</span>` : ""}</div><h3 class="card-title"><a href="${d.url}">${esc(short(p))}</a></h3>
-<div class="price"><b class="num">${fa(p.price)}</b><small>تومان</small><span class="card-cta" aria-hidden="true">مشاهده ←</span></div>${d.dots}<div class="card-sizes">${cardSizes(liveSizes(p)).map((s) => s === "…" ? `<i>…</i>` : `<span>${s}</span>`).join("")}</div></div></article>`;
+<div class="price"><b class="num">${fa(p.price)}</b><small>تومان</small><span class="card-cta" aria-hidden="true">مشاهده ←</span>${discHtml}</div>${d.dots}<div class="card-sizes">${cardSizes(liveSizes(p)).map((s) => s === "…" ? `<i>…</i>` : `<span>${fmtSize(s)}</span>`).join("")}</div></div></article>`;
 }
 const crumbs = (ctx, items) => `<nav class="crumbs wrap" aria-label="مسیر"><ol>${items.map(([h, t], i) => `<li>${i < items.length - 1 ? `<a href="${ctx.BASE}${h}">${t}</a>` : `<span aria-current="page">${t}</span>`}</li>`).join("")}</ol></nav>`;
 const crumbSchema = (ctx, items) => ({
@@ -472,8 +480,8 @@ function home(ctx) {
 
   const now = new Date();
   const yaldaWindow = (now.getMonth() === 10 && now.getDate() >= 20) || (now.getMonth() === 11 && now.getDate() <= 26);
-  const giftIds = [60937967, 60094668, 60209573, 68137613, 68950017];
-  const giftPicks = yaldaWindow ? giftIds.map((id) => P.find((p) => p.id === id && p.inStock)).filter(Boolean).slice(0, 3) : [];
+  const giftIds = [60094668, 60209573, 68137613, 60467399, 68950017];
+  const giftPicks = yaldaWindow ? giftIds.map((id) => P.find((p) => p.id === id && p.inStock && !usedWinter.has(p))).filter(Boolean).slice(0, 3) : [];
 
   const body = `
 <section class="hero-sec"><div class="wrap">
@@ -520,13 +528,17 @@ ${yaldaWindow ? `<section class="sec-sm" aria-label="پیشنهاد ویژه ش�
   <div class="season-copy">
     <span class="kicker">ویژه آذر و دی ۱۴۰۵ · شب یلدا و روز مرد</span>
     <h2>ست یلدایی و کادوی روز پدر با انتخاب دقیق سایز</h2>
-    <p>از ست‌های زرشکی، یشمی و مشکی برای شب یلدا (۳۰ آذر) تا هودی، دورس و پولوشرت کادویی برای روز مرد و پدر (۱ تا ۲ دی ۱۴۰۵) با ارسال روز اول کاری از بازار تبریز.</p>
+    <p>از ست‌های زرشکی، یشمی و مشکی برای شب یلدا (۳۰ آذر) تا هودی، دورس و پولوشرت کادویی برای روز مرد و پدر (چهارشنبه ۲ دی ۱۴۰۵ — ۱۳ رجب) با ارسال روز اول کاری از بازار تبریز.</p>
     <div class="season-actions">
       <a class="btn btn-ink" href="${BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی یلدا و روز پدر ${I.arrow}</a>
       <a class="btn btn-ghost" href="${BASE}/guide/yalda-outfit-men/">ست لباس شب یلدا ۱۴۰۵</a>
     </div>
   </div>
-  ${giftPicks.length ? `<div class="season-picks">${giftPicks.map((gp) => `<a class="season-pick" href="${pUrl(ctx, gp)}"><img src="${BASE}/assets/p/${mainBase(gp)}-480.webp" width="56" height="70" loading="lazy" decoding="async" alt="${esc(imgAlt(ctx, gp))}"><div><b>${esc(short(gp))}</b><small>${esc(catOf(ctx, gp).name)}${liveSizes(gp).length ? ` · سایز ${liveSizes(gp)[0]} تا ${liveSizes(gp).slice(-1)[0]}` : ""}</small></div><span class="num">${fa(gp.price)} تومان</span></a>`).join("")}</div>` : ""}
+  ${giftPicks.length ? `<div class="season-picks">${giftPicks.map((gp) => {
+    const gpSz = sizeSpanText(liveSizes(gp));
+    const gpPct = discountPct(gp);
+    return `<a class="season-pick" href="${pUrl(ctx, gp)}"><img src="${BASE}/assets/p/${mainBase(gp)}-480.webp" width="56" height="70" loading="lazy" decoding="async" alt="${esc(imgAlt(ctx, gp))}"><div><b>${esc(short(gp))}</b><small>${esc(catOf(ctx, gp).name)}${gpSz ? ` · ${gpSz}` : ""}</small></div><div class="season-pick-price"><span class="num">${fa(gp.price)} تومان</span>${gpPct ? `<small class="season-pick-was"><s class="old-price num">${fa(gp.oldPrice)}</s> <em class="disc-badge num">${fa(gpPct)}٪</em></small>` : ""}</div></a>`;
+  }).join("")}</div>` : ""}
 </div></div></section>` : ""}
 
 ${winterGrid.length ? `<section class="sec lookbook-sec"><div class="wrap">
@@ -775,7 +787,6 @@ function product(ctx, p) {
   const pair = P.filter((x) => x.inStock && pairCats.includes(x.cat)).sort(rank).slice(0, 4);
   const related = P.filter((x) => x.id !== p.id && x.cat === p.cat && x.inStock).sort(rank).slice(0, 4);
   const more = related.length < 4 ? P.filter((x) => x.id !== p.id && x.cat !== p.cat && x.inStock && !related.includes(x)).slice(0, 4 - related.length) : [];
-  const desc = `${p.title} از ${STORE.name}، بازار تبریز${p.material ? `؛ جنس ${p.material}` : ""}${sizes.length ? `، سایز ${sizes[0]} تا ${sizes[sizes.length - 1]}` : ""}. قیمت ${fa(p.price)} تومان، خرید امن و ارسال به سراسر ایران.`;
   const offerAvail = p.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
   const priceValidUntil = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
   const writtenReviews = (p.reviews || []).filter((r) => r.text && r.text.trim().length >= 3).slice(0, 5);
@@ -836,17 +847,14 @@ function product(ctx, p) {
       reviewRating: { "@type": "Rating", ratingValue: r.star, bestRating: 5, worstRating: 1 },
     })) } : {}),
   };
-  const data = { id: p.id, hero: true, variants: p.variants.map(({ color, size, stock, price }) => ({ color, size, stock, price })) };
-  const priceBlock = `<div class="pprice" aria-live="polite"><span id="price-from"${new Set(p.variants.filter((v) => v.stock > 0).map((v) => v.price)).size > 1 ? "" : " hidden"}>از</span><b class="num" id="product-price">${fa(p.price)}</b><small>تومان</small><span id="stock" class="stock${p.inStock ? (low ? " low" : "") : " no"}">${p.inStock ? (low ? `فقط ${fa(p.stock)} عدد باقی‌مانده` : "موجود در انبار") : "ناموجود"}</span></div>`;
+  const pct = discountPct(p);
+  const data = { id: p.id, hero: true, oldPrice: pct ? p.oldPrice : null, variants: p.variants.map(({ color, size, stock, price }) => ({ color, size, stock, price })) };
+  const priceBlock = `<div class="pprice" aria-live="polite"><div class="pprice-main"><span id="price-from"${new Set(p.variants.filter((v) => v.stock > 0).map((v) => v.price)).size > 1 ? "" : " hidden"}>از</span><b class="num" id="product-price">${fa(p.price)}</b><small>تومان</small>${pct ? `<span class="disc-badge num" id="product-disc">${fa(pct)}٪ تخفیف</span><s class="old-price num" id="product-old-price">${fa(p.oldPrice)} تومان</s>` : ""}</div><span id="stock" class="stock${p.inStock ? (low ? " low" : "") : " no"}">${p.inStock ? (low ? `فقط ${fa(p.stock)} عدد باقی‌مانده` : "موجود در انبار") : "ناموجود"}</span></div>`;
   const pfaq = p.inStock ? [
     ...(pz.length ? [[`${short(p)} در چه سایزهایی موجود است؟`, `الان سایز ${pz.join("، ")} موجود است. اگر قد و وزنتان را می‌دانید، سایزیاب المارت سایز مناسب را پیشنهاد می‌دهد؛ موجودی هر چند ساعت از غرفه باسلام به‌روز می‌شود.`]] : []),
     ...(pcol.length ? [[`${short(p)} چه رنگ‌هایی دارد؟`, pcol.length > 1 ? `رنگ‌های موجود: ${pcol.join("، ")}. برای رنگ‌هایی که عکس جداگانه دارند، با انتخاب رنگ تصویر آن نمایش داده می‌شود.` : `رنگ موجود این مدل ${pcol[0]} است.`]] : []),
     [`${short(p)} را چطور بخرم؟`, `سایز و رنگ را انتخاب کنید و روی «خرید امن از غرفه المارت در باسلام» بزنید. در باسلام دوباره سایز و رنگ را انتخاب و قیمت و موجودی نهایی را بررسی کنید. برای سفارش تلفنی یا پیامکی هم می‌توانید از دکمه مربوط استفاده کنید.`],
   ].filter(([, a]) => a) : [];
-  const now = new Date();
-  const yaldaWindow = (now.getMonth() === 10 && now.getDate() >= 20) || (now.getMonth() === 11 && now.getDate() <= 26);
-  const giftIds = [60937967, 60094668, 60209573, 68137613, 68950017];
-  const giftPicks = yaldaWindow ? giftIds.map((id) => P.find((p) => p.id === id && p.inStock)).filter(Boolean).slice(0, 3) : [];
 
   const body = `${crumbs(ctx, items)}
 <div class="wrap pdp" id="pdp">
@@ -888,7 +896,7 @@ ${(() => {
 })()}
 ${real.length ? `<section class="sec-sm real"><div class="wrap"><div class="sec-head"><div><span class="kicker">بدون روتوش</span><h2>عکس‌های واقعی از غرفه</h2><p>همین کالا، عکاسی‌شده در حجره المارت در بازار تبریز؛ برای دیدن رنگ‌ها و جزئیات بزنید.</p></div></div>
 <div class="real-g">${real.map((src, i) => `<button class="real-i" data-real="${i}" aria-label="عکس واقعی ${fa(i + 1)}"><img src="${src}" alt="${esc(imgAlt(ctx, p, { color: "", suffix: `عکس واقعی ${fa(i + 1)}` }))}" loading="lazy" width="${p.images.gallery[i].w}" height="${p.images.gallery[i].h}" decoding="async"></button>`).join("")}</div></div></section>` : ""}
-${p.inStock ? `<div class="mbar"><b class="num" id="mobile-price">${fa(p.price)} تومان</b><a class="btn btn-ink buy-go" href="${p.buyUrl}" target="_blank" rel="noopener">خرید از باسلام</a><button class="btn btn-ghost mbar-call" type="button" data-direct-order aria-label="سفارش تلفنی یا پیامکی">${I.phone}</button></div>` : ""}
+${p.inStock ? `<div class="mbar"><div class="mbar-p"><b class="num" id="mobile-price">${fa(p.price)} تومان</b>${pct ? `<span class="mbar-was"><s class="old-price num" id="mobile-old-price">${fa(p.oldPrice)}</s><span class="disc-badge num" id="mobile-disc">${fa(pct)}٪</span></span>` : ""}</div><a class="btn btn-ink buy-go" href="${p.buyUrl}" target="_blank" rel="noopener">خرید از باسلام</a><button class="btn btn-ghost mbar-call" type="button" data-direct-order aria-label="سفارش تلفنی یا پیامکی">${I.phone}</button></div>` : ""}
 ${p.reviews.length ? `<section class="sec-sm" id="reviews"><div class="wrap"><div class="sec-head"><div><span class="kicker">نظر خریداران</span><h2>${fa(p.rating.avg)} از ۵ <small class="h-sub">از ${fa(p.reviews.length)} امتیاز در باسلام</small></h2></div></div><div class="rv-grid">${p.reviews.filter((r) => r.text).map((r) => reviewCard(ctx, r, false)).join("") || `<p class="note-sm">${fa(p.reviews.length)} خریدار به این محصول امتیاز داده‌اند (بدون متن).</p>`}</div></div></section>` : storeReviewsBlock(ctx, p)}
 ${pair.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">ست کامل</span><h2>با این ست کنید</h2><p>${pair.some((x) => fit(x)) && sizes.length ? "اول مدل‌هایی که در سایزهای همین محصول موجودند." : "انتخاب‌های پرفروش برای کامل کردن استایل."}</p></div></div><div class="grid">${pair.map((x) => card(ctx, x)).join("")}</div></div></section>` : ""}
 ${pfaq.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">پرسش و پاسخ</span><h2>سوالات خریداران درباره این مدل</h2></div></div><div class="faq">${pfaq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></div></section>` : ""}
@@ -1505,7 +1513,7 @@ const guides = [
       const liveCols = (x) => (x ? x.colors.filter((_, i) => x.colorInStock.includes(i)) : []);
       const szSpan = (x) => {
         const z = x ? liveSizes(x) : [];
-        return z.length > 1 ? `${z[0]} تا ${z[z.length - 1]}` : (z[0] || "قواره آزاد");
+        return z.length > 1 ? `${fmtSize(z[0])} تا ${fmtSize(z[z.length - 1])}` : (z[0] ? fmtSize(z[0]) : "قواره آزاد");
       };
       const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
       const aPrice = (id, t) => {
@@ -1558,7 +1566,7 @@ const guides = [
 <h2>۵. ست یلدا برای آقایان سایز بزرگ (3XL تا {MAX})</h2>
 <p>در قواره‌های درشت، رنگ‌های تیره با برش استاندارد بالاتنه را کشیده‌تر نشان می‌دهند؛ ${aPrice(68950017, "بلوز دورس دو نخ لاکرا سایز بزرگ")} (سایز 4XL و 5XL) همراه با ${aPrice(54125344, "شلوار اسلش کتان کشی یشمی تا 6XL")} راحت‌ترین ترکیب برای نشستن طولانی شب یلدا است. برای اطمینان از سایز، <a href="${ctx.BASE}/size/weight/">جدول سایز بر اساس وزن</a> و <a href="${ctx.BASE}/guide/big-size-men/">راهنمای لباس مردان شکم‌دار</a> را ببینید.</p>
 <h2>زمان سفارش پیش از ۳۰ آذر</h2>
-<p>سفارش‌ها از روز اول کاری از <a href="${ctx.BASE}/tabriz-bazaar/">حجره المارت در بازار سرپوشیده تبریز</a> ارسال می‌شوند و جزئیات پست پیشتاز و تعویض سایز در صفحه <a href="${ctx.BASE}/shipping-returns/">ارسال و مرجوعی</a> آمده است. اگر کنار لباس خودتان دنبال ایده هدیه برای شب یلدا و روز مرد و پدر (حدود ۱ تا ۲ دی ۱۴۰۵) هستید، <a href="${ctx.BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی شب یلدا و روز مرد و پدر</a> را بر اساس بودجه ببینید.</p>`;
+<p>سفارش‌ها از روز اول کاری از <a href="${ctx.BASE}/tabriz-bazaar/">حجره المارت در بازار سرپوشیده تبریز</a> ارسال می‌شوند و جزئیات پست پیشتاز و تعویض سایز در صفحه <a href="${ctx.BASE}/shipping-returns/">ارسال و مرجوعی</a> آمده است. اگر کنار لباس خودتان دنبال ایده هدیه برای شب یلدا و روز مرد و پدر (چهارشنبه ۲ دی ۱۴۰۵ — ۱۳ رجب) هستید، <a href="${ctx.BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی شب یلدا و روز مرد و پدر</a> را بر اساس بودجه ببینید.</p>`;
     },
     sections: (ctx) => {
       const withColor = (item, re) => {
@@ -1909,13 +1917,13 @@ ${familyPicks.length ? `<section class="sec-sm" id="yalda-family"><div class="wr
   {
     slug: "yalda-fathers-day-gift-men",
     date: "2026-11-27",
-    updated: "2026-11-27",
+    updated: "2026-12-04",
     seoTitle: "کادوی شب یلدا و روز مرد و پدر ۱۴۰۵ | راهنمای هدیه مردانه",
-    title: "راهنمای کادوی شب یلدا و روز مرد و پدر ۱۴۰۵ (۱۳ رجب ۱۴۴۸؛ حدود ۱ تا ۲ دی)",
-    desc: "راهنمای کادوی شب یلدا (۳۰ آذر) و روز مرد و پدر (حدود ۱ تا ۲ دی ۱۴۰۵): پیشنهاد لباس مردانه واقعی بازار تبریز بر اساس بودجه برای همسر، پدر، برادر و دوست.",
+    title: "راهنمای کادوی شب یلدا و روز مرد و پدر ۱۴۰۵ (چهارشنبه ۲ دی؛ ۱۳ رجب ۱۴۴۸)",
+    desc: "راهنمای کادوی شب یلدا (۳۰ آذر) و روز مرد و پدر (چهارشنبه ۲ دی ۱۴۰۵): پیشنهاد لباس مردانه واقعی بازار تبریز بر اساس بودجه برای همسر، پدر، برادر و دوست.",
     cats: ["sweat", "polo", "pants", "shoes"],
     faq: [
-      ["تاریخ شب یلدا و روز مرد و پدر ۱۴۰۵ چه زمانی است و کی سفارش بدهیم؟", "شب یلدا ۳۰ آذر ۱۴۰۵ است و روز مرد و پدر (۱۳ رجب ۱۴۴۸) حدود ۱ تا ۲ دی ۱۴۰۵، درست بلافاصله پس از یلدا قرار می‌گیرد. از آنجا که بسته‌ها از روز اول کاری از تبریز ارسال می‌شوند، ثبت سفارش حدود یک تا دو هفته زودتر خیال شما را از رسیدن به‌موقع کادو راحت می‌کند."],
+      ["تاریخ شب یلدا و روز مرد و پدر ۱۴۰۵ چه زمانی است و کی سفارش بدهیم؟", "شب یلدا ۳۰ آذر ۱۴۰۵ است و روز مرد و پدر (۱۳ رجب ۱۴۴۸) چهارشنبه ۲ دی ۱۴۰۵، درست بلافاصله پس از یلدا قرار می‌گیرد. از آنجا که بسته‌ها از روز اول کاری از تبریز ارسال می‌شوند، ثبت سفارش حدود یک تا دو هفته زودتر خیال شما را از رسیدن به‌موقع کادو راحت می‌کند."],
       ["با بودجه زیر یک میلیون تومان چه کادوی مردانه‌ای مناسب‌تر است؟", "در بازه زیر یک میلیون تومان، پولوشرت نیم‌زیپ، تیشرت یقه انگلیسی، تیشرت نخ پنبه و شلوارهای راحتی یا اسلش کتان کشی سایز بزرگ انتخاب‌های کاربردی و روزمره‌ای با قیمت مستقیم بازار تبریز هستند."],
       ["اگر سایز دقیق پدر یا همسر را ندانیم، چطور کم‌خطاتر انتخاب کنیم؟", "قد و وزن تقریبی او را در سایزیاب المارت وارد کنید و با جدول سانتی‌متری صفحه همان محصول بسنجید؛ مدل‌هایی مثل سویشرت تمام‌زیپ یا شلوار کمرکش و بنددار هم انعطاف بیشتری دارند و با سالم ماندن برچسب و بسته‌بندی، امکان بررسی تعویض سایز طبق صفحه ارسال و مرجوعی وجود دارد."],
       ["برای آقایان سایز بزرگ هم گزینه کادویی دارید؟", "بله؛ پوشاک مردانه المارت شامل تیشرت تا {MAX:tshirt}، شلوار تا {MAX:pants} و هودی و دورس تا {MAX:sweat} با قواره و قد واقعی برای اندام‌های درشت است."],
@@ -1931,7 +1939,7 @@ ${familyPicks.length ? `<section class="sec-sm" id="yalda-family"><div class="wr
         return hit ? `${ctx.BASE}${price.pricePath(ctx, hit)}` : `${ctx.BASE}/shop/`;
       };
       const catLink = (k, label) => (ctx.CATEGORIES[k] && ctx.products.some((x) => x.cat === k) ? `<a href="${ctx.BASE}/c/${ctx.CATEGORIES[k].slug}/">${label}</a>` : label);
-      return `<p>در پاییز و زمستان ۱۴۰۵ دو مناسبت عزیز پشت سر هم می‌افتند: <b>شب یلدا (۳۰ آذر ۱۴۰۵)</b> و بلافاصله بعد از آن <b>روز مرد و روز پدر (۱۳ رجب ۱۴۴۸، حدود ۱ تا ۲ دی ۱۴۰۵)</b>. برای هدیه دادن در این دو روز، بهترین انتخاب لباسی است که هم به هوای سرد دی‌ماه بیاید و هم در طول سال کاربردی بماند، نه کادویی که ته کمد بماند.</p>
+      return `<p>در پاییز و زمستان ۱۴۰۵ دو مناسبت عزیز پشت سر هم می‌افتند: <b>شب یلدا (۳۰ آذر ۱۴۰۵)</b> و بلافاصله بعد از آن <b>روز مرد و روز پدر (چهارشنبه ۲ دی ۱۴۰۵ — ۱۳ رجب ۱۴۴۸)</b>. برای هدیه دادن در این دو روز، بهترین انتخاب لباسی است که هم به هوای سرد دی‌ماه بیاید و هم در طول سال کاربردی بماند، نه کادویی که ته کمد بماند.</p>
 <div class="note"><b>پیشنهاد سریع:</b> برای انتخاب بدون ریسک، رنگ‌های پایه و ماندگار (مشکی، سرمه‌ای، طوسی، کرمی، یشمی یا زرشکی) را در نظر بگیرید. پیشنهادهای واقعی المارت را بر اساس بودجه در بخش‌های <a href="#budget-under-1m">زیر ۱ میلیون</a>، <a href="#budget-1m-2m">۱ تا ۲ میلیون</a> و <a href="#budget-over-2m">بالای ۲ میلیون تومان</a> ببینید.</div>
 <h2>۱. انتخاب کادوی مردانه بر اساس بودجه</h2>
 <table><thead><tr><th>بازه بودجه</th><th>پیشنهادهای اصلی کادو</th><th>دسترسی سریع</th></tr></thead><tbody>
@@ -1950,7 +1958,7 @@ ${familyPicks.length ? `<section class="sec-sm" id="yalda-family"><div class="wr
 <h3>برای دوست یا همکار</h3>
 <p>برای دوست یا همکار معمولاً لباسی مناسب است که بودجه متعادل داشته باشد و به سلیقه بیشتر آقایان بخورد. ${a(53614296, "تیشرت یقه انگلیسی خنک و کشسان")}، ${a(43998508, "تیشرت نخ پنبه مرغوب طرح Boston")} در دسته ${catLink("tshirt", "تیشرت مردانه")} و ${a(44438413, "شلوار راحتی نخ و پنبه سه جیب زیپ‌دار")} انتخاب‌هایی کم‌ریسک و پرکاربردند. همچنین ${a(47475290, "پیراهن آستین کوتاه یقه انگلیسی مراکشی")} از دسته ${catLink("shirt", "پیراهن مردانه")} یا ${a(60094668, "دورس دو نخ لاکرا چاپی ۱۰۰٪ پنبه")} با رنگ‌های متنوع به سلیقه‌های مختلف می‌آیند.</p>
 <h2>۳. زمان سفارش و انتخاب سایز بدون حدس زدن</h2>
-<p>چون شب یلدا (۳۰ آذر ۱۴۰۵) و روز مرد و پدر (حدود ۱ تا ۲ دی ۱۴۰۵) در یک هفته قرار می‌گیرند، سفارش‌هایی که حدود یک تا دو هفته پیش از یلدا ثبت شوند راحت‌تر پیش از شلوغی پستی آخر آذر به دستتان می‌رسند. سفارش‌ها از روز اول کاری از <a href="${ctx.BASE}/tabriz-bazaar/">بازار سرپوشیده تبریز</a> به سراسر ایران پست می‌شوند و در شهر تبریز امکان ارسال با پیک و مراجعه حضوری هم وجود دارد. خرید شما هم از طریق درگاه امن باسلام و هم با سفارش مستقیم و کد پیگیری ثبت می‌شود.</p>
+<p>چون شب یلدا (۳۰ آذر ۱۴۰۵) و روز مرد و پدر (چهارشنبه ۲ دی ۱۴۰۵) در یک هفته قرار می‌گیرند، سفارش‌هایی که حدود یک تا دو هفته پیش از یلدا ثبت شوند راحت‌تر پیش از شلوغی پستی آخر آذر به دستتان می‌رسند. سفارش‌ها از روز اول کاری از <a href="${ctx.BASE}/tabriz-bazaar/">بازار سرپوشیده تبریز</a> به سراسر ایران پست می‌شوند و در شهر تبریز امکان ارسال با پیک و مراجعه حضوری هم وجود دارد. خرید شما هم از طریق درگاه امن باسلام و هم با سفارش مستقیم و کد پیگیری ثبت می‌شود.</p>
 <p>برای انتخاب سایز بدون نگرانی، قد و وزن تقریبی فرد مقابل را در <a href="${ctx.BASE}/size-guide/">سایزیاب المارت</a> وارد کنید و جدول سانتی‌متری هر مدل را ببینید؛ روش کامل‌تر سایزگیری هدیه را در <a href="${ctx.BASE}/guide/gift-for-men-clothing/">راهنمای خرید لباس هدیه مردانه</a> و ایده رنگ‌بندی ویژه یلدا را در <a href="${ctx.BASE}/guide/yalda-outfit-men/">راهنمای لباس شب یلدا مردانه</a> نوشته‌ایم. همچنین اگر نیاز به تعویض سایز پیش آمد، شرایط آن در صفحه <a href="${ctx.BASE}/shipping-returns/">ارسال و مرجوعی</a> توضیح داده شده است.</p>`;
     },
     sections: (ctx) => {
