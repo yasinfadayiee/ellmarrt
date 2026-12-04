@@ -131,6 +131,14 @@ const homeLastmod = maxDate(allProdLastmod, guidesLastmod, gitDate("scripts/page
 
 emit("/", pages.home(ctx), { priority: 1, lastmod: homeLastmod, images: [{ loc: `${SITE_URL}/assets/img/hero-campaign-1600.webp`, title: "کالکشن پوشاک مردانه المارت — بازار سرپوشیده تبریز" }] });
 emit("/shop/", pages.shop(ctx), { priority: 0.9, lastmod: homeLastmod, images: listImages(ctx, shopSorted) });
+if (pages.hasOffers(ctx)) {
+  const offList = pages.offersList(ctx);
+  emit("/offers/", pages.offers(ctx), {
+    priority: 0.85,
+    lastmod: maxDate(listLastmod(offList, "scripts/pages.js"), gitDate("scripts/pages.js")),
+    images: listImages(ctx, offList),
+  });
+}
 for (const c of Object.values(CATEGORIES)) {
   const key = Object.keys(CATEGORIES).find((k) => CATEGORIES[k] === c);
   const catList = products.filter((p) => p.cat === key).sort((a, b) => (b.featured - a.featured) || (b.inStock - a.inStock) || (b.sales - a.sales));
@@ -228,6 +236,7 @@ const KNOWN_RETIRED = ["/p/46296076/", "/p/44437851/"];
 const SPECIFIC_REDIRECTS = {
   "/p/46296076/": "/c/tshirt/boxy/",
   "/p/44437851/": "/c/pants/cargo/",
+  "/offers/": "/shop/",
 };
 const live = new Set(urls.map((u) => u.loc.replace(SITE_URL, "") || "/"));
 const retired = [];
@@ -235,11 +244,12 @@ for (const p of new Set([...ctx.prev, ...KNOWN_RETIRED])) {
   if (live.has(p) || !p.startsWith("/") || p.includes("?")) continue;
   let to = p.replace(/[^/]+\/$/, "");
   while (to.length > 1 && !live.has(to)) to = to.replace(/[^/]+\/$/, "");
-  if (p.startsWith("/p/")) {
+  if (SPECIFIC_REDIRECTS[p] && live.has(SPECIFIC_REDIRECTS[p])) {
+    to = SPECIFIC_REDIRECTS[p];
+  } else if (p.startsWith("/p/")) {
     const id = (p.match(/^\/p\/(\d+)\/$/) || [])[1];
     const curCat = id && CURATED[id] && CATEGORIES[CURATED[id][1]] && `/c/${CATEGORIES[CURATED[id][1]].slug}/`;
-    if (SPECIFIC_REDIRECTS[p] && live.has(SPECIFIC_REDIRECTS[p])) to = SPECIFIC_REDIRECTS[p];
-    else if (curCat && live.has(curCat)) to = curCat;
+    if (curCat && live.has(curCat)) to = curCat;
     else to = "/shop/";
   }
   const url = SITE_URL + to;

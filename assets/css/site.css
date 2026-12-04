@@ -427,7 +427,7 @@ p{margin:0 0 1em}
 }
 .card-tags{position:absolute;top:8px;inset-inline-start:8px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;z-index:2;pointer-events:none}
 .tag{font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--accent);color:#FFFFFF;box-shadow:0 4px 10px -4px rgba(15,23,42,.35)}
-.tag-gold{background:linear-gradient(135deg,#F59E0B,#EA580C);color:#FFFFFF}
+.tag-gold{background:linear-gradient(135deg,#D97706,#C2410C);color:#FFFFFF}
 .tag-brick{background:var(--brand);color:#FFFFFF}
 .tag-ink{background:var(--muted);color:#FFFFFF}
 .fav{position:absolute;top:8px;inset-inline-end:8px;width:32px;height:32px;border-radius:999px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:2;box-shadow:0 3px 10px -3px rgba(15,23,42,.22);transition:transform .2s,background .2s}

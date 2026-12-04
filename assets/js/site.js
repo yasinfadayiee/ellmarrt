@@ -183,7 +183,7 @@
       if (state.sort === "low") list.sort((a, b) => a.p - b.p);
       else if (state.sort === "high") list.sort((a, b) => b.p - a.p);
       else if (state.sort === "new") list.sort((a, b) => (b.d || "").localeCompare(a.d || ""));
-      else if (state.sort === "best") list.sort((a, b) => b.sales - a.sales);
+      else if (state.sort === "best") list.sort((a, b) => (b.sw || 0) - (a.sw || 0) || b.sales - a.sales);
       grid.innerHTML = list.length ? list.map(card).join("") : `<div class="empty" style="grid-column:1/-1"><p>محصولی با این فیلترها پیدا نشد.</p><button class="btn btn-ghost" id="reset">پاک کردن فیلترها</button></div>`;
       cnt.textContent = `${fa(list.length)} محصول`;
       reveal(grid); hydrateImgs(grid); paintFavs(); sync();
@@ -218,6 +218,7 @@
     const bestHtml = hGrid ? hGrid.innerHTML : "";
     const bigSet = new Set(["4XL", "5XL", "6XL"]);
     const tabMatch = {
+      offers: (p) => (p.dp || 0) > 0,
       tops: (p) => ["tshirt", "polo", "shirt"].includes(p.c),
       pants: (p) => ["pants", "shorts"].includes(p.c),
       sweat: (p) => p.c === "sweat",
@@ -235,7 +236,9 @@
       }
       await catReady();
       const fn = tabMatch[k] || (() => true);
-      const list = CAT.filter((p) => p.st && fn(p)).sort((a, b) => (b.sales || 0) - (a.sales || 0)).slice(0, 8);
+      const list = CAT.filter((p) => p.st && fn(p)).sort(k === "offers"
+        ? (a, b) => (b.dp || 0) - (a.dp || 0) || (b.sw || 0) - (a.sw || 0) || (b.sales || 0) - (a.sales || 0)
+        : (a, b) => (b.sw || 0) - (a.sw || 0) || (b.sales || 0) - (a.sales || 0)).slice(0, 8);
       if (!list.length) return;
       hGrid.innerHTML = list.map(card).join("");
       reveal(hGrid); hydrateImgs(hGrid); paintFavs();
