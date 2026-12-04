@@ -66,6 +66,7 @@ const guideReferrers = new Map();
 const guideSiblingReferrers = new Map();
 let maxFooterLinks = 0;
 let checkedPages = 0;
+let videoSchemaPages = 0;
 let canonicalStore = null;
 
 for (const file of htmlFiles) {
@@ -208,6 +209,17 @@ for (const file of htmlFiles) {
       assertOrgRef(obj.author, "Article.author");
       assertOrgRef(obj.publisher, "Article.publisher");
     }
+    if (obj["@type"] === "VideoObject") {
+      videoSchemaPages++;
+      assert(obj.name && !obj.name.includes("|"), `Invalid VideoObject.name on ${rel}`);
+      assert(obj.description && obj.description.length >= 40, `Missing/short VideoObject.description on ${rel}`);
+      assert(Array.isArray(obj.thumbnailUrl) ? obj.thumbnailUrl.length > 0 : Boolean(obj.thumbnailUrl), `Missing VideoObject.thumbnailUrl on ${rel}`);
+      assert(obj.contentUrl && /^https:\/\//.test(obj.contentUrl), `Invalid VideoObject.contentUrl on ${rel}`);
+      assert(obj.uploadDate && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/.test(obj.uploadDate), `VideoObject.uploadDate must include ISO timezone on ${rel}: ${obj.uploadDate}`);
+      assert(!obj.duration || /^PT(\d+M)?(\d+S)?$/.test(obj.duration), `Invalid VideoObject.duration on ${rel}: ${obj.duration}`);
+      assertOrgRef(obj.publisher, "VideoObject.publisher");
+      assert(mainHtml.includes('data-video="') && mainHtml.includes('class="vid-note"'), `VideoObject page missing gallery video trigger or AI summary on ${rel}`);
+    }
   }
   if (/^\/guide\/[^/]+\/$/.test(rel)) assert(hasFaqSchema, `Missing FAQPage on guide ${rel}`);
 }
@@ -304,6 +316,24 @@ assert(aiCat.store && Array.isArray(aiCat.products) && aiCat.products.length > 0
 assert(Array.isArray(aiCat.guides) && aiCat.guides.length > 0 && aiCat.sizeChart && Array.isArray(aiCat.sizeChart.tops), "Missing guides or sizeChart in assets/ai-catalog.json");
 assert(Array.isArray(aiCat.buyerScenarios) && aiCat.buyerScenarios.length >= 4, "Missing buyerScenarios in assets/ai-catalog.json");
 
+const expectedVideos = aiCat.products.filter((p) => p.videoUrl).length;
+assert.equal(videoSchemaPages, expectedVideos, `Expected ${expectedVideos} VideoObject pages, found ${videoSchemaPages}`);
+if (expectedVideos > 0) {
+  assert(sitemap.includes('xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"'), "sitemap.xml missing xmlns:video namespace");
+  const videoEntries = [...sitemap.matchAll(/<video:video>([\s\S]*?)<\/video:video>/g)].map((m) => m[1]);
+  assert.equal(videoEntries.length, expectedVideos, `Expected ${expectedVideos} <video:video> sitemap entries, found ${videoEntries.length}`);
+  for (const ve of videoEntries) {
+    for (const tag of ["<video:thumbnail_loc>", "<video:title>", "<video:description>", "<video:content_loc>", "<video:publication_date>"]) {
+      assert(ve.includes(tag), `Missing ${tag} in sitemap <video:video>`);
+    }
+    const tloc = (ve.match(/<video:thumbnail_loc>([^<]+)<\/video:thumbnail_loc>/) || [])[1];
+    if (tloc && tloc.startsWith("https://ellmarrt.ir/")) {
+      const tpath = new URL(tloc).pathname.replace(/^\//, "");
+      assert(fs.existsSync(path.join(DOCS, tpath)), `Missing video thumbnail on disk: docs/${tpath}`);
+    }
+  }
+}
+
 const prodFeed = fs.readFileSync(path.join(DOCS, "products-feed.xml"), "utf8");
 assert(prodFeed.includes("<g:id>") && prodFeed.includes("<g:price>") && !/\{MAX(?::\w+)?\}|\{YEARS\}/.test(prodFeed), "Invalid docs/products-feed.xml");
 const torobRaw = fs.readFileSync(path.join(DOCS, "assets/torob-feed.json"), "utf8");
@@ -320,4 +350,4 @@ for (const line of oaiLines) {
   assert(row.item_id && row.title && row.url && row.availability && row.price, `Missing required OpenAI feed field in row ${row.item_id}`);
 }
 
-console.log(`PASS: ${checkedPages} indexable pages, ${guideSlugs.size} guides (min ${minGuideSiblingReferrers} sibling referrers), max ${maxFooterLinks} footer links, ${aiCat.products.length} AI-catalog products, ${imageLocs.length} sitemap images, ${distinctLastmods.size} distinct lastmod dates, 0 broken links, 0 duplicate titles/descs, 0 thin pages, 0 alt issues, full schema & GEO verified.`);
+console.log(`PASS: ${checkedPages} indexable pages, ${videoSchemaPages} video pages, ${guideSlugs.size} guides (min ${minGuideSiblingReferrers} sibling referrers), max ${maxFooterLinks} footer links, ${aiCat.products.length} AI-catalog products, ${imageLocs.length} sitemap images, ${distinctLastmods.size} distinct lastmod dates, 0 broken links, 0 duplicate titles/descs, 0 thin pages, 0 alt issues, full schema & GEO verified.`);

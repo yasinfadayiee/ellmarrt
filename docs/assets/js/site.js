@@ -256,24 +256,67 @@
   }
   if (pdp) {
     const P = JSON.parse($("#pdp-data").textContent);
+    const galMain = $(".gal-main");
     const main = $(".gal-main img");
     const thumbs = $$(".thumbs button");
-    lbImgs = thumbs.map((t) => t.dataset.full);
-    let cur = 0;
-    const show = (i) => {
+    const thumbsImg = thumbs.filter((t) => t.dataset.full).map((t) => t.dataset.full);
+    lbImgs = thumbsImg;
+    const vidIdx = thumbs.findIndex((t) => t.dataset.video);
+    let cur = 0, vidEl = null, fbEl = null;
+    const ensureVideo = (btn) => {
+      if (vidEl) return vidEl;
+      const v = document.createElement("video");
+      v.className = "gal-video";
+      v.controls = true;
+      v.playsInline = true;
+      v.preload = "metadata";
+      if (btn.dataset.poster) v.poster = btn.dataset.poster;
+      const urls = [...new Set([btn.dataset.video, btn.dataset.videoOrig].filter(Boolean))];
+      urls.forEach((u) => {
+        const s1 = document.createElement("source");
+        s1.src = u; s1.type = "video/mp4";
+        v.append(s1);
+        const s2 = document.createElement("source");
+        s2.src = u;
+        v.append(s2);
+      });
+      const lastSource = v.querySelector("source:last-of-type");
+      lastSource?.addEventListener("error", () => {
+        if (fbEl) return;
+        v.hidden = true;
+        fbEl = document.createElement("div");
+        fbEl.className = "gal-vid-fallback";
+        fbEl.innerHTML = `<span>پخش مستقیم در این مرورگر پشتیبانی نشد.</span><a href="${urls[0]}" target="_blank" rel="noopener">باز کردن فایل ویدیو</a>`;
+        galMain.append(fbEl);
+      });
+      galMain.append(v);
+      vidEl = v;
+      return v;
+    };
+    const show = (i, autoplay = false) => {
       cur = i;
       thumbs.forEach((t, k) => t.setAttribute("aria-current", k === i));
       const gc = $("#gal-count");
       if (gc) gc.textContent = `${fa(i + 1)} / ${fa(thumbs.length)}`;
-      main.classList.toggle("cover", !thumbs[i].dataset.real);
-      const next = thumbs[i].dataset.full;
+      const btn = thumbs[i];
+      if (!btn) return;
+      if (btn.dataset.video) {
+        galMain.classList.add("is-video");
+        const v = ensureVideo(btn);
+        if (autoplay) v.play().catch(() => {});
+        return;
+      }
+      if (vidEl && !vidEl.paused) vidEl.pause();
+      galMain.classList.remove("is-video");
+      main.classList.toggle("cover", !btn.dataset.real);
+      const next = btn.dataset.full;
       if (!next || main.getAttribute("src") === next) { main.style.opacity = 1; return; }
       const pre = new Image();
       const swap = () => {
         if (cur !== i) return;
         main.removeAttribute("srcset"); main.removeAttribute("sizes");
         main.src = next;
-        const tAlt = $("img", thumbs[i])?.alt;
+        const tAlt = $("img", btn)?.alt;
         if (tAlt) main.alt = tAlt;
         main.style.opacity = 1;
       };
@@ -281,11 +324,25 @@
       pre.src = next;
       if (pre.complete) swap();
     };
-    thumbs.forEach((t, i) => t.addEventListener("click", () => show(i)));
-    $(".gal-main").addEventListener("click", () => openLb(cur));
+    thumbs.forEach((t, i) => t.addEventListener("click", () => show(i, !!t.dataset.video)));
+    $$("[data-open-video]").forEach((b) => b.addEventListener("click", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (vidIdx >= 0) {
+        show(vidIdx, true);
+        if (b.closest(".vid-note")) galMain.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }));
+    galMain.addEventListener("click", (e) => {
+      if (e.target.closest("video, [data-open-video], .gal-vid-fallback")) return;
+      const full = thumbs[cur]?.dataset.full;
+      if (!full) return;
+      lbImgs = thumbsImg;
+      const idx = thumbsImg.indexOf(full);
+      openLb(idx >= 0 ? idx : 0);
+    });
     let sx = null;
-    $(".gal-main").addEventListener("touchstart", (e) => (sx = e.touches[0].clientX), { passive: true });
-    $(".gal-main").addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) show((cur + (dx > 0 ? 1 : -1) + thumbs.length) % thumbs.length); sx = null; }, { passive: true });
+    galMain.addEventListener("touchstart", (e) => { sx = e.target.closest("video") ? null : e.touches[0].clientX; }, { passive: true });
+    galMain.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) show((cur + (dx > 0 ? 1 : -1) + thumbs.length) % thumbs.length); sx = null; }, { passive: true });
 
     const sel = { color: null, size: null };
     const V = P.variants;
@@ -322,7 +379,7 @@
       }
       if (st && (sel.color || sel.size)) { st.className = "stock" + (n === 0 ? " no" : n <= 2 ? " low" : ""); st.textContent = n === 0 ? "ناموجود" : n <= 2 ? `فقط ${fa(n)} عدد باقی‌مانده` : "موجود در انبار"; }
     };
-    const showColor = (c) => { const i = thumbs.findIndex((t) => t.dataset.tc === (c || "")); if (i >= 0 && i !== cur) show(i); };
+    const showColor = (c) => { const i = c ? thumbs.findIndex((t) => t.dataset.tc === c) : 0; if (i >= 0 && i !== cur) show(i); };
     $$("[data-color]").forEach((b) => b.addEventListener("click", () => { sel.color = sel.color === b.dataset.color ? null : b.dataset.color; if (sel.size && !avail(sel.color, sel.size)) sel.size = null; paint(); showColor(sel.color); }));
     thumbs.forEach((t) => t.addEventListener("click", () => { const c = t.dataset.tc; if (c && c !== sel.color) { const btn = $$("[data-color]").find((b) => b.dataset.color === c); if (btn && !btn.disabled) { sel.color = c; if (sel.size && !avail(sel.color, sel.size)) sel.size = null; paint(); } } }));
     $$("[data-size]").forEach((b) => b.addEventListener("click", () => { sel.size = sel.size === b.dataset.size ? null : b.dataset.size; paint(); }));
@@ -414,9 +471,7 @@
     if (sp) sp.textContent = txt;
   });
   const reals = $$(".real-i img").map((i) => i.src);
-  const thumbsAll = $$(".thumbs button").map((t) => t.dataset.full);
   $$(".real-i").forEach((b) => b.addEventListener("click", () => { lbImgs = reals; openLb(+b.dataset.real); }));
-  $(".gal-main")?.addEventListener("click", () => { lbImgs = thumbsAll; }, true);
 
   /* direct order with site tracking code (EL-XXXX) */
   const modal = $("#order-modal");

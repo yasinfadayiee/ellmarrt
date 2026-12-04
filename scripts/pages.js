@@ -61,6 +61,8 @@ const I = {
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',
   sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3z"/></svg>',
 };
 
 
@@ -760,6 +762,64 @@ ${qa.length ? `<section class="sec-sm"><div class="wrap faq">${qa.map(([q, a]) =
   });
 }
 
+function isoDuration(sec) {
+  const n = Math.round(Number(sec) || 0);
+  if (!Number.isFinite(n) || n <= 0) return undefined;
+  const m = Math.floor(n / 60), s = n % 60;
+  return `PT${m ? `${m}M` : ""}${s || !m ? `${s}S` : ""}`;
+}
+function isoUploadDate(raw) {
+  const s = String(raw || "").trim();
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/.test(s)) return s;
+  const m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+  return m ? `${m[1]}T12:00:00+03:30` : "2026-11-01T12:00:00+03:30";
+}
+function videoMeta(ctx, p) {
+  if (!p || !p.video || !p.video.url) return null;
+  const c = catOf(ctx, p);
+  const pz = liveSizes(p);
+  const pcol = p.colors.filter((_, i) => p.colorInStock.includes(i));
+  const colsUsed = pcol.length ? pcol : p.colors;
+  const msr = measures(p);
+  const dur = p.video.duration ? Math.max(1, Math.round(p.video.duration)) : null;
+  const rp = realPick(p);
+  const posterRel = rp ? `/assets/p/${rp.file}` : `/assets/p/${mainBase(p)}-960.webp`;
+  const thumbRel = rp ? `/assets/p/${rp.file}` : `/assets/p/${mainBase(p)}-480.webp`;
+  const thumbW = rp ? rp.w : 76;
+  const thumbH = rp ? rp.h : 95;
+  const ogLoc = `${ctx.SITE_URL}/assets/og/${p.id}.jpg`;
+  const posterLoc = `${ctx.SITE_URL}${posterRel}`;
+  const hasOwnRemoteThumb = p.video.thumbnail && !String(p.video.thumbnail).includes("/social/post/");
+  const thumbnailUrls = [...new Set([ogLoc, posterLoc, ...(hasOwnRemoteThumb ? [p.video.thumbnail] : [])])];
+  const cleanTitle = p.title.replace(/\s*\|\s*/g, " — ").trim();
+  const title = `ویدیوی واقعی ${cleanTitle} — ${STORE.name}`;
+  const visualPart = p.cat === "shoes"
+    ? `نمایش نزدیک جنس رویه و زیره${p.material ? ` (${p.material})` : ""}، دوردوخت، فرم قالب و رنگ واقعی زیر نور حجره بدون روتوش`
+    : `نمایش نزدیک بافت و ایستایی ${p.material ? `پارچه ${p.material}` : c.name}، تمیزی دوخت، قواره و رنگ واقعی زیر نور حجره بدون روتوش`;
+  const colorPart = colsUsed.length ? `؛ رنگ‌بندی ${colsUsed.slice(0, 5).join("، ")}` : "";
+  const szText = sizeSpanText(pz.length ? pz : p.sizes);
+  const sizePart = szText ? `؛ ${szText}${msr ? ` (همراه جدول اندازه دقیق ${msr.cols.slice(0, 3).join("، ")} به سانتی‌متر در همین صفحه)` : ""}` : "";
+  const summary = `ویدیوی واقعی${dur ? ` ${fa(dur)} ثانیه‌ای` : ""} ${short(p)} ضبط‌شده در حجره ${STORE.name} (${STORE.bazaar}): ${visualPart}${colorPart}${sizePart}.`;
+  return {
+    title,
+    summary,
+    description: `${summary} قیمت روز ${fa(p.price)} تومان با ارسال از تبریز به سراسر ایران.`,
+    contentLoc: p.video.url,
+    originalLoc: p.video.original || p.video.url,
+    thumbnailLoc: ogLoc,
+    thumbnailUrls,
+    posterRel,
+    thumbRel,
+    thumbW,
+    thumbH,
+    duration: dur,
+    isoDuration: isoDuration(dur),
+    uploadDate: isoUploadDate(p.created || p.updated),
+    width: p.video.width || undefined,
+    height: p.video.height || undefined,
+  };
+}
+
 function product(ctx, p) {
   const { BASE, SITE_URL, products: P } = ctx;
   const c = catOf(ctx, p);
@@ -772,9 +832,25 @@ function product(ctx, p) {
     .sort((a, b) => p.colorInStock.includes(b.i) - p.colorInStock.includes(a.i));
   const gal = colorShots.length ? colorShots : [{ full: hero, thumb: `${BASE}/assets/p/${p.id}-480.webp`, label: "نمای اصلی", color: "" }];
   const real = p.images.gallery.map((g) => `${BASE}/assets/p/${g.file}`);
+  const vmeta = videoMeta(ctx, p);
+  const studioThumbs = gal.map((g) => ({ ...g, w: 76, h: 95, isReal: false, isVideo: false }));
+  const vidThumb = vmeta ? [{
+    isVideo: true,
+    isReal: false,
+    videoUrl: vmeta.contentLoc,
+    videoOrig: vmeta.originalLoc,
+    poster: `${BASE}${vmeta.posterRel}`,
+    thumb: `${BASE}${vmeta.thumbRel}`,
+    w: vmeta.thumbW,
+    h: vmeta.thumbH,
+    label: `ویدیوی واقعی محصول${vmeta.duration ? ` (${fa(vmeta.duration)} ثانیه)` : ""}`,
+    color: "",
+  }] : [];
   const allThumbs = [
-    ...gal.map((g) => ({ ...g, w: 76, h: 95, isReal: false })),
-    ...p.images.gallery.map((g, i) => ({ full: `${BASE}/assets/p/${g.file}`, thumb: `${BASE}/assets/p/${g.file}`, w: g.w, h: g.h, label: `عکس واقعی ${fa(i + 1)}`, color: "", isReal: true })),
+    ...studioThumbs.slice(0, 1),
+    ...vidThumb,
+    ...studioThumbs.slice(1),
+    ...p.images.gallery.map((g, i) => ({ full: `${BASE}/assets/p/${g.file}`, thumb: `${BASE}/assets/p/${g.file}`, w: g.w, h: g.h, label: `عکس واقعی ${fa(i + 1)}`, color: "", isReal: true, isVideo: false })),
   ];
   const colors = p.colors;
   const sizes = p.sizes;
@@ -800,6 +876,7 @@ function product(ctx, p) {
     ...(p.material ? { material: p.material } : {}),
     ...(colors.length ? { color: colors.join("، ") } : {}),
     ...(sizes.length ? { size: sizes.join(", ") } : {}),
+    ...(vmeta ? { subjectOf: { "@id": `${SITE_URL}/p/${p.id}/#video` } } : {}),
     additionalProperty: [
       ...(pz.length ? [{ "@type": "PropertyValue", name: "سایزهای موجود", value: pz.join("، ") }] : []),
       ...(pcol.length ? [{ "@type": "PropertyValue", name: "رنگ‌های موجود", value: pcol.join("، ") }] : []),
@@ -847,6 +924,23 @@ function product(ctx, p) {
       reviewRating: { "@type": "Rating", ratingValue: r.star, bestRating: 5, worstRating: 1 },
     })) } : {}),
   };
+  const videoSchema = vmeta ? {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "@id": `${SITE_URL}/p/${p.id}/#video`,
+    name: vmeta.title,
+    description: vmeta.description,
+    thumbnailUrl: vmeta.thumbnailUrls,
+    contentUrl: vmeta.contentLoc,
+    uploadDate: vmeta.uploadDate,
+    ...(vmeta.isoDuration ? { duration: vmeta.isoDuration } : {}),
+    ...(vmeta.width ? { width: vmeta.width } : {}),
+    ...(vmeta.height ? { height: vmeta.height } : {}),
+    inLanguage: "fa-IR",
+    isFamilyFriendly: true,
+    publisher: orgRef(ctx),
+    about: { "@id": `${SITE_URL}/p/${p.id}/#product` },
+  } : null;
   const pct = discountPct(p);
   const data = { id: p.id, hero: true, oldPrice: pct ? p.oldPrice : null, variants: p.variants.map(({ color, size, stock, price }) => ({ color, size, stock, price })) };
   const priceBlock = `<div class="pprice" aria-live="polite"><div class="pprice-main"><span id="price-from"${new Set(p.variants.filter((v) => v.stock > 0).map((v) => v.price)).size > 1 ? "" : " hidden"}>از</span><b class="num" id="product-price">${fa(p.price)}</b><small>تومان</small>${pct ? `<span class="disc-badge num" id="product-disc">${fa(pct)}٪ تخفیف</span><s class="old-price num" id="product-old-price">${fa(p.oldPrice)} تومان</s>` : ""}</div><span id="stock" class="stock${p.inStock ? (low ? " low" : "") : " no"}">${p.inStock ? (low ? `فقط ${fa(p.stock)} عدد باقی‌مانده` : "موجود در انبار") : "ناموجود"}</span></div>`;
@@ -859,8 +953,10 @@ function product(ctx, p) {
   const body = `${crumbs(ctx, items)}
 <div class="wrap pdp" id="pdp">
   <div class="gal">
-    <div class="gal-main"><img class="cover" src="${hero}" srcset="${BASE}/assets/p/${mainBase(p)}-480.webp 480w, ${hero} 960w" sizes="(max-width:900px) 92vw, 46vw" alt="${esc(imgAlt(ctx, p))}" width="960" height="1200" fetchpriority="high" decoding="async"><span class="gal-count num" id="gal-count">${fa(1)} / ${fa(allThumbs.length)}</span><span class="gal-hint">برای بزرگ‌نمایی بزنید</span></div>
-    <div class="thumbs">${allThumbs.map((g, i) => `<button type="button" data-full="${g.full}" data-tc="${esc(g.color)}"${g.isReal ? ' data-real="1"' : ' data-kind="studio"'} aria-label="${esc(g.label)}" aria-current="${i === 0}"><img src="${g.thumb}" alt="${esc(g.isReal ? imgAlt(ctx, p, { color: "", suffix: g.label }) : g.color ? imgAlt(ctx, p, { color: g.color }) : imgAlt(ctx, p))}" loading="lazy" width="${g.w}" height="${g.h}" decoding="async">${g.isReal ? `<span class="thumb-tag">واقعی</span>` : ""}</button>`).join("")}</div>
+    <div class="gal-main"><img class="cover" src="${hero}" srcset="${BASE}/assets/p/${mainBase(p)}-480.webp 480w, ${hero} 960w" sizes="(max-width:900px) 92vw, 46vw" alt="${esc(imgAlt(ctx, p))}" width="960" height="1200" fetchpriority="high" decoding="async"><span class="gal-count num" id="gal-count">${fa(1)} / ${fa(allThumbs.length)}</span><span class="gal-hint">برای بزرگ‌نمایی بزنید</span>${vmeta ? `<button type="button" class="gal-vid-btn" data-open-video aria-label="${esc(`پخش ویدیوی واقعی ${short(p)}`)}">${I.play}<span>ویدیوی واقعی${vmeta.duration ? ` · <i class="num">${fa(vmeta.duration)}</i> ثانیه` : ""}</span></button>` : ""}</div>
+    <div class="thumbs">${allThumbs.map((g, i) => g.isVideo
+      ? `<button type="button" class="thumb-vid" data-video="${esc(g.videoUrl)}"${g.videoOrig && g.videoOrig !== g.videoUrl ? ` data-video-orig="${esc(g.videoOrig)}"` : ""} data-poster="${esc(g.poster)}" data-tc="" aria-label="${esc(g.label)}" aria-current="false"><img src="${g.thumb}" alt="${esc(imgAlt(ctx, p, { color: "", suffix: "پیش‌نمایش ویدیوی واقعی" }))}" loading="lazy" width="${g.w}" height="${g.h}" decoding="async"><span class="thumb-play" aria-hidden="true">${I.play}</span><span class="thumb-tag thumb-tag-vid">ویدیو</span></button>`
+      : `<button type="button" data-full="${g.full}" data-tc="${esc(g.color)}"${g.isReal ? ' data-real="1"' : ' data-kind="studio"'} aria-label="${esc(g.label)}" aria-current="${i === 0}"><img src="${g.thumb}" alt="${esc(g.isReal ? imgAlt(ctx, p, { color: "", suffix: g.label }) : g.color ? imgAlt(ctx, p, { color: g.color }) : imgAlt(ctx, p))}" loading="lazy" width="${g.w}" height="${g.h}" decoding="async">${g.isReal ? `<span class="thumb-tag">واقعی</span>` : ""}</button>`).join("")}</div>
   </div>
   <div class="pinfo">
     <a class="kicker" href="${BASE}/c/${c.slug}/">${c.name}</a>
@@ -882,6 +978,7 @@ function product(ctx, p) {
       </div>
     </div>
     <div class="perks"><div>${I.truck}ارسال سراسری</div><div>${I.shield}ضمانت باسلام</div><div>${I.camera}بررسی قبل از ارسال</div></div>
+    ${vmeta ? `<div class="vid-note"><div class="vid-note-hd"><span class="vid-badge">${I.video}<span>ویدیوی واقعی حجره${vmeta.duration ? ` · <b class="num">${fa(vmeta.duration)}</b> ثانیه` : ""}</span></span><button type="button" class="vid-play-link" data-open-video>پخش ویدیو ←</button></div><p>${esc(vmeta.summary)}</p></div>` : ""}
     <div class="pbox">
       <details open><summary>توضیحات محصول</summary><div class="copy"><p class="lead">${esc(p.copy.lead)}</p><p>${esc(p.copy.paragraph)}</p>${p.copy.bullets.length ? `<ul class="ticks">${p.copy.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}</div></details>
       <details><summary>ارسال و خرید</summary><div class="desc">سفارش از طریق غرفه رسمی المارت در باسلام ثبت و پرداخت می‌شود. ارسال با پست پیشتاز یا سفارشی به سراسر کشور و برای تبریز با پیک انجام می‌شود. هر سفارش قبل از ارسال بررسی و ایمن بسته‌بندی می‌شود.</div></details>
@@ -933,7 +1030,7 @@ ${pfaq.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"
     preload: hero,
     preloadSet: `${BASE}/assets/p/${mainBase(p)}-480.webp 480w, ${hero} 960w`,
     preloadSizes: "(max-width:900px) 92vw, 46vw",
-    schema: [crumbSchema(ctx, items), schema, ...(pfaq.length ? [faqSchema(pfaq)] : [])],
+    schema: [crumbSchema(ctx, items), schema, ...(videoSchema ? [videoSchema] : []), ...(pfaq.length ? [faqSchema(pfaq)] : [])],
     body,
   });
 }
@@ -2734,4 +2831,4 @@ const gar = require("./pages-garments")({ layout, crumbs, crumbSchema, faqSchema
 const wt = require("./pages-weight")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc });
 const sty = require("./pages-styles")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, imgAlt, mainBase, guideLinksFor });
 
-module.exports = { ...info, ...sz, ...col, ...price, ...sty, ...gar, ...wt, catalog: (ctx) => ctx.products.map((p) => cardData(ctx, p)), aiCatalog, productsFeed, torobFeed, openaiProductsJsonl, fillSizes, imgAlt, mainBase, guideCover, realPick, liveSizes, isBig, fa, SIZE_ROWS, home, shop, category, product, bigSize, sizeGuide, about, tabrizBazaar, faq, guide, guideIndex, guides, notFound, llms, llmsFull };
+module.exports = { ...info, ...sz, ...col, ...price, ...sty, ...gar, ...wt, catalog: (ctx) => ctx.products.map((p) => cardData(ctx, p)), aiCatalog, productsFeed, torobFeed, openaiProductsJsonl, fillSizes, imgAlt, mainBase, guideCover, realPick, liveSizes, isBig, fa, SIZE_ROWS, videoMeta, short, home, shop, category, product, bigSize, sizeGuide, about, tabrizBazaar, faq, guide, guideIndex, guides, notFound, llms, llmsFull };

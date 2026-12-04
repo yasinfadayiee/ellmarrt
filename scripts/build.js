@@ -121,7 +121,7 @@ const listImages = (ctx, list, limit = 6) => {
 const urls = [];
 const emit = (route, html, meta = {}) => {
   write(route === "/" ? "index.html" : route.replace(/^\//, "") + (route.endsWith(".html") ? "" : "index.html"), html);
-  if (!meta.noindex) urls.push({ loc: SITE_URL + route, images: dedupImages(meta.images), priority: meta.priority || 0.6, lastmod: toDate(meta.lastmod) || defaultLastmod });
+  if (!meta.noindex) urls.push({ loc: SITE_URL + route, images: dedupImages(meta.images), videos: (meta.videos || []).filter(Boolean), priority: meta.priority || 0.6, lastmod: toDate(meta.lastmod) || defaultLastmod });
 };
 
 const rankSales = (a, b) => (b.sales || 0) - (a.sales || 0) || a.price - b.price;
@@ -143,7 +143,7 @@ for (const p of products) {
     ...(p.colorImages || []).map((i) => ({ file: `${p.id}-k${i}-960.webp`, title: pages.imgAlt(ctx, p, { color: p.colors[i] }) })),
     ...(p.images.gallery || []).map((g, i) => ({ file: g.file, title: pages.imgAlt(ctx, p, { suffix: `عکس واقعی ${pages.fa(i + 1)}` }) })),
   ].filter((x) => assetPExists(x.file)).map((x) => ({ loc: `${SITE_URL}/assets/p/${x.file}`, title: x.title }));
-  emit(`/p/${p.id}/`, pages.product(ctx, p), { priority: 0.8, lastmod: prodLastmod(p), images: imgs });
+  emit(`/p/${p.id}/`, pages.product(ctx, p), { priority: 0.8, lastmod: prodLastmod(p), images: imgs, videos: [pages.videoMeta(ctx, p)] });
 }
 for (const pg of pages.colorPages(ctx)) emit(pages.colorPath(ctx, pg.cat, pg.g), pages.colorPage(ctx, pg), { priority: 0.75, lastmod: listLastmod(pg.list, "scripts/pages-colors.js"), images: pages.colorImages(ctx, pg) });
 for (const pg of pages.stylePages(ctx)) emit(pages.stylePath(ctx, pg), pages.stylePage(ctx, pg), { priority: 0.75, lastmod: listLastmod(pg.list, "scripts/pages-styles.js"), images: pages.styleImages(ctx, pg) });
@@ -256,9 +256,10 @@ const imgXml = (img) => {
   const title = typeof img === "string" ? "" : img.title;
   return `<image:image><image:loc>${xmlEsc(loc)}</image:loc>${title ? `<image:title>${xmlEsc(title)}</image:title>` : ""}</image:image>`;
 };
+const videoXml = (v) => `<video:video><video:thumbnail_loc>${xmlEsc(v.thumbnailLoc)}</video:thumbnail_loc><video:title>${xmlEsc(v.title)}</video:title><video:description>${xmlEsc(v.description.slice(0, 2000))}</video:description><video:content_loc>${xmlEsc(v.contentLoc)}</video:content_loc>${v.duration ? `<video:duration>${Math.min(28800, Math.max(1, Math.round(v.duration)))}</video:duration>` : ""}<video:publication_date>${xmlEsc(v.uploadDate)}</video:publication_date><video:family_friendly>yes</video:family_friendly><video:live>no</video:live></video:video>`;
 write("sitemap.xml", pages.fillSizes(ctx, `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-${urls.map((u) => `<url><loc>${xmlEsc(u.loc)}</loc><lastmod>${u.lastmod}</lastmod><priority>${u.priority}</priority>${u.images.map(imgXml).join("")}</url>`).join("\n")}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+${urls.map((u) => `<url><loc>${xmlEsc(u.loc)}</loc><lastmod>${u.lastmod}</lastmod><priority>${u.priority}</priority>${u.images.map(imgXml).join("")}${(u.videos || []).map(videoXml).join("")}</url>`).join("\n")}
 </urlset>
 `));
 const feedProducts = [...products].filter((p) => p.inStock).sort((a, b) => b.created.localeCompare(a.created) || (b.featured - a.featured) || ((b.sales || 0) - (a.sales || 0))).slice(0, 15);
