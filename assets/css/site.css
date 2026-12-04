@@ -782,6 +782,7 @@ p{margin:0 0 1em}
 .prose tbody tr:nth-child(even) td{background:rgba(238,243,250,.42)}
 [data-theme=shab] .prose tbody tr:nth-child(even) td{background:rgba(255,255,255,.02)}
 .prose th{background:var(--brand-soft);color:var(--ink);font-weight:800}
+@media (max-width:600px){.prose table{font-size:13px}.prose th,.prose td{padding:8px 7px}}
 .prose a:not(.btn){color:var(--brand);font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .note{background:var(--brand-soft);border-inline-start:3px solid var(--brand);padding:14px 18px;border-radius:var(--r);margin:1.3em 0;color:var(--ink-2)}
 .contact-g{display:grid;grid-template-columns:1fr 1.1fr;gap:22px;align-items:start}
@@ -915,6 +916,7 @@ p{margin:0 0 1em}
 
 /* Quick-answer summary capsule (SEO/CTR & AI Overviews) */
 .qans{margin-top:10px;padding:13px 16px;border-radius:14px;background:linear-gradient(135deg,var(--surface) 0%,var(--brand-soft) 100%);border:1px solid var(--line);border-inline-start:3.5px solid var(--brand);box-shadow:var(--shadow-sm)}
+.prose .qans{margin:14px 0 18px}
 [data-theme=shab] .qans{background:linear-gradient(135deg,var(--surface) 0%,rgba(59,130,246,.14) 100%);border-color:rgba(96,165,250,.24);border-inline-start-color:var(--brand-2)}
 .qans-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:12px;font-weight:800;color:var(--brand)}
 [data-theme=shab] .qans-hd{color:var(--brand-2)}
@@ -923,9 +925,9 @@ p{margin:0 0 1em}
 .qans p b{color:var(--ink);font-weight:800}
 .qans-pills{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:9px}
 .qans-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--ink)}
-a.qans-pill{transition:border-color .2s,color .2s,background .2s}
-a.qans-pill:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
-[data-theme=shab] a.qans-pill:hover{border-color:var(--brand-2);color:var(--brand-2)}
+a.qans-pill,.prose a.qans-pill{text-decoration:none;color:var(--ink);font-weight:700;transition:border-color .2s,color .2s,background .2s}
+a.qans-pill:hover,.prose a.qans-pill:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+[data-theme=shab] a.qans-pill:hover,[data-theme=shab] .prose a.qans-pill:hover{border-color:var(--brand-2);color:var(--brand-2)}
 @media (max-width:760px){
   .qans{padding:11px 12px;border-radius:12px}
   .phead .qans p,.qans p{font-size:13px;line-height:1.68}
