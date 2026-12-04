@@ -981,3 +981,12 @@ a.qans-pill:hover,.prose a.qans-pill:hover{border-color:var(--brand);color:var(-
 .tbl-scroll table{margin:0;min-width:540px}
 .prose .tbl-price{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
 .prose .tbl-price .old-price{font-size:11.5px}
+.qans-sec{padding-block:16px 4px}
+.qans-sec .qans{margin-top:0}
+@media (max-width:760px){.qans-sec{padding-block:12px 2px}}
+.prose.pillar-compare{max-width:1060px}
+.pillar-compare table{min-width:640px}
+.tbl-sub{display:block;font-size:11.5px;color:var(--muted);font-weight:500;margin-top:2px}
+.tbl-dim-ref{color:var(--muted);font-size:12.5px}
+.tbl-nodisc{color:var(--muted);font-size:12px}
+[data-theme=shab] .rv-card figcaption a,[data-theme=shab] .prose a:not(.btn){color:var(--brand-2)}
