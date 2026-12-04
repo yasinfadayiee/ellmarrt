@@ -180,7 +180,7 @@
   "id": 68950017,
   "name": "بلوز دورس مردانه دونخ لاکرا سایز بزرگ 4XL و 5XL قواره آزاد",
   "price": 24750000,
-  "stock": 16,
+  "stock": 15,
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
@@ -385,9 +385,9 @@
   "id": 60937967,
   "name": "سویشرت تمام زیپ کلاهدار داخل کرکی",
   "price": 26500000,
-  "stock": 198,
-  "sales_count": 8,
-  "sales_count_week": 3,
+  "stock": 197,
+  "sales_count": 9,
+  "sales_count_week": 4,
   "rating": {
    "average": 4,
    "count": 3,
@@ -448,8 +448,8 @@
  {
   "id": 60209573,
   "name": "ست دو دکمه یقه دار مردانه",
-  "price": 23000000,
-  "stock": 8,
+  "price": 29000000,
+  "stock": 4,
   "sales_count": 1,
   "sales_count_week": 1,
   "rating": {
@@ -709,7 +709,7 @@
   "id": 43999644,
   "name": "کفش مردانه اسپورتی طرح آدیداس دور دوخت پی یو",
   "price": 23900000,
-  "stock": 30,
+  "stock": 29,
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
