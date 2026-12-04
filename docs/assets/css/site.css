@@ -951,3 +951,7 @@ a.qans-pill:hover,.prose a.qans-pill:hover{border-color:var(--brand);color:var(-
   .qans-pills{gap:5px}
   .qans-pill{font-size:11.5px;padding:2px 8px}
 }
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1em 0 1.5em;border-radius:14px}
+.tbl-scroll table{margin:0;min-width:540px}
+.prose .tbl-price{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
+.prose .tbl-price .old-price{font-size:11.5px}
