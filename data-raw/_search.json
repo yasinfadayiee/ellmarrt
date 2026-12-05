@@ -81,21 +81,6 @@
   }
  },
  {
-  "id": 45029484,
-  "name": "شلوار کتان پنبهای شسته سایز بزرگ 2XL 3XL کمر کش بند",
-  "price": 5500000,
-  "stock": 2,
-  "sales_count": 1,
-  "sales_count_week": 0,
-  "rating": {
-   "average": 0,
-   "count": 0,
-   "signals": 0
-  },
-  "categoryTitle": "شلوار و شلوارک مردانه",
-  "video": null
- },
- {
   "id": 44438413,
   "name": "شلوار راحتی نخی+پنبه 3 جیب زیپدار سایز L تا XXL",
   "price": 13300000,
@@ -177,12 +162,27 @@
   }
  },
  {
+  "id": 69808106,
+  "name": "شلوار گرم و ضخیم داخل کرکی طرح نایک",
+  "price": 18000000,
+  "stock": 6,
+  "sales_count": 0,
+  "sales_count_week": 0,
+  "rating": {
+   "average": 0,
+   "count": 0,
+   "signals": 0
+  },
+  "categoryTitle": "شلوار و شلوارک مردانه",
+  "video": null
+ },
+ {
   "id": 68950017,
   "name": "بلوز دورس مردانه دونخ لاکرا سایز بزرگ 4XL و 5XL قواره آزاد",
   "price": 24750000,
   "stock": 15,
-  "sales_count": 0,
-  "sales_count_week": 0,
+  "sales_count": 1,
+  "sales_count_week": 1,
   "rating": {
    "average": 0,
    "count": 0,
@@ -325,7 +325,7 @@
   "id": 65848172,
   "name": "شلوار اسلش نایک کتان کشی",
   "price": 15500000,
-  "stock": 6,
+  "stock": 2,
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
@@ -387,7 +387,7 @@
   "price": 26500000,
   "stock": 197,
   "sales_count": 9,
-  "sales_count_week": 4,
+  "sales_count_week": 3,
   "rating": {
    "average": 4,
    "count": 3,
@@ -451,7 +451,7 @@
   "price": 29000000,
   "stock": 4,
   "sales_count": 1,
-  "sales_count_week": 1,
+  "sales_count_week": 0,
   "rating": {
    "average": 0,
    "count": 0,
@@ -537,21 +537,6 @@
    "signals": 0
   },
   "categoryTitle": "سویشرت، هودی و ژاکت پسرانه",
-  "video": null
- },
- {
-  "id": 58203280,
-  "name": "شلوار اسلش نیم بگو پنبهای دخترانه و پسرانه",
-  "price": 16500000,
-  "stock": 15,
-  "sales_count": 0,
-  "sales_count_week": 0,
-  "rating": {
-   "average": 0,
-   "count": 0,
-   "signals": 0
-  },
-  "categoryTitle": "شلوار، شلوارک و سرهمی پسرانه",
   "video": null
  },
  {
@@ -689,29 +674,12 @@
   "video": null
  },
  {
-  "id": 44436993,
-  "name": "شلوار اسلش کتان اسپورتی مردانه 4 جیب دمپا مچ",
-  "price": 13700000,
-  "stock": 23,
-  "sales_count": 1,
-  "sales_count_week": 0,
-  "rating": {
-   "average": 0,
-   "count": 0,
-   "signals": 0
-  },
-  "categoryTitle": "شلوار و شلوارک مردانه",
-  "video": {
-   "PRIMARY": "https://statics.basalam.com/public-192/video/product/X6zxOW/05-09/yza1dZ7Dk8cH10eZxGXo18IzAEobpEnmmtX1QRpXnLB7220wbq.mp4"
-  }
- },
- {
   "id": 43999644,
   "name": "کفش مردانه اسپورتی طرح آدیداس دور دوخت پی یو",
-  "price": 23900000,
+  "price": 29000000,
   "stock": 29,
-  "sales_count": 0,
-  "sales_count_week": 0,
+  "sales_count": 1,
+  "sales_count_week": 1,
   "rating": {
    "average": 0,
    "count": 0,
