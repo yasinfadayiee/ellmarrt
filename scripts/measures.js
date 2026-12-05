@@ -41,6 +41,31 @@ function parse(raw, want) {
     if (!hit || nums.length !== sizes.length) continue;
     sizes.forEach((z, k) => { const v = rows.get(z) || {}; if (!v[hit[0]]) v[hit[0]] = nums[k]; rows.set(z, v); });
   }
+  // Tabular rows preceded by «سایز <col1> <col2> ...» (e.g. tab/space separated header and rows)
+  for (const hdr of text.matchAll(/(?:^|\s)سایز\s+([؀-ۿ\s]{3,90}?)(?=(?<![A-Za-z0-9])(?:\d?X{0,3}L|XS|S|M|\d{2,3})(?![A-Za-z0-9]))/gi)) {
+    const tokens = hdr[1].trim().split(/\s+/);
+    const cols = [];
+    for (let i = 0; i < tokens.length;) {
+      const two = i + 1 < tokens.length ? `${tokens[i]} ${tokens[i + 1]}` : "";
+      const hit2 = two && LABELS.find(([, rx]) => rx.test(two));
+      if (hit2) { cols.push(hit2[0]); i += 2; continue; }
+      const hit1 = LABELS.find(([, rx]) => rx.test(tokens[i]));
+      if (hit1) cols.push(hit1[0]);
+      i += 1;
+    }
+    if (cols.length < 2) continue;
+    const body = text.slice(hdr.index + hdr[0].length, hdr.index + hdr[0].length + 280);
+    const rowTok = new RegExp(`(?<![A-Za-z0-9])(\\d?X{0,3}L|XS|S|M|\\d{2,3})(?![A-Za-z0-9])((?:\\s+\\d{2,3}(?:\\.\\d+)?){${cols.length}})`, "gi");
+    for (let rm; (rm = rowTok.exec(body));) {
+      const szKey = norm(rm[1]);
+      if (!want.has(szKey)) continue;
+      const z = want.get(szKey);
+      const nums = rm[2].trim().split(/\s+/);
+      const vals = rows.get(z) || {};
+      cols.forEach((colName, idx) => { if (!vals[colName]) vals[colName] = nums[idx]; });
+      if (Object.keys(vals).length) rows.set(z, vals);
+    }
+  }
   return rows;
 }
 

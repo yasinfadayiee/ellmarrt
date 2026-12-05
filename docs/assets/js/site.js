@@ -444,7 +444,7 @@
     const showColor = (c) => { const i = c ? thumbs.findIndex((t) => t.dataset.tc === c) : 0; if (i >= 0 && i !== cur) show(i); };
     $$("[data-color]").forEach((b) => b.addEventListener("click", () => { sel.color = sel.color === b.dataset.color ? null : b.dataset.color; if (sel.size && !avail(sel.color, sel.size)) sel.size = null; paint(); showColor(sel.color); }));
     thumbs.forEach((t) => t.addEventListener("click", () => { const c = t.dataset.tc; if (c && c !== sel.color) { const btn = $$("[data-color]").find((b) => b.dataset.color === c); if (btn && !btn.disabled) { sel.color = c; if (sel.size && !avail(sel.color, sel.size)) sel.size = null; paint(); } } }));
-    $$("[data-size]").forEach((b) => b.addEventListener("click", () => { sel.size = sel.size === b.dataset.size ? null : b.dataset.size; paint(); }));
+    $$("[data-size]").forEach((b) => b.addEventListener("click", () => { sel.size = sel.size === b.dataset.size ? null : b.dataset.size; if (sel.size) $("details.msr", pdp)?.setAttribute("open", ""); paint(); }));
     const tc0 = thumbs[0]?.dataset.tc;
     if (tc0 && $$("[data-color]").some((b) => b.dataset.color === tc0) && avail(tc0, null)) sel.color = tc0;
     const only = $$("[data-size]").filter((b) => avail(sel.color, b.dataset.size));
@@ -519,6 +519,70 @@
     if (prev) { h.value = prev.H; w.value = prev.W; }
     calc();
   });
+
+  /* viral 10-second gift & outfit recommender (#gift-finder on /size-guide/) */
+  const gf = $("#gift-finder");
+  if (gf) {
+    const gfResults = $("#gf-results", gf), gfSizeLbl = $("#gf-size-lbl", gf);
+    const gfTg = $("#gf-tg", gf), gfWa = $("#gf-wa", gf), gfCopy = $("#gf-copy", gf);
+    const szOrder = ["S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "6XL"];
+    let gfBudget = "all", gfCat = "all", gfLastText = "";
+    const curSuggSize = () => (store.get("elm-size", null)?.s) || "XL";
+    const matchCat = (p) => gfCat === "all" || (gfCat === "tops" ? ["tshirt", "polo", "shirt"].includes(p.c) : p.c === gfCat);
+    const matchBudget = (p) => gfBudget === "all" ? true : gfBudget === "disc" ? (p.dp > 0) : p.p <= +gfBudget;
+    const renderGiftFinder = async () => {
+      await catReady();
+      const s = curSuggSize();
+      const idx = Math.max(0, szOrder.indexOf(s));
+      const nearSizes = [szOrder[idx], szOrder[idx + 1], szOrder[idx - 1]].filter(Boolean);
+      const allLive = CAT.filter((p) => p.st && p.c !== "kids" && matchCat(p) && matchBudget(p));
+      const exact = allLive.filter((p) => (p.s || []).includes(s));
+      const near = exact.length >= 3 ? [] : allLive.filter((p) => !exact.includes(p) && (p.s || []).some((z) => nearSizes.includes(z)));
+      const picks = [...exact, ...near].sort((a, b) => ((b.sw || 0) - (a.sw || 0)) || (b.dp - a.dp) || ((b.sales || 0) - (a.sales || 0))).slice(0, 3);
+      const origin = location.origin.startsWith("http") ? location.origin : "https://ellmarrt.ir";
+      const shareUrl = `${origin}${BASE}/size-guide/#gift-finder`;
+      if (gfSizeLbl) gfSizeLbl.textContent = `پیشنهاد برای سایز ${s}`;
+      if (!picks.length) {
+        gfResults.innerHTML = `<p class="gf-empty">مدل موجودی دقیقاً با این فیلتر پیدا نشد؛ سقف بودجه یا دسته لباس را تغییر بدهید.</p>`;
+        gfLastText = "";
+        if (gfTg) gfTg.href = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}`;
+        if (gfWa) gfWa.href = `https://wa.me/?text=${encodeURIComponent(shareUrl)}`;
+        return;
+      }
+      gfResults.innerHTML = picks.map((p) => {
+        const hitSz = (p.s || []).includes(s) ? s : ((p.s || []).find((z) => nearSizes.includes(z)) || (p.s || [])[0] || "");
+        return `<a class="gf-card" href="${p.url}"><img src="${p.img}" width="72" height="90" alt="${escA(p.t)}" loading="lazy"><div class="gf-in"><b>${p.t}</b><div class="gf-meta"><span>${p.cn}</span>${hitSz ? `<span class="sz">${hitSz}</span>` : ""}</div><div class="gf-pr"><strong class="num">${fa(p.p)} تومان</strong>${p.dp ? `<span class="disc-badge num">${fa(p.dp)}٪ تخفیف</span>` : ""}</div></div></a>`;
+      }).join("");
+      const lines = picks.map((p, k) => `${fa(k + 1)}) ${p.t} — ${fa(p.p)} تومان${p.dp ? ` (${fa(p.dp)}٪ تخفیف)` : ""}\n${origin}${p.url.replace(BASE, "")}`).join("\n");
+      gfLastText = `پیشنهاد ست و کادوی مردانه المارت (سایز ${s}):\n${lines}\n\nسایزیاب آنلاین: ${shareUrl}`;
+      if (gfTg) gfTg.href = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(gfLastText)}`;
+      if (gfWa) gfWa.href = `https://wa.me/?text=${encodeURIComponent(gfLastText)}`;
+    };
+    $$("[data-gf-h]", gf).forEach((b) => b.addEventListener("click", () => {
+      const hIn = $("#sz-h"), wIn = $("#sz-w");
+      if (hIn && wIn) { hIn.value = b.dataset.gfH; wIn.value = b.dataset.gfW; hIn.dispatchEvent(new Event("input")); }
+      $$("[data-gf-h]", gf).forEach((x) => x.setAttribute("aria-pressed", x === b));
+      renderGiftFinder();
+    }));
+    $$("[data-gf-b]", gf).forEach((b) => b.addEventListener("click", () => {
+      gfBudget = b.dataset.gfB;
+      $$("[data-gf-b]", gf).forEach((x) => x.setAttribute("aria-pressed", x === b));
+      renderGiftFinder();
+    }));
+    $$("[data-gf-c]", gf).forEach((b) => b.addEventListener("click", () => {
+      gfCat = b.dataset.gfC;
+      $$("[data-gf-c]", gf).forEach((x) => x.setAttribute("aria-pressed", x === b));
+      renderGiftFinder();
+    }));
+    $("#sz-h")?.addEventListener("input", renderGiftFinder);
+    $("#sz-w")?.addEventListener("input", renderGiftFinder);
+    $$(".sizer .seg button, .sizer [data-preset-h]").forEach((b) => b.addEventListener("click", () => setTimeout(renderGiftFinder, 0)));
+    gfCopy?.addEventListener("click", () => {
+      if (!gfLastText) return;
+      navigator.clipboard?.writeText(gfLastText).then(() => toast("پیشنهاد کپی شد — آماده ارسال در روبیکا و تلگرام")).catch(() => {});
+    });
+    renderGiftFinder();
+  }
 
   /* live sync chip & real photos lightbox */
   $$(".live[data-synced]").forEach((el) => {

@@ -49,16 +49,17 @@ function scanClusters(inStock) {
   const sitemapPath = path.join(DOCS, "sitemap.xml");
   const sitemap = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, "utf8") : "";
   const candidates = [
-    { name: "بافت و یقه اسکی", slug: "/c/sweatshirt/knit/", re: /بافت|یقه\s*اسکی/ },
-    { name: "شلوار بگ", slug: "/c/pants/baggy/", re: /شلوار.*بگ|\bبگ\b|بیسکویتی/ },
-    { name: "شلوار مازراتی", slug: "/c/pants/mazrati/", re: /مازراتی/ },
-    { name: "لباس و ست غواصی", slug: "/c/sweatshirt/scuba/", re: /غواصی/ },
-    { name: "دورس و تیشرت لاکرا", slug: "/c/sweatshirt/lycra/", re: /لاکرا/ },
-    { name: "شلوار کمرکش", slug: "/c/pants/drawstring/", re: /کمر\s*کش/ },
+    { name: "بافت و یقه اسکی", cat: "sweat", slug: "/c/sweatshirt/knit/", re: /بافت|یقه\s*اسکی/ },
+    { name: "شلوار بگ", cat: "pants", slug: "/c/pants/baggy/", re: /(?:^|\s)بگ(?:\s|$)|نیم\s*بگ|بیسکویتی/ },
+    { name: "شلوار مازراتی", cat: "pants", slug: "/c/pants/mazrati/", re: /مازراتی/ },
+    { name: "لباس و ست غواصی", cat: "sweat", slug: "/c/sweatshirt/scuba/", re: /غواصی/ },
+    { name: "دورس و تیشرت لاکرا", cat: "sweat", slug: "/c/sweatshirt/lycra/", re: /لاکرا/ },
+    { name: "شلوار کمرکش", cat: "pants", slug: "/c/pants/drawstring/", re: /کمر\s*کش/ },
   ];
   const out = [];
   for (const c of candidates) {
     const matches = inStock.filter((p) => {
+      if (c.cat && p.cat !== c.cat) return false;
       const hay = `${p.title} ${p.keyword || ""} ${p.basalamTitle || ""}`.replace(/\u200c/g, " ");
       return c.re.test(hay);
     });

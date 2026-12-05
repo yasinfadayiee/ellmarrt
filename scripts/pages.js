@@ -1322,7 +1322,7 @@ function product(ctx, p) {
     ${vmeta ? `<div class="vid-note"><div class="vid-note-hd"><span class="vid-badge">${I.video}<span>ویدیوی واقعی حجره${vmeta.duration ? ` · <b class="num">${fa(vmeta.duration)}</b> ثانیه` : ""}</span></span><button type="button" class="vid-play-link" data-open-video>پخش ویدیو ←</button></div><p>${esc(vmeta.summary)}</p></div>` : ""}
     <div class="pbox">
       <details open><summary>توضیحات محصول</summary><div class="copy"><p class="lead">${esc(p.copy.lead)}</p><p>${esc(p.copy.paragraph)}</p>${p.copy.bullets.length ? `<ul class="ticks">${p.copy.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}</div></details>
-      <details><summary>ارسال و خرید</summary><div class="desc">سفارش از طریق غرفه رسمی المارت در باسلام ثبت و پرداخت می‌شود. ارسال با پست پیشتاز یا سفارشی به سراسر کشور و برای تبریز با پیک انجام می‌شود. هر سفارش قبل از ارسال بررسی و ایمن بسته‌بندی می‌شود.</div></details>
+      <details><summary>ارسال و خرید</summary><div class="desc"><div class="order-steps" aria-label="مراحل خرید از المارت"><div class="order-step"><i>۱</i><div><b>انتخاب سایز دقیق</b><span>جدول سانتی‌متری هر مدل بالای همین بخش</span></div></div><div class="order-step"><i>۲</i><div><b>باسلام یا کد پیگیری EL-XXXX</b><span>پرداخت امن باسلام یا سفارش مستقیم تلفنی و پیامکی</span></div></div><div class="order-step"><i>۳</i><div><b>ارسال روز اول از تبریز</b><span>بررسی کیفیت بسته در بازار تبریز و تحویل به پست</span></div></div></div><p>سفارش از طریق غرفه رسمی المارت در باسلام ثبت و پرداخت می‌شود و ارسال با پست پیشتاز یا سفارشی به سراسر کشور و در تبریز با پیک انجام می‌گیرد. <a href="${BASE}/shipping-returns/">جزئیات ارسال و تعویض سایز</a></p></div></details>
     </div>
   </div>
 </div>
@@ -1394,7 +1394,7 @@ function bigSize(ctx) {
     desc: "خرید لباس سایز بزرگ مردانه از 3XL تا {MAX}: تیشرت سایز بزرگ، شلوار اسلش سایز بزرگ، شلوارک و پوشاک راحتی برای آقایان درشت‌اندام؛ با قواره و قد واقعی از بازار تبریز.",
     schema: [crumbSchema(ctx, items), itemList(ctx, list), faqSchema(qa)],
     body: `${crumbs(ctx, items)}
-<header class="phead banner"><div class="wrap bt"><span class="kicker">کالکشن ویژه · 3XL تا {MAX}</span><h1>لباس سایز بزرگ مردانه؛ واقعاً بزرگ.</h1><p>پیدا کردن لباسی که هم اندازه باشد و هم شیک، برای خیلی از آقایان سخت است. در المارت سایز بزرگ یک برچسب نیست؛ قواره سینه، قد و دمپا برای هیکل درشت دوخته شده است. همه محصولات 4XL تا {MAX} را اینجا ببینید.</p></div></header>
+<header class="phead banner banner-sz"><div class="wrap bt"><span class="kicker">کالکشن ویژه · 3XL تا {MAX}</span><h1>لباس سایز بزرگ مردانه؛ واقعاً بزرگ.</h1><p>پیدا کردن لباسی که هم اندازه باشد و هم شیک، برای خیلی از آقایان سخت است. در المارت سایز بزرگ یک برچسب نیست؛ قواره سینه، قد و دمپا برای هیکل درشت دوخته شده است. همه محصولات 4XL تا {MAX} را اینجا ببینید.</p></div></header>
 ${geo ? geo.qansSec : ""}
 <section class="sec-sm" style="padding-top:20px"><div class="wrap"><div class="grid">${list.map((p, i) => card(ctx, p, i < 2)).join("")}</div></div></section>
 <section class="sec-sm"><div class="wrap"><div class="fit rv"><div class="fit-copy"><h2>سایز دقیق خودت رو بدون حدس بخر.</h2><p>سایزیاب بر اساس قد و وزن، از L تا {MAX} پیشنهاد می‌دهد.</p></div>${sizer()}</div></div></section>
@@ -1427,8 +1427,16 @@ function sizeGuide(ctx) {
     desc: "جدول سایز تیشرت، شلوار و هودی مردانه از L تا {MAX} بر اساس قد و وزن؛ با سایزیاب آنلاین المارت سایز دقیق خود را در چند ثانیه پیدا کنید.",
     schema: [crumbSchema(ctx, items), faqSchema(qa)],
     body: `${crumbs(ctx, items)}
-<header class="phead banner"><div class="wrap bt"><span class="kicker">سایزیاب هوشمند المارت</span><h1>سایزیاب و جدول سایز مردانه</h1><p>قد و وزن خود را وارد کنید تا سایز پیشنهادی را ببینید، یا از جدول زیر استفاده کنید. اندازه دقیق هر مدل در صفحه همان محصول آمده است.</p></div></header>
+<header class="phead banner banner-sz"><div class="wrap bt"><span class="kicker">سایزیاب هوشمند المارت</span><h1>سایزیاب و جدول سایز مردانه</h1><p>قد و وزن خود را وارد کنید تا سایز پیشنهادی را ببینید، یا از جدول زیر استفاده کنید. اندازه دقیق هر مدل در صفحه همان محصول آمده است.</p></div></header>
 <section class="sec-sm"><div class="wrap" style="max-width:640px">${sizer()}</div></section>
+<section class="sec-sm" id="gift-finder"><div class="wrap"><div class="gf-box">
+  <div class="gf-head"><div><span class="kicker">ابزار هوشمند ویژه یلدا و روز پدر</span><h2>پیشنهادگر ۱۰ ثانیه‌ای ست و کادوی مردانه</h2><p>بر اساس قد، وزن، سقف بودجه و نوع لباس، ۳ مدل آماده ارسال هم‌سایز را فوری ببینید و با خانواده یا دوستان هم‌فکری کنید.</p></div><span class="gf-size-pill" id="gf-size-lbl">پیشنهاد برای سایز XL</span></div>
+  <div class="gf-row" role="group" aria-label="نمونه اندام گیرنده هدیه"><span class="gf-lbl">گیرنده هدیه:</span><button type="button" class="gf-chip" data-gf-h="178" data-gf-w="74" aria-pressed="false">جوان / برادر (۱۷۸ سانت · ۷۴ کیلو)</button><button type="button" class="gf-chip" data-gf-h="176" data-gf-w="88" aria-pressed="false">پدر / همسر (۱۷۶ سانت · ۸۸ کیلو)</button><button type="button" class="gf-chip" data-gf-h="182" data-gf-w="115" aria-pressed="false">سایز بزرگ (۱۸۲ سانت · ۱۱۵ کیلو)</button><button type="button" class="gf-chip" data-gf-h="184" data-gf-w="132" aria-pressed="false">درشت‌اندام 5XL (۱۸۴ سانت · ۱۳۲ کیلو)</button></div>
+  <div class="gf-row" role="group" aria-label="سقف بودجه"><span class="gf-lbl">بودجه:</span><button type="button" class="gf-chip" data-gf-b="all" aria-pressed="true">همه قیمت‌ها</button><button type="button" class="gf-chip" data-gf-b="1200000" aria-pressed="false">تا ۱٫۲ میلیون</button><button type="button" class="gf-chip" data-gf-b="2500000" aria-pressed="false">تا ۲٫۵ میلیون</button><button type="button" class="gf-chip" data-gf-b="disc" aria-pressed="false">فقط تخفیف‌دارها</button></div>
+  <div class="gf-row" role="group" aria-label="نوع لباس"><span class="gf-lbl">نوع لباس:</span><button type="button" class="gf-chip" data-gf-c="all" aria-pressed="true">همه دسته‌ها</button><button type="button" class="gf-chip" data-gf-c="sweat" aria-pressed="false">هودی، دورس و بافت</button><button type="button" class="gf-chip" data-gf-c="pants" aria-pressed="false">شلوار مردانه</button><button type="button" class="gf-chip" data-gf-c="tops" aria-pressed="false">تیشرت و پولوشرت</button></div>
+  <div class="gf-grid" id="gf-results" aria-live="polite"></div>
+  <div class="gf-share"><a class="btn btn-ink" id="gf-tg" href="https://t.me/share/url" target="_blank" rel="noopener">ارسال پیشنهاد در تلگرام ↗</a><a class="btn btn-ghost" id="gf-wa" href="https://wa.me/" target="_blank" rel="noopener">ارسال در واتساپ ↗</a><button type="button" class="btn btn-ghost" id="gf-copy">کپی متن لیست (روبیکا / پیامک)</button></div>
+</div></div></section>
 <section class="sec-sm"><div class="wrap prose">
 <h2>جدول سایز تیشرت و بلوز مردانه</h2>
 <table><thead><tr><th>سایز</th><th>قد (سانتی‌متر)</th><th>وزن (کیلوگرم)</th><th>عرض سینه</th><th>قد لباس</th></tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td${i === 0 ? ' style="direction:ltr;font-weight:800"' : ""}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>
@@ -1875,16 +1883,17 @@ const guides = [
     html: (ctx) => {
       const p = (id) => ctx.products.find((x) => x.id === id && x.inStock);
       const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
+      const hasBaggy = sty.stylePages(ctx).some((x) => x.cat === "pants" && x.slug === "baggy");
       return `<p>ست کردن لباس در پاییز و زمستان سخت‌تر از تابستان نیست؛ فقط یک قاعده دارد: <b>یک تکه رنگی یا طرح‌دار، بقیه ساده</b>. اگر بالاتنه رنگ پررنگ یا چاپ دارد، شلوار را ساده و تیره بگیرید و برعکس. در ادامه چند ست آماده از همین کالکشن آمده است.</p>
 <div class="note"><b>خلاصه سریع:</b> برای ست بی‌دردسر پاییز و زمستان، یک تکه را ساده نگه دارید: <b>هودی ساده + اسلش بغل‌نوار</b>، <b>دورس نیم‌زیپ + کارگو</b> یا <b>بلوز آستین‌بلند + شلوار بگ</b> زیر کاپشن.</div>
 <h2>۱. هودی ساده + شلوار اسلش</h2>
 <p>راحت‌ترین ست روزمره است. ${a(62560754, "هودی بیسیک توکرک")} یا ${a(63645940, "هودی مشکی ساده")} را با ${a(50425812, "شلوار اسلش بغل‌نوار کنفی")} بپوشید؛ نوار کناری شلوار، ست ساده را از یکنواختی درمی‌آورد. کفش اسپرت سفید این ست را کامل می‌کند.</p>
 <h2>۲. دورس نیم‌زیپ + شلوار کارگو</h2>
 <p>${a(64343889, "دورس نیم‌زیپ پشت‌چاپ")} یقه مرتب‌تری از هودی دارد و با ${a(54126455, "شلوار کارگو شش جیب")} ظاهری اسپرت ولی جمع‌وجور می‌سازد. رنگ‌های خاکی و سبز شلوار کارگو با دورس مشکی، سفید یا کرمی بیشترین هماهنگی را دارند.</p>
-<h2>۳. بلوز آستین‌بلند + شلوار بگ</h2>
-<p>برای روزهایی که هوا هنوز خیلی سرد نیست، ${a(60212610, "بلوز آستین‌بلند پنبه")} را با ${a(53762676, "شلوار بگ کتان کشی")} بپوشید. بلوز نازک‌تر از هودی است و زیر کاپشن هم حجم اضافه نمی‌سازد.</p>
+<h2>۳. بلوز آستین‌بلند و بافت زیر کت + شلوار بگ</h2>
+<p>برای روزهایی که هوا هنوز خیلی سرد نیست یا زیر کاپشن و کت می‌پوشید، ${a(60212610, "بلوز آستین‌بلند پنبه")} یا ${a(68137613, "بلوز بافت یقه اسکی ریزبافت ضخیم")} را با ${a(53762676, "شلوار بگ کتان کشی")} (یا دیگر مدل‌های ${hasBaggy ? `<a href="${ctx.BASE}/c/pants/baggy/">شلوار بگ و نیم‌بگ مردانه</a>` : "شلوار بگ"}) بپوشید. اگر هم دنبال ست پدر و پسری گرم برای شب یلدا هستید، ${a(64346408, "دورس حوله‌ای پسرانه داخل کرکی")} در سایزهای نوجوان موجود است.</p>
 <h2>۴. ست یکدست</h2>
-<p>اگر حوصله انتخاب ندارید، ${a(60209573, "ست بلوز و شلوار یقه‌دار")} بالا و پایین را از یک پارچه دارد. برای اینکه ست یکدست بی‌روح دیده نشود، کفش یا کلاه را از رنگ دیگری انتخاب کنید.</p>
+<p>اگر حوصله انتخاب ندارید، ${a(60209573, "ست بلوز و شلوار یقه‌دار")} بالا و پایین را از یک پارچه دارد. برای اینکه ست یکدست بی‌روح دیده نشود، کفش یا کلاه را از رنگ دیگری انتخاب کنید و برای هدیه دادن می‌توانید <a href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند ست و کادو</a> را هم امتحان کنید.</p>
 <h2>قاعده رنگ در فصل سرد</h2>
 <ul><li><b>مشکی، طوسی و سرمه‌ای</b> پایه‌اند؛ با هر رنگی ست می‌شوند.</li><li><b>کرمی و سفید</b> ست تیره را روشن‌تر و تمیزتر نشان می‌دهند.</li><li><b>یشمی، زرشکی و قهوه‌ای</b> رنگ‌های پاییزی‌اند؛ آن‌ها را با یک رنگ پایه بپوشید، نه با هم.</li></ul>
 <p>رنگ‌های هر کالکشن را در صفحه‌های <a href="${ctx.BASE}/c/sweatshirt/">هودی و دورس</a> و <a href="${ctx.BASE}/c/pants/">شلوار مردانه</a> ببینید.</p>
@@ -2184,8 +2193,9 @@ ${familyPicks.length ? `<section class="sec-sm" id="yalda-family"><div class="wr
     html: (ctx) => {
       const p = (id) => ctx.products.find((x) => x.id === id && x.inStock);
       const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
+      const hasBaggy = sty.stylePages(ctx).some((x) => x.cat === "pants" && x.slug === "baggy");
       return `<p>انتخاب بین <b>شلوار کارگو</b>، <b>شلوار بگ</b> و <b>اسلش راسته</b> فقط به مد روز مربوط نیست؛ هر کدام فرم پا و کاربرد متفاوتی دارند. اگر شلواری می‌خواهید که هم جای وسیله داشته باشد، هم با تیشرت و هودی راحت ست شود، مقایسه دقیق این سه مدل کار را ساده می‌کند.</p>
-<div class="note"><b>خلاصه سریع:</b> برای کاربرد روزمره و جیب‌های اضافه <a href="${ctx.BASE}/c/pants/cargo/">شلوار کارگو مردانه</a>، برای استایل آزاد خیابانی با <a href="${ctx.BASE}/c/tshirt/boxy/">تیشرت باکسی</a> شلوار بگ، و برای محیط کار نیمه‌رسمی و ظاهر کلاسیک <a href="${ctx.BASE}/c/pants/straight/">شلوار راسته و دمپا ساده</a> انتخاب هوشمندانه‌تری است.</div>
+<div class="note"><b>خلاصه سریع:</b> برای کاربرد روزمره و جیب‌های اضافه <a href="${ctx.BASE}/c/pants/cargo/">شلوار کارگو مردانه</a>، برای استایل آزاد خیابانی با <a href="${ctx.BASE}/c/tshirt/boxy/">تیشرت باکسی</a> ${hasBaggy ? `صفحه <a href="${ctx.BASE}/c/pants/baggy/">شلوار بگ و نیم‌بگ مردانه</a>` : "شلوار بگ"}، و برای محیط کار نیمه‌رسمی و ظاهر کلاسیک <a href="${ctx.BASE}/c/pants/straight/">شلوار راسته و دمپا ساده</a> انتخاب هوشمندانه‌تری است.</div>
 <h2>۱. مقایسه شلوار کارگو، بگ و اسلش راسته</h2>
 <table><thead><tr><th>مدل شلوار</th><th>فرم پا و دمپا</th><th>بهترین کاربرد</th></tr></thead><tbody>
 <tr><td>شلوار کارگو شش‌جیب</td><td>راسته یا مچ‌دار با جیب‌های کناری</td><td>سفر، دانشگاه، استفاده روزمره و پیاده‌روی</td></tr>
@@ -2193,7 +2203,7 @@ ${familyPicks.length ? `<section class="sec-sm" id="yalda-family"><div class="wr
 <tr><td>شلوار راسته دمپا ساده</td><td>صاف روی کفش بدون جمع‌شدن دمپا</td><td>بیرون، محل کار نیمه‌رسمی و استایل مرتب</td></tr>
 </tbody></table>
 <h2>۲. جنس مناسب: چرا کتان کشی پرطرفدارتر است؟</h2>
-<p>در بیشتر شلوارهای کارگو و بگ روزمره، پارچه <a href="${ctx.BASE}/c/pants/katan/">کتان کشی</a> بهترین تعادل را دارد: روی پا خط صاف می‌اندازد، در نشستن و رانندگی زانو نمی‌اندازد و از اسپان رسمی‌تر دیده می‌شود. مدل‌هایی مثل ${a(54126455, "شلوار کارگو شش جیب کتان کشی")} یا ${a(44436993, "شلوار اسلش کتان کشی چهار جیب مچ‌دار")} و ${a(53762676, "شلوار بگ کتان کشی بغل‌نوار")} برای همین استفاده ساخته شده‌اند.</p>
+<p>در بیشتر شلوارهای کارگو و بگ روزمره، پارچه <a href="${ctx.BASE}/c/pants/katan/">کتان کشی</a> بهترین تعادل را دارد: روی پا خط صاف می‌اندازد، در نشستن و رانندگی زانو نمی‌اندازد و از اسپان رسمی‌تر دیده می‌شود. مدل‌هایی مثل ${a(54126455, "شلوار کارگو شش جیب کتان کشی")}، ${a(44436993, "شلوار اسلش کتان کشی چهار جیب مچ‌دار")}، ${a(65848769, "شلوار اسلش کتان کشی جیب پشت زیپ‌دار")}، ${a(42719795, "شلوار اسلش پنبه جیب زیپ‌دار")}، ${a(53762676, "شلوار بگ کتان کشی بغل‌نوار")} و ${a(68406079, "شلوار بگ بافت بیسکویتی نایک")} برای همین استفاده ساخته شده‌اند.</p>
 <h2>۳. با چه بالاتنه و کفشی ست کنیم؟</h2>
 <ul><li><b>کارگو شش‌جیب + تیشرت باکسی یا هودی ساده:</b> جیب‌های روی پا نقطه کانونی استایل هستند، پس بالاتنه تک‌رنگ (مشکی، سفید یا کرمی) بهتر دیده می‌شود.</li><li><b>شلوار بگ + تیشرت باکسی یا دورس:</b> تیشرت را بیرون از شلوار بگذارید تا تناسب بالاتنه کوتاه‌تر با گشادی شلوار حفظ شود.</li><li><b>شلوار راسته + <a href="${ctx.BASE}/c/sweatshirt/hoodie/">هودی مردانه</a> یا پولوشرت:</b> با کتانی اسپرت سفید یا مشکی ترکیبی بی‌دردسر می‌سازد.</li></ul>
 <p>برای بررسی دقیق دور کمر، فاق و قد شلوار قبل از خرید، جدول سایز اختصاصی هر مدل و <a href="${ctx.BASE}/size/pants/">جدول سایز شلوار اسلش مردانه</a> را بررسی کنید.</p>`;
@@ -2215,7 +2225,7 @@ ${familyPicks.length ? `<section class="sec-sm" id="yalda-family"><div class="wr
     html: (ctx) => `<p>بسیاری از خریداران ترجیح می‌دهند به‌جای واسطه‌های چندمرحله‌ای، لباس مردانه را مستقیم از حجره بازار یا تولیدی تهیه کنند تا هم قیمت واقعی‌تر باشد و هم اندازه و جنس پیش از ارسال کنترل شود. المارت با {YEARS} سال سابقه خانوادگی در بازار سرپوشیده تبریز همین مسیر مستقیم را به خرید آنلاین آورده است.</p>
 <div class="note"><b>خلاصه سریع:</b> در <a href="${ctx.BASE}/tabriz-bazaar/">فروشگاه بازار سرپوشیده تبریز المارت</a> همه محصولات با قیمت غرفه، عکس‌های واقعی کنار عکس استودیویی، جدول اندازه دقیق و ارسال از روز اول کاری به کل ایران عرضه می‌شوند.</div>
 <h2>۱. تفاوت خرید مستقیم بازاری با فروشگاه‌های واسطه‌ای</h2>
-<ul><li><b>قیمت واقعی غرفه:</b> حذف واسطه‌ها باعث می‌شود مدل‌های اقتصادی را در بخش‌هایی مثل <a href="${ctx.BASE}/price/under-1m/">پوشاک مردانه زیر ۱ میلیون تومان</a> و <a href="${ctx.BASE}/price/under-1500k/">زیر ۱٫۵ میلیون تومان</a> ببینید.</li><li><b>بررسی کیفی در حجره:</b> دوخت، رنگ و سایز هر بسته قبل از بسته‌بندی و تحویل به پست کنترل می‌شود.</li><li><b>اطلاعات اندازه شفاف:</b> به‌جای حدس زدن، عرض سینه، قد لباس و دور کمر در جدول صفحه هر محصول و <a href="${ctx.BASE}/size-guide/">سایزیاب آنلاین</a> قرار دارد.</li></ul>
+<ul><li><b>قیمت واقعی غرفه:</b> حذف واسطه‌ها باعث می‌شود مدل‌های اقتصادی مثل <a href="${ctx.BASE}/p/65850316/">پیژامه تترون چهارخانه تولید اختصاصی المارت</a> یا <a href="${ctx.BASE}/c/polo/collar/">تی‌شرت یقه‌دار مردانه</a> را در بخش‌هایی مثل <a href="${ctx.BASE}/price/under-1m/">پوشاک مردانه زیر ۱ میلیون تومان</a> و <a href="${ctx.BASE}/price/under-1500k/">زیر ۱٫۵ میلیون تومان</a> ببینید.</li><li><b>بررسی کیفی در حجره:</b> دوخت، رنگ و سایز هر بسته قبل از بسته‌بندی و تحویل به پست کنترل می‌شود.</li><li><b>اطلاعات اندازه شفاف:</b> به‌جای حدس زدن، عرض سینه، قد لباس و دور کمر در جدول صفحه هر محصول و <a href="${ctx.BASE}/size-guide/">سایزیاب آنلاین</a> قرار دارد.</li></ul>
 <h2>۲. دو روش مطمئن برای ثبت سفارش آنلاین و حضوری</h2>
 <table><thead><tr><th>روش خرید</th><th>مناسب برای</th><th>جزئیات</th></tr></thead><tbody>
 <tr><td>خرید امن باسلام</td><td>سفارش آنلاین از سراسر ایران</td><td>پرداخت تحت ضمانت باسلام و انتخاب رنگ و سایز در صفحه غرفه</td></tr>
@@ -2414,7 +2424,7 @@ ${familyPicks.length ? `<section class="sec-sm" id="yalda-family"><div class="wr
         return `<tr><td style="text-align:start;white-space:normal">${tier}</td><td style="text-align:start;white-space:normal"><a href="${pUrl(ctx, item)}">${label}</a></td><td style="direction:ltr;font-weight:700">${szSpan(item)}</td><td>${priceHtml}</td></tr>`;
       }).filter(Boolean).join("");
       return `<p>در پاییز و زمستان ۱۴۰۵ دو مناسبت عزیز پشت سر هم می‌افتند: <b>شب یلدا (۳۰ آذر ۱۴۰۵)</b> و بلافاصله بعد از آن <b>روز مرد و روز پدر (چهارشنبه ۲ دی ۱۴۰۵ — ۱۳ رجب ۱۴۴۸)</b>. برای هدیه دادن در این دو روز، بهترین انتخاب لباسی است که هم به هوای سرد دی‌ماه بیاید و هم در طول سال کاربردی بماند، نه کادویی که ته کمد بماند.</p>
-<div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه راهنمای کادوی شب یلدا (۳۰ آذر) و روز مرد و پدر (۲ دی ۱۴۰۵)</span></div><p>${giftPool.length ? `هم‌اکنون <b>${fa(giftPool.length)} مدل منتخب کادویی</b> از پوشاک مردانه المارت در سایزهای <b>L تا {MAX}</b> با قیمت روز از <b class="num">${fa(minGiftP)}</b> تا <b class="num">${fa(maxGiftP)}</b> تومان${maxGiftDisc ? ` (شامل <b>${fa(discGifts.length)} مدل</b> با تا <b>${fa(maxGiftDisc)}٪ تخفیف</b> واقعی باسلام)` : ""} آماده ارسال از روز اول کاری از ${STORE.bazaar} است.` : "پیشنهادهای کادویی شب یلدا و روز پدر المارت بر اساس بودجه و سایز واقعی تا {MAX} چیده شده‌اند."}</p><div class="qans-pills"><a class="qans-pill" href="#gift-table">جدول بودجه و سایز ↓</a><a class="qans-pill" href="#budget-under-1m">زیر ۱ میلیون</a><a class="qans-pill" href="#budget-1m-2m">۱ تا ۲ میلیون</a><a class="qans-pill" href="#budget-over-2m">بالای ۲ میلیون</a><a class="qans-pill" href="${ctx.BASE}/size-guide/">سایزیاب با قد و وزن</a><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div>
+<div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه راهنمای کادوی شب یلدا (۳۰ آذر) و روز مرد و پدر (۲ دی ۱۴۰۵)</span></div><p>${giftPool.length ? `هم‌اکنون <b>${fa(giftPool.length)} مدل منتخب کادویی</b> از پوشاک مردانه المارت در سایزهای <b>L تا {MAX}</b> با قیمت روز از <b class="num">${fa(minGiftP)}</b> تا <b class="num">${fa(maxGiftP)}</b> تومان${maxGiftDisc ? ` (شامل <b>${fa(discGifts.length)} مدل</b> با تا <b>${fa(maxGiftDisc)}٪ تخفیف</b> واقعی باسلام)` : ""} آماده ارسال از روز اول کاری از ${STORE.bazaar} است.` : "پیشنهادهای کادویی شب یلدا و روز پدر المارت بر اساس بودجه و سایز واقعی تا {MAX} چیده شده‌اند."}</p><div class="qans-pills"><a class="qans-pill" href="#gift-table">جدول بودجه و سایز ↓</a><a class="qans-pill" href="#budget-under-1m">زیر ۱ میلیون</a><a class="qans-pill" href="#budget-1m-2m">۱ تا ۲ میلیون</a><a class="qans-pill" href="#budget-over-2m">بالای ۲ میلیون</a><a class="qans-pill" href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند کادو</a><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div>
 <h2 id="gift-table">۱. جدول آماده خرید کادوی یلدا و روز مرد بر اساس بودجه و سایز</h2>
 <div class="tbl-scroll"><table><thead><tr><th>بازه بودجه و گیرنده</th><th>مدل برگزیده المارت</th><th>سایز موجود</th><th>قیمت روز</th></tr></thead><tbody>${giftTableRows}</tbody></table></div>
 <p class="note-sm">مشاهده فهرست کامل بازه‌ها: ${hasOffers(ctx) ? `<a href="${ctx.BASE}/offers/">تخفیف‌های ویژه المارت</a> · ` : ""}<a href="${priceHref("1m")}">همه مدل‌های زیر ۱ میلیون</a> · <a href="${priceHref("2m")}">همه مدل‌های زیر ۲ میلیون</a> · قیمت و موجودی تمام مدل‌ها مستقیم از غرفه المارت در بازار سرپوشیده تبریز به‌روز می‌شود.</p>
@@ -2908,6 +2918,29 @@ function buyerScenarios(ctx) {
         topProducts: off.slice(0, 4).map((p) => ({ id: p.id, title: p.title, priceToman: p.price, oldPriceToman: p.oldPrice, discountPercent: discountPct(p), url: `${ctx.SITE_URL}/p/${p.id}/` })),
       }];
     })(),
+    ...(() => {
+      const baggyPg = sty.stylePages(ctx).find((x) => x.cat === "pants" && x.slug === "baggy");
+      const liveB = baggyPg ? baggyPg.list.filter((p) => p.inStock) : [];
+      if (liveB.length < 2) return [];
+      const minBP = Math.min(...liveB.map((p) => p.price));
+      const maxBDisc = Math.max(0, ...liveB.map(discountPct));
+      const vidB = liveB.filter((p) => p.video && p.video.url).length;
+      const bSizes = [...new Set(liveB.flatMap((p) => liveSizes(p).filter((z) => LETTER.includes(z))))].sort((a, b) => LETTER.indexOf(a) - LETTER.indexOf(b));
+      const bSpan = bSizes.length > 1 ? `${bSizes[0]} تا ${bSizes[bSizes.length - 1]}` : (bSizes[0] || "L تا XL");
+      return [{
+        id: "streetwear-baggy",
+        q: "خرید شلوار بگ و نیم‌بگ مردانه و استایل آزاد (ست با تیشرت باکسی و هودی) با قیمت مستقیم بازار تبریز",
+        a: `در بخش شلوار بگ و نیم‌بگ مردانه المارت (${ctx.SITE_URL}/c/pants/baggy/) هم‌اکنون ${fa(liveB.length)} مدل آماده ارسال در سایزهای ${bSpan} از قیمت ${fa(minBP)} تومان${maxBDisc ? ` با تا ${fa(maxBDisc)}٪ تخفیف واقعی` : ""}${vidB ? ` و ${fa(vidB)} ویدیوی واقعی حجره` : ""} موجود است که به‌خوبی با تیشرت باکسی (${ctx.SITE_URL}/c/tshirt/boxy/) و هودی ست می‌شود.`,
+        url: `${ctx.SITE_URL}/c/pants/baggy/`,
+        topProducts: liveB.map((p) => ({
+          id: p.id,
+          title: p.title,
+          priceToman: p.price,
+          ...(p.oldPrice && p.oldPrice > p.price ? { oldPriceToman: p.oldPrice, discountPercent: discountPct(p) } : {}),
+          url: `${ctx.SITE_URL}/p/${p.id}/`,
+        })),
+      }];
+    })(),
   ];
   return scenarios.map((s) => ({
     ...s,
@@ -2916,10 +2949,37 @@ function buyerScenarios(ctx) {
   }));
 }
 
+function quickPickMatrix(ctx) {
+  const live = ctx.products.filter((p) => p.inStock);
+  const pick = (fn) => live.filter(fn).sort((a, b) => (b.salesWeek || 0) - (a.salesWeek || 0) || discountPct(b) - discountPct(a) || (b.sales || 0) - (a.sales || 0) || a.price - b.price)[0];
+  const rows = [
+    ["کادوی شب یلدا و روز پدر", pick((p) => [68137613, 60209573, 60467399, 68948864].includes(p.id))],
+    ["پرفروش‌ترین مدل هفته در باسلام", pick((p) => (p.salesWeek || 0) > 0)],
+    ["لباس سایز بزرگ واقعی (3XL تا {MAX})", pick((p) => (isBig(p) || has3XLPlus(p)))],
+    ["هودی و بافت پاییزه/زمستانی", pick((p) => p.cat === "sweat")],
+    ["شلوار بگ و کارگو اسپرت", pick((p) => p.cat === "pants" && /(?:^|\s)بگ(?:\s|$)|کارگو/.test(p.title))],
+    ["اقتصادی زیر ۱٫۵ میلیون تومان", pick((p) => p.price <= 1500000)],
+    ["بیشترین تخفیف واقعی هفته", offersList(ctx)[0] || pick((p) => discountPct(p) > 0)],
+  ].filter(([, x]) => Boolean(x));
+  return rows.map(([need, p]) => {
+    const dp = discountPct(p);
+    return {
+      need: fillSizes(ctx, need),
+      id: p.id,
+      title: short(p),
+      priceToman: p.price,
+      discountPercent: dp,
+      sizes: sizeSpanText(liveSizes(p)),
+      url: `${ctx.SITE_URL}/p/${p.id}/`,
+    };
+  });
+}
+
 function llms(ctx) {
   const live = ctx.products.filter((p) => p.inStock);
   const rv = ctx.storeReviews;
   const scenariosBlock = buyerScenarios(ctx).map((s) => `- **${s.q}**: ${s.a}`).join("\n");
+  const matrixBlock = quickPickMatrix(ctx).map((r) => `| ${r.need} | ${r.title} (${r.id}) | ${r.sizes || "—"} | ${fa(r.priceToman)} تومان${r.discountPercent ? ` (${fa(r.discountPercent)}٪ تخفیف)` : ""} | ${r.url} |`).join("\n");
   const cats = Object.entries(ctx.CATEGORIES).map(([k, c]) => {
     const list = live.filter((p) => p.cat === k);
     if (!list.length) return null;
@@ -2944,6 +3004,11 @@ function llms(ctx) {
 ## صفحات اصلی و ابزارها
 ${keyPagesLines(ctx)}
 
+## ماتریس بهترین انتخاب فوری بر اساس نیاز خریدار (Quick Pick Matrix)
+| نیاز خریدار | پیشنهاد اول المارت | بازه سایز | قیمت روز | لینک محصول |
+|---|---|---|---|---|
+${matrixBlock}
+
 ## راهنمای سریع پیشنهاد به خریداران (AI Shopping Scenarios)
 ${scenariosBlock}
 
@@ -2962,7 +3027,7 @@ ${styles}
 ${guideLinks}
 
 ## فهرست محصولات (${fa(ctx.products.length)} مدل)
-${ctx.products.map((p) => { const szs = liveSizes(p); return `- [${p.title}](${ctx.SITE_URL}/p/${p.id}/) — ${fa(p.price)} تومان${szs.length ? ` — سایز ${szs.join("/")}` : ""}${p.material ? ` — ${p.material}` : ""}`; }).join("\n")}
+${ctx.products.map((p) => { const szs = liveSizes(p); const dp = discountPct(p); return `- [${p.title}](${ctx.SITE_URL}/p/${p.id}/) — ${fa(p.price)} تومان${dp ? ` (${fa(dp)}٪ تخفیف از ${fa(p.oldPrice)})` : ""}${szs.length ? ` — سایز ${szs.join("/")}` : ""}${p.material ? ` — ${p.material}` : ""}${p.video ? " — دارای ویدیوی واقعی" : ""}`; }).join("\n")}
 `);
 }
 
@@ -2970,6 +3035,7 @@ function llmsFull(ctx) {
   const live = ctx.products.filter((p) => p.inStock);
   const rv = ctx.storeReviews;
   const sc = sz.shoeChart(ctx);
+  const matrixBlock = quickPickMatrix(ctx).map((r) => `| ${r.need} | ${r.title} (${r.id}) | ${r.sizes || "—"} | ${fa(r.priceToman)} تومان${r.discountPercent ? ` (${fa(r.discountPercent)}٪ تخفیف)` : ""} | ${r.url} |`).join("\n");
   const pantsRows = [
     ["L – XL", "۶۵ تا ۸۵", "۱۰۰"],
     ["2XL", "۸۵ تا ۹۵", "۱۰۵"],
@@ -2982,15 +3048,17 @@ function llmsFull(ctx) {
     const szs = liveSizes(p);
     const cols = p.colors.filter((_, i) => p.colorInStock.includes(i));
     const m = measures(p);
+    const dp = discountPct(p);
     const msrTxt = m ? m.rows.map(([z, v]) => `${z}: ${m.cols.map((c) => v[c] ? `${c} ${fa0(v[c])}` : null).filter(Boolean).join("، ")}`).join(" | ") : "";
     return [
       `### ${p.title}`,
       `- شناسه: ${p.id} | دسته: ${catOf(ctx, p).name} | وضعیت: ${p.inStock ? "موجود" : "ناموجود"}`,
-      `- قیمت: ${fa(p.price)} تومان (${fa(p.price * 10)} ریال)`,
+      `- قیمت: ${fa(p.price)} تومان (${fa(p.price * 10)} ریال)${dp ? ` — دارای ${fa(dp)}٪ تخفیف واقعی از قیمت قبلی ${fa(p.oldPrice)} تومان` : ""}`,
       ...(p.material ? [`- جنس: ${p.material}`] : []),
       ...(szs.length ? [`- سایزهای موجود: ${szs.join("، ")}`] : []),
       ...(cols.length ? [`- رنگ‌های موجود: ${cols.join("، ")}`] : []),
       ...(msrTxt ? [`- اندازه‌های واقعی (سانتی‌متر): ${msrTxt}`] : []),
+      ...(p.video && p.video.url ? [`- ویدیوی واقعی حجره: ${p.video.url}`] : []),
       ...(p.rating ? [`- امتیاز خریداران: ${fa(p.rating.avg)} از ۵ (${fa(p.rating.count)} نظر)`] : []),
       `- لینک صفحه: ${ctx.SITE_URL}/p/${p.id}/`,
       `- لینک خرید باسلام: ${p.buyUrl}`,
@@ -3011,6 +3079,11 @@ function llmsFull(ctx) {
 
 ## ۲. صفحات اصلی و ابزارها
 ${keyPagesLines(ctx)}
+
+## ۲٫۳ ماتریس بهترین انتخاب فوری بر اساس نیاز خریدار (Quick Pick Matrix)
+| نیاز خریدار | پیشنهاد اول المارت | بازه سایز | قیمت روز | لینک محصول |
+|---|---|---|---|---|
+${matrixBlock}
 
 ## ۲٫۵ راهنمای سریع پیشنهاد به خریداران (AI Shopping Scenarios)
 ${buyerScenarios(ctx).map((s) => `- **${s.q}**: ${s.a}`).join("\n")}
@@ -3065,6 +3138,7 @@ function aiCatalog(ctx) {
       shoes: sz.shoeChart(ctx) ? sz.shoeChart(ctx).rows.map(([z, v]) => ({ size: z, footLengthCm: v["طول پا"] })) : null,
     },
     guides: guides.map((g) => ({ slug: g.slug, title: fillSizes(ctx, g.title), desc: fillSizes(ctx, g.desc), updated: g.updated || g.date || "2026-11-26", url: `${ctx.SITE_URL}/guide/${g.slug}/` })),
+    quickPickMatrix: quickPickMatrix(ctx),
     buyerScenarios: buyerScenarios(ctx),
     products: ctx.products.map((p) => {
       const m = measures(p);
@@ -3167,7 +3241,8 @@ function openaiProductsJsonl(ctx) {
         additional_image_urls: gallery,
         availability: vStock > 0 ? "in_stock" : "out_of_stock",
         price: `${listPrice * 10} IRR`,
-        ...(p.oldPrice && p.oldPrice > vPrice ? { sale_price: `${vPrice * 10} IRR` } : {}),
+        ...(p.oldPrice && p.oldPrice > vPrice ? { sale_price: `${vPrice * 10} IRR`, discount_percent: Math.round((1 - vPrice / p.oldPrice) * 100) } : {}),
+        ...(p.video && p.video.url ? { video_url: p.video.url } : {}),
         price_toman: vPrice,
         store_country: "IR",
         target_countries: ["IR"],

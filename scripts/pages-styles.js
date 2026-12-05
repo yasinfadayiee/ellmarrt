@@ -4,6 +4,7 @@
 // A product belongs to a style when its curated title, focus keyword or Basalam title matches the style's pattern.
 // A page exists only while at least MIN matching products are in stock, so it is never empty.
 const { measures } = require("./measures");
+const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const fa0 = (s) => String(s).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]).replace(/([۰-۹])\.(?=[۰-۹])/g, "$1٫");
 const MIN = 2;
 
@@ -45,6 +46,8 @@ const STYLES = [
     "ست بلوز و شلوار مردانه بالاتنه و پایین‌تنه هماهنگ را از یک پارچه و رنگ کنار هم قرار می‌دهد؛ گزینه‌ای سریع و مرتب برای دورهمی، سفر و استفاده روزمره در فصل خنک."],
   ["pants", "straight", "شلوار راسته و دمپا ساده مردانه", /راسته|دمپا ?ساده/,
     "شلوار راسته و دمپا ساده روی کفش اسپرت صاف می‌ایستد و کش مچ ندارد؛ برای محیط کار نیمه‌رسمی، مهمانی و آقایانی که ظاهر کلاسیک و بدون جمع‌شدن دمپا را ترجیح می‌دهند انتخاب بهتری است."],
+  ["pants", "baggy", "شلوار بگ و نیم‌بگ مردانه", /(?:^|\s)بگ(?:\s|$)|نیم ?بگ|بیسکویتی/,
+    "شلوار بگ و نیم‌بگ برش آزاد در ران و ساق دارد و روی کفش اسپرت راحت می‌افتد؛ با تیشرت باکسی، دورس و هودی توکرک استایل خیابانی امروزی می‌سازد و هنگام نشستن و پیاده‌روی آزادی حرکت بیشتری نسبت به اسلش جذب می‌دهد."],
   ["pants", "zip-pocket", "شلوار جیب زیپ‌دار مردانه", /جیب.*زیپ|زیپ ?دار/,
     "شلوار جیب زیپ‌دار برای پیاده‌روی، باشگاه، موتور و رانندگی امن‌تر است؛ گوشی، سوئیچ و کارت هنگام نشستن یا حرکت از جیب بیرون نمی‌افتد."],
   ["pants", "span", "شلوار اسپان مردانه", /اسپان/,
@@ -60,6 +63,7 @@ const ALT = {
   collar: "پولوشرت",
   fleece: "داخل کرکی",
   zip: "نیم‌زیپ و تمام‌زیپ",
+  baggy: "استایل آزاد",
   "english-collar": "پولوشرت یقه انگلیسی",
   "zip-pocket": "اسلش جیب‌دار",
 };
@@ -67,6 +71,7 @@ const ALT = {
 const STYLE_GUIDES = {
   "pants/side-stripe": ["slash-pants-style", "slash-pants"],
   "pants/cargo": ["cargo-and-baggy-pants-men", "slash-pants"],
+  "pants/baggy": ["cargo-and-baggy-pants-men", "tshirt-fit"],
   "pants/katan": ["fabric-guide", "slash-pants"],
   "pants/cotton": ["fabric-guide", "slash-pants"],
   "pants/straight": ["cargo-and-baggy-pants-men", "best-mens-pants-for-big-thighs-and-belly"],
@@ -129,6 +134,10 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const sizeTxt = sizes.length > 1 ? `از ${sizes[0]} تا ${sizes[sizes.length - 1]}` : sizes[0] || "";
     const sizeSpan = sizes.length > 1 ? `${sizes[0]} تا ${sizes[sizes.length - 1]}` : sizes[0] || "";
     const isCollar = cat === "polo" && pg.slug === "collar";
+    const isBaggy = cat === "pants" && pg.slug === "baggy";
+    const discPctOf = (p) => (p.inStock && p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0);
+    const maxDisc = live.length ? Math.max(0, ...live.map(discPctOf)) : 0;
+    const vidCount = live.filter((p) => p.video && p.video.url).length;
     const chestNums = isCollar ? live.flatMap((p) => {
       const m = measures(p);
       return m ? m.rows.filter(([z]) => sizes.includes(z)).map(([, v]) => parseFloat(v["عرض سینه"])).filter((n) => !isNaN(n)) : [];
@@ -139,6 +148,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const gLinks = guideLinksFor ? guideLinksFor(ctx, STYLE_GUIDES[`${cat}/${pg.slug}`] || []) : "";
     const qa = [
       ...(isCollar ? [["فرق تی‌شرت یقه‌دار مردانه و پولوشرت چیست؟", "پولوشرت نام رایج تی‌شرت یقه‌دار است. برای انتخاب بین مدل‌ها، نوع بسته‌شدن یقه، بلندی آستین، جنس پارچه و اندازه‌های هر محصول را مقایسه کنید؛ یقه‌دار بودن به‌تنهایی جنس یا ضخامت لباس را مشخص نمی‌کند."]] : []),
+      ...(isBaggy ? [["تفاوت شلوار بگ و نیم‌بگ با اسلش معمولی و کارگو در چیست؟", "شلوار بگ و نیم‌بگ از ران تا مچ برش آزاد دارد و روی کفش اسپرت راحت می‌افتد؛ برخلاف کارگو جیب‌های برجسته روی ساق ندارد و برخلاف اسلش جذب به پا نمی‌چسبد. برای استایل خیابانی با تیشرت باکسی، دورس و هودی توکرک بهترین هماهنگی را دارد."]] : []),
       [`قیمت ${h1} چقدر است؟`, nIn ? `${fa(nIn)} مدل موجود از ${fa(min)} تا ${fa(max)} تومان است. قیمت نهایی را در باسلام بررسی کنید.` : `این مدل‌ها فعلاً ناموجودند. موجودی به‌روز را در صفحه محصول بررسی کنید.`],
       [`${h1} چه سایزهایی دارد؟`, sizes.length ? `سایزهای ${sizes.join("، ")}. جدول اندازه هر مدل در صفحه همان محصول، زیر انتخاب سایز آمده است.` : `سایز هر مدل در صفحه همان محصول آمده است.`],
       [`${h1} را از کجا بخرم؟`, `المارت ${fa(STORE.years)} سال سابقه در ${STORE.bazaar} دارد. مدل را باز کنید، رنگ و سایز را انتخاب کنید و از غرفه رسمی المارت در باسلام یا با «سفارش مستقیم» (تلفن و پیامک) خرید کنید.`],
@@ -167,17 +177,76 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       ? (nIn
           ? `خرید تی‌شرت یقه‌دار مردانه و پولوشرت (${fa(nIn)} مدل موجود${sizeSpan ? `، سایز ${sizeSpan}` : ""}) با قیمت ${min === max ? fa(min) : `${fa(min)} تا ${fa(max)}`} تومان؛ جدول سایز دقیق، عکس واقعی و ارسال فوری از بازار تبریز.`
           : `مدل‌های تی‌شرت یقه‌دار مردانه و پولوشرت المارت از بازار تبریز؛ موجودی و قیمت روز هر چند ساعت از باسلام به‌روز می‌شود.`)
-      : (nIn
-          ? `${fa(nIn)} مدل ${collarLead}${sizeTxt ? `، سایز ${sizeTxt}` : ""} از بازار تبریز؛ قیمت از ${fa(min)} تومان، ارسال روز اول کاری و خرید از باسلام.`
-          : `مدل‌های ${h1} المارت فعلاً ناموجودند. جزئیات مدل‌ها و موجودی به‌روز را بررسی کنید.`);
+      : isBaggy
+        ? (nIn
+            ? `خرید شلوار بگ و نیم‌بگ مردانه (${fa(nIn)} مدل کتان کشی و بیسکویتی${sizeSpan ? `، سایز ${sizeSpan}` : ""}) از ${fa(min)} تومان${maxDisc ? ` با تا ${fa(maxDisc)}٪ تخفیف` : ""}${vidCount ? " و ویدیوی واقعی" : ""}؛ ارسال فوری از بازار تبریز.`
+            : `مدل‌های شلوار بگ و نیم‌بگ مردانه المارت از بازار تبریز؛ موجودی و قیمت روز هر چند ساعت از باسلام به‌روز می‌شود.`)
+        : (nIn
+            ? `${fa(nIn)} مدل ${collarLead}${sizeTxt ? `، سایز ${sizeTxt}` : ""} از بازار تبریز؛ قیمت از ${fa(min)} تومان، ارسال روز اول کاری و خرید از باسلام.`
+            : `مدل‌های ${h1} المارت فعلاً ناموجودند. جزئیات مدل‌ها و موجودی به‌روز را بررسی کنید.`);
     const pageDesc = rawDesc.length > 162 && nIn
       ? (isCollar
           ? `${fa(nIn)} مدل تی‌شرت یقه‌دار مردانه و پولوشرت${sizeSpan ? ` (${sizeSpan})` : ""} از ${fa(min)} تومان؛ جدول سایز و ارسال فوری از بازار تبریز.`
-          : `${fa(nIn)} مدل ${isCollar ? "تی‌شرت یقه‌دار مردانه" : h1}${sizeTxt ? `، سایز ${sizeTxt}` : ""}؛ قیمت از ${fa(min)} تومان، ارسال از بازار تبریز.`)
+          : isBaggy
+            ? `${fa(nIn)} مدل شلوار بگ و نیم‌بگ مردانه${sizeSpan ? ` (${sizeSpan})` : ""} از ${fa(min)} تومان${maxDisc ? ` با تا ${fa(maxDisc)}٪ تخفیف` : ""}؛ ارسال فوری از بازار تبریز.`
+            : `${fa(nIn)} مدل ${isCollar ? "تی‌شرت یقه‌دار مردانه" : h1}${sizeTxt ? `، سایز ${sizeTxt}` : ""}؛ قیمت از ${fa(min)} تومان، ارسال از بازار تبریز.`)
       : rawDesc;
+    const baggyUrl = `${ctx.SITE_URL}${path}`;
+    const baggyShareTxt = `شلوار بگ و نیم‌بگ مردانه المارت (${fa(nIn)} مدل آماده ارسال${sizeSpan ? ` سایز ${sizeSpan}` : ""} از ${fa(min)} تومان${maxDisc ? ` با تا ${fa(maxDisc)}٪ تخفیف` : ""}):`;
+    const tgShare = `https://t.me/share/url?url=${encodeURIComponent(baggyUrl)}&text=${encodeURIComponent(baggyShareTxt)}`;
+    const waShare = `https://wa.me/?text=${encodeURIComponent(`${baggyShareTxt} ${baggyUrl}`)}`;
     const headBlock = isCollar
       ? `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه موجودی تی‌شرت یقه‌دار مردانه و پولوشرت</span></div><p>${nIn ? `الان <b>${fa(nIn)} مدل</b> تی‌شرت یقه‌دار مردانه و پولوشرت (آستین کوتاه و آستین‌بلند؛ نخ سوزنی، پنبه لاکرا، کبریتی و یقه انگلیسی) در سایز <b>${sizeSpan}</b>${chestSpan ? ` (عرض سینه <b>${chestSpan}</b> سانتی‌متر)` : ""} و بازه قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان آماده ارسال روز اول کاری از ${STORE.bazaar} است.` : `مدل‌های تی‌شرت یقه‌دار مردانه فعلاً تمام شده‌اند؛ موجودی هر چند ساعت از غرفه باسلام به‌روز می‌شود.`}</p><div class="qans-pills">${sizeSpan ? `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${sizeSpan}</bdi></span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}<a class="qans-pill" href="${BASE}/size-guide/">سایزیاب با قد و وزن ←</a><a class="qans-pill" href="${BASE}/c/polo/">همه پولوشرت‌ها</a></div></div></header>`
-      : `<header class="wrap phead"><h1>${h1}</h1><p>${pg.slug === "collar" ? "تی‌شرت یقه‌دار مردانه؛ " : ""}${fa(list.length)} مدل${sizeTxt ? ` در سایز ${sizeTxt}` : ""}؛ قیمت از <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان، ارسال روز اول کاری. پرفروش‌ترین‌ها اول آمده‌اند.</p></header>`;
+      : isBaggy
+        ? `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه موجودی شلوار بگ و نیم‌بگ مردانه</span></div><p>${nIn ? `هم‌اکنون <b>${fa(nIn)} مدل</b> شلوار بگ و نیم‌بگ مردانه (کتان کشی بغل‌نوار سه‌خط و بافت کشسان کبریتی بیسکویتی) در سایزهای <bdi dir="ltr"><b>${sizeSpan}</b></bdi> با قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b> از تن‌خور و بافت پارچه` : ""} آماده ارسال روز اول کاری از ${STORE.bazaar} است.` : `مدل‌های شلوار بگ فعلاً ناموجودند.`}</p><div class="qans-pills">${sizeSpan ? `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${sizeSpan}</bdi></span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}<a class="qans-pill" href="#baggy-compare">جدول مقایسه سایز و قیمت ↓</a><a class="qans-pill" href="${BASE}/guide/cargo-and-baggy-pants-men/">راهنمای ست شلوار کارگو و بگ ←</a><a class="qans-pill" href="${BASE}/c/tshirt/boxy/">ست با تیشرت باکسی</a><a class="qans-pill" href="${BASE}/size-guide/">سایزیاب با قد و وزن</a><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>`
+        : `<header class="wrap phead"><h1>${h1}</h1><p>${pg.slug === "collar" ? "تی‌شرت یقه‌دار مردانه؛ " : ""}${fa(list.length)} مدل${sizeTxt ? ` در سایز ${sizeTxt}` : ""}؛ قیمت از <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان، ارسال روز اول کاری. پرفروش‌ترین‌ها اول آمده‌اند.</p></header>`;
+    const colSpan = (rows, col) => {
+      const nums = rows.flatMap(([, v]) => String(v[col] || "").match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(Number.isFinite);
+      if (!nums.length) return "";
+      const lo = Math.min(...nums), hi = Math.max(...nums);
+      return lo === hi ? fa0(lo) : `${fa0(lo)} تا ${fa0(hi)}`;
+    };
+    const baggyDimCell = (p) => {
+      const m = measures(p);
+      const lz = liveSizes(p);
+      if (m) {
+        const hit = lz.length ? m.rows.filter(([z]) => lz.includes(z)) : m.rows;
+        const rowsUsed = hit.length ? hit : m.rows;
+        const waist = colSpan(rowsUsed, "دور کمر");
+        const thigh = colSpan(rowsUsed, "عرض ران");
+        const len = colSpan(rowsUsed, "قد");
+        const parts = [waist ? `کمر کشسانی ${waist}` : "", thigh ? `عرض ران ${thigh}` : "", len ? `قد ${len}` : ""].filter(Boolean);
+        if (parts.length) return `<span class="num">${parts.join(" · ")} سانت</span>`;
+      }
+      const pantLen = { L: 100, XL: 100, "2XL": 105, "3XL": 110, "4XL": 110, "5XL": 110, "6XL": 110 };
+      const vals = lz.map((z) => pantLen[z]).filter(Boolean);
+      if (vals.length) {
+        const lo = Math.min(...vals), hi = Math.max(...vals);
+        return `<span class="tbl-dim-ref num">طبق سایزیاب (قد ~${lo === hi ? fa0(lo) : `${fa0(lo)} تا ${fa0(hi)}`} سانت)</span>`;
+      }
+      return "—";
+    };
+    const baggyCompareSec = isBaggy && live.length
+      ? `<section class="sec-sm" id="baggy-compare"><div class="wrap prose pillar-compare">
+<h2>جدول مقایسه مدل‌های موجود شلوار بگ و نیم‌بگ مردانه</h2>
+<div class="tbl-scroll"><table><thead><tr><th>مدل</th><th>جنس پارچه و کمر</th><th>سایزهای موجود</th><th>اندازه ثبت‌شده (سانت)</th><th>درصد تخفیف</th><th>قیمت روز</th></tr></thead><tbody>${live.map((p) => {
+        const dp = discPctOf(p);
+        const zs = liveSizes(p).map((s) => (/^\d+$/.test(String(s)) ? fa0(s) : String(s)));
+        const szCell = zs.length > 2 ? `${zs[0]} تا ${zs[zs.length - 1]}` : zs.length === 2 ? `${zs[0]} و ${zs[1]}` : (zs[0] || "تک‌سایز");
+        const subTags = [p.salesWeek > 0 ? "پرفروش هفته" : "", p.video && p.video.url ? "ویدیوی واقعی" : ""].filter(Boolean).join(" · ");
+        const discCell = dp
+          ? `<span class="disc-badge num">${fa(dp)}٪ تخفیف</span><small class="tbl-sub num">${fa(p.oldPrice - p.price)} تومان سود</small>`
+          : `<span class="tbl-nodisc">قیمت مستقیم</span>`;
+        const priceCell = `<b class="num">${fa(p.price)}</b> تومان${dp ? `<small class="tbl-sub"><s class="old-price num">${fa(p.oldPrice)}</s></small>` : ""}`;
+        return `<tr><td style="text-align:start;white-space:normal"><a href="${BASE}/p/${p.id}/">${esc(p.title.split(" | ")[0])}</a>${subTags ? `<small class="tbl-sub">${subTags}</small>` : ""}</td><td style="text-align:start;white-space:normal">${esc(p.material || "مشخصات در صفحه کالا")}</td><td style="direction:ltr;font-weight:700">${esc(szCell)}</td><td style="white-space:normal">${baggyDimCell(p)}</td><td>${discCell}</td><td>${priceCell}</td></tr>`;
+      }).join("")}</tbody></table></div>
+<p class="note-sm">اندازه‌های سانتی‌متری هر مدل مستقیماً از مشخصات ثبت‌شده در غرفه استخراج شده‌اند؛ ردیف‌های دارای برچسب «طبق سایزیاب» بر پایه <a href="${BASE}/size-guide/">جدول استاندارد الگوی دوخت المارت</a> درج شده‌اند.</p>
+</div></section>`
+      : "";
+    const hasBaggy = stylePages(ctx).some((x) => x.cat === "pants" && x.slug === "baggy");
+    const boxyPairHtml = cat === "tshirt" && pg.slug === "boxy" && hasBaggy
+      ? `<p class="note-sm">ست پیشنهادی پایین‌تنه: <a class="link" href="${BASE}/c/pants/baggy/">شلوار بگ و نیم‌بگ مردانه</a></p>`
+      : "";
     return layout(ctx, {
       path,
       title: pageTitle,
@@ -187,9 +256,10 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       body: `${crumbs(ctx, items)}
 ${headBlock}
 <section class="sec-sm" style="padding-top:8px"><div class="wrap"><div class="grid">${list.map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>
+${baggyCompareSec}
 <section class="sec-sm"><div class="wrap prose"><h2>${h1} چیست و با چه ست می‌شود؟</h2><p>${note}</p><p>همه این مدل‌ها از ${c.name} المارت هستند و مستقیم از ${STORE.bazaar} ارسال می‌شوند. اگر سایزتان را نمی‌دانید، <a href="${BASE}/size-guide/">سایزیاب</a> را با قد و وزنتان امتحان کنید.</p></div></section>
 <section class="sec-sm bg-cream"><div class="wrap faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>
-<section class="sec-sm"><div class="wrap">${others.length ? `<p class="note-sm">مدل‌های دیگر: ${others.map((x) => link(ctx, x)).join(" · ")}</p>` : ""}${gLinks ? `<p class="note-sm">راهنمای خرید: ${gLinks}</p>` : ""}<p class="note-sm"><a class="link" href="${BASE}/c/${c.slug}/">همه ${c.plural}</a> · <a class="link" href="${BASE}/shop/">فروشگاه</a> · <a class="link" href="${BASE}/size-guide/">سایزیاب</a></p></div></section>`,
+<section class="sec-sm"><div class="wrap">${others.length ? `<p class="note-sm">مدل‌های دیگر: ${others.map((x) => link(ctx, x)).join(" · ")}</p>` : ""}${boxyPairHtml}${gLinks ? `<p class="note-sm">راهنمای خرید: ${gLinks}</p>` : ""}<p class="note-sm"><a class="link" href="${BASE}/c/${c.slug}/">همه ${c.plural}</a> · <a class="link" href="${BASE}/shop/">فروشگاه</a> · <a class="link" href="${BASE}/size-guide/">سایزیاب</a></p></div></section>`,
     });
   }
 

@@ -55,7 +55,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
 ${picks.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">پرفروش‌ترین‌ها</span><h2>نمونه مدل‌های موجود (معمولی و سایز بزرگ)</h2></div><a class="link" href="${ctx.BASE}/shop/">همه مدل‌ها</a></div><div class="grid">${picks.map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>` : ""}
 <section class="sec-sm"><div class="wrap prose" style="max-width:760px">
 <h2>سوالات</h2><div class="faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
-<p>بیشتر: <a href="${ctx.BASE}/size-guide/">سایزیاب با قد و وزن</a> · <a href="${ctx.BASE}/size/tshirt/">جدول سایز تیشرت مردانه</a> · <a href="${ctx.BASE}/size/pants/">جدول سایز شلوار اسلش مردانه</a> · <a href="${ctx.BASE}/big-size/">لباس سایز بزرگ مردانه</a></p>
+<p>بیشتر: <a href="${ctx.BASE}/size-guide/">سایزیاب با قد و وزن</a> · <a href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند کادو</a> · <a href="${ctx.BASE}/size/tshirt/">جدول سایز تیشرت مردانه</a> · <a href="${ctx.BASE}/size/pants/">جدول سایز شلوار اسلش مردانه</a> · <a href="${ctx.BASE}/big-size/">لباس سایز بزرگ مردانه</a> · <a href="${ctx.BASE}/big-size/tabriz/">لباس سایز بزرگ در تبریز</a> · <a href="${ctx.BASE}/c/polo/collar/">تی‌شرت یقه‌دار مردانه</a> · <a href="${ctx.BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی یلدا و روز پدر</a></p>
 </div></section>`,
     });
   }
@@ -90,7 +90,7 @@ ${picks.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head
 ${list.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">موجود در سایز شما</span><h2>مدل‌های ${main}${lowList.length && pants[pants.length - 1] !== main ? ` و شلوار ${pants[pants.length - 1]}` : ""}</h2></div></div><div class="grid">${list.map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>` : ""}
 <section class="sec-sm"><div class="wrap prose" style="max-width:760px">
 <h2>سوالات</h2><div class="faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
-<p>${prev ? `وزن کمتر: ${wLink(ctx, prev)} · ` : ""}${next ? `وزن بیشتر: ${wLink(ctx, next)} · ` : ""}<a href="${BASE}/size/weight/">جدول کامل وزن و سایز</a> · <a href="${BASE}/size/${main.toLowerCase()}/">سایز ${main} چند کیلو است؟</a>${w >= 105 ? ` · <a href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a>` : ""}</p>
+<p>${prev ? `وزن کمتر: ${wLink(ctx, prev)} · ` : ""}${next ? `وزن بیشتر: ${wLink(ctx, next)} · ` : ""}<a href="${BASE}/size/weight/">جدول کامل وزن و سایز</a> · <a href="${BASE}/size/${main.toLowerCase()}/">سایز ${main} چند کیلو است؟</a> · <a href="${BASE}/size-guide/#gift-finder">پیشنهادگر کادو</a> · <a href="${BASE}/c/polo/collar/">تی‌شرت یقه‌دار مردانه</a>${w >= 90 ? ` · <a href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a> · <a href="${BASE}/big-size/tabriz/">لباس سایز بزرگ در تبریز</a>` : ""}</p>
 </div></section>`,
     });
   }
