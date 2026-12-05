@@ -97,8 +97,8 @@
   const escA = (s) => String(s || "").replace(/"/g, "&quot;");
   const card = (p) => `<article class="card rv${p.st ? "" : " out"}">
     <div class="card-media"><img src="${p.img}" srcset="${p.img} 480w, ${p.img.replace(/-480\.webp$/, "-960.webp")} 960w" sizes="(max-width:600px) 50vw, 25vw" alt="${escA(p.imgAlt || p.t)}" width="480" height="600" loading="lazy" decoding="async">${!p.real && p.alt ? `<img class="alt" src="${p.alt}" alt="${escA(p.altImgAlt || "")}" width="480" height="600" loading="lazy" decoding="async">` : ""}
-    <div class="card-tags">${p.tag ? `<span class="tag ${p.tagc}">${p.tag}</span>` : ""}</div>
-    <button type="button" class="fav" data-id="${p.id}" aria-label="افزودن به علاقه‌مندی‌ها"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1 8 3.4 4.5 7 4.5c2 0 3.5 1.1 5 2.9 1.5-1.8 3-2.9 5-2.9 3.6 0 6 3.5 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg></button>${p.real ? `<button type="button" class="real-tg" data-real="${p.real}" aria-pressed="false" aria-label="نمایش عکس واقعی ${p.t}">${camI}<span>عکس واقعی</span></button>` : ""}</div>
+    <div class="card-tags">${p.tag ? `<span class="tag ${p.tagc}">${p.tag}</span>` : ""}${p.st && p.dp ? `<span class="tag tag-disc num">${fa(p.dp)}٪−</span>` : ""}</div>
+    <button type="button" class="fav" data-id="${p.id}" aria-label="افزودن به علاقه‌مندی‌ها"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1 8 3.4 4.5 7 4.5c2 0 3.5 1.1 5 2.9 1.5-1.8 3-2.9 5-2.9 3.6 0 6 3.5 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg></button>${p.real ? `<button type="button" class="real-tg" data-real="${p.real}" aria-pressed="false" aria-label="نمایش عکس واقعی ${p.t}">${camI}<span>عکس واقعی</span></button>` : ""}${p.vid ? `<span class="vid-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg><span>ویدیو</span></span>` : ""}</div>
     <div class="card-body"><div class="card-top"><span class="card-cat">${p.cn}${p.msr ? " · جدول سایز دارد" : ""}</span>${p.rate ? `<span class="card-rate num"><i>★</i>${p.rate}</span>` : ""}</div><h3 class="card-title"><a href="${p.url}">${p.t}</a></h3>
     <div class="price"><b class="num">${fa(p.p)}</b><small>تومان</small><span class="card-cta" aria-hidden="true">مشاهده ←</span>${p.st && p.dp && p.op > p.p ? `<span class="price-old"><s class="old-price num">${fa(p.op)}</s><span class="disc-badge num">${fa(p.dp)}٪ تخفیف</span></span>` : ""}</div>${p.dots || ""}<div class="card-sizes">${sizeTags(p)}</div></div></article>`;
 
@@ -163,23 +163,69 @@
     }, true);
   }
 
+  /* shared text normalizer + instant visual search modal */
+  const normTxt = (s) => String(s || "").replace(/[‌\s]+/g, " ").replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).toLowerCase();
+  const matchesQ = (p, q) => { const hay = normTxt(p.t + " " + p.cn + " " + (p.k || "") + " " + (p.s || []).join(" ")); return normTxt(q).split(" ").filter(Boolean).every((w) => hay.includes(w)); };
+  const smodal = $("#search-modal"), smq = $("#smodal-q"), smres = $("#smodal-res");
+  const closeSearch = () => { if (smodal && !smodal.hidden) { smodal.hidden = true; document.body.style.overflow = ""; } };
+  const renderSearch = async () => {
+    if (!smres) return;
+    await catReady();
+    const val = (smq?.value || "").trim();
+    const pool = val
+      ? CAT.filter((p) => matchesQ(p, val)).sort((a, b) => (b.st - a.st) || ((b.sw || 0) - (a.sw || 0)) || (b.sales || 0) - (a.sales || 0))
+      : CAT.filter((p) => p.st).sort((a, b) => ((b.sw || 0) - (a.sw || 0)) || ((b.dp || 0) - (a.dp || 0)) || (b.sales || 0) - (a.sales || 0));
+    const hits = pool.slice(0, val ? 8 : 6);
+    const lbl = val ? `${fa(pool.length)} نتیجه برای «${val}»` : "پیشنهادهای پرفروش و تخفیف‌دار المارت";
+    smres.innerHTML = `<div class="smodal-lbl">${lbl}</div>` + (hits.length
+      ? hits.map((p) => `<a class="sres-item" href="${p.url}"><img src="${p.img}" alt="" width="52" height="65" loading="eager"><div class="sres-in"><b>${p.t}</b><small>${p.cn}${(p.s || []).length ? ` · سایز ${p.s.slice(0, 4).map(fmtSize).join("، ")}${p.s.length > 4 ? "…" : ""}` : ""}</small></div><div class="sres-p"><b class="num">${fa(p.p)} تومان</b>${p.st && p.dp ? `<span class="disc-badge num">${fa(p.dp)}٪ تخفیف</span>` : (!p.st ? `<small>ناموجود</small>` : "")}</div></a>`).join("")
+      : `<div class="empty" style="padding:28px 14px"><p>مدلی با این عبارت پیدا نشد؛ عبارت ساده‌تری مثل «هودی»، «اسلش» یا «4XL» بنویسید.</p></div>`) +
+      (val && pool.length > 8 ? `<a class="btn btn-ink btn-block" style="margin-top:6px" href="${BASE}/shop/?q=${encodeURIComponent(val)}">مشاهده همه ${fa(pool.length)} نتیجه در فروشگاه ←</a>` : "");
+  };
+  const openSearch = (init = "") => {
+    if (!smodal) return;
+    closeAll();
+    smodal.hidden = false;
+    document.body.style.overflow = "hidden";
+    if (init && smq) smq.value = init;
+    renderSearch();
+    setTimeout(() => smq?.focus(), 30);
+  };
+  if (smodal) {
+    $(".smodal-x", smodal)?.addEventListener("click", closeSearch);
+    smodal.addEventListener("click", (e) => { if (e.target === smodal) closeSearch(); });
+    $(".hdr-search-ico")?.addEventListener("click", (e) => { e.preventDefault(); openSearch(); });
+    $(".hdr-search")?.addEventListener("click", (e) => { e.preventDefault(); openSearch($(".hdr-search input")?.value || ""); });
+    $(".hdr-search input")?.addEventListener("focus", (e) => { const v = e.target.value; e.target.blur(); openSearch(v); });
+    let sqt;
+    smq?.addEventListener("input", () => { clearTimeout(sqt); sqt = setTimeout(renderSearch, 110); });
+    addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeSearch();
+      else if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) { e.preventDefault(); openSearch(); }
+    });
+  }
+
   /* shop filters */
   const shop = $("#shop");
   if (shop) {
     const grid = $("#shop-grid"), cnt = $("#shop-count"), q = $("#q"), sort = $("#sort");
     const params = new URLSearchParams(location.search);
-    const state = { cat: params.get("cat") || shop.dataset.cat || "all", sizes: new Set((params.get("size") || "").split(",").filter(Boolean)), q: params.get("q") || "", sort: params.get("sort") || "featured", stock: params.get("stock") === "1" };
+    const state = { cat: params.get("cat") || shop.dataset.cat || "all", sizes: new Set((params.get("size") || "").split(",").filter(Boolean)), q: params.get("q") || "", sort: params.get("sort") || "featured", stock: params.get("stock") === "1", disc: params.get("disc") === "1" };
     q.value = state.q; sort.value = state.sort;
+    const tbt = $(".tb-toggle");
     const sync = () => {
       $$("[data-cat-f]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.catF === state.cat));
       $$("[data-size-f]").forEach((b) => b.setAttribute("aria-pressed", state.sizes.has(b.dataset.sizeF)));
       $("#stock-f")?.setAttribute("aria-pressed", state.stock);
+      $("#disc-f")?.setAttribute("aria-pressed", state.disc);
+      if (tbt) {
+        const activeN = state.sizes.size + (state.stock ? 1 : 0) + (state.disc ? 1 : 0) + (state.sort !== "featured" ? 1 : 0);
+        tbt.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 14-14 4 4L7 21z"/><path d="m7 9 2 2M10 6l2 2M13 13l2 2M4 14l2 2"/></svg> سایز و فیلتر${activeN ? ` (${fa(activeN)})` : ""}`;
+      }
     };
-    const norm = (s) => s.replace(/[‌\s]+/g, " ").replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).toLowerCase();
-    const matches = (p, q) => { const hay = norm(p.t + " " + p.cn + " " + (p.k || "") + " " + (p.s || []).join(" ")); return norm(q).split(" ").filter(Boolean).every((w) => hay.includes(w)); };
     const run = async (push = true) => {
       await catReady();
-      let list = CAT.filter((p) => (state.cat === "all" || p.c === state.cat) && (!state.stock || p.st) && (!state.sizes.size || (p.s || []).some((s) => state.sizes.has(s))) && (!state.q || matches(p, state.q)));
+      let list = CAT.filter((p) => (state.cat === "all" || p.c === state.cat) && (!state.stock || p.st) && (!state.disc || (p.st && (p.dp || 0) > 0)) && (!state.sizes.size || (p.s || []).some((s) => state.sizes.has(s))) && (!state.q || matchesQ(p, state.q)));
       if (state.sort === "low") list.sort((a, b) => a.p - b.p);
       else if (state.sort === "high") list.sort((a, b) => b.p - a.p);
       else if (state.sort === "new") list.sort((a, b) => (b.d || "").localeCompare(a.d || ""));
@@ -187,7 +233,7 @@
       grid.innerHTML = list.length ? list.map(card).join("") : `<div class="empty" style="grid-column:1/-1"><p>محصولی با این فیلترها پیدا نشد.</p><button class="btn btn-ghost" id="reset">پاک کردن فیلترها</button></div>`;
       cnt.textContent = `${fa(list.length)} محصول`;
       reveal(grid); hydrateImgs(grid); paintFavs(); sync();
-      $("#reset")?.addEventListener("click", () => { state.cat = "all"; state.sizes.clear(); state.q = ""; q.value = ""; state.stock = false; run(); });
+      $("#reset")?.addEventListener("click", () => { state.cat = "all"; state.sizes.clear(); state.q = ""; q.value = ""; state.stock = false; state.disc = false; run(); });
       if (push && !shop.dataset.cat) {
         const u = new URLSearchParams();
         if (state.cat !== "all") u.set("cat", state.cat);
@@ -195,19 +241,21 @@
         if (state.q) u.set("q", state.q);
         if (state.sort !== "featured") u.set("sort", state.sort);
         if (state.stock) u.set("stock", "1");
+        if (state.disc) u.set("disc", "1");
         history.replaceState(null, "", location.pathname + (u.toString() ? "?" + u : ""));
       }
     };
     $$("[data-cat-f]").forEach((b) => b.addEventListener("click", () => { if (shop.dataset.cat) return (location.href = b.dataset.href); state.cat = b.dataset.catF; run(); }));
     $$("[data-size-f]").forEach((b) => b.addEventListener("click", () => { const s = b.dataset.sizeF; state.sizes.has(s) ? state.sizes.delete(s) : state.sizes.add(s); run(); }));
     $("#stock-f")?.addEventListener("click", () => { state.stock = !state.stock; run(); });
+    $("#disc-f")?.addEventListener("click", () => { state.disc = !state.disc; run(); });
     let qt; q.addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(() => { state.q = q.value.trim(); run(); }, 160); });
     sort.addEventListener("change", () => { state.sort = sort.value; run(); });
     if (params.toString()) run(false); else sync();
-    const tbt = $(".tb-toggle"), tb = $(".toolbar");
+    const tb = $(".toolbar");
     const openTb = (on) => { tb.classList.toggle("open", on); tbt.setAttribute("aria-expanded", on); };
     tbt?.addEventListener("click", () => openTb(!tb.classList.contains("open")));
-    if (state.sizes.size || state.stock || state.sort !== "featured") openTb(true);
+    if (state.sizes.size || state.stock || state.disc || state.sort !== "featured") openTb(true);
   }
 
   /* live homepage collection tabs */
@@ -358,6 +406,17 @@
       $("#sel-color")?.closest(".opt").classList.toggle("ok", !!sel.color);
       $("#sel-size")?.closest(".opt").classList.toggle("ok", !!sel.size);
       $$("[data-msr]").forEach((r) => r.classList.toggle("on", r.dataset.msr === sel.size));
+      const msrLive = $("#msr-live");
+      if (msrLive) {
+        const row = sel.size ? $(`tr[data-msr="${CSS.escape(sel.size)}"]`, pdp) : null;
+        if (row) {
+          const ths = $$(".msr thead th", pdp).slice(1).map((x) => x.textContent.trim());
+          const tds = $$("td", row).map((x) => x.textContent.trim());
+          const pairs = ths.map((k, idx) => (tds[idx] && tds[idx] !== "—" ? `${k} ${tds[idx]}` : null)).filter(Boolean);
+          if (pairs.length) { msrLive.innerHTML = `اندازه سایز <b dir="ltr">${sel.size}</b>: ${pairs.join(" · ")} سانتی‌متر`; msrLive.hidden = false; }
+          else { msrLive.hidden = true; }
+        } else { msrLive.hidden = true; }
+      }
       const st = $("#stock");
       const match = V.filter((v) => (!sel.color || v.color === sel.color) && (!sel.size || v.size === sel.size));
       const n = match.reduce((a, v) => a + (v.stock || 0), 0);

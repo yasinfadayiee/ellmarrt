@@ -176,6 +176,24 @@ ${schemas.map((s) => `<script type="application/ld+json">${json(s)}</script>`).j
   </div>
 </header>
 <div class="scrim"></div>
+<div class="smodal" id="search-modal" role="dialog" aria-modal="true" aria-label="جستجوی سریع در المارت" hidden>
+  <div class="smodal-c">
+    <form class="smodal-f" action="${BASE}/shop/" role="search">
+      ${I.search}
+      <input id="smodal-q" name="q" type="search" autocomplete="off" placeholder="جستجو: هودی، شلوار 4XL، مازراتی…" aria-label="جستجوی سریع محصولات">
+      <button type="button" class="ibtn smodal-x" aria-label="بستن جستجو">✕</button>
+    </form>
+    <div class="smodal-chips">
+      <a class="qans-pill" href="${BASE}/c/sweatshirt/">هودی و دورس</a>
+      <a class="qans-pill" href="${BASE}/c/pants/">شلوار اسلش و کتان</a>
+      <a class="qans-pill" href="${BASE}/big-size/">سایز بزرگ تا {MAX}</a>
+      ${hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}
+      <a class="qans-pill" href="${BASE}/c/tshirt/">تیشرت نخ پنبه</a>
+      <a class="qans-pill" href="${BASE}/size-guide/">سایزیاب ۱۰ ثانیه‌ای</a>
+    </div>
+    <div class="smodal-b" id="smodal-res"></div>
+  </div>
+</div>
 <main id="main">
 ${o.body}
 </main>
@@ -223,7 +241,7 @@ ${o.body}
 }
 
 /* ---------------- shared pieces ---------------- */
-const HEX = { "مشکی": "#151515", "سفید": "#f7f7f5", "کرمی": "#eadfc8", "کله‌غازی": "#21566a", "استخوانی": "#ece6d8", "نسکافه‌ای": "#7a5a43", "هوایی": "#a9cbe6", "یشمی": "#8fa697", "شکلاتی": "#4a2f22", "طوسی": "#9a9a9a", "طوسی تیره": "#4b4b4f", "طوسی روشن": "#c9c9c9", "پرتقالی": "#f07a1f", "زرد": "#e1b43a", "قرمز": "#c23a35", "مشکی ساده": "#151515", "مشکی طرح لوزی": "#2a2a2a", "سبز": "#2f6b45", "سرمه‌ای": "#1f2a4d", "نارنجی": "#c8642d", "آبی": "#1f5fc4", "پسته‌ای": "#bcd49a", "قهوه‌ای": "#6b4a33", "زرشکی": "#6e1f2c", "مشکی سفید": "linear-gradient(90deg,#151515 50%,#f7f7f5 50%)", "سبز ساقه‌ای": "#6f7d3c", "سفید مشکی": "linear-gradient(90deg,#f7f7f5 50%,#151515 50%)", "زیتونی": "#6b6b3a", "زغالی": "#3a3a3c", "سبز ساقه ای": "#6f7d3c", "آبی تیره": "#1b3a73", "آبی روشن": "#7fb0e0", "زیتونی دودی": "#5c6452", "خاکستری گرافیتی": "#4a4d52", "خاکستری گرافیت": "#4a4d52", "سرمه ای نیمه شب": "#16203a", "بژ شنی": "#d8c8ae", "آبی سیج": "#6d8896" };
+const HEX = { "مشکی": "#151515", "سفید": "#f7f7f5", "کرمی": "#eadfc8", "کله‌غازی": "#21566a", "استخوانی": "#ece6d8", "نسکافه‌ای": "#7a5a43", "هوایی": "#a9cbe6", "یشمی": "#8fa697", "شکلاتی": "#4a2f22", "طوسی": "#9a9a9a", "طوسی تیره": "#4b4b4f", "طوسی روشن": "#c9c9c9", "پرتقالی": "#f07a1f", "زرد": "#e1b43a", "قرمز": "#c23a35", "مشکی ساده": "#151515", "مشکی طرح لوزی": "#2a2a2a", "سبز": "#2f6b45", "سرمه‌ای": "#1f2a4d", "نارنجی": "#c8642d", "آبی": "#1f5fc4", "پسته‌ای": "#bcd49a", "قهوه‌ای": "#6b4a33", "زرشکی": "#6e1f2c", "مشکی سفید": "linear-gradient(90deg,#151515 50%,#f7f7f5 50%)", "سبز ساقه‌ای": "#6f7d3c", "سفید مشکی": "linear-gradient(90deg,#f7f7f5 50%,#151515 50%)", "زیتونی": "#6b6b3a", "زغالی": "#3a3a3c", "سبز ساقه ای": "#6f7d3c", "آبی تیره": "#1b3a73", "آبی روشن": "#7fb0e0", "زیتونی دودی": "#5c6452", "خاکستری گرافیتی": "#4a4d52", "خاکستری گرافیت": "#4a4d52", "سرمه ای نیمه شب": "#16203a", "بژ شنی": "#d8c8ae", "آبی سیج": "#6d8896", "خردلی": "#CA8A04", "تاپ موکا": "#8C7A6B", "قهوه ای شکلاتی تلخ": "#3B2318", "طوسی دودی": "#5B6470", "کرم شنی": "#DFD3BE", "آبی اقیانوسی": "#0E6BA8", "موکا نسکافه ای": "#7D5C43" };
 const dotsHtml = (ctx, p) => {
   const sw = p.colors.map((c, i) => ({ c, i })).filter((x) => p.colorInStock.includes(x.i));
   if (sw.length <= 1) return "";
@@ -289,7 +307,7 @@ function imgAlt(ctx, p, opts = {}) {
   return `${head}${tail}`.slice(0, 125).trim();
 }
 // Curated real unretouched booth/flatlay/macro index per product so "عکس واقعی" & editorial slots show honest product photography rather than collages
-const REAL_IDX = { 50436324: 1, 49701761: 1, 53765502: 2, 47475290: 1, 68137613: 0, 65852930: 2, 60937967: 2, 42724724: 0, 43999644: 0, 36616537: 0, 53614296: 1, 46295449: 1, 45029484: 1, 43994736: 1, 44438413: 1, 50425812: 2 };
+const REAL_IDX = { 50436324: 1, 49701761: 1, 53765502: 2, 47475290: 1, 68137613: 0, 65852930: 2, 60937967: 2, 42724724: 0, 43999644: 0, 36616537: 0, 53614296: 1, 46295449: 1, 45029484: 1, 43994736: 1, 44438413: 1, 50425812: 2, 68414794: 2 };
 const realPick = (p) => {
   const gs = (p && p.images && p.images.gallery) || [];
   if (!gs.length) return null;
@@ -374,6 +392,7 @@ function cardData(ctx, p) {
   return {
     id: p.id, t: short(p), c: p.cat, cn: catOf(ctx, p).name, p: p.price, op: dp ? p.oldPrice : null, dp, s: liveSizes(p), st: p.inStock, sales: p.sales, sw: p.salesWeek || 0, d: p.created, k: p.keyword,
     msr: !!measures(p),
+    vid: !!(p.video && p.video.url),
     url: pUrl(ctx, p), img: `${ctx.BASE}/assets/p/${mainBase(p)}-480.webp`,
     imgAlt: imgAlt(ctx, p),
     real: realUrl,
@@ -387,8 +406,8 @@ function card(ctx, p, eager = false) {
   const discHtml = d.dp ? `<span class="price-old"><s class="old-price num">${fa(d.op)}</s><span class="disc-badge num">${fa(d.dp)}٪ تخفیف</span></span>` : "";
   return `<article class="card rv${d.st ? "" : " out"}">
 <div class="card-media"><img src="${d.img}" srcset="${d.img} 480w, ${d.img.replace(/-480\.webp$/, '-960.webp')} 960w" sizes="(max-width:600px) 50vw, 25vw" alt="${esc(d.imgAlt)}" width="480" height="600" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">${!d.real && d.alt ? `<img class="alt" src="${d.alt}" srcset="${d.alt} 480w, ${d.alt.replace(/-480\.webp$/, '-960.webp')} 960w" sizes="(max-width:600px) 50vw, 25vw" alt="${esc(d.altImgAlt || imgAlt(ctx, p, { suffix: "نمای دوم" }))}" width="480" height="600" loading="lazy" decoding="async">` : ""}
-<div class="card-tags">${d.tag ? `<span class="tag ${d.tagc}">${d.tag}</span>` : ""}</div>
-<button type="button" class="fav" data-id="${p.id}" aria-label="افزودن ${esc(p.title)} به علاقه‌مندی‌ها">${I.heart}</button>${d.real ? `<button type="button" class="real-tg" data-real="${d.real}" aria-pressed="false" aria-label="${esc(`نمایش عکس واقعی ${short(p)}`)}">${I.camera}<span>عکس واقعی</span></button>` : ""}</div>
+<div class="card-tags">${d.tag ? `<span class="tag ${d.tagc}">${d.tag}</span>` : ""}${d.dp ? `<span class="tag tag-disc num">${fa(d.dp)}٪−</span>` : ""}</div>
+<button type="button" class="fav" data-id="${p.id}" aria-label="افزودن ${esc(p.title)} به علاقه‌مندی‌ها">${I.heart}</button>${d.real ? `<button type="button" class="real-tg" data-real="${d.real}" aria-pressed="false" aria-label="${esc(`نمایش عکس واقعی ${short(p)}`)}">${I.camera}<span>عکس واقعی</span></button>` : ""}${d.vid ? `<span class="vid-pill" aria-hidden="true">${I.play}<span>ویدیو</span></span>` : ""}</div>
 <div class="card-body"><div class="card-top"><span class="card-cat">${d.cn}${d.msr ? " · جدول سایز دارد" : ""}</span>${d.rate ? `<span class="card-rate num"><i>★</i>${d.rate}</span>` : ""}</div><h3 class="card-title"><a href="${d.url}">${esc(short(p))}</a></h3>
 <div class="price"><b class="num">${fa(p.price)}</b><small>تومان</small><span class="card-cta" aria-hidden="true">مشاهده ←</span>${discHtml}</div>${d.dots}<div class="card-sizes">${cardSizes(liveSizes(p)).map((s) => s === "…" ? `<i>…</i>` : `<span>${fmtSize(s)}</span>`).join("")}</div></div></article>`;
 }
@@ -549,6 +568,7 @@ function home(ctx) {
 </div></div></section>
 
 ${yaldaWindow ? `<section class="sec-sm" aria-label="پیشنهاد ویژه شب یلدا و روز مرد"><div class="wrap"><div class="season-box rv">
+  <div class="season-art"><img src="${BASE}/assets/img/campaign-yalda.webp" width="1200" height="900" loading="lazy" decoding="async" alt="پیشنهاد ست شب یلدا و کادوی روز پدر از پوشاک مردانه المارت"><span class="season-date-badge">۳۰ آذر یلدا · ۲ دی روز پدر</span></div>
   <div class="season-copy">
     <span class="kicker">ویژه آذر و دی ۱۴۰۵ · شب یلدا و روز مرد</span>
     <h2>ست یلدایی و کادوی روز پدر با انتخاب دقیق سایز</h2>
@@ -688,6 +708,7 @@ ${Object.entries(C).map(([k, c]) => { const n = P.filter((p) => p.cat === k).len
 <select id="sort" class="sel" aria-label="مرتب‌سازی"><option value="featured">پیشنهاد المارت</option><option value="best">پرفروش‌ترین</option><option value="new">جدیدترین</option><option value="low">ارزان‌ترین</option><option value="high">گران‌ترین</option></select>
 <div class="sizes-f" role="group" aria-label="سایز">${sizes.map((s) => `<button data-size-f="${s}" aria-pressed="false">${s}</button>`).join("")}</div>
 <button class="chip" id="stock-f" aria-pressed="false">فقط موجودها</button>
+<button class="chip" id="disc-f" type="button" aria-pressed="false">تخفیف‌دارها</button>
 </div>
 <span class="count" id="shop-count">${fa(activeCat ? P.filter((p) => p.cat === activeCat).length : P.length)} محصول</span>
 </div></div></div>`;
@@ -766,10 +787,10 @@ function offers(ctx) {
     image: list.length ? `${ctx.SITE_URL}/assets/og/${list[0].id}.jpg` : undefined,
     schema: [crumbSchema(ctx, items), itemList(ctx, list), faqSchema(qa)],
     body: `${crumbs(ctx, items)}
-<header class="wrap phead"><h1>تخفیف‌های ویژه پوشاک مردانه المارت</h1>
-<div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>فهرست زنده حراج و تخفیف‌های واقعی غرفه المارت در بازار تبریز</span></div>
+<header class="phead banner"><div class="wrap bt"><span class="kicker">فروش ویژه غرفه بازار تبریز · ${fa(list.length)} مدل</span><h1>تخفیف‌های ویژه پوشاک مردانه المارت</h1><p>مدل‌های تخفیف‌دار واقعی همگام با باسلام با ${pctSpan} تخفیف در سایز <bdi dir="ltr">${sizeRange}</bdi> (از <b class="num">${fa(minPrice)}</b> تومان).</p></div></header>
+<section class="qans-sec"><div class="wrap"><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>فهرست زنده حراج و تخفیف‌های واقعی غرفه المارت در بازار تبریز</span></div>
 <p>هم‌اکنون <b>${fa(list.length)} مدل</b> از پوشاک مردانه و پسرانه المارت با <b>${pctSpan} تخفیف واقعی</b> همگام با باسلام (صرفه‌جویی تا <b class="num">${fa(maxSave)}</b> تومان در هر کالا) در سایزهای <bdi dir="ltr"><b>${sizeRange}</b></bdi> و بازه قیمت <b class="num">${fa(minPrice)}</b> تا <b class="num">${fa(maxPrice)}</b> تومان آماده ارسال هستند${vidCount ? `؛ <b>${fa(vidCount)} مدل</b> همراه با ویدیوی واقعی حجره` : ""}.</p>
-<div class="qans-pills"><a class="qans-pill" href="#offers-compare">جدول مقایسه تخفیف‌ها ↓</a><a class="qans-pill" href="${BASE}/size-guide/">سایزیاب با قد و وزن</a><a class="qans-pill" href="${BASE}/big-size/">سایز بزرگ تا {MAX}</a><a class="qans-pill" href="${BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر</a><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>
+<div class="qans-pills"><a class="qans-pill" href="#offers-compare">جدول مقایسه تخفیف‌ها ↓</a><a class="qans-pill" href="${BASE}/size-guide/">سایزیاب با قد و وزن</a><a class="qans-pill" href="${BASE}/big-size/">سایز بزرگ تا {MAX}</a><a class="qans-pill" href="${BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر</a><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></div></section>
 <section class="sec-sm" style="padding-top:8px"><div class="wrap"><div class="grid">${list.map((p, i) => card(ctx, p, i < 2)).join("")}</div></div></section>
 <section class="sec-sm"><div class="wrap prose">
 <h2 id="offers-compare">جدول مقایسه قیمت قبل، درصد تخفیف و سایز مدل‌های حراج</h2>
@@ -1285,7 +1306,7 @@ function product(ctx, p) {
     ${priceBlock}
     ${promoOn() ? `<div class="promo"><b>کد تخفیف ${esc(SITE.promo.code)}</b><span>${esc(SITE.promo.text || "هنگام پرداخت در باسلام وارد کنید")}</span><button type="button" data-copy="${esc(SITE.promo.code)}">کپی کد</button></div>` : ""}
     ${colors.length > 1 ? `<div class="opt"><div class="opt-h"><span class="opt-t"><i class="step num">${fa(1)}</i>رنگ: <span id="sel-color">انتخاب کنید</span></span></div><div class="opts">${colors.map((x, i) => `<button data-color="${esc(x)}"${colorImg(i) ? ` data-img="${colorImg(i)}" class="sw"` : ""}>${colorImg(i) ? `<img src="${BASE}/assets/p/${p.id}-k${i}-480.webp" alt="" width="28" height="35" loading="lazy" decoding="async">` : ""}${esc(x)}</button>`).join("")}</div></div>` : colors.length === 1 ? `<p><b>رنگ:</b> ${esc(colors[0])}</p>` : ""}
-    ${sizes.length ? `<div class="opt"><div class="opt-h"><span class="opt-t">${colors.length > 1 ? `<i class="step num">${fa(2)}</i>` : ""}سایز: <span id="sel-size">انتخاب کنید</span></span> <a class="link" href="${BASE}/size-guide/" style="font-size:13px">سایزم را نمی‌دانم</a></div><div class="opts">${sizes.map((s) => `<button class="sz" data-size="${s}">${s}</button>`).join("")}</div>${msr ? `<details class="msr"><summary>اندازه‌های هر سایز (سانتی‌متر)</summary><div class="msr-t"><table><thead><tr><th>سایز</th>${msr.cols.map((k) => `<th>${k}</th>`).join("")}</tr></thead><tbody>${msr.rows.map(([s, v]) => `<tr data-msr="${s}"><th>${s}</th>${msr.cols.map((k) => `<td class="num">${v[k] ? fa0(v[k]) : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p>از توضیحات همین مدل در غرفه باسلام. لباس خوش‌اندازه‌تان را صاف روی میز بگذارید و با این اعداد مقایسه کنید.</p></details>` : ""}</div>` : ""}
+    ${sizes.length ? `<div class="opt"><div class="opt-h"><span class="opt-t">${colors.length > 1 ? `<i class="step num">${fa(2)}</i>` : ""}سایز: <span id="sel-size">انتخاب کنید</span></span> <a class="link" href="${BASE}/size-guide/" style="font-size:13px">سایزم را نمی‌دانم</a></div><div class="opts">${sizes.map((s) => `<button class="sz" data-size="${s}">${s}</button>`).join("")}</div><p class="msr-live" id="msr-live" hidden aria-live="polite"></p>${msr ? `<details class="msr"><summary>اندازه‌های هر سایز (سانتی‌متر)</summary><div class="msr-t"><table><thead><tr><th>سایز</th>${msr.cols.map((k) => `<th>${k}</th>`).join("")}</tr></thead><tbody>${msr.rows.map(([s, v]) => `<tr data-msr="${s}"><th>${s}</th>${msr.cols.map((k) => `<td class="num">${v[k] ? fa0(v[k]) : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p>از توضیحات همین مدل در غرفه باسلام. لباس خوش‌اندازه‌تان را صاف روی میز بگذارید و با این اعداد مقایسه کنید.</p></details>` : ""}</div>` : ""}
     <div class="buy">
       ${p.inStock ? `<a class="btn btn-ink btn-block buy-go" href="${p.buyUrl}" target="_blank" rel="noopener">${I.bag} خرید امن از غرفه المارت در باسلام</a>` : `<div class="oos"><b>این مدل فعلاً ناموجود است</b><span>موجودی هر ۶ ساعت از باسلام به‌روز می‌شود. برای خبر شدن از شارژ مجدد پیام بدهید.</span></div><a class="btn btn-ink btn-block" href="${STORE.rubikaOrder}" target="_blank" rel="noopener">خبرم کن وقتی موجود شد</a>`}
       ${p.inStock ? "" : "<!--"}<button class="btn btn-ghost btn-block" id="direct-order" data-direct-order>${I.phone} یا سفارش تلفنی / پیامکی</button>${p.inStock ? "" : "-->"}

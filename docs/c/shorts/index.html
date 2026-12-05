@@ -39,7 +39,7 @@
 <link rel="preload" href="/assets/fonts/Vazirmatn-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="/assets/p/42724724-k0-480.webp" imagesrcset="/assets/p/42724724-k0-480.webp 480w, /assets/p/42724724-k0-960.webp 960w" imagesizes="(max-width:600px) 50vw, 25vw" fetchpriority="high">
 <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("elm-theme")==="shab")document.documentElement.setAttribute("data-theme","shab")}catch(e){}</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=e1ae4cba">
+<link rel="stylesheet" href="/assets/css/site.css?v=39274697">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"خانه","item":"https://ellmarrt.ir/"},{"@type":"ListItem","position":2,"name":"فروشگاه","item":"https://ellmarrt.ir/shop/"},{"@type":"ListItem","position":3,"name":"شلوارک مردانه","item":"https://ellmarrt.ir/c/shorts/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","numberOfItems":1,"itemListElement":[{"@type":"ListItem","position":1,"url":"https://ellmarrt.ir/p/42724724/","name":"شلوارک کتان دو جیب مردانه سایز بزرگ | 3XL تا 6XL"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"شلوارک برای چه کاربردهایی مناسب است؟","acceptedAnswer":{"@type":"Answer","text":"شلوارک‌های این دسته برای تابستان، باشگاه، سفر و استفاده در خانه معرفی شده‌اند. قد و فرم مدل را با کاربرد خود هماهنگ کنید."}},{"@type":"Question","name":"آیا برای انتخاب سایز شلوارک وزن کافی است؟","acceptedAnswer":{"@type":"Answer","text":"راهنمای وزن فقط نقطه شروع است. دور کمر و اندازه‌های محصول را نیز بررسی و با یک شلوارک خوش‌اندازه خود مقایسه کنید."}},{"@type":"Question","name":"شلوارک را چطور بشویم و خشک کنیم؟","acceptedAnswer":{"@type":"Answer","text":"با آب سرد بشویید و در سایه خشک کنید."}}]}</script>
@@ -63,6 +63,24 @@
   </div>
 </header>
 <div class="scrim"></div>
+<div class="smodal" id="search-modal" role="dialog" aria-modal="true" aria-label="جستجوی سریع در المارت" hidden>
+  <div class="smodal-c">
+    <form class="smodal-f" action="/shop/" role="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="smodal-q" name="q" type="search" autocomplete="off" placeholder="جستجو: هودی، شلوار 4XL، مازراتی…" aria-label="جستجوی سریع محصولات">
+      <button type="button" class="ibtn smodal-x" aria-label="بستن جستجو">✕</button>
+    </form>
+    <div class="smodal-chips">
+      <a class="qans-pill" href="/c/sweatshirt/">هودی و دورس</a>
+      <a class="qans-pill" href="/c/pants/">شلوار اسلش و کتان</a>
+      <a class="qans-pill" href="/big-size/">سایز بزرگ تا 6XL</a>
+      <a class="qans-pill" href="/offers/">تخفیف‌های ویژه</a>
+      <a class="qans-pill" href="/c/tshirt/">تیشرت نخ پنبه</a>
+      <a class="qans-pill" href="/size-guide/">سایزیاب ۱۰ ثانیه‌ای</a>
+    </div>
+    <div class="smodal-b" id="smodal-res"></div>
+  </div>
+</div>
 <main id="main">
 <nav class="crumbs wrap" aria-label="مسیر"><ol><li><a href="/">خانه</a></li><li><a href="/shop/">فروشگاه</a></li><li><span aria-current="page">شلوارک مردانه</span></li></ol></nav>
 <header class="phead banner"><div class="wrap bt"><span class="kicker">کالکشن شلوارک مردانه · ۱ مدل</span><h1>شلوارک مردانه</h1><p>شلوارک اسپرت و کتان مردانه تا سایز 6XL؛ راحت برای تابستان، باشگاه و استفاده روزمره. قیمت‌ها از <b class="num">۶۹۰٬۰۰۰</b> تا <b class="num">۶۹۰٬۰۰۰</b> تومان.</p></div></header>
@@ -79,6 +97,7 @@
 <select id="sort" class="sel" aria-label="مرتب‌سازی"><option value="featured">پیشنهاد المارت</option><option value="best">پرفروش‌ترین</option><option value="new">جدیدترین</option><option value="low">ارزان‌ترین</option><option value="high">گران‌ترین</option></select>
 <div class="sizes-f" role="group" aria-label="سایز"><button data-size-f="L" aria-pressed="false">L</button><button data-size-f="XL" aria-pressed="false">XL</button><button data-size-f="2XL" aria-pressed="false">2XL</button><button data-size-f="3XL" aria-pressed="false">3XL</button><button data-size-f="4XL" aria-pressed="false">4XL</button><button data-size-f="5XL" aria-pressed="false">5XL</button><button data-size-f="6XL" aria-pressed="false">6XL</button></div>
 <button class="chip" id="stock-f" aria-pressed="false">فقط موجودها</button>
+<button class="chip" id="disc-f" type="button" aria-pressed="false">تخفیف‌دارها</button>
 </div>
 <span class="count" id="shop-count">۱ محصول</span>
 </div></div></div><div class="wrap"><h2 class="sr">محصولات</h2><div class="grid" id="shop-grid"><article class="card rv">
@@ -133,6 +152,6 @@
 <div class="om-code"><span>کد پیگیری سفارش شما</span><b class="num" id="om-code"></b><small>این کد را هنگام تماس یا در پیام بگویید.</small></div>
 <div class="om-act"><a class="btn btn-ink btn-block" id="om-sms" href="#">ارسال پیامک سفارش</a><a class="btn btn-ghost btn-block om-call" href="tel:09228167268"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg> تماس: <span class="num">۰۹۲۲۸۱۶۷۲۶۸</span></a><a class="btn btn-ghost btn-block om-call" href="tel:09935291942"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg> تماس: <span class="num">۰۹۹۳۵۲۹۱۹۴۲</span></a><a class="btn btn-ghost btn-block" href="https://rubika.ir/aliegbal" target="_blank" rel="noopener">پیام در روبیکا (<bdi dir="ltr" class="handle">@aliegbal</bdi>)</a></div></div></div>
 <script>window.__STORE__={"phones":["09228167268","09935291942"]}</script>
-<script src="/assets/js/site.js?v=e1ae4cba" defer></script>
+<script src="/assets/js/site.js?v=39274697" defer></script>
 </body>
 </html>

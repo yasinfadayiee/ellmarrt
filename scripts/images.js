@@ -60,7 +60,7 @@ const upload = (rel) => { const f = rel && path.join(ROOT, rel); return f && fs.
     if (!fs.existsSync(src) && fs.existsSync(firstOrig)) {
       src = path.join(ROOT, ".cache", `${id}.webp`);
       fs.mkdirSync(path.dirname(src), { recursive: true });
-      await sharp(firstOrig).resize(1280, 1600, { fit: "contain", background: "#F4F7FB" }).webp({ quality: 88 }).toFile(src);
+      await sharp(firstOrig).resize(1280, 1600, { fit: "cover", position: "attention" }).webp({ quality: 88 }).toFile(src);
     }
     const m = { hero: null, gallery: [] };
     if (fs.existsSync(src)) {
