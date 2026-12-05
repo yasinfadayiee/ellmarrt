@@ -171,17 +171,8 @@ const wBig = products.filter((p) => p.inStock && pages.liveSizes(p).some((z) => 
 const wSeen = new Set(wBig.map((p) => p.id));
 const wHub = [...wBig, ...products.filter((p) => p.inStock && !wSeen.has(p.id)).sort(rankSales).slice(0, 4)];
 emit("/size/weight/", pages.weightHub(ctx), { priority: 0.75, lastmod: listLastmod(wHub, "scripts/pages-weight.js"), images: listImages(ctx, wHub) });
-const faNum = (s) => Number(String(s).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
-const TOPS_W = pages.SIZE_ROWS.map((r) => { const [a, b] = r[2].split(/[–+]/); return [r[0], faNum(a), b ? faNum(b) : 999]; });
-const PANTS_W = [["XL", 65, 85], ["2XL", 85, 95], ["3XL", 90, 105], ["4XL", 105, 120], ["5XL", 120, 999], ["6XL", 120, 999]];
-const TOP_CATS = ["tshirt", "polo", "shirt", "sweat"], LOW_CATS = ["pants", "shorts"];
 for (const w of pages.weightPages) {
-  const topsW = TOPS_W.filter(([, a, b]) => w >= a && w <= b).map((x) => x[0]);
-  const pantsW = PANTS_W.filter(([, a, b]) => w >= a && w <= b).map((x) => x[0]);
-  const mainSz = topsW[topsW.length - 1];
-  const topList = products.filter((p) => p.inStock && TOP_CATS.includes(p.cat) && pages.liveSizes(p).includes(mainSz)).sort(rankSales);
-  const lowList = pantsW.length ? products.filter((p) => p.inStock && LOW_CATS.includes(p.cat) && pages.liveSizes(p).includes(pantsW[pantsW.length - 1])).sort(rankSales) : [];
-  const wl = [...topList.slice(0, 8), ...lowList.slice(0, 4)];
+  const { list: wl } = pages.weightProducts(ctx, w);
   emit(`/size/weight/${w}/`, pages.weightPage(ctx, w), { priority: 0.65, lastmod: listLastmod(wl, "scripts/pages-weight.js"), images: listImages(ctx, wl) });
 }
 const btList = products.filter((p) => p.inStock && pages.liveSizes(p).some((z) => BIG.includes(z))).sort(rankSales);

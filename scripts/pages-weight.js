@@ -1,34 +1,91 @@
 // Search landing pages for two low-competition query groups (Google suggest + SERP check, Nov 2026):
 //   /size/weight/            «سایز لباس مردانه بر اساس وزن» — hub table
-//   /size/weight/<kg>/       «سایز لباس مردانه برای وزن 100 کیلو» — the size-guide row for that weight, the pants
-//                            group, real chest widths of our models in that size and the in-stock models
+//   /size/weight/<kg>/       «سایز لباس مردانه برای وزن 100 کیلو» — above-the-fold matching products, quick top+pants table,
+//                            real chest/waist measurements of in-stock models and FAQ
 //   /big-size/tabriz/        «لباس سایز بزرگ مردانه در تبریز» — results were only small local shops and Instagram
-// Weights and sizes come only from SIZE_ROWS / PANTS (the /size-guide/ tables); measurements from measures().
+// Weights and sizes come only from SIZE_ROWS / PANTS_W (the /size-guide/ tables); measurements from measures().
 const { measures } = require("./measures");
 
 const WEIGHTS = [65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 140, 150];
-// pants groups of the /size-guide/ pants table: [size, from kg, to kg]
-const PANTS_W = [["XL", 65, 85], ["2XL", 85, 95], ["3XL", 90, 105], ["4XL", 105, 120], ["5XL", 120, 999], ["6XL", 120, 999]];
+// pants groups matching /size-guide/ («L – XL ۶۵ تا ۸۵», «2XL ۸۵ تا ۹۵», «3XL ۹۰ تا ۱۰۵», «4XL ۱۰۵ تا ۱۲۰», «5XL – 6XL ۱۲۰ به بالا»)
+const PANTS_W = [["L", 65, 78], ["XL", 65, 85], ["2XL", 85, 95], ["3XL", 90, 105], ["4XL", 105, 120], ["5XL", 120, 999], ["6XL", 120, 999]];
+const PANT_LEN = { L: 100, XL: 100, "2XL": 105, "3XL": 110, "4XL": 110, "5XL": 110, "6XL": 110 };
 
 const num = (s) => Number(String(s).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+const discPct = (p) => (p && p.inStock && p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0);
+const joinOr = (a) => (a.length > 2 ? `${a.slice(0, -1).join("، ")} یا ${a[a.length - 1]}` : a.length === 2 ? `${a[0]} یا ${a[1]}` : (a[0] || "—"));
 
 module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc }) => {
-  const rank = (a, b) => (b.sales || 0) - (a.sales || 0) || a.price - b.price;
+  const rank = (a, b) => (b.salesWeek || 0) - (a.salesWeek || 0) || discPct(b) - discPct(a) || (b.sales || 0) - (a.sales || 0) || a.price - b.price;
+  const rankFor = (prefSize) => (a, b) => {
+    const hasPrefA = prefSize && liveSizes(a).includes(prefSize) ? 1 : 0;
+    const hasPrefB = prefSize && liveSizes(b).includes(prefSize) ? 1 : 0;
+    return (
+      (hasPrefB - hasPrefA) ||
+      (((b.salesWeek || 0) > 0) - ((a.salesWeek || 0) > 0)) ||
+      ((b.salesWeek || 0) - (a.salesWeek || 0)) ||
+      (discPct(b) - discPct(a)) ||
+      ((b.sales || 0) - (a.sales || 0)) ||
+      (Boolean(b.video && b.video.url) - Boolean(a.video && a.video.url)) ||
+      (a.price - b.price)
+    );
+  };
   // [size, fromKg, toKg] from the size-guide rows («۶۶–۷۵», «۱۳۲+»)
   const TOPS = SIZE_ROWS.map((r) => { const [a, b] = r[2].split(/[–+]/); return [r[0], num(a), b ? num(b) : 999]; });
   const topFor = (w) => TOPS.filter(([, a, b]) => w >= a && w <= b).map((x) => x[0]);
   const pantsFor = (w) => PANTS_W.filter(([, a, b]) => w >= a && w <= b).map((x) => x[0]);
   const rowOf = (z) => SIZE_ROWS.find((r) => r[0] === z);
-  const inSize = (ctx, z, cats) => ctx.products.filter((p) => p.inStock && cats.includes(p.cat) && liveSizes(p).includes(z)).sort(rank);
-  const chestSpan = (ctx, z) => {
-    const n = ctx.products.filter((p) => p.inStock).map((p) => { const m = measures(p); const r = m && m.rows.find(([q]) => q === z); return r ? parseFloat(r[1]["عرض سینه"]) : NaN; }).filter((x) => !isNaN(x));
-    return n.length >= 2 ? [Math.min(...n), Math.max(...n)] : null;
+  const nextTopOf = (z) => {
+    const idx = SIZE_ROWS.findIndex((r) => r[0] === z);
+    return idx >= 0 && idx + 1 < SIZE_ROWS.length ? SIZE_ROWS[idx + 1][0] : null;
   };
-  const both = (a) => a.length > 1 ? `${a[0]} یا ${a[1]}` : a[0];
-  const TOP_CATS = ["tshirt", "polo", "shirt", "sweat"], LOW_CATS = ["pants", "shorts"];
+  const inAnySize = (ctx, sizes, cats, prefSize) => {
+    const zSet = new Set(sizes);
+    return ctx.products.filter((p) => p.inStock && cats.includes(p.cat) && liveSizes(p).some((z) => zSet.has(z))).sort(rankFor(prefSize));
+  };
+  const dimSpan = (ctx, sizes, cats, col) => {
+    const zSet = new Set(sizes);
+    const n = ctx.products
+      .filter((p) => p.inStock && cats.includes(p.cat))
+      .flatMap((p) => {
+        const m = measures(p);
+        if (!m) return [];
+        const live = liveSizes(p);
+        return m.rows
+          .filter(([q]) => zSet.has(q) && live.includes(q))
+          .flatMap(([, v]) => String(v[col] || "").match(/\d+(?:\.\d+)?/g) || [])
+          .map(Number)
+          .filter(Number.isFinite);
+      });
+    return n.length >= 2 ? [Math.min(...n), Math.max(...n)] : n.length === 1 ? [n[0], n[0]] : null;
+  };
+  const TOP_CATS = ["tshirt", "polo", "shirt", "sweat"], LIGHT_TOP_CATS = ["tshirt", "polo", "shirt"], LOW_CATS = ["pants", "shorts"];
 
   const weightPages = WEIGHTS.filter((w) => topFor(w).length);
   const wLink = (ctx, w) => `<a href="${ctx.BASE}/size/weight/${w}/">${fa0(w)} کیلو</a>`;
+  const weightStrip = (ctx, activeW) => `<nav class="wt-strip" aria-label="انتخاب سریع وزن">${weightPages.map((w) => `<a class="wt-pill" href="${ctx.BASE}/size/weight/${w}/"${w === activeW ? ' aria-current="page"' : ""}>${fa0(w)} کیلو</a>`).join("")}</nav>`;
+
+  function weightProducts(ctx, w) {
+    const tops = topFor(w), pants = pantsFor(w);
+    const main = tops[tops.length - 1];
+    const mainPant = pants[pants.length - 1];
+    const topMatches = inAnySize(ctx, tops, TOP_CATS, main);
+    const lowMatches = pants.length ? inAnySize(ctx, pants, LOW_CATS, mainPant) : [];
+    const seen = new Set();
+    const out = [];
+    const pushUnique = (arr, limit) => {
+      for (const p of arr) {
+        if (out.length >= limit || seen.has(p.id)) continue;
+        seen.add(p.id);
+        out.push(p);
+      }
+    };
+    const topTarget = lowMatches.length ? 8 : 12;
+    pushUnique(topMatches, topTarget);
+    pushUnique(lowMatches, 12);
+    if (out.length < 12) pushUnique(topMatches, 12);
+    return { tops, pants, main, mainPant, topMatches, lowMatches, list: out };
+  }
 
   function weightHub(ctx) {
     const path = "/size/weight/";
@@ -48,9 +105,13 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       desc: `جدول سایز لباس مردانه بر اساس وزن: برای هر وزن از ${fa0(WEIGHTS[0])} تا ${fa0(WEIGHTS[WEIGHTS.length - 1])} کیلو سایز تیشرت، هودی و شلوار را ببینید؛ از L تا {MAX} با اندازه واقعی مدل‌های المارت.`,
       schema: [crumbSchema(ctx, items), faqSchema(qa), ...(picks.length ? [itemList(ctx, picks)] : [])],
       body: `${crumbs(ctx, items)}
-<header class="wrap phead"><h1>سایز لباس مردانه بر اساس وزن</h1><p>وزنتان را پیدا کنید تا سایز تیشرت و شلوار را ببینید. روی هر وزن بزنید تا اندازه دقیق و مدل‌های موجود همان سایز را ببینید.</p></header>
-<section class="sec-sm" style="padding-top:8px"><div class="wrap prose" style="max-width:760px">
-<table><thead><tr><th>وزن</th><th>تیشرت، هودی، پیراهن</th><th>شلوار</th></tr></thead><tbody>${weightPages.map((w) => `<tr><td style="font-weight:800">${wLink(ctx, w)}</td><td style="direction:ltr">${topFor(w).join(" / ")}</td><td style="direction:ltr">${pantsFor(w).join(" / ") || "—"}</td></tr>`).join("")}</tbody></table>
+<header class="wrap phead"><h1>سایز لباس مردانه بر اساس وزن</h1><p>وزنتان را پیدا کنید تا سایز تیشرت و شلوار را ببینید. روی هر وزن بزنید تا اندازه دقیق و مدل‌های موجود همان سایز را ببینید.</p>${weightStrip(ctx, null)}</header>
+<section class="sec-sm" style="padding-top:8px"><div class="wrap prose" style="max-width:860px">
+<div class="tbl-scroll"><table><thead><tr><th>وزن</th><th>تیشرت، هودی، پیراهن</th><th>شلوار</th><th>مدل‌های آماده ارسال</th></tr></thead><tbody>${weightPages.map((w) => {
+  const wp = weightProducts(ctx, w);
+  const wpMin = wp.list.length ? Math.min(...wp.list.map((p) => p.price)) : 0;
+  return `<tr><td style="font-weight:800">${wLink(ctx, w)}</td><td style="direction:ltr;font-weight:700">${topFor(w).join(" / ")}</td><td style="direction:ltr;font-weight:700">${pantsFor(w).join(" / ") || "—"}</td><td>${wp.list.length ? `<a href="${ctx.BASE}/size/weight/${w}/"><span class="num">${fa(wp.list.length)}</span> مدل (از <span class="num">${fa(wpMin)}</span> تومان)</a>` : "—"}</td></tr>`;
+}).join("")}</tbody></table></div>
 </div></section>
 ${picks.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">پرفروش‌ترین‌ها</span><h2>نمونه مدل‌های موجود (معمولی و سایز بزرگ)</h2></div><a class="link" href="${ctx.BASE}/shop/">همه مدل‌ها</a></div><div class="grid">${picks.map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>` : ""}
 <section class="sec-sm"><div class="wrap prose" style="max-width:760px">
@@ -62,35 +123,90 @@ ${picks.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head
 
   function weightPage(ctx, w) {
     const { BASE } = ctx;
-    const tops = topFor(w), pants = pantsFor(w);
-    const main = tops[tops.length - 1]; // on a border, the larger size is the safer pick
+    const { tops, pants, main, mainPant, topMatches, lowMatches, list } = weightProducts(ctx, w);
     const r = rowOf(main);
-    const ch = chestSpan(ctx, main);
-    const topList = inSize(ctx, main, TOP_CATS), lowList = pants.length ? inSize(ctx, pants[pants.length - 1], LOW_CATS) : [];
-    const list = [...topList.slice(0, 8), ...lowList.slice(0, 4)];
+    const nextSz = nextTopOf(main);
+    const ch = dimSpan(ctx, tops, TOP_CATS, "عرض سینه");
+    const waistSpan = pants.length ? dimSpan(ctx, pants, LOW_CATS, "دور کمر") : null;
+    const lightList = inAnySize(ctx, tops, LIGHT_TOP_CATS, main);
+    const sweatList = inAnySize(ctx, tops, ["sweat"], main);
+    const minAll = list.length ? Math.min(...list.map((p) => p.price)) : 0;
+    const maxDisc = list.length ? Math.max(0, ...list.map(discPct)) : 0;
+    const vidCount = list.filter((p) => p.video && p.video.url).length;
+    const isBigWeight = w >= 90;
     const i = weightPages.indexOf(w), prev = weightPages[i - 1], next = weightPages[i + 1];
     const path = `/size/weight/${w}/`;
+    const pageUrl = `${ctx.SITE_URL}${path}`;
     const items = [["/", "خانه"], ["/size/weight/", "سایز لباس بر اساس وزن"], [path, `وزن ${fa0(w)} کیلو`]];
+    const spanText = (s) => (s[0] === s[1] ? fa0(s[0]) : `${fa0(s[0])} تا ${fa0(s[1])}`);
+    const chText = ch ? spanText(ch) : r[3];
+    const waistText = waistSpan ? spanText(waistSpan) : "";
+    const topLabel = joinOr(tops);
+    const pantLabel = joinOr(pants);
+    const shareTxt = `سایز لباس مردانه برای وزن ${fa0(w)} کیلو در المارت (بالاتنه ${topLabel}${pants.length ? `، شلوار ${pantLabel}` : ""}${list.length ? `؛ ${fa(list.length)} مدل آماده ارسال از ${fa(minAll)} تومان` : ""}):`;
+    const tgShare = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareTxt)}`;
+    const waShare = `https://wa.me/?text=${encodeURIComponent(`${shareTxt} ${pageUrl}`)}`;
+
+    const lightMin = lightList.length ? Math.min(...lightList.map((p) => p.price)) : 0;
+    const sweatMin = sweatList.length ? Math.min(...sweatList.map((p) => p.price)) : 0;
+    const lowMin = lowMatches.length ? Math.min(...lowMatches.map((p) => p.price)) : 0;
+    const pantLenVals = [...new Set(pants.map((z) => PANT_LEN[z]).filter(Boolean))];
+    const pantLenText = pantLenVals.length > 1 ? `${fa0(Math.min(...pantLenVals))} تا ${fa0(Math.max(...pantLenVals))}` : fa0(pantLenVals[0] || 105);
+
     const qa = [
-      [`سایز تیشرت برای وزن ${fa0(w)} کیلو چیست؟`, `در جدول المارت وزن ${fa0(w)} کیلو با سایز ${both(tops)} جور است${tops.length > 1 ? `؛ چون روی مرز دو سایز هستید، ${main} راحت‌تر است` : ""}. عرض سینه تیشرت ${main} در جدول ما حدود ${r[3]} سانتی‌متر و قد لباس حدود ${r[4]} سانتی‌متر است.`],
-      ...(pants.length ? [[`سایز شلوار برای وزن ${fa0(w)} کیلو چیست؟`, `برای شلوار اسلش و راحتی، وزن ${fa0(w)} کیلو در گروه سایز ${both(pants)} قرار می‌گیرد. شلوارهای کمرکش و کتان کشی جای کمر را بهتر تنظیم می‌کنند.`]] : []),
-      [`اگر ${fa0(w)} کیلو هستم و شکم دارم چه سایزی بگیرم؟`, `اگر شکم دارید یا لباس آزاد دوست دارید، یک سایز بالاتر از ${main} را ببینید و عرض سینه آن را با لباسی که اندازه‌تان است مقایسه کنید.`],
+      [`سایز تیشرت برای وزن ${fa0(w)} کیلو چیست؟`, `در جدول المارت وزن ${fa0(w)} کیلو با سایز ${topLabel} جور است${tops.length > 1 ? `؛ چون روی مرز دو سایز هستید، ${main} راحت‌تر است` : ""}. عرض سینه تیشرت ${main} در جدول الگو حدود ${r[3]} سانتی‌متر و قد لباس حدود ${r[4]} سانتی‌متر است${!topMatches.length ? " (هم‌اکنون تیشرت و دورس سایز بزرگ تا 5XL در انبار آماده است)" : ""}.`],
+      ...(pants.length ? [[`سایز شلوار برای وزن ${fa0(w)} کیلو چیست؟`, `برای شلوار اسلش و راحتی، وزن ${fa0(w)} کیلو در گروه سایز ${pantLabel} با قد حدود ${pantLenText} سانتی‌متر قرار می‌گیرد${waistText ? ` و کشسانی کمر مدل‌های اندازه‌گیری‌شده بین ${waistText} سانتی‌متر است` : ""}. شلوارهای کمرکش و کتان کشی جای کمر را بهتر تنظیم می‌کنند.`]] : []),
+      [`اگر ${fa0(w)} کیلو هستم و شکم دارم چه سایزی بگیرم؟`, nextSz
+        ? `اگر شکم دارید یا لباس آزاد دوست دارید، یک سایز بالاتر (${nextSz}) را ببینید و عرض سینه آن را با لباسی که اندازه‌تان است مقایسه کنید؛ در پایین‌تنه نیز شلوار کمرکش فاق‌بلند فشار روی شکم را کم می‌کند.`
+        : `در سایز ${main} که بزرگ‌ترین سایز جدول است، حتماً عرض سینه یا دور کمر یک لباس راحت خودتان را با متر اندازه بگیرید و با جدول سانتی‌متری صفحه محصول مقایسه کنید؛ شلوارها و شلوارک‌های کمرکش المارت تا 6XL آزادی بیشتری در ناحیه شکم می‌دهند.`],
     ];
+
+    const bellyTipTop = nextSz ? `روی مرز یا شکم‌دار: <b>${nextSz}</b>` : "چک کردن عرض سینه و قد در صفحه مدل";
+    const bellyTipSweat = nextSz ? `روی لباس دیگر / شکم‌دار: <b>${nextSz}</b>` : "انتخاب مدل آزاد و چک کردن عرض سینه";
+    const bellyTipPant = pants.length ? `مدل‌های <a href="${BASE}/c/pants/katan/">کتان کشی</a> و کمرکش در <bdi dir="ltr"><b>${mainPant}</b></bdi>` : "—";
+
+    const quickMatchRows = [
+      `<tr><td style="text-align:start;font-weight:700">تیشرت، پولوشرت و پیراهن</td><td style="direction:ltr;font-weight:800"><a href="${BASE}/size/${main.toLowerCase()}/">${topLabel}</a></td><td>${bellyTipTop}</td><td class="num">سینه جدول ${r[3]} · قد ${r[4]} سانت${ch ? `<small class="tbl-sub">اندازه مدل‌ها: ${chText} سانت</small>` : ""}</td><td>${lightList.length ? `<a href="${BASE}/${isBigWeight ? "big-size/tshirt" : "c/tshirt"}/">${fa(lightList.length)} مدل از <span class="num">${fa(lightMin)}</span> تومان</a>` : `<a href="${BASE}/big-size/tshirt/">تیشرت تا 5XL موجود است</a>`}</td></tr>`,
+      `<tr><td style="text-align:start;font-weight:700">هودی، دورس و بلوز</td><td style="direction:ltr;font-weight:800"><a href="${BASE}/size/hoodie/">${topLabel}</a></td><td>${bellyTipSweat}</td><td class="num">سینه جدول ${r[3]} · قد ${r[4]} سانت${ch ? `<small class="tbl-sub">برای لایه‌پوشی فضای بیشتر</small>` : ""}</td><td>${sweatList.length ? `<a href="${BASE}/${isBigWeight ? "big-size/sweatshirt" : "c/sweatshirt"}/">${fa(sweatList.length)} مدل از <span class="num">${fa(sweatMin)}</span> تومان</a>` : `<a href="${BASE}/big-size/sweatshirt/">دورس تا 5XL موجود است</a>`}</td></tr>`,
+      ...(pants.length ? [`<tr><td style="text-align:start;font-weight:700">شلوار اسلش، کتان و شلوارک</td><td style="direction:ltr;font-weight:800"><a href="${BASE}/size/pants/">${pantLabel}</a></td><td>${bellyTipPant}</td><td class="num">قد شلوار ~${pantLenText} سانت${waistText ? `<small class="tbl-sub">کشسانی کمر: ${waistText} سانت</small>` : ""}</td><td>${lowMatches.length ? `<a href="${BASE}/${isBigWeight ? "big-size/pants" : "c/pants"}/">${fa(lowMatches.length)} مدل از <span class="num">${fa(lowMin)}</span> تومان</a>` : `<a href="${BASE}/c/pants/">همه شلوارها</a>`}</td></tr>`] : []),
+    ].join("");
+
+    const extraPantLinks = [
+      ...(pants.some((z) => ["L", "XL", "2XL"].includes(z)) ? [`<a href="${BASE}/p/65848769/">شلوار اسلش کتان کشی جیب‌پشت زیپ‌دار</a>`] : []),
+      ...(pants.some((z) => ["2XL", "3XL"].includes(z)) ? [`<a href="${BASE}/p/65848172/">شلوار اسلش کتان کشی راسته نایک</a>`] : []),
+      ...(pants.some((z) => ["4XL", "5XL", "6XL"].includes(z)) ? [`<a href="${BASE}/p/54125344/">شلوار اسلش کتان کشی سایز بزرگ تا 6XL</a>`] : []),
+    ];
+
+    const summaryLead = topMatches.length
+      ? `برای وزن <b>${fa0(w)} کیلوگرم</b> سایز تیشرت، پولوشرت و هودی <bdi dir="ltr"><b>${topLabel}</b></bdi> (عرض سینه حدود <b class="num">${chText}</b> سانتی‌متر)${pants.length ? ` و سایز شلوار <bdi dir="ltr"><b>${pantLabel}</b></bdi> (قد حدود <b class="num">${pantLenText}</b> سانت)` : ""} مناسب است`
+      : `برای وزن <b>${fa0(w)} کیلوگرم</b> الگوی جدول المارت سایز <bdi dir="ltr"><b>${topLabel}</b></bdi> (سینه <b class="num">${r[3]}</b> سانت) و برای پایین‌تنه <bdi dir="ltr"><b>${pantLabel}</b></bdi> است؛ هم‌اکنون در دسته شلوار و شلوارک سایز <b>5XL و 6XL</b> آماده ارسال داریم (تیشرت و دورس فعلی تا 5XL موجود است)`;
+
     return layout(ctx, {
       path,
-      title: `سایز لباس مردانه برای وزن ${w} کیلو | تیشرت ${main}${pants.length ? `، شلوار ${pants[pants.length - 1]}` : ""} | المارت`,
-      desc: `برای وزن ${fa0(w)} کیلو سایز تیشرت و هودی ${both(tops)}${pants.length ? ` و سایز شلوار ${both(pants)}` : ""} مناسب است. عرض سینه و قد این سایز به سانتی‌متر${list.length ? ` و ${fa(list.length)} مدل موجود در همین سایز` : ""}.`,
+      title: `سایز لباس مردانه برای وزن ${w} کیلو | تیشرت ${main}${pants.length ? `، شلوار ${mainPant}` : ""} | المارت`,
+      desc: `برای وزن ${fa0(w)} کیلو سایز تیشرت و هودی ${topLabel}${pants.length ? ` و شلوار ${pantLabel}` : ""} مناسب است؛ اندازه سانتی‌متری${list.length ? ` و ${fa(list.length)} مدل آماده ارسال از ${fa(minAll)} تومان` : ""}.`,
       schema: [crumbSchema(ctx, items), faqSchema(qa), ...(list.length ? [itemList(ctx, list)] : [])],
       body: `${crumbs(ctx, items)}
-<header class="wrap phead"><h1>سایز لباس مردانه برای وزن ${fa0(w)} کیلو</h1><p>برای وزن <b>${fa0(w)} کیلوگرم</b> سایز تیشرت، هودی و پیراهن <b style="direction:ltr;display:inline-block">${both(tops)}</b>${pants.length ? ` و سایز شلوار <b style="direction:ltr;display:inline-block">${both(pants)}</b>` : ""} مناسب است.</p></header>
-<section class="sec-sm" style="padding-top:8px"><div class="wrap prose" style="max-width:760px">
-<table><thead><tr><th>سایز</th><th>وزن (کیلوگرم)</th><th>قد شما (سانتی‌متر)</th><th>عرض سینه تیشرت</th><th>قد تیشرت</th></tr></thead><tbody>${tops.map((z) => { const q = rowOf(z); return `<tr><td style="direction:ltr;font-weight:800"><a href="${BASE}/size/${z.toLowerCase()}/">${z}</a></td><td>${q[2]}</td><td>${q[1]}</td><td>${q[3]}</td><td>${q[4]}</td></tr>`; }).join("")}</tbody></table>
-<p>قد معمول سایز ${main} در جدول ما ${r[1]} سانتی‌متر است؛ اگر بلندتر هستید، قد لباس را در صفحه محصول ببینید.${ch ? ` عرض سینه ${main} در مدل‌های المارت ${ch[0] === ch[1] ? fa0(ch[0]) : `از ${fa0(ch[0])} تا ${fa0(ch[1])}`} سانتی‌متر است (لباس صاف روی میز).` : ""}</p>
+<header class="wrap phead">
+  <h1>سایز لباس مردانه برای وزن ${fa0(w)} کیلو</h1>
+  <div class="qans" role="region" aria-label="پاسخ سریع">
+    <div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>انتخاب سایز و مدل‌های موجود برای وزن ${fa0(w)} کیلوگرم</span></div>
+    <p>${summaryLead}. ${list.length ? `هم‌اکنون <b>${fa(list.length)} مدل آماده ارسال</b> متناسب با این وزن از <b class="num">${fa(minAll)}</b> تومان${maxDisc ? ` (با تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>)` : ""}${vidCount ? ` و <b>${fa(vidCount)} ویدیوی واقعی</b> حجره` : ""} آماده سفارش است.` : ""}</p>
+    <div class="qans-pills">${list.length ? `<a class="qans-pill" href="#weight-products">دیدن ${fa(list.length)} مدل مناسب این وزن ↓</a>` : ""}<a class="qans-pill" href="#weight-match-table">جدول تطبیق بالاتنه و شلوار ↓</a><a class="qans-pill" href="${BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند کادو</a><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div>
+  </div>
+  ${weightStrip(ctx, w)}
+</header>
+${list.length ? `<section class="sec-sm" id="weight-products" style="padding-top:10px"><div class="wrap"><div class="sec-head"><div><span class="kicker">موجود و آماده ارسال برای وزن ${fa0(w)} کیلو</span><h2>${topMatches.length ? `مدل‌های ${main}${lowMatches.length && mainPant !== main ? ` و شلوار ${mainPant}` : ""}` : `شلوار و شلوارک‌های سایز ${pantLabel}`}</h2></div><a class="link" href="${BASE}/shop/?size=${encodeURIComponent(topMatches.length ? main : mainPant)}&amp;stock=1">فیلتر در فروشگاه ←</a></div><div class="grid">${list.map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>` : ""}
+<section class="sec-sm" id="weight-match-table"><div class="wrap prose" style="max-width:860px">
+<h2>جدول تطبیق سریع بالاتنه و شلوار برای وزن ${fa0(w)} کیلوگرم</h2>
+<div class="tbl-scroll"><table><thead><tr><th>نوع لباس</th><th>سایز مناسب ${fa0(w)} کیلو</th><th>شکم‌دار / بین دو سایز</th><th>اندازه سانتی‌متری</th><th>موجودی و شروع قیمت</th></tr></thead><tbody>${quickMatchRows}</tbody></table></div>
+<h3>جزئیات جدول قد و سینه در سایز ${topLabel}</h3>
+<div class="tbl-scroll"><table><thead><tr><th>سایز</th><th>وزن (کیلوگرم)</th><th>قد شما (سانتی‌متر)</th><th>عرض سینه تیشرت</th><th>قد تیشرت</th></tr></thead><tbody>${tops.map((z) => { const q = rowOf(z); return `<tr><td style="direction:ltr;font-weight:800"><a href="${BASE}/size/${z.toLowerCase()}/">${z}</a></td><td>${q[2]}</td><td>${q[1]}</td><td>${q[3]}</td><td>${q[4]}</td></tr>`; }).join("")}</tbody></table></div>
+<p>قد معمول سایز ${main} در جدول ما ${r[1]} سانتی‌متر است؛ اگر قدبلندتر هستید یا بین دو وزن قرار دارید، جدول سانتی‌متری اختصاصی زیر دکمه سایز را در صفحه همان مدل چک کنید.${ch ? ` عرض سینه اندازه‌گیری‌شده در مدل‌های موجود المارت ${chText} سانتی‌متر است (لباس صاف روی میز).` : ""}</p>
 </div></section>
-${list.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">موجود در سایز شما</span><h2>مدل‌های ${main}${lowList.length && pants[pants.length - 1] !== main ? ` و شلوار ${pants[pants.length - 1]}` : ""}</h2></div></div><div class="grid">${list.map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>` : ""}
-<section class="sec-sm"><div class="wrap prose" style="max-width:760px">
-<h2>سوالات</h2><div class="faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
-<p>${prev ? `وزن کمتر: ${wLink(ctx, prev)} · ` : ""}${next ? `وزن بیشتر: ${wLink(ctx, next)} · ` : ""}<a href="${BASE}/size/weight/">جدول کامل وزن و سایز</a> · <a href="${BASE}/size/${main.toLowerCase()}/">سایز ${main} چند کیلو است؟</a> · <a href="${BASE}/size-guide/#gift-finder">پیشنهادگر کادو</a> · <a href="${BASE}/c/polo/collar/">تی‌شرت یقه‌دار مردانه</a>${w >= 90 ? ` · <a href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a> · <a href="${BASE}/big-size/tabriz/">لباس سایز بزرگ در تبریز</a>` : ""}</p>
+<section class="sec-sm bg-cream"><div class="wrap prose" style="max-width:860px">
+<h2>سوالات پرتکرار سایز برای وزن ${fa0(w)} کیلو</h2><div class="faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
+<p class="note-sm">${prev ? `وزن کمتر: ${wLink(ctx, prev)} · ` : ""}${next ? `وزن بیشتر: ${wLink(ctx, next)} · ` : ""}<a href="${BASE}/size/weight/">جدول کامل وزن و سایز</a> · <a href="${BASE}/size/${main.toLowerCase()}/">سایز ${main} چند کیلو است؟</a> · <a href="${BASE}/size-guide/">سایزیاب با قد و وزن</a> · <a href="${BASE}/c/polo/collar/">تی‌شرت یقه‌دار مردانه</a>${isBigWeight ? ` · <a href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a> · <a href="${BASE}/big-size/tabriz/">لباس سایز بزرگ در تبریز</a>` : ""}${extraPantLinks.length ? ` · ${extraPantLinks.join(" · ")}` : ""}</p>
 </div></section>`,
     });
   }
@@ -125,5 +241,5 @@ ${list.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"
     });
   }
 
-  return { weightPages, weightHub, weightPage, bigTabriz };
+  return { weightPages, weightProducts, weightHub, weightPage, bigTabriz };
 };

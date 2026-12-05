@@ -1062,3 +1062,12 @@ a.qans-pill:hover,.prose a.qans-pill:hover{border-color:var(--brand);color:var(-
 .order-step b{display:block;font-size:13px;color:var(--ink);line-height:1.4}
 .order-step span{display:block;font-size:12px;color:var(--muted);line-height:1.55;margin-top:2px}
 [data-theme=shab] .gf-box,[data-theme=shab] .order-step{border-color:var(--line)}
+.wt-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px;margin-top:10px}
+.wt-strip::-webkit-scrollbar{display:none}
+@media (min-width:901px){.wt-strip{flex-wrap:wrap;overflow-x:visible}}
+.wt-pill{flex-shrink:0;display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--ink-2);text-decoration:none;transition:border-color .15s,background .15s,color .15s}
+.prose a.wt-pill{text-decoration:none;color:var(--ink-2)}
+.wt-pill:hover,.prose a.wt-pill:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+.wt-pill[aria-current=page],.prose a.wt-pill[aria-current=page]{background:var(--brand);border-color:var(--brand);color:#FFFFFF}
+[data-theme=shab] .wt-pill:hover,[data-theme=shab] .prose a.wt-pill:hover{border-color:var(--brand-2);color:var(--brand-2)}
+[data-theme=shab] .wt-pill[aria-current=page],[data-theme=shab] .prose a.wt-pill[aria-current=page]{background:#2563EB;border-color:#3B82F6;color:#FFFFFF}
