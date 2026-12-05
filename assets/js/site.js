@@ -94,11 +94,11 @@
   const fmtSize = (s) => (/^\d+$/.test(String(s)) ? fa0(s) : String(s));
   const camI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>';
   const sizeTags = (p) => { const z = p.s || []; return (z.length > 5 ? [z[0], "…", ...z.slice(-3)] : z).map((s) => (s === "…" ? "<i>…</i>" : `<span>${fmtSize(s)}</span>`)).join(""); };
-  const escA = (s) => String(s || "").replace(/"/g, "&quot;");
-  const card = (p) => `<article class="card rv${p.st ? "" : " out"}">
+  const escA = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const card = (p) => `<article class="card rv${p.st ? "" : " out"}" data-vid="${p.vid ? 1 : 0}">
     <div class="card-media"><img src="${p.img}" srcset="${p.img} 480w, ${p.img.replace(/-480\.webp$/, "-960.webp")} 960w" sizes="(max-width:600px) 50vw, 25vw" alt="${escA(p.imgAlt || p.t)}" width="480" height="600" loading="lazy" decoding="async">${!p.real && p.alt ? `<img class="alt" src="${p.alt}" alt="${escA(p.altImgAlt || "")}" width="480" height="600" loading="lazy" decoding="async">` : ""}
     <div class="card-tags">${p.tag ? `<span class="tag ${p.tagc}">${p.tag}</span>` : ""}${p.st && p.dp ? `<span class="tag tag-disc num">${fa(p.dp)}٪−</span>` : ""}</div>
-    <button type="button" class="fav" data-id="${p.id}" aria-label="افزودن به علاقه‌مندی‌ها"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1 8 3.4 4.5 7 4.5c2 0 3.5 1.1 5 2.9 1.5-1.8 3-2.9 5-2.9 3.6 0 6 3.5 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg></button>${p.real ? `<button type="button" class="real-tg" data-real="${p.real}" aria-pressed="false" aria-label="نمایش عکس واقعی ${p.t}">${camI}<span>عکس واقعی</span></button>` : ""}${p.vid ? `<span class="vid-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg><span>ویدیو</span></span>` : ""}</div>
+    <button type="button" class="fav" data-id="${p.id}" aria-label="افزودن به علاقه‌مندی‌ها"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1 8 3.4 4.5 7 4.5c2 0 3.5 1.1 5 2.9 1.5-1.8 3-2.9 5-2.9 3.6 0 6 3.5 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg></button>${p.real ? `<button type="button" class="real-tg" data-real="${p.real}" aria-pressed="false" aria-label="نمایش عکس واقعی ${escA(p.t)}">${camI}<span>عکس واقعی</span></button>` : ""}${p.vid ? `<button type="button" class="vid-pill" data-qv="${p.id}" aria-label="پخش سریع ویدیوی واقعی ${escA(p.t)}${p.vdur ? ` (${fa(p.vdur)} ثانیه)` : ""}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg><span class="vid-pill-lbl">ویدیو</span>${p.vdur ? `<em class="vid-pill-dur num">${fa(p.vdur)} ثانیه</em>` : ""}</button>` : ""}</div>
     <div class="card-body"><div class="card-top"><span class="card-cat">${p.cn}${p.msr ? " · جدول سایز دارد" : ""}</span>${p.rate ? `<span class="card-rate num"><i>★</i>${p.rate}</span>` : ""}</div><h3 class="card-title"><a href="${p.url}">${p.t}</a></h3>
     <div class="price"><b class="num">${fa(p.p)}</b><small>تومان</small><span class="card-cta" aria-hidden="true">مشاهده ←</span>${p.st && p.dp && p.op > p.p ? `<span class="price-old"><s class="old-price num">${fa(p.op)}</s><span class="disc-badge num">${fa(p.dp)}٪ تخفیف</span></span>` : ""}</div>${p.dots || ""}<div class="card-sizes">${sizeTags(p)}</div></div></article>`;
 
@@ -210,7 +210,7 @@
   if (shop) {
     const grid = $("#shop-grid"), cnt = $("#shop-count"), q = $("#q"), sort = $("#sort");
     const params = new URLSearchParams(location.search);
-    const state = { cat: params.get("cat") || shop.dataset.cat || "all", sizes: new Set((params.get("size") || "").split(",").filter(Boolean)), q: params.get("q") || "", sort: params.get("sort") || "featured", stock: params.get("stock") === "1", disc: params.get("disc") === "1" };
+    const state = { cat: params.get("cat") || shop.dataset.cat || "all", sizes: new Set((params.get("size") || "").split(",").filter(Boolean)), q: params.get("q") || "", sort: params.get("sort") || "featured", stock: params.get("stock") === "1", disc: params.get("disc") === "1", vid: params.get("video") === "1" };
     q.value = state.q; sort.value = state.sort;
     const tbt = $(".tb-toggle");
     const sync = () => {
@@ -218,14 +218,15 @@
       $$("[data-size-f]").forEach((b) => b.setAttribute("aria-pressed", state.sizes.has(b.dataset.sizeF)));
       $("#stock-f")?.setAttribute("aria-pressed", state.stock);
       $("#disc-f")?.setAttribute("aria-pressed", state.disc);
+      $$("[data-vid-f]").forEach((b) => b.setAttribute("aria-pressed", state.vid));
       if (tbt) {
-        const activeN = state.sizes.size + (state.stock ? 1 : 0) + (state.disc ? 1 : 0) + (state.sort !== "featured" ? 1 : 0);
+        const activeN = state.sizes.size + (state.stock ? 1 : 0) + (state.disc ? 1 : 0) + (state.vid ? 1 : 0) + (state.sort !== "featured" ? 1 : 0);
         tbt.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 14-14 4 4L7 21z"/><path d="m7 9 2 2M10 6l2 2M13 13l2 2M4 14l2 2"/></svg> سایز و فیلتر${activeN ? ` (${fa(activeN)})` : ""}`;
       }
     };
     const run = async (push = true) => {
       await catReady();
-      let list = CAT.filter((p) => (state.cat === "all" || p.c === state.cat) && (!state.stock || p.st) && (!state.disc || (p.st && (p.dp || 0) > 0)) && (!state.sizes.size || (p.s || []).some((s) => state.sizes.has(s))) && (!state.q || matchesQ(p, state.q)));
+      let list = CAT.filter((p) => (state.cat === "all" || p.c === state.cat) && (!state.stock || p.st) && (!state.disc || (p.st && (p.dp || 0) > 0)) && (!state.vid || (p.st && p.vid)) && (!state.sizes.size || (p.s || []).some((s) => state.sizes.has(s))) && (!state.q || matchesQ(p, state.q)));
       if (state.sort === "low") list.sort((a, b) => a.p - b.p);
       else if (state.sort === "high") list.sort((a, b) => b.p - a.p);
       else if (state.sort === "new") list.sort((a, b) => (b.d || "").localeCompare(a.d || ""));
@@ -233,7 +234,7 @@
       grid.innerHTML = list.length ? list.map(card).join("") : `<div class="empty" style="grid-column:1/-1"><p>محصولی با این فیلترها پیدا نشد.</p><button class="btn btn-ghost" id="reset">پاک کردن فیلترها</button></div>`;
       cnt.textContent = `${fa(list.length)} محصول`;
       reveal(grid); hydrateImgs(grid); paintFavs(); sync();
-      $("#reset")?.addEventListener("click", () => { state.cat = "all"; state.sizes.clear(); state.q = ""; q.value = ""; state.stock = false; state.disc = false; run(); });
+      $("#reset")?.addEventListener("click", () => { state.cat = shop.dataset.cat || "all"; state.sizes.clear(); state.q = ""; q.value = ""; state.stock = false; state.disc = false; state.vid = false; run(); });
       if (push && !shop.dataset.cat) {
         const u = new URLSearchParams();
         if (state.cat !== "all") u.set("cat", state.cat);
@@ -242,6 +243,7 @@
         if (state.sort !== "featured") u.set("sort", state.sort);
         if (state.stock) u.set("stock", "1");
         if (state.disc) u.set("disc", "1");
+        if (state.vid) u.set("video", "1");
         history.replaceState(null, "", location.pathname + (u.toString() ? "?" + u : ""));
       }
     };
@@ -249,6 +251,8 @@
     $$("[data-size-f]").forEach((b) => b.addEventListener("click", () => { const s = b.dataset.sizeF; state.sizes.has(s) ? state.sizes.delete(s) : state.sizes.add(s); run(); }));
     $("#stock-f")?.addEventListener("click", () => { state.stock = !state.stock; run(); });
     $("#disc-f")?.addEventListener("click", () => { state.disc = !state.disc; run(); });
+    $$("[data-vid-f]").forEach((b) => b.addEventListener("click", () => { state.vid = !state.vid; run(); }));
+    $$("[data-vid-jump]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); state.vid = true; run(); shop.scrollIntoView({ behavior: "smooth", block: "start" }); }));
     let qt; q.addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(() => { state.q = q.value.trim(); run(); }, 160); });
     sort.addEventListener("change", () => { state.sort = sort.value; run(); });
     if (params.toString()) run(false); else sync();
@@ -264,9 +268,13 @@
   if (homeBest && hTabs.length) {
     const hGrid = $(".grid", homeBest);
     const bestHtml = hGrid ? hGrid.innerHTML : "";
+    const bestMore = $("#best-more", homeBest);
+    const defMoreHref = bestMore?.getAttribute("href") || `${BASE}/shop/`;
+    const defMoreTxt = bestMore?.textContent || "";
     const bigSet = new Set(["4XL", "5XL", "6XL"]);
     const tabMatch = {
       offers: (p) => (p.dp || 0) > 0,
+      video: (p) => !!p.vid,
       tops: (p) => ["tshirt", "polo", "shirt"].includes(p.c),
       pants: (p) => ["pants", "shorts"].includes(p.c),
       sweat: (p) => p.c === "sweat",
@@ -279,19 +287,116 @@
       if (!hGrid) return;
       if (k === "best") {
         hGrid.innerHTML = bestHtml;
+        if (bestMore) { bestMore.setAttribute("href", defMoreHref); bestMore.textContent = defMoreTxt; }
         reveal(hGrid); hydrateImgs(hGrid); paintFavs();
         return;
       }
       await catReady();
       const fn = tabMatch[k] || (() => true);
-      const list = CAT.filter((p) => p.st && fn(p)).sort(k === "offers"
+      const allMatches = CAT.filter((p) => p.st && fn(p));
+      const list = [...allMatches].sort(k === "offers"
         ? (a, b) => (b.dp || 0) - (a.dp || 0) || (b.sw || 0) - (a.sw || 0) || (b.sales || 0) - (a.sales || 0)
-        : (a, b) => (b.sw || 0) - (a.sw || 0) || (b.sales || 0) - (a.sales || 0)).slice(0, 8);
+        : k === "video"
+          ? (a, b) => (b.sw || 0) - (a.sw || 0) || (b.dp || 0) - (a.dp || 0) || (b.sales || 0) - (a.sales || 0)
+          : (a, b) => (b.sw || 0) - (a.sw || 0) || (b.sales || 0) - (a.sales || 0)).slice(0, 8);
       if (!list.length) return;
+      if (bestMore) {
+        if (k === "video") { bestMore.setAttribute("href", `${BASE}/shop/?video=1`); bestMore.textContent = `همه ویدیودارها (${fa(allMatches.length)})`; }
+        else if (k === "offers") { bestMore.setAttribute("href", `${BASE}/offers/`); bestMore.textContent = `همه تخفیف‌دارها (${fa(allMatches.length)})`; }
+        else { bestMore.setAttribute("href", defMoreHref); bestMore.textContent = defMoreTxt; }
+      }
       hGrid.innerHTML = list.map(card).join("");
       reveal(hGrid); hydrateImgs(hGrid); paintFavs();
     }));
   }
+
+  /* offers page filter tabs (/offers/) */
+  const offersTabs = $("#offers-tabs"), offersGrid = $("#offers-grid");
+  if (offersTabs && offersGrid) {
+    const oBtns = $$("[data-of-tab]", offersTabs);
+    const oCards = $$(".card", offersGrid);
+    const applyOffersTab = (tab) => {
+      oBtns.forEach((b) => b.setAttribute("aria-selected", b.dataset.ofTab === tab));
+      oCards.forEach((c) => {
+        const show = tab === "all" || (tab === "video" && c.dataset.vid === "1") || (tab === "big" && c.dataset.big === "1");
+        c.hidden = !show;
+      });
+      reveal(offersGrid); hydrateImgs(offersGrid);
+    };
+    oBtns.forEach((b) => b.addEventListener("click", () => applyOffersTab(b.dataset.ofTab)));
+    $$("[data-of-jump]").forEach((a) => a.addEventListener("click", (e) => {
+      e.preventDefault();
+      applyOffersTab(a.dataset.ofJump || "video");
+      offersTabs.scrollIntoView({ behavior: "smooth", block: "start" });
+    }));
+  }
+
+  /* quick real-booth video preview modal ([data-qv] on cards & /offers/ comparison table) */
+  let vmodal = null;
+  const closeVidModal = () => {
+    if (!vmodal || vmodal.hidden) return;
+    const v = $("video", vmodal);
+    if (v) { v.pause(); v.querySelectorAll("source").forEach((s) => s.remove()); v.removeAttribute("src"); v.load(); }
+    vmodal.hidden = true;
+    document.body.style.overflow = "";
+  };
+  const ensureVidModal = () => {
+    if (vmodal) return vmodal;
+    vmodal = document.createElement("div");
+    vmodal.id = "vid-modal";
+    vmodal.className = "vmodal";
+    vmodal.setAttribute("role", "dialog");
+    vmodal.setAttribute("aria-modal", "true");
+    vmodal.setAttribute("aria-label", "پیش‌نمایش ویدیوی واقعی محصول");
+    vmodal.hidden = true;
+    vmodal.innerHTML = `<div class="vmodal-c"><button type="button" class="ibtn vmodal-x" aria-label="بستن ویدیو">✕</button><div class="vmodal-media"></div><div class="vmodal-b"></div></div>`;
+    document.body.append(vmodal);
+    $(".vmodal-x", vmodal).addEventListener("click", closeVidModal);
+    vmodal.addEventListener("click", (e) => { if (e.target === vmodal) closeVidModal(); });
+    return vmodal;
+  };
+  addEventListener("keydown", (e) => { if (e.key === "Escape") closeVidModal(); });
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-qv]");
+    if (!btn) return;
+    e.preventDefault(); e.stopPropagation();
+    const id = +btn.dataset.qv;
+    await catReady();
+    const p = CAT.find((x) => x.id === id);
+    if (!p || !p.vurl) { if (p?.url) location.href = p.url; return; }
+    const box = ensureVidModal();
+    const media = $(".vmodal-media", box);
+    const info = $(".vmodal-b", box);
+    media.innerHTML = "";
+    const v = document.createElement("video");
+    v.className = "vmodal-v";
+    v.controls = true;
+    v.playsInline = true;
+    v.autoplay = true;
+    v.preload = "metadata";
+    v.poster = p.real || p.img.replace(/-480\.webp$/, "-960.webp");
+    const urls = [...new Set([p.vurl, p.vorig].filter(Boolean))];
+    urls.forEach((u) => {
+      const s1 = document.createElement("source"); s1.src = u; s1.type = "video/mp4"; v.append(s1);
+      const s2 = document.createElement("source"); s2.src = u; v.append(s2);
+    });
+    let fb = null;
+    v.querySelector("source:last-of-type")?.addEventListener("error", () => {
+      if (fb) return;
+      v.hidden = true;
+      fb = document.createElement("div");
+      fb.className = "gal-vid-fallback";
+      fb.innerHTML = `<span>پخش مستقیم در این مرورگر پشتیبانی نشد.</span><a href="${escA(urls[0])}" target="_blank" rel="noopener">باز کردن فایل ویدیو</a>`;
+      media.append(fb);
+    });
+    media.append(v);
+    const szList = (p.s || []).map(fmtSize);
+    const szTxt = szList.length > 1 ? `سایز ${szList[0]} تا ${szList[szList.length - 1]}` : szList.length === 1 ? `سایز ${szList[0]}` : "";
+    info.innerHTML = `<span class="vmodal-k">ویدیوی واقعی حجره بازار تبریز${p.vdur ? ` · ${fa(p.vdur)} ثانیه` : ""}</span><h3 class="vmodal-t">${escA(p.t)}</h3>${szTxt ? `<div class="vmodal-sz">${escA(p.cn)} · ${escA(szTxt)}</div>` : ""}<div class="vmodal-pr"><b class="num">${fa(p.p)} تومان</b>${p.st && p.dp && p.op > p.p ? `<s class="old-price num">${fa(p.op)}</s><span class="disc-badge num">${fa(p.dp)}٪ تخفیف</span>` : ""}</div><a class="btn btn-accent btn-block" href="${escA(p.url)}">مشاهده جدول سایز و خرید ←</a>`;
+    box.hidden = false;
+    document.body.style.overflow = "hidden";
+    v.play().catch(() => {});
+  });
 
   /* product page */
   const pdp = $("#pdp");

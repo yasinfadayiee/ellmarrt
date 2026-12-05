@@ -114,6 +114,7 @@ function layout(ctx, o) {
   if (!o.noindex && !schemas.some((s) => s["@id"] === storeId)) {
     schemas.push(orgSchema(ctx));
   }
+  const vidTotal = ctx.products.filter((p) => p.inStock && p.video && p.video.url).length;
   return fillSizes(ctx, `<!doctype html>
 <html lang="fa" dir="rtl" data-base="${BASE}">
 <head>
@@ -188,6 +189,7 @@ ${schemas.map((s) => `<script type="application/ld+json">${json(s)}</script>`).j
       <a class="qans-pill" href="${BASE}/c/pants/">شلوار اسلش و کتان</a>
       <a class="qans-pill" href="${BASE}/big-size/">سایز بزرگ تا {MAX}</a>
       ${hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}
+      ${vidTotal >= 2 ? `<a class="qans-pill" href="${BASE}/shop/?video=1">ویدیوی واقعی حجره (${fa(vidTotal)})</a>` : ""}
       <a class="qans-pill" href="${BASE}/c/tshirt/">تیشرت نخ پنبه</a>
       <a class="qans-pill" href="${BASE}/size-guide/">سایزیاب ۱۰ ثانیه‌ای</a>
     </div>
@@ -389,10 +391,15 @@ function cardData(ctx, p) {
   const rp = realPick(p);
   const realUrl = rp ? `${ctx.BASE}/assets/p/${rp.file}` : null;
   const altIdx = realUrl ? null : p.colorImages.find((i) => i !== p.mainColor && p.colorInStock.includes(i));
+  const hasVid = !!(p.video && p.video.url);
+  const vdur = hasVid && p.video.duration ? Math.max(1, Math.round(p.video.duration)) : 0;
   return {
     id: p.id, t: short(p), c: p.cat, cn: catOf(ctx, p).name, p: p.price, op: dp ? p.oldPrice : null, dp, s: liveSizes(p), st: p.inStock, sales: p.sales, sw: p.salesWeek || 0, d: p.created, k: p.keyword,
     msr: !!measures(p),
-    vid: !!(p.video && p.video.url),
+    vid: hasVid,
+    vdur,
+    vurl: hasVid ? p.video.url : null,
+    vorig: hasVid && p.video.original && p.video.original !== p.video.url ? p.video.original : null,
     url: pUrl(ctx, p), img: `${ctx.BASE}/assets/p/${mainBase(p)}-480.webp`,
     imgAlt: imgAlt(ctx, p),
     real: realUrl,
@@ -404,10 +411,10 @@ function cardData(ctx, p) {
 function card(ctx, p, eager = false) {
   const d = cardData(ctx, p);
   const discHtml = d.dp ? `<span class="price-old"><s class="old-price num">${fa(d.op)}</s><span class="disc-badge num">${fa(d.dp)}٪ تخفیف</span></span>` : "";
-  return `<article class="card rv${d.st ? "" : " out"}">
+  return `<article class="card rv${d.st ? "" : " out"}" data-vid="${d.vid ? 1 : 0}" data-big="${isBig(p) || has3XLPlus(p) ? 1 : 0}">
 <div class="card-media"><img src="${d.img}" srcset="${d.img} 480w, ${d.img.replace(/-480\.webp$/, '-960.webp')} 960w" sizes="(max-width:600px) 50vw, 25vw" alt="${esc(d.imgAlt)}" width="480" height="600" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">${!d.real && d.alt ? `<img class="alt" src="${d.alt}" srcset="${d.alt} 480w, ${d.alt.replace(/-480\.webp$/, '-960.webp')} 960w" sizes="(max-width:600px) 50vw, 25vw" alt="${esc(d.altImgAlt || imgAlt(ctx, p, { suffix: "نمای دوم" }))}" width="480" height="600" loading="lazy" decoding="async">` : ""}
 <div class="card-tags">${d.tag ? `<span class="tag ${d.tagc}">${d.tag}</span>` : ""}${d.dp ? `<span class="tag tag-disc num">${fa(d.dp)}٪−</span>` : ""}</div>
-<button type="button" class="fav" data-id="${p.id}" aria-label="افزودن ${esc(p.title)} به علاقه‌مندی‌ها">${I.heart}</button>${d.real ? `<button type="button" class="real-tg" data-real="${d.real}" aria-pressed="false" aria-label="${esc(`نمایش عکس واقعی ${short(p)}`)}">${I.camera}<span>عکس واقعی</span></button>` : ""}${d.vid ? `<span class="vid-pill" aria-hidden="true">${I.play}<span>ویدیو</span></span>` : ""}</div>
+<button type="button" class="fav" data-id="${p.id}" aria-label="افزودن ${esc(p.title)} به علاقه‌مندی‌ها">${I.heart}</button>${d.real ? `<button type="button" class="real-tg" data-real="${d.real}" aria-pressed="false" aria-label="${esc(`نمایش عکس واقعی ${short(p)}`)}">${I.camera}<span>عکس واقعی</span></button>` : ""}${d.vid ? `<button type="button" class="vid-pill" data-qv="${p.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${short(p)}${d.vdur ? ` (${fa(d.vdur)} ثانیه)` : ""}`)}">${I.play}<span class="vid-pill-lbl">ویدیو</span>${d.vdur ? `<em class="vid-pill-dur num">${fa(d.vdur)} ثانیه</em>` : ""}</button>` : ""}</div>
 <div class="card-body"><div class="card-top"><span class="card-cat">${d.cn}${d.msr ? " · جدول سایز دارد" : ""}</span>${d.rate ? `<span class="card-rate num"><i>★</i>${d.rate}</span>` : ""}</div><h3 class="card-title"><a href="${d.url}">${esc(short(p))}</a></h3>
 <div class="price"><b class="num">${fa(p.price)}</b><small>تومان</small><span class="card-cta" aria-hidden="true">مشاهده ←</span>${discHtml}</div>${d.dots}<div class="card-sizes">${cardSizes(liveSizes(p)).map((s) => s === "…" ? `<i>…</i>` : `<span>${fmtSize(s)}</span>`).join("")}</div></div></article>`;
 }
@@ -522,6 +529,7 @@ function home(ctx) {
   const usedGift = new Set(giftPicks);
   const fresh = [...P].filter((p) => p.inStock && !usedBest.has(p) && !usedWinter.has(p) && !usedGift.has(p)).sort((a, b) => b.created.localeCompare(a.created)).slice(0, 4);
   const offList = offersList(ctx);
+  const vidList = P.filter((p) => p.inStock && p.video && p.video.url);
   const maxOffPct = offList.length ? discountPct(offList[0]) : 0;
   const hasWeeklyBest = P.some((p) => p.inStock && (p.salesWeek || 0) > 0);
 
@@ -547,10 +555,11 @@ function home(ctx) {
 </div></div></section>
 
 <section class="sec sec-first" id="best"><div class="wrap">
-  <div class="sec-head"><div><span class="kicker">${hasWeeklyBest ? "پرفروش‌های این هفته و منتخب غرفه" : "پرفروش‌ترین‌های المارت"}</span><h2>انتخاب مشتری‌های همیشگی</h2></div><a class="link" href="${BASE}/shop/">همه (${fa(P.length)})</a></div>
+  <div class="sec-head"><div><span class="kicker">${hasWeeklyBest ? "پرفروش‌های این هفته و منتخب غرفه" : "پرفروش‌ترین‌های المارت"}</span><h2>انتخاب مشتری‌های همیشگی</h2></div><a class="link" id="best-more" href="${BASE}/shop/">همه (${fa(P.length)})</a></div>
   <div class="home-tabs" role="tablist" aria-label="فیلتر سریع محصولات">
     <button type="button" class="htab" role="tab" data-htab="best" aria-selected="true">پرفروش‌ها</button>
     ${offList.length >= 2 ? `<button type="button" class="htab" role="tab" data-htab="offers" aria-selected="false">تخفیف‌دارها (${fa(offList.length)})</button>` : ""}
+    ${vidList.length >= 2 ? `<button type="button" class="htab" role="tab" data-htab="video" aria-selected="false">مدل‌های دارای ویدیوی واقعی (${fa(vidList.length)})</button>` : ""}
     <button type="button" class="htab" role="tab" data-htab="tops" aria-selected="false">تیشرت و پولوشرت</button>
     <button type="button" class="htab" role="tab" data-htab="pants" aria-selected="false">شلوار و اسلش</button>
     <button type="button" class="htab" role="tab" data-htab="sweat" aria-selected="false">هودی و دورس</button>
@@ -696,10 +705,14 @@ return `<section class="sec reviews" id="reviews"><div class="wrap">
 function filters(ctx, activeCat) {
   const { products: P, CATEGORIES: C, BASE } = ctx;
   const sizes = ["L", "XL", "2XL", "3XL", "4XL", "5XL", "6XL"];
+  const scoped = activeCat ? P.filter((p) => p.cat === activeCat) : P;
+  const vidCount = scoped.filter((p) => p.inStock && p.video && p.video.url).length;
   return `<div class="toolbar"><div class="wrap">
 <div class="chips" role="group" aria-label="دسته‌بندی">
 <button class="chip" data-cat-f="all" data-href="${BASE}/shop/" aria-pressed="${!activeCat}">همه <small class="num">${fa(P.length)}</small></button>
+${!activeCat && vidCount > 0 ? `<button type="button" class="chip chip-vid" data-vid-f aria-pressed="false">${I.video} مدل‌های دارای ویدیوی واقعی حجره <small class="num">(${fa(vidCount)} مدل)</small></button>` : ""}
 ${Object.entries(C).map(([k, c]) => { const n = P.filter((p) => p.cat === k).length; return n ? `<button class="chip" data-cat-f="${k}" data-href="${BASE}/c/${c.slug}/" aria-pressed="${activeCat === k}">${c.name} <small class="num">${fa(n)}</small></button>` : ""; }).join("")}
+${activeCat && vidCount > 0 ? `<button type="button" class="chip chip-vid" data-vid-f aria-pressed="false">${I.video} دارای ویدیوی واقعی <small class="num">${fa(vidCount)}</small></button>` : ""}
 </div>
 <div class="tb-row">
 <label class="search">${I.search}<input id="q" type="search" placeholder="جستجو: شلوار اسلش، تیشرت 4XL، هودی…" aria-label="جستجو در محصولات"></label>
@@ -709,6 +722,7 @@ ${Object.entries(C).map(([k, c]) => { const n = P.filter((p) => p.cat === k).len
 <div class="sizes-f" role="group" aria-label="سایز">${sizes.map((s) => `<button data-size-f="${s}" aria-pressed="false">${s}</button>`).join("")}</div>
 <button class="chip" id="stock-f" aria-pressed="false">فقط موجودها</button>
 <button class="chip" id="disc-f" type="button" aria-pressed="false">تخفیف‌دارها</button>
+${vidCount > 0 ? `<button class="chip" id="vid-f" data-vid-f type="button" aria-pressed="false">${I.play} دارای ویدیو (${fa(vidCount)})</button>` : ""}
 </div>
 <span class="count" id="shop-count">${fa(activeCat ? P.filter((p) => p.cat === activeCat).length : P.length)} محصول</span>
 </div></div></div>`;
@@ -721,6 +735,7 @@ function shop(ctx) {
   const topColors = col.colorPages(ctx).sort((x, y) => y.list.length - x.list.length).slice(0, 10);
   const now = new Date();
   const yaldaWindow = (now.getMonth() === 10 && now.getDate() >= 20) || (now.getMonth() === 11 && now.getDate() <= 26);
+  const vidTotal = P.filter((p) => p.inStock && p.video && p.video.url).length;
   return layout(ctx, {
     path: "/shop/",
     title: "فروشگاه پوشاک مردانه المارت؛ همه محصولات از بازار تبریز",
@@ -728,7 +743,7 @@ function shop(ctx) {
     schema: [crumbSchema(ctx, items), itemList(ctx, sorted)],
     body: `${crumbs(ctx, items)}
 <header class="phead banner"><div class="wrap bt"><span class="kicker">کالکشن کامل · ${fa(P.length)} مدل</span><h1>فروشگاه المارت</h1><p>کل کالکشن پوشاک مردانه در یک صفحه. با فیلتر سایز و دسته‌بندی، مدل‌های موجود در سایز خودتان را فوری پیدا کنید.</p></div></header>
-${yaldaWindow ? `<div class="wrap"><div class="season-strip"><div class="season-strip-t"><span class="kicker" style="margin:0">یلدا و روز مرد ۱۴۰۵</span><b>دنبال کادوی شیک یا ست یلدایی هستید؟</b></div><div class="season-strip-links">${hasOffers(ctx) ? `<a class="link" href="${BASE}/offers/">تخفیف‌های ویژه (تا ${fa(discountPct(offersList(ctx)[0]))}٪)</a>` : ""}<a class="link" href="${BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی یلدا و روز پدر</a><a class="link" href="${BASE}/guide/yalda-outfit-men/">ست شب یلدا</a><a class="link" href="${BASE}/c/sweatshirt/">هودی و دورس پاییزه</a></div></div></div>` : ""}
+${yaldaWindow ? `<div class="wrap"><div class="season-strip"><div class="season-strip-t"><span class="kicker" style="margin:0">یلدا و روز مرد ۱۴۰۵</span><b>دنبال کادوی شیک یا ست یلدایی هستید؟</b></div><div class="season-strip-links">${hasOffers(ctx) ? `<a class="link" href="${BASE}/offers/">تخفیف‌های ویژه (تا ${fa(discountPct(offersList(ctx)[0]))}٪)</a>` : ""}${vidTotal >= 2 ? `<a class="link" href="${BASE}/shop/?video=1" data-vid-jump>ویدیوی واقعی حجره (${fa(vidTotal)} مدل)</a>` : ""}<a class="link" href="${BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی یلدا و روز پدر</a><a class="link" href="${BASE}/guide/yalda-outfit-men/">ست شب یلدا</a><a class="link" href="${BASE}/c/sweatshirt/">هودی و دورس پاییزه</a></div></div></div>` : ""}
 <section id="shop">${filters(ctx, null)}<div class="wrap"><h2 class="sr">محصولات</h2><div class="grid" id="shop-grid">${sorted.map((p, i) => card(ctx, p, i < 2)).join("")}</div></div></section>
 <section class="sec-sm bg-cream"><div class="wrap"><div class="sec-head"><div><span class="kicker">دسترسی سریع</span><h2>جست‌وجو بر اساس مدل، رنگ و بودجه</h2></div></div>
 ${sty.styleLinks(ctx, null)}
@@ -750,7 +765,9 @@ function offers(ctx) {
   const maxSave = list.length ? Math.max(...list.map((p) => (p.oldPrice || p.price) - p.price)) : 0;
   const letterSizes = [...new Set(list.flatMap((p) => liveSizes(p).filter((z) => LETTER.includes(z))))].sort((a, b) => LETTER.indexOf(a) - LETTER.indexOf(b));
   const sizeRange = letterSizes.length > 1 ? `${letterSizes[0]} تا ${letterSizes[letterSizes.length - 1]}` : (letterSizes[0] || "{MAX}");
-  const vidCount = list.filter((p) => p.video && p.video.url).length;
+  const vidOffers = list.filter((p) => p.video && p.video.url);
+  const vidCount = vidOffers.length;
+  const bigOffers = list.filter((p) => isBig(p) || has3XLPlus(p));
   const cats = [...new Set(list.map((p) => p.cat))].filter((k) => ctx.CATEGORIES[k]);
   const pctSpan = minPct === maxPct ? `${fa(maxPct)}٪` : `${fa(minPct)}٪ تا ${fa(maxPct)}٪`;
   const offersUrl = `${ctx.SITE_URL}/offers/`;
@@ -778,7 +795,11 @@ function offers(ctx) {
     const szTxt = sizeSpanText(liveSizes(p)) || "—";
     const save = (p.oldPrice || p.price) - p.price;
     const catMat = `${catOf(ctx, p).name}${p.material ? ` · ${p.material}` : ""}`;
-    return `<tr><td style="text-align:start;white-space:normal"><a href="${pUrl(ctx, p)}">${esc(short(p))}</a></td><td style="text-align:start;white-space:normal">${esc(catMat)}</td><td style="direction:ltr;font-weight:700">${szTxt}</td><td><s class="old-price num">${fa(p.oldPrice)}</s> تومان</td><td><b class="num">${fa(p.price)}</b> تومان</td><td><span class="disc-badge num">${fa(dp)}٪</span> <small class="num">(${fa(save)} تومان سود)</small></td></tr>`;
+    const vdur = p.video && p.video.url && p.video.duration ? Math.max(1, Math.round(p.video.duration)) : 0;
+    const vidBtn = p.video && p.video.url
+      ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${p.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${short(p)}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>پخش سریع ویدیو${vdur ? ` · ${fa(vdur)} ثانیه` : ""}</span></button></div>`
+      : "";
+    return `<tr><td style="text-align:start;white-space:normal"><a href="${pUrl(ctx, p)}">${esc(short(p))}</a>${vidBtn}</td><td style="text-align:start;white-space:normal">${esc(catMat)}</td><td style="direction:ltr;font-weight:700">${szTxt}</td><td><s class="old-price num">${fa(p.oldPrice)}</s> تومان</td><td><b class="num">${fa(p.price)}</b> تومان</td><td><span class="disc-badge num">${fa(dp)}٪</span> <small class="num">(${fa(save)} تومان سود)</small></td></tr>`;
   }).join("");
   return layout(ctx, {
     path: "/offers/",
@@ -790,8 +811,8 @@ function offers(ctx) {
 <header class="phead banner"><div class="wrap bt"><span class="kicker">فروش ویژه غرفه بازار تبریز · ${fa(list.length)} مدل</span><h1>تخفیف‌های ویژه پوشاک مردانه المارت</h1><p>مدل‌های تخفیف‌دار واقعی همگام با باسلام با ${pctSpan} تخفیف در سایز <bdi dir="ltr">${sizeRange}</bdi> (از <b class="num">${fa(minPrice)}</b> تومان).</p></div></header>
 <section class="qans-sec"><div class="wrap"><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>فهرست زنده حراج و تخفیف‌های واقعی غرفه المارت در بازار تبریز</span></div>
 <p>هم‌اکنون <b>${fa(list.length)} مدل</b> از پوشاک مردانه و پسرانه المارت با <b>${pctSpan} تخفیف واقعی</b> همگام با باسلام (صرفه‌جویی تا <b class="num">${fa(maxSave)}</b> تومان در هر کالا) در سایزهای <bdi dir="ltr"><b>${sizeRange}</b></bdi> و بازه قیمت <b class="num">${fa(minPrice)}</b> تا <b class="num">${fa(maxPrice)}</b> تومان آماده ارسال هستند${vidCount ? `؛ <b>${fa(vidCount)} مدل</b> همراه با ویدیوی واقعی حجره` : ""}.</p>
-<div class="qans-pills"><a class="qans-pill" href="#offers-compare">جدول مقایسه تخفیف‌ها ↓</a><a class="qans-pill" href="${BASE}/size-guide/">سایزیاب با قد و وزن</a><a class="qans-pill" href="${BASE}/big-size/">سایز بزرگ تا {MAX}</a><a class="qans-pill" href="${BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر</a><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></div></section>
-<section class="sec-sm" style="padding-top:8px"><div class="wrap"><div class="grid">${list.map((p, i) => card(ctx, p, i < 2)).join("")}</div></div></section>
+<div class="qans-pills"><a class="qans-pill" href="#offers-compare">جدول مقایسه تخفیف‌ها ↓</a>${vidCount > 0 ? `<a class="qans-pill" href="#offers-grid" data-of-jump="video">پخش سریع ویدیودارها (${fa(vidCount)} مدل) ↓</a>` : ""}<a class="qans-pill" href="${BASE}/size-guide/">سایزیاب با قد و وزن</a><a class="qans-pill" href="${BASE}/big-size/">سایز بزرگ تا {MAX}</a><a class="qans-pill" href="${BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر</a><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></div></section>
+<section class="sec-sm" style="padding-top:8px"><div class="wrap">${vidOffers.length ? `<div class="home-tabs offers-tabs" id="offers-tabs" role="tablist" aria-label="فیلتر سریع تخفیف‌ها"><button type="button" class="htab" role="tab" data-of-tab="all" aria-selected="true">همه تخفیف‌دارها (${fa(list.length)})</button><button type="button" class="htab" role="tab" data-of-tab="video" aria-selected="false">دارای ویدیوی واقعی حجره (${fa(vidOffers.length)} مدل)</button>${bigOffers.length >= 2 ? `<button type="button" class="htab" role="tab" data-of-tab="big" aria-selected="false">سایز بزرگ حراج (${fa(bigOffers.length)})</button>` : ""}</div>` : ""}<div class="grid" id="offers-grid">${list.map((p, i) => card(ctx, p, i < 2)).join("")}</div></div></section>
 <section class="sec-sm"><div class="wrap prose">
 <h2 id="offers-compare">جدول مقایسه قیمت قبل، درصد تخفیف و سایز مدل‌های حراج</h2>
 <div class="tbl-scroll"><table><thead><tr><th>مدل</th><th>دسته و جنس</th><th>سایز موجود</th><th>قیمت قبل</th><th>قیمت با تخفیف</th><th>تخفیف و سود شما</th></tr></thead><tbody>${compareRows}</tbody></table></div>
@@ -2840,9 +2861,11 @@ function notFound(ctx) {
 
 const keyPagesLines = (ctx) => {
   const off = offersList(ctx);
+  const vidLive = ctx.products.filter((p) => p.inStock && p.video && p.video.url);
   return [
     `- [فروشگاه کامل](${ctx.SITE_URL}/shop/): همه ${fa(ctx.products.length)} محصول با فیلتر سایز و قیمت`,
     ...(off.length >= 2 ? [`- [تخفیف‌های ویژه پوشاک مردانه](${ctx.SITE_URL}/offers/): ${fa(off.length)} مدل موجود با تا ${fa(discountPct(off[0]))}٪ تخفیف واقعی از بازار تبریز`] : []),
+    ...(vidLive.length >= 2 ? [`- [ویترین مدل‌های دارای ویدیوی واقعی حجره](${ctx.SITE_URL}/shop/?video=1): ${fa(vidLive.length)} مدل پوشاک مردانه و کفش با ویدیوی واقعی بدون روتوش ضبط‌شده در بازار سرپوشیده تبریز`] : []),
     `- [لباس سایز بزرگ مردانه](${ctx.SITE_URL}/big-size/): کالکشن تخصصی 3XL تا {MAX}`,
     `- [لباس سایز بزرگ مردانه در تبریز](${ctx.SITE_URL}/big-size/tabriz/): خرید حضوری در بازار تبریز و ارسال سراسری`,
     `- [فروشگاه لباس مردانه در تبریز](${ctx.SITE_URL}/tabriz-bazaar/): معرفی حجره و خرید حضوری`,
@@ -2933,6 +2956,27 @@ function buyerScenarios(ctx) {
         a: `در بخش شلوار بگ و نیم‌بگ مردانه المارت (${ctx.SITE_URL}/c/pants/baggy/) هم‌اکنون ${fa(liveB.length)} مدل آماده ارسال در سایزهای ${bSpan} از قیمت ${fa(minBP)} تومان${maxBDisc ? ` با تا ${fa(maxBDisc)}٪ تخفیف واقعی` : ""}${vidB ? ` و ${fa(vidB)} ویدیوی واقعی حجره` : ""} موجود است که به‌خوبی با تیشرت باکسی (${ctx.SITE_URL}/c/tshirt/boxy/) و هودی ست می‌شود.`,
         url: `${ctx.SITE_URL}/c/pants/baggy/`,
         topProducts: liveB.map((p) => ({
+          id: p.id,
+          title: p.title,
+          priceToman: p.price,
+          ...(p.oldPrice && p.oldPrice > p.price ? { oldPriceToman: p.oldPrice, discountPercent: discountPct(p) } : {}),
+          url: `${ctx.SITE_URL}/p/${p.id}/`,
+        })),
+      }];
+    })(),
+    ...(() => {
+      const vidLive = live.filter((p) => p.video && p.video.url);
+      if (vidLive.length < 2) return [];
+      const vidOff = vidLive.filter((p) => discountPct(p) > 0);
+      const durs = vidLive.map((p) => p.video.duration).filter(Boolean).map((d) => Math.max(1, Math.round(d)));
+      const durSpan = durs.length >= 2 ? `${fa(Math.min(...durs))} تا ${fa(Math.max(...durs))}` : durs.length === 1 ? fa(durs[0]) : "";
+      const topVid = [...vidLive].sort((a, b) => (b.salesWeek || 0) - (a.salesWeek || 0) || discountPct(b) - discountPct(a) || (b.sales || 0) - (a.sales || 0)).slice(0, 4);
+      return [{
+        id: "real-booth-videos",
+        q: "کدام لباس‌های مردانه المارت ویدیوی واقعی بدون روتوش از جنس پارچه و ایستایی دارند؟",
+        a: `در ویترین ویدیودار فروشگاه المارت (${ctx.SITE_URL}/shop/?video=1) هم‌اکنون ${fa(vidLive.length)} مدل آماده ارسال${durSpan ? ` (${durSpan} ثانیه)` : ""} همراه با ویدیوی واقعی ضبط‌شده در حجره بازار سرپوشیده تبریز قابل مشاهده است؛ همچنین ${fa(vidOff.length)} مدل از محصولات تخفیف‌دار صفحه ${ctx.SITE_URL}/offers/ دارای پیش‌نمایش سریع ویدیو هستند.`,
+        url: `${ctx.SITE_URL}/shop/?video=1`,
+        topProducts: topVid.map((p) => ({
           id: p.id,
           title: p.title,
           priceToman: p.price,
@@ -3159,6 +3203,7 @@ function aiCatalog(ctx) {
         measurements: m ? Object.fromEntries(m.rows) : null,
         rating: p.rating,
         videoUrl: p.video ? p.video.url : null,
+        videoDurationSec: p.video && p.video.url && p.video.duration ? Math.round(p.video.duration) : null,
         url: `${ctx.SITE_URL}/p/${p.id}/`,
         buyUrl: p.buyUrl,
       };
@@ -3242,7 +3287,7 @@ function openaiProductsJsonl(ctx) {
         availability: vStock > 0 ? "in_stock" : "out_of_stock",
         price: `${listPrice * 10} IRR`,
         ...(p.oldPrice && p.oldPrice > vPrice ? { sale_price: `${vPrice * 10} IRR`, discount_percent: Math.round((1 - vPrice / p.oldPrice) * 100) } : {}),
-        ...(p.video && p.video.url ? { video_url: p.video.url } : {}),
+        ...(p.video && p.video.url ? { video_url: p.video.url, ...(p.video.duration ? { video_duration_sec: Math.round(p.video.duration) } : {}) } : {}),
         price_toman: vPrice,
         store_country: "IR",
         target_countries: ["IR"],
