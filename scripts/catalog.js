@@ -104,7 +104,9 @@ function load() {
     const colors = [...new Set(variants.map((v) => v.color).filter(Boolean))];
     const attrs = [];
     for (const g of d.attributes || []) for (const a of g.attributes || [g]) {
-      const k = (a.title || a.key || "").trim(), val = clean(a.value);
+      const k = (a.title || a.key || "").trim();
+      let val = clean(a.value);
+      if (k === "ابعاد" && !sizes.length) val = val.replace(/(سانتی[\s\u200c]*متر|سانتیمتر)(?=[؀-ۿ])/g, "سانت · ");
       if (k && val && k !== "سایر توضیحات" && val.length < 140) attrs.push([k, val]);
     }
     const mi = attrs.findIndex(([k]) => k === "جنس");
