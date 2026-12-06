@@ -1,6 +1,6 @@
 {
  "id": 58203280,
- "title": "شلوار اسلش نیم بگو پنبهای دخترانه و پسرانه",
+ "title": "شلوار اسلش نیمبگ تمام پنبهای",
  "price": 16500000,
  "photo": {
   "id": 410112931,
@@ -10,8 +10,50 @@
   "md": "https://statics.basalam.com/public-247/users/X6zxOW/09-08/VCB4IHNA94Kc3gjUlwk85ENGDiCyuYz5VhHfXzCmSV37QfIAjo.jpg_512X512X70.jpg",
   "lg": "https://statics.basalam.com/public-247/users/X6zxOW/09-08/VCB4IHNA94Kc3gjUlwk85ENGDiCyuYz5VhHfXzCmSV37QfIAjo.jpg_800X800X70.jpg"
  },
- "photos": [],
- "video": null,
+ "photos": [
+  {
+   "id": 506187095,
+   "original": "https://statics.basalam.com/public-291/users/X6zxOW/12-05/6f6a2ad3-3f1d-413c-b516-96b9a44504ac.jpg",
+   "xs": "https://statics.basalam.com/public-291/users/X6zxOW/12-05/6f6a2ad3-3f1d-413c-b516-96b9a44504ac.jpg_50X50X70.jpg",
+   "sm": "https://statics.basalam.com/public-291/users/X6zxOW/12-05/6f6a2ad3-3f1d-413c-b516-96b9a44504ac.jpg_256X256X70.jpg",
+   "md": "https://statics.basalam.com/public-291/users/X6zxOW/12-05/6f6a2ad3-3f1d-413c-b516-96b9a44504ac.jpg_512X512X70.jpg",
+   "lg": "https://statics.basalam.com/public-291/users/X6zxOW/12-05/6f6a2ad3-3f1d-413c-b516-96b9a44504ac.jpg_800X800X70.jpg"
+  },
+  {
+   "id": 506187153,
+   "original": "https://statics.basalam.com/public-291/users/X6zxOW/12-05/d9efb1a4-c281-4e54-8642-8eeea11799f4.jpg",
+   "xs": "https://statics.basalam.com/public-291/users/X6zxOW/12-05/d9efb1a4-c281-4e54-8642-8eeea11799f4.jpg_50X50X70.jpg",
+   "sm": "https://statics.basalam.com/public-291/users/X6zxOW/12-05/d9efb1a4-c281-4e54-8642-8eeea11799f4.jpg_256X256X70.jpg",
+   "md": "https://statics.basalam.com/public-291/users/X6zxOW/12-05/d9efb1a4-c281-4e54-8642-8eeea11799f4.jpg_512X512X70.jpg",
+   "lg": "https://statics.basalam.com/public-291/users/X6zxOW/12-05/d9efb1a4-c281-4e54-8642-8eeea11799f4.jpg_800X800X70.jpg"
+  },
+  {
+   "id": 506187094,
+   "original": "https://statics.basalam.com/public-291/users/X6zxOW/12-05/9a8eb87b-3dac-44af-bbe6-503b4905d007.jpg",
+   "xs": "https://statics.basalam.com/public-291/users/X6zxOW/12-05/9a8eb87b-3dac-44af-bbe6-503b4905d007.jpg_50X50X70.jpg",
+   "sm": "https://statics.basalam.com/public-291/users/X6zxOW/12-05/9a8eb87b-3dac-44af-bbe6-503b4905d007.jpg_256X256X70.jpg",
+   "md": "https://statics.basalam.com/public-291/users/X6zxOW/12-05/9a8eb87b-3dac-44af-bbe6-503b4905d007.jpg_512X512X70.jpg",
+   "lg": "https://statics.basalam.com/public-291/users/X6zxOW/12-05/9a8eb87b-3dac-44af-bbe6-503b4905d007.jpg_800X800X70.jpg"
+  },
+  {
+   "id": 506187243,
+   "original": "https://statics.basalam.com/public-291/users/X6zxOW/12-05/07e20e8c-4c4e-47d5-bb7c-3496b4cfcff1.jpg",
+   "xs": "https://statics.basalam.com/public-291/users/X6zxOW/12-05/07e20e8c-4c4e-47d5-bb7c-3496b4cfcff1.jpg_50X50X70.jpg",
+   "sm": "https://statics.basalam.com/public-291/users/X6zxOW/12-05/07e20e8c-4c4e-47d5-bb7c-3496b4cfcff1.jpg_256X256X70.jpg",
+   "md": "https://statics.basalam.com/public-291/users/X6zxOW/12-05/07e20e8c-4c4e-47d5-bb7c-3496b4cfcff1.jpg_512X512X70.jpg",
+   "lg": "https://statics.basalam.com/public-291/users/X6zxOW/12-05/07e20e8c-4c4e-47d5-bb7c-3496b4cfcff1.jpg_800X800X70.jpg"
+  }
+ ],
+ "video": {
+  "id": 506188705,
+  "url": "https://statics.basalam.com/public-291/video/product/X6zxOW/12-05/8034be68-e929-42fd-956a-8a650f5d651a.mp4_480X640_1500K.mp4",
+  "original": "https://statics.basalam.com/public-291/video/product/X6zxOW/12-05/8034be68-e929-42fd-956a-8a650f5d651a.mp4",
+  "thumbnail": "https://statics.basalam.com/public-291/video/product/X6zxOW/12-05/8034be68-e929-42fd-956a-8a650f5d651a.mp4_thumbnail.jpg",
+  "hls": null,
+  "width": 720,
+  "height": 1280,
+  "duration": 12
+ },
  "status": {
   "name": "در دسترس",
   "value": 2976,
@@ -85,11 +127,11 @@
   }
  ],
  "inventory": 15,
- "net_weight": 700,
- "net_weight_decimal": 700,
+ "net_weight": 500,
+ "net_weight_decimal": 500,
  "created_at": "2026-09-08T23:04:59+03:30",
- "updated_at": "2026-11-29T00:06:54+03:30",
- "description": "# شلوار اسلش نیم‌بگ پنبه‌ای | نرم، خنک و راحت\n\nاگر دنبال یک شلوار راحت و خوش‌فرم برای استفاده روزمره و استایل اسپرت هستی، این مدل نیم‌بگ پنبه‌ای انتخاب خیلی خوبیه.\n\nاین شلوار از **تمام پنبه** تولید شده و بافتی نرم و لطیف داره. جنس خنک و راحت آن حس طبیعی پنبه رو روی تن ایجاد می‌کنه و **قواره نیم‌بگ و آزاد** باعث میشه موقع استفاده آزادی حرکت خوبی داشته باشی.\n\nاین مدل هم برای **دخترانه و هم پسرانه** مناسبه و به‌راحتی با انواع تیشرت و هودی ست میشه.\n\n**مشخصات محصول:**\n\n* جنس: تمام پنبه\n* حالت پارچه: نرم، لطیف و خنک\n* مدل: نیم‌بگ و آزاد\n* تن‌خور: راحت و خوش‌فرم\n* دوخت: تمیز و باکیفیت\n* مناسب برای: دخترانه و پسرانه\n* کاربرد: استفاده روزمره، اسپرت و بیرون\n\n📏 **سایزبندی:** 75 / 85 / 95\n\nمناسب کسانی که دنبال یک شلوار نرم، خنک، راحت و خوش‌فرم برای استفاده روزمره و استایل اسپرت هستند.\nAliegbal\n",
+ "updated_at": "2026-12-06T13:45:39+03:30",
+ "description": "اگر دنبال یک شلوار راحت، خوش‌فرم و مناسب استفاده روزمره هستی، این مدل نیم‌بگ پنبه‌ای انتخاب خوبیه.\n\nاین شلوار از جنس تمام پنبه تولید شده و بافتی نرم، لطیف و خنک داره. قواره نیم‌بگ و آزادش باعث می‌شه هنگام استفاده آزادی حرکت خوبی داشته باشی.\n\nمناسب دخترانه و پسرانه و قابل ست کردن با انواع تیشرت، هودی و لباس‌های اسپرت.",
  "is_saleable": true,
  "is_showable": true,
  "is_available": true,
@@ -101,6 +143,19 @@
   {
    "title": "عمومی",
    "attributes": [
+    {
+     "id": 216,
+     "unit": "میلیمتر - مثال: 120*500",
+     "type": {
+      "name": "نویسه",
+      "value": 3011,
+      "description": null
+     },
+     "title": "ابعاد",
+     "value": "سایز 75:قد: 75 سانتی‌مترعرض ران: 24 سانتی‌مترعرض دمپا: 27 سانتی‌مترسایز 85:قد: 85 سانتی‌مترعرض ران: 27 سانتی‌مترعرض دمپا: 22 سانتی‌مترسایز 95:قد: 95 سانتی‌مترعرض ران: 30 سانتی‌مترعرض دمپا: 23 سانتی‌مترتمام اندازه‌ها بر حسب سانتی‌متر هستند.",
+     "selected_values": null,
+     "required": false
+    },
     {
      "id": 219,
      "unit": "",
@@ -123,7 +178,7 @@
       "description": null
      },
      "title": "سایر توضیحات",
-     "value": "این شلوار از **تمام پنبه** تولید شده و بافتی نرم و لطیف داره. جنس خنک و راحت آن حس طبیعی پنبه رو روی تن ایجاد می‌کنه و **قواره نیم‌بگ و آزاد** باعث میشه موقع استفاده آزادی حرکت خوبی داشته باشی.",
+     "value": "مدل اسلش نیم‌بگ با تن‌خور آزاد و راحت و دوخت تمیز و باکیفیت.\n\nبرای انتخاب دقیق‌تر، اندازه‌های شلوار را با یکی از شلوارهای مناسب خودتان مقایسه کنید.",
      "selected_values": null,
      "required": false
     },
@@ -136,7 +191,7 @@
       "description": null
      },
      "title": "جنس",
-     "value": "پنبه",
+     "value": "تمام پنبه",
      "selected_values": null,
      "required": false
     },
@@ -149,7 +204,7 @@
       "description": null
      },
      "title": "سایز",
-     "value": "*سایزبندی:** 75 / 85 / 95",
+     "value": "75، 85، 95",
      "selected_values": null,
      "required": false
     },
@@ -162,7 +217,7 @@
       "description": null
      },
      "title": "رنگ",
-     "value": "مشکی",
+     "value": "طبق رنگ‌بندی محصول",
      "selected_values": null,
      "required": false
     },
@@ -180,6 +235,19 @@
      "required": false
     },
     {
+     "id": 1319,
+     "unit": null,
+     "type": {
+      "name": "نویسه",
+      "value": 3011,
+      "description": null
+     },
+     "title": "نحوه ی نگهداری و شستشو",
+     "value": "با آب سرد یا حداکثر 30 درجه شسته شود.از شوینده ملایم استفاده کنید.لباس را پشت‌ورو بشویید.از سفیدکننده استفاده نکنید.از خشک‌کن با حرارت بالا خودداری کنید.برای حفظ کیفیت پارچه، در سایه خشک شود.",
+     "selected_values": null,
+     "required": false
+    },
+    {
      "id": 1317,
      "unit": null,
      "type": {
@@ -188,7 +256,7 @@
       "description": null
      },
      "title": "موارد استفاده",
-     "value": "اگر دنبال یک شلوار راحت و خوش‌فرم برای استفاده روزمره و استایل اسپرت هستی، این مدل نیم‌بگ پنبه‌ای انتخاب خیلی خوبیه",
+     "value": "روزمره، اسپرت، استفاده در خانه و بیرون",
      "selected_values": null,
      "required": false
     }
@@ -309,7 +377,7 @@
  "discount": null,
  "packaging_dimensions": null,
  "is_wholesale": false,
- "is_service_variation": null,
+ "is_service_variation": false,
  "is_service_request_enabled": null,
  "attributes": [
   {
@@ -318,34 +386,44 @@
    "value": "المارت"
   },
   {
-   "id": 61789738,
-   "key": "موارد استفاده",
-   "value": "اگر دنبال یک شلوار راحت و خوش‌فرم برای استفاده روزمره و استایل اسپرت هستی، این مدل نیم‌بگ پنبه‌ای انتخاب خیلی خوبیه"
-  },
-  {
    "id": 61789739,
    "key": "مناسب برای",
    "value": "دخترانه و پسرانه"
   },
   {
-   "id": 61789740,
+   "id": 74674023,
+   "key": "موارد استفاده",
+   "value": "روزمره، اسپرت، استفاده در خانه و بیرون"
+  },
+  {
+   "id": 74674024,
    "key": "سایر توضیحات",
-   "value": "این شلوار از **تمام پنبه** تولید شده و بافتی نرم و لطیف داره. جنس خنک و راحت آن حس طبیعی پنبه رو روی تن ایجاد می‌کنه و **قواره نیم‌بگ و آزاد** باعث میشه موقع استفاده آزادی حرکت خوبی داشته باشی."
+   "value": "مدل اسلش نیم‌بگ با تن‌خور آزاد و راحت و دوخت تمیز و باکیفیت.\n\nبرای انتخاب دقیق‌تر، اندازه‌های شلوار را با یکی از شلوارهای مناسب خودتان مقایسه کنید."
   },
   {
-   "id": 61789741,
+   "id": 74674025,
    "key": "جنس",
-   "value": "پنبه"
+   "value": "تمام پنبه"
   },
   {
-   "id": 61789742,
+   "id": 74674026,
    "key": "رنگ",
-   "value": "مشکی"
+   "value": "طبق رنگ‌بندی محصول"
   },
   {
-   "id": 61789743,
+   "id": 74674027,
    "key": "سایز",
-   "value": "*سایزبندی:** 75 / 85 / 95"
+   "value": "75، 85، 95"
+  },
+  {
+   "id": 74674028,
+   "key": "ابعاد",
+   "value": "سایز 75:قد: 75 سانتی‌مترعرض ران: 24 سانتی‌مترعرض دمپا: 27 سانتی‌مترسایز 85:قد: 85 سانتی‌مترعرض ران: 27 سانتی‌مترعرض دمپا: 22 سانتی‌مترسایز 95:قد: 95 سانتی‌مترعرض ران: 30 سانتی‌مترعرض دمپا: 23 سانتی‌مترتمام اندازه‌ها بر حسب سانتی‌متر هستند."
+  },
+  {
+   "id": 74674029,
+   "key": "نحوه ی نگهداری و شستشو",
+   "value": "با آب سرد یا حداکثر 30 درجه شسته شود.از شوینده ملایم استفاده کنید.لباس را پشت‌ورو بشویید.از سفیدکننده استفاده نکنید.از خشک‌کن با حرارت بالا خودداری کنید.برای حفظ کیفیت پارچه، در سایه خشک شود."
   }
  ],
  "barcode": null,

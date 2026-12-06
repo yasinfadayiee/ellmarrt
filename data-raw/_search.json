@@ -177,6 +177,21 @@
   "video": null
  },
  {
+  "id": 69805513,
+  "name": "شلوار اسلش جاگر 5 جیب کتان اعلا",
+  "price": 19500000,
+  "stock": 10,
+  "sales_count": 0,
+  "sales_count_week": 0,
+  "rating": {
+   "average": 0,
+   "count": 0,
+   "signals": 0
+  },
+  "categoryTitle": "شلوار و شلوارک مردانه",
+  "video": null
+ },
+ {
   "id": 68950017,
   "name": "بلوز دورس مردانه دونخ لاکرا سایز بزرگ 4XL و 5XL قواره آزاد",
   "price": 24750000,
@@ -389,9 +404,9 @@
   "sales_count": 9,
   "sales_count_week": 3,
   "rating": {
-   "average": 4,
-   "count": 3,
-   "signals": 3
+   "average": 4.2,
+   "count": 4,
+   "signals": 4
   },
   "categoryTitle": "سویشرت ، هودی و ژاکت مردانه",
   "video": null
@@ -540,6 +555,23 @@
   "video": null
  },
  {
+  "id": 58203280,
+  "name": "شلوار اسلش نیمبگ تمام پنبهای",
+  "price": 16500000,
+  "stock": 15,
+  "sales_count": 0,
+  "sales_count_week": 0,
+  "rating": {
+   "average": 0,
+   "count": 0,
+   "signals": 0
+  },
+  "categoryTitle": "شلوار، شلوارک و سرهمی پسرانه",
+  "video": {
+   "PRIMARY": "https://statics.basalam.com/public-291/video/product/X6zxOW/12-05/8034be68-e929-42fd-956a-8a650f5d651a.mp4"
+  }
+ },
+ {
   "id": 55720135,
   "name": "کفش اسپرت مردانه آدیداس",
   "price": 29000000,
@@ -613,7 +645,7 @@
   "price": 14500000,
   "stock": 16,
   "sales_count": 1,
-  "sales_count_week": 1,
+  "sales_count_week": 0,
   "rating": {
    "average": 0,
    "count": 0,
@@ -630,7 +662,7 @@
   "price": 14500000,
   "stock": 16,
   "sales_count": 8,
-  "sales_count_week": 1,
+  "sales_count_week": 0,
   "rating": {
    "average": 4.5,
    "count": 4,
