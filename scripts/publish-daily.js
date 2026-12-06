@@ -31,6 +31,7 @@ function getDirtyPaths() {
 
 function buildCommitMessage() {
   const diff = git(["diff", "--cached", "--", "GROWTH-ENGINE.md"]);
+  const items = [];
   for (const line of diff.split(/\r?\n/)) {
     const m = line.match(/^\+- \[x\] \(\d{4}-\d{2}-\d{2}\)\s*(.+)$/);
     if (m) {
@@ -40,10 +41,15 @@ function buildCommitMessage() {
         .replace(/^\[[^\]]+\]\s*/, "")
         .replace(/\s+/g, " ")
         .trim();
-      if (clean) return `Growth Engine: ${clean.slice(0, 72)}`;
+      if (clean) items.push(clean);
     }
   }
-  return "Growth Engine: Daily improvement update";
+  if (items.length === 1) return `Growth Engine: ${items[0].slice(0, 72)}`;
+  if (items.length >= 2) {
+    const joined = items.map((x) => x.slice(0, 28)).join(" + ");
+    return `Growth Engine (${items.length} upgrades): ${joined.slice(0, 62)}`;
+  }
+  return "Growth Engine: Multi-section growth update";
 }
 
 function main() {

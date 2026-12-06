@@ -1,4 +1,4 @@
-// ELLMARRT Autonomous Growth Intelligence & Opportunity Scanner (v2).
+// ELLMARRT Autonomous Growth Intelligence & Multi-Section Opportunity Scanner (v3).
 // Usage:
 //   node scripts/growth-audit.js
 //   node scripts/growth-audit.js --json
@@ -55,6 +55,9 @@ function scanClusters(inStock) {
     { name: "لباس و ست غواصی", cat: "sweat", slug: "/c/sweatshirt/scuba/", re: /غواصی/ },
     { name: "دورس و تیشرت لاکرا", cat: "sweat", slug: "/c/sweatshirt/lycra/", re: /لاکرا/ },
     { name: "شلوار کمرکش", cat: "pants", slug: "/c/pants/drawstring/", re: /کمر\s*کش/ },
+    { name: "دورس و پولوشرت نیم‌زیپ مردانه", cat: "sweat", slug: "/c/sweatshirt/half-zip/", re: /نیم\s*زیپ/ },
+    { name: "شلوار اسلش مچ‌دار و دمپا کش", cat: "pants", slug: "/c/pants/cuffed/", re: /مچ\s*دار|دمپا\s*کش|مچی/ },
+    { name: "پیراهن و ست مراکشی مردانه", cat: "tshirt", slug: "/c/tshirt/moroccan/", re: /مراکشی/ },
   ];
   const out = [];
   for (const c of candidates) {
@@ -87,6 +90,47 @@ function parseCtrCooldowns(lines, todayIso) {
     }
   }
   return active;
+}
+
+function parseNewUrlsToday(lines, todayIso) {
+  const added = [];
+  for (const line of lines) {
+    const m = line.match(/<!--\s*newUrlAdded:\s*(\d{4}-\d{2}-\d{2})\s*\|\s*([^>]+?)\s*-->/);
+    if (m && m[1] === todayIso) {
+      const routes = m[2].split(",").map((s) => s.trim()).filter(Boolean);
+      for (const r of routes) if (!added.includes(r)) added.push(r);
+    }
+  }
+  return added;
+}
+
+const COLOR_SLUGS = new Set([
+  "black", "white", "cream", "jade", "nescafe", "gray", "navy",
+  "orange", "burgundy", "brown", "pistachio", "blue", "sky", "green", "stem-green",
+]);
+
+function checkFeedGaps() {
+  const torobPath = path.join(DOCS, "assets", "torob-feed.json");
+  const merchPath = path.join(DOCS, "products-feed.xml");
+  const torobGaps = [];
+  const merchGaps = [];
+  if (fs.existsSync(torobPath)) {
+    try {
+      const torob = JSON.parse(fs.readFileSync(torobPath, "utf8"));
+      const sample = (torob.products || [])[0] || {};
+      if (!Object.prototype.hasOwnProperty.call(sample, "discount_percent")) torobGaps.push("missing discount_percent");
+      if (!Object.prototype.hasOwnProperty.call(sample, "video_url")) torobGaps.push("missing video_url");
+      if (!Object.prototype.hasOwnProperty.call(sample, "size_summary")) torobGaps.push("missing size_summary");
+    } catch {
+      torobGaps.push("unreadable torob-feed.json");
+    }
+  }
+  if (fs.existsSync(merchPath)) {
+    const merch = fs.readFileSync(merchPath, "utf8");
+    if (!merch.includes("<g:additional_image_link>")) merchGaps.push("missing g:additional_image_link");
+    if (!merch.includes("<g:gender>")) merchGaps.push("missing g:gender");
+  }
+  return { torobGaps, merchGaps };
 }
 
 function readGscLatest() {
@@ -135,6 +179,16 @@ function main() {
   const titleNearCap = [];
   const descMissingPriceOrSize = [];
   const inLinks = new Map();
+  const commercialRoutes = new Set();
+  const sectionGaps = {
+    categoriesMissingQansOrTable: [],
+    styleHubsMissingQansOrTable: [],
+    colorHubsMissingQansOrTable: [],
+    priceHubsMissingQansOrTable: [],
+    sizeAndBigHubsMissingQans: [],
+    guidesMissingQans: [],
+    localAndB2bGaps: [],
+  };
   let tablePages = 0;
   let faqSchemaPages = 0;
   let pagesWithVideoSchema = 0;
@@ -151,9 +205,34 @@ function main() {
 
     const mainM = html.match(/<main[^>]*>([\s\S]*?)<\/main>/);
     const mainHtml = mainM ? mainM[1] : html;
-    if (/<table\b/i.test(mainHtml)) tablePages++;
+    const hasQans = mainHtml.includes('class="qans"');
+    const hasTable = /<table\b/i.test(mainHtml);
+    if (hasTable) tablePages++;
     if (html.includes('"@type":"FAQPage"') || html.includes('"@type": "FAQPage"')) faqSchemaPages++;
     if (html.includes('"@type":"VideoObject"') || html.includes('"@type": "VideoObject"')) pagesWithVideoSchema++;
+
+    if (/^\/(c|big-size|size|price)\//.test(rel) || ["/offers/", "/tabriz-bazaar/", "/wholesale/"].includes(rel)) {
+      commercialRoutes.add(rel);
+    }
+
+    if (/^\/c\/[^/]+\/$/.test(rel)) {
+      if (!hasQans || !hasTable) sectionGaps.categoriesMissingQansOrTable.push({ rel, hasQans, hasTable });
+    } else if (/^\/price\/under-[^/]+\/$/.test(rel) || /^\/c\/[^/]+\/under-[^/]+\/$/.test(rel)) {
+      if (!hasQans || !hasTable) sectionGaps.priceHubsMissingQansOrTable.push({ rel, hasQans, hasTable });
+    } else if (/^\/c\/[^/]+\/([^/]+)\/$/.test(rel)) {
+      const sub = rel.match(/^\/c\/[^/]+\/([^/]+)\/$/)[1];
+      if (COLOR_SLUGS.has(sub)) {
+        if (!hasQans || !hasTable) sectionGaps.colorHubsMissingQansOrTable.push({ rel, hasQans, hasTable });
+      } else {
+        if (!hasQans || !hasTable) sectionGaps.styleHubsMissingQansOrTable.push({ rel, hasQans, hasTable });
+      }
+    } else if ((/^\/size\/[^/]+\/$/.test(rel) && rel !== "/size/weight/") || /^\/big-size\/[^/]+\/$/.test(rel)) {
+      if (!hasQans) sectionGaps.sizeAndBigHubsMissingQans.push(rel);
+    } else if (/^\/guide\/[^/]+\/$/.test(rel)) {
+      if (!hasQans) sectionGaps.guidesMissingQans.push(rel);
+    } else if (["/tabriz-bazaar/", "/big-size/tabriz/", "/wholesale/"].includes(rel)) {
+      if (!hasQans || !hasTable) sectionGaps.localAndB2bGaps.push({ rel, hasQans, hasTable });
+    }
 
     const seen = new Set();
     for (const m of mainHtml.matchAll(/href="(\/[^"#?]*)"/g)) {
@@ -167,7 +246,12 @@ function main() {
   const underlinkedProducts = inStock
     .map((p) => ({ id: p.id, title: p.title, route: `/p/${p.id}/`, internalInLinks: inLinks.get(`/p/${p.id}/`) || 0 }))
     .sort((a, b) => a.internalInLinks - b.internalInLinks)
-    .slice(0, 8);
+    .slice(0, 10);
+
+  const underlinkedCommercialHubs = [...commercialRoutes]
+    .map((route) => ({ route, internalInLinks: inLinks.get(route) || 0 }))
+    .sort((a, b) => a.internalInLinks - b.internalInLinks)
+    .slice(0, 12);
 
   const keyCommercial = [
     "/c/polo/collar/",
@@ -189,18 +273,28 @@ function main() {
   let openCount = 0;
   let doneCount = 0;
   let activeCtrCooldowns = [];
+  let newUrlsToday = [];
+  const openTasks = [];
   if (fs.existsSync(ENGINE_FILE)) {
     const lines = fs.readFileSync(ENGINE_FILE, "utf8").split(/\r?\n/);
     activeCtrCooldowns = parseCtrCooldowns(lines, todayIso);
+    newUrlsToday = parseNewUrlsToday(lines, todayIso);
     for (const line of lines) {
       if (/^- \[ \] /.test(line)) {
         openCount++;
-        if (!nextTask) nextTask = line.slice(6).trim();
+        const taskTxt = line.slice(6).trim();
+        if (!nextTask) nextTask = taskTxt;
+        if (openTasks.length < 8) openTasks.push(taskTxt);
       } else if (/^- \[x\] /i.test(line)) {
         doneCount++;
       }
     }
   }
+
+  const cooldownRouteSet = new Set(activeCtrCooldowns.flatMap((c) => c.routes));
+  const eligibleTitleNearCap = titleNearCap.filter((x) => !cooldownRouteSet.has(x.rel)).slice(0, 12);
+  const eligibleDescMissingPriceOrSize = descMissingPriceOrSize.filter((x) => !cooldownRouteSet.has(x.rel));
+  const feedGaps = checkFeedGaps();
 
   const offersPageExists = fs.existsSync(path.join(DOCS, "offers", "index.html"));
   const uncoveredClusters = scanClusters(inStock);
@@ -224,13 +318,24 @@ function main() {
       pagesWithVideoSchema,
     },
     uncoveredClusters,
+    sectionGaps,
+    feedGaps,
+    dailyQuotas: {
+      todayIso,
+      newUrlsToday,
+      maxNewUrlsPerDay: 2,
+      remainingNewUrlQuotaToday: Math.max(0, 2 - newUrlsToday.length),
+    },
     seo: {
       indexablePages: htmlFiles.length - 1,
       titleNearCapCount: titleNearCap.length,
       titleNearCap: titleNearCap.slice(0, 10),
+      eligibleTitleNearCap,
       descMissingPriceOrSizeCount: descMissingPriceOrSize.length,
+      eligibleDescMissingPriceOrSize,
       keyCommercialLinks: keyCommercial,
       underlinkedProducts,
+      underlinkedCommercialHubs,
       activeCtrCooldowns,
     },
     geo: {
@@ -244,6 +349,7 @@ function main() {
       openCount,
       doneCount,
       nextTask,
+      openTasks,
     },
   };
 
@@ -252,14 +358,28 @@ function main() {
     return;
   }
 
-  console.log("=== ELLMARRT Growth Engine Audit (v2) ===");
+  const totalSectionGaps =
+    sectionGaps.categoriesMissingQansOrTable.length +
+    sectionGaps.styleHubsMissingQansOrTable.length +
+    sectionGaps.colorHubsMissingQansOrTable.length +
+    sectionGaps.priceHubsMissingQansOrTable.length +
+    sectionGaps.sizeAndBigHubsMissingQans.length +
+    sectionGaps.guidesMissingQans.length +
+    sectionGaps.localAndB2bGaps.length;
+
+  console.log("=== ELLMARRT Growth Engine Audit (v3 — Multi-Section Orchestrator) ===");
   console.log(`Catalog: ${report.catalog.inStock}/${report.catalog.totalProducts} in stock | Big Size (3XL-6XL): ${report.catalog.bigSizeInStock} | Size Charts: ${report.catalog.withSizeChart}`);
   console.log(`Uncurated products: ${uncurated.length}${uncurated.length ? " -> " + uncurated.map((x) => `${x.id}(${x.title})`).join(", ") : ""}`);
   console.log(`Unparsed cm descriptions: ${unparsedWithCm.length}${unparsedWithCm.length ? " -> " + unparsedWithCm.map((x) => x.id).join(", ") : ""}`);
   console.log(`Commerce Goldmines: ${trendingThisWeek.length} hot weekly sellers | ${discountedInStock.length} discounted items (/offers/ exists: ${offersPageExists}) | Videos: ${pagesWithVideoSchema}/${productsWithVideoInBasalam} on site`);
   console.log(`Uncovered SEO clusters (>=2 items): ${uncoveredClusters.length ? uncoveredClusters.map((c) => `${c.name}(${c.inStockCount})`).join(", ") : "None"}`);
+  console.log(`Section Gaps (${totalSectionGaps} total): cats=${sectionGaps.categoriesMissingQansOrTable.length}, styles=${sectionGaps.styleHubsMissingQansOrTable.length}, colors=${sectionGaps.colorHubsMissingQansOrTable.length}, price=${sectionGaps.priceHubsMissingQansOrTable.length}, size/big=${sectionGaps.sizeAndBigHubsMissingQans.length}, guides=${sectionGaps.guidesMissingQans.length}, local/b2b=${sectionGaps.localAndB2bGaps.length}`);
+  console.log(`Feed Gaps: torob=${feedGaps.torobGaps.length ? feedGaps.torobGaps.join(",") : "OK"} | merchant=${feedGaps.merchGaps.length ? feedGaps.merchGaps.join(",") : "OK"}`);
+  console.log(`Daily New-URL Quota (${todayIso}): ${newUrlsToday.length}/2 used (remaining: ${report.dailyQuotas.remainingNewUrlQuotaToday})`);
   console.log(`GEO: ${faqSchemaPages} FAQPage schemas | ${tablePages} HTML <table> pages | Feeds OK: ${geoFiles.every((f) => f.exists)}`);
   console.log(`Underlinked in-stock products (min links): ${underlinkedProducts.slice(0, 4).map((x) => `${x.route}:${x.internalInLinks}`).join(" | ")}`);
+  console.log(`Underlinked commercial hubs (min links): ${underlinkedCommercialHubs.slice(0, 4).map((x) => `${x.route}:${x.internalInLinks}`).join(" | ")}`);
+  console.log(`Eligible CTR optimizations (not in cooldown): titleNearCap=${eligibleTitleNearCap.length}, descMissing=${eligibleDescMissingPriceOrSize.length}`);
   console.log(`Active 14-day CTR Cooldowns: ${activeCtrCooldowns.length ? activeCtrCooldowns.map((c) => `until ${c.until} [${c.routes.join(", ")}]`).join(" ; ") : "None"}`);
   console.log(`GSC Baseline: ${report.gscLatest ? `${report.gscLatest.date} -> ${report.gscLatest.clicks} clicks / ${report.gscLatest.impressions} impr (${report.gscLatest.ctrPercent}% CTR)` : "None"}`);
   console.log(`Seasonal Radar: ${report.seasonalRadar.slice(0, 3).map((e) => `${e.name} (${e.daysLeft}d)`).join(" · ")}`);

@@ -78,12 +78,25 @@
     toast(favs.includes(id) ? "به علاقه‌مندی‌ها اضافه شد" : "از علاقه‌مندی‌ها حذف شد");
   });
   const drawer = $(".drawer");
+  let favShareText = "";
   function renderDrawer() {
     if (!drawer) return;
     const body = $(".drawer-b", drawer);
     const items = favs.map((id) => CAT.find((p) => p.id === id)).filter(Boolean);
-    body.innerHTML = items.length ? items.map((p) => `<a class="mini" href="${p.url}"><img src="${p.img}" alt="" width="72" height="90" loading="lazy"><div><b>${p.t}</b><span>${fa(p.p)} تومان</span></div><span aria-hidden="true">‹</span></a>`).join("")
-      : `<div class="empty"><p>هنوز چیزی را نشان نکرده‌اید.</p><a class="btn btn-ink" href="${BASE}/shop/">دیدن محصولات</a></div>`;
+    if (!items.length) {
+      favShareText = "";
+      body.innerHTML = `<div class="empty"><p>هنوز چیزی را نشان نکرده‌اید.</p><a class="btn btn-ink" href="${BASE}/shop/">دیدن محصولات</a></div>`;
+      return;
+    }
+    const totalP = items.reduce((s, p) => s + (p.p || 0), 0);
+    const totalSave = items.reduce((s, p) => s + (p.st && p.op > p.p ? p.op - p.p : 0), 0);
+    const origin = location.origin.startsWith("http") ? location.origin : "https://ellmarrt.ir";
+    const lines = items.map((p, k) => `${fa(k + 1)}) ${p.t} — ${fa(p.p)} تومان${p.st && p.dp ? ` (${fa(p.dp)}٪ تخفیف)` : ""}\n${origin}${p.url.replace(BASE, "")}`).join("\n");
+    favShareText = `فهرست منتخب من از فروشگاه المارت تبریز (${fa(items.length)} مدل · مجموع ${fa(totalP)} تومان${totalSave > 0 ? ` · سود تخفیف ${fa(totalSave)} تومان` : ""}):\n\n${lines}`;
+    const tgHref = `https://t.me/share/url?url=${encodeURIComponent(`${origin}${BASE}/shop/`)}&text=${encodeURIComponent(favShareText)}`;
+    const waHref = `https://wa.me/?text=${encodeURIComponent(favShareText)}`;
+    body.innerHTML = items.map((p) => `<a class="mini" href="${p.url}"><img src="${p.img}" alt="" width="72" height="90" loading="lazy"><div><b>${p.t}</b><span class="drawer-mini-pr"><strong class="num">${fa(p.p)} تومان</strong>${p.st && p.dp && p.op > p.p ? `<s class="old-price num">${fa(p.op)}</s><span class="disc-badge num">${fa(p.dp)}٪</span>` : ""}</span></div><span aria-hidden="true">‹</span></a>`).join("")
+      + `<div class="drawer-sum"><div class="drawer-sum-row"><span>جمع ${fa(items.length)} مدل نشان‌شده:</span><b class="num">${fa(totalP)} تومان</b></div>${totalSave > 0 ? `<div class="drawer-sum-row drawer-save"><span>سود تخفیف واقعی شما:</span><b class="num">${fa(totalSave)} تومان</b></div>` : ""}<div class="drawer-act"><button type="button" class="btn btn-ink" data-fav-copy>کپی فهرست برای روبیکا</button><a class="btn btn-ghost" href="${tgHref}" target="_blank" rel="noopener">تلگرام ↗</a><a class="btn btn-ghost" href="${waHref}" target="_blank" rel="noopener">واتساپ ↗</a></div></div>`;
   }
   $$(".open-favs").forEach((b) => b.addEventListener("click", async () => { await catReady(); renderDrawer(); drawer.classList.add("open"); scrim.classList.add("on"); }));
   $(".drawer-x")?.addEventListener("click", closeAll);
@@ -744,6 +757,20 @@
     }));
   }
 
-  /* copy promo code */
-  document.addEventListener("click", (e) => { const b = e.target.closest("[data-copy]"); if (!b) return; navigator.clipboard?.writeText(b.dataset.copy).then(() => toast("کد تخفیف کپی شد")).catch(() => toast(b.dataset.copy)); });
+  /* copy promo code, favorite list & quick-copy templates (Offers / Wholesale / Rubika) */
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-copy]");
+    if (b) { navigator.clipboard?.writeText(b.dataset.copy).then(() => toast("کد تخفیف کپی شد")).catch(() => toast(b.dataset.copy)); return; }
+    const fc = e.target.closest("[data-fav-copy]");
+    if (fc && favShareText) {
+      navigator.clipboard?.writeText(favShareText).then(() => toast("فهرست علاقه‌مندی‌ها کپی شد — آماده ارسال در روبیکا و تلگرام")).catch(() => {});
+      return;
+    }
+    const ct = e.target.closest("[data-copy-tpl]");
+    if (ct) {
+      const tpl = document.getElementById(ct.dataset.copyTpl);
+      const txt = tpl ? (tpl.content ? tpl.content.textContent : tpl.textContent).trim() : "";
+      if (txt) navigator.clipboard?.writeText(txt).then(() => toast("لیست قیمت و موجودی کپی شد — آماده ارسال در روبیکا و تلگرام")).catch(() => {});
+    }
+  });
 })();

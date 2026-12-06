@@ -250,13 +250,26 @@ ${(has.length ? has : shoes).length ? `<section class="sec-sm"><div class="wrap"
       ["خرید عمده به شهرستان ارسال می‌شود؟", "بله. سفارش‌ها با پست به سراسر ایران و در تبریز با پیک ارسال می‌شوند."],
       ["چه سایزهایی برای عمده دارید؟", `الان از ${cats.length} دسته محصول داریم و بزرگ‌ترین سایز موجود {MAX} است. موجودی هر مدل در صفحه همان محصول به‌روز است.`],
     ];
+    const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const wsUrl = `${ctx.SITE_URL}${path}`;
+    const wsLines = cats.map(([k, l], idx) => {
+      const pr = l.map((p) => p.price);
+      const span = Math.min(...pr) === Math.max(...pr) ? `${fa(pr[0])} تومان` : `${fa(Math.min(...pr))} تا ${fa(Math.max(...pr))} تومان`;
+      return `${fa(idx + 1)}) ${CATEGORIES[k].name}: ${fa(l.length)} مدل آماده ارسال (قیمت تکی ${span})`;
+    }).join("\n");
+    const copyWsText = `📦 فهرست موجودی آماده فروش عمده المارت (بازار سرپوشیده تبریز):\n${wsLines}\n\nسایزبندی تا {MAX}\nنشانی حجره: ${STORE.address}\nتلفن و پیامک استعلام قیمت عمده: ${STORE.phones.map(fa0).join(" / ")}\nمشاهده آنلاین: ${wsUrl}`;
+    const tgShare = `https://t.me/share/url?url=${encodeURIComponent(wsUrl)}&text=${encodeURIComponent(`پخش عمده پوشاک مردانه المارت در بازار تبریز (${fa(live.length)} مدل آماده، سایز تا {MAX})`)}`;
+    const waShare = `https://wa.me/?text=${encodeURIComponent(`پخش عمده پوشاک مردانه المارت از بازار سرپوشیده تبریز: ${wsUrl}`)}`;
     return layout(ctx, {
       path,
       title: "تولیدی و پخش عمده پوشاک مردانه تبریز از بازار تبریز",
       desc: `پخش عمده پوشاک مردانه از ${STORE.bazaar}: ${fa(live.length)} مدل تیشرت، شلوار اسلش، هودی و لباس سایز بزرگ تا {MAX}. قیمت عمده با تماس یا پیام، ارسال به سراسر ایران.`,
       schema: [crumbSchema(ctx, items), faqSchema(qa)],
       body: `${crumbs(ctx, items)}
-<header class="wrap phead"><h1>تولیدی و پخش عمده پوشاک مردانه در تبریز</h1><p>المارت ${STORE.full} در ${STORE.bazaar} است و به مغازه‌ها، فروشندگان آنلاین و خریداران تعداد بالا هم می‌فروشد. قیمت عمده هر مدل را بپرسید: ${tel}.</p></header>
+<header class="wrap phead"><h1>تولیدی و پخش عمده پوشاک مردانه در تبریز</h1><p>المارت ${STORE.full} در ${STORE.bazaar} است و به مغازه‌ها، فروشندگان آنلاین و خریداران تعداد بالا هم می‌فروشد. قیمت عمده هر مدل را بپرسید: ${tel}.</p>
+<div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه موجودی و استعلام فوری خرید عمده از حجره بازار تبریز</span></div><p>هم‌اکنون <b>${fa(live.length)} مدل</b> آماده ارسال در <b>${fa(cats.length)} دسته</b> پوشاک مردانه و پسرانه (تیشرت، پولوشرت، پیراهن، هودی و دورس، شلوار اسلش و سایز بزرگ تا <b>{MAX}</b>) در حجره بازار سرپوشیده تبریز برای سفارش عمده و تعداد بالا موجود است. کد مدل و تعداد را برای ما بفرستید تا قیمت همکاری روز اعلام شود.</p><div class="qans-pills"><button type="button" class="qans-pill" data-copy-tpl="copy-list-wholesale">کپی لیست موجودی عمده برای روبیکا و تلگرام</button><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a><a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a><a class="qans-pill" href="${BASE}/big-size/tabriz/">سایز بزرگ تبریز</a></div></div>
+<template id="copy-list-wholesale">${esc(copyWsText)}</template>
+</header>
 <section class="sec-sm" style="padding-top:8px"><div class="wrap prose" style="max-width:760px">
 <h2>چطور سفارش عمده بدهم؟</h2>
 <ol><li>مدل‌ها را از فهرست زیر یا <a href="${BASE}/shop/">فروشگاه</a> انتخاب کنید.</li><li>کد کالا (در صفحه هر محصول)، رنگ، سایز و تعداد را بنویسید.</li><li>به ${tel} پیامک بدهید یا در <a href="${STORE.rubikaOrder}" target="_blank" rel="noopener">روبیکا</a> و <a href="${STORE.igDm}" target="_blank" rel="noopener">اینستاگرام</a> بفرستید تا قیمت عمده و هزینه ارسال را اعلام کنیم.</li></ol>
