@@ -252,9 +252,15 @@ ${list.length ? `<section class="sec-sm" id="weight-products" style="padding-top
       ["لباس سایز بزرگ مردانه تا چه سایزی دارید؟", "تیشرت تا {MAX:tshirt}، شلوار تا {MAX:pants} و هودی و دورس تا {MAX:sweat}؛ سایزهای موجود هر مدل روی کارت همان مدل آمده است."],
       ["در تبریز پیک دارید؟", "بله؛ برای سفارش داخل شهر تبریز پیک موتوری داریم. مدل و سایز را تلفنی یا پیامکی بگویید تا هماهنگ شود."],
     ];
+    const tabrizTitleOpts = [
+      `لباس سایز بزرگ مردانه تبریز | تا {MAX} از ${fa(min)} تومان | المارت`,
+      `لباس سایز بزرگ مردانه در تبریز | ${fa(list.length)} مدل تا {MAX} | المارت`,
+      `لباس سایز بزرگ مردانه در تبریز | المارت`,
+    ];
+    const tabrizTitle = tabrizTitleOpts.find((t) => t.replace(/\{MAX\}/g, topBig).length <= 62) || tabrizTitleOpts[tabrizTitleOpts.length - 1];
     return layout(ctx, {
       path,
-      title: "لباس سایز بزرگ مردانه در تبریز | تیشرت، شلوار و هودی تا {MAX} | المارت",
+      title: tabrizTitle,
       desc: `لباس سایز بزرگ مردانه در تبریز از بازار سرپوشیده: ${fa(list.length)} مدل تیشرت، شلوار اسلش و هودی 3XL تا {MAX} از ${fa(min)} تومان؛ خرید حضوری و ارسال سراسری.`,
       schema: [crumbSchema(ctx, items), faqSchema(qa), itemList(ctx, list)],
       body: `${crumbs(ctx, items)}

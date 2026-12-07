@@ -124,6 +124,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const noun = NOUN[cat][0];
     const isTargetCtr = cat === "sweat" && (g === "سفید" || g === "آبی");
     const isBlackSweat = cat === "sweat" && g === "مشکی";
+    const isGraySweat = cat === "sweat" && g === "طوسی";
     const isGeoColorTarget = (cat === "pants" && ["مشکی", "طوسی", "سرمه‌ای"].includes(g))
       || (cat === "polo" && ["مشکی", "سرمه‌ای"].includes(g))
       || (cat === "sweat" && ["طوسی", "زرشکی", "یشمی", "کرمی"].includes(g))
@@ -221,15 +222,23 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
                 `دورس و هودی مشکی مردانه`,
               ]
             : [`دورس مشکی و هودی مشکی مردانه | قیمت و مدل‌ها`])
-        : (nIn >= MIN
-            ? [
-                `خرید ${h1}${alt} | ${fa(nIn)} مدل از ${fa(min)} تومان`,
-                `خرید ${h1}${alt} | از ${fa(min)} تومان`,
-                `خرید ${h1} | از ${fa(min)} تومان`,
-                `خرید ${h1}`,
-              ]
-            : [`${h1}${alt} | قیمت و مدل‌ها`, `${h1} | قیمت و مدل‌ها`]);
-    const pageTitle = titleOptions.find((t) => t.length + 9 <= ((isTargetCtr || isBlackSweat) ? 65 : 68)) || titleOptions[titleOptions.length - 1];
+        : isGraySweat
+          ? (nIn >= MIN
+              ? [
+                  `دورس و هودی طوسی مردانه | ${fa(nIn)} مدل از ${fa(min)} تومان`,
+                  `خرید ${h1} | از ${fa(min)} تومان`,
+                  h1,
+                ]
+              : [`${h1}${alt} | قیمت و مدل‌ها`])
+          : (nIn >= MIN
+              ? [
+                  `خرید ${h1}${alt} | ${fa(nIn)} مدل از ${fa(min)} تومان`,
+                  `خرید ${h1}${alt} | از ${fa(min)} تومان`,
+                  `خرید ${h1} | از ${fa(min)} تومان`,
+                  `خرید ${h1}`,
+                ]
+              : [`${h1}${alt} | قیمت و مدل‌ها`, `${h1} | قیمت و مدل‌ها`]);
+    const pageTitle = titleOptions.find((t) => t.length + 9 <= (isGraySweat ? 62 : ((isTargetCtr || isBlackSweat) ? 65 : 68))) || titleOptions[titleOptions.length - 1];
     const leadNoun = cat === "sweat" ? `دورس ${g} و هودی ${g} مردانه` : `${noun} ${g}${alt} ${NOUN[cat][1]}`;
     const rawDesc = isTargetCtr
       ? (nIn
