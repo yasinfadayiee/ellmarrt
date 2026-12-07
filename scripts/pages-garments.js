@@ -77,7 +77,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE
     const extraHubPills = k === "tshirt"
       ? `<a class="qans-pill" href="${BASE}/c/tshirt/white/">تیشرت سفید مردانه</a><a class="qans-pill" href="${BASE}/c/tshirt/cream/">تیشرت کرمی</a><a class="qans-pill" href="${BASE}/c/polo/english-collar/">تیشرت یقه انگلیسی</a>`
       : k === "hoodie"
-        ? `<a class="qans-pill" href="${BASE}/big-size/sweatshirt/">هودی و دورس سایز بزرگ</a><a class="qans-pill" href="${BASE}/c/polo/gray/">پولوشرت طوسی</a>`
+        ? `<a class="qans-pill" href="${BASE}/big-size/sweatshirt/">هودی و دورس سایز بزرگ</a><a class="qans-pill" href="${BASE}/c/sweatshirt/lycra/">دورس و هودی لاکرادار</a><a class="qans-pill" href="${BASE}/c/polo/gray/">پولوشرت طوسی</a>`
         : `<a class="qans-pill" href="${BASE}/c/pants/drawstring/">شلوار کمرکش و بنددار</a><a class="qans-pill" href="${BASE}/big-size/pants/">شلوار سایز بزرگ تا {MAX:pants}</a><a class="qans-pill" href="${BASE}/size/shoes/">جدول سایز کفش</a>`;
     const others = garmentKinds(ctx).filter((x) => x !== k).map((x) => ` · <a href="${BASE}/size/${x}/">${GARMENTS[x].h1}</a>`).join("");
 
