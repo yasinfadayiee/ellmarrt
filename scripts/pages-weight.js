@@ -15,7 +15,7 @@ const num = (s) => Number(String(s).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷
 const discPct = (p) => (p && p.inStock && p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0);
 const joinOr = (a) => (a.length > 2 ? `${a.slice(0, -1).join("، ")} یا ${a[a.length - 1]}` : a.length === 2 ? `${a[0]} یا ${a[1]}` : (a[0] || "—"));
 
-module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc }) => {
+module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc, hasOffers }) => {
   const rank = (a, b) => (b.salesWeek || 0) - (a.salesWeek || 0) || discPct(b) - discPct(a) || (b.sales || 0) - (a.sales || 0) || a.price - b.price;
   const rankFor = (prefSize) => (a, b) => {
     const hasPrefA = prefSize && liveSizes(a).includes(prefSize) ? 1 : 0;
@@ -219,6 +219,34 @@ ${list.length ? `<section class="sec-sm" id="weight-products" style="padding-top
     const path = "/big-size/tabriz/";
     const items = [["/", "خانه"], ["/big-size/", "لباس سایز بزرگ مردانه"], [path, "لباس سایز بزرگ مردانه در تبریز"]];
     const min = Math.min(...list.map((p) => p.price));
+    const max = Math.max(...list.map((p) => p.price));
+    const topBig = BIG.filter((z) => list.some((p) => liveSizes(p).includes(z))).slice(-1)[0] || "6XL";
+    const chestSpan = dimSpan(ctx, BIG, TOP_CATS, "عرض سینه");
+    const waistSpan = dimSpan(ctx, BIG, LOW_CATS, "دور کمر");
+    const maxDisc = Math.max(0, ...list.map(discPct));
+    const vidCount = list.filter((p) => p.video && p.video.url).length;
+    const fmtCm = (sp) => (sp ? (sp[0] === sp[1] ? fa0(sp[0]) : `${fa0(sp[0])} تا ${fa0(sp[1])}`) : "");
+    const pageUrl = `${ctx.SITE_URL}${path}`;
+    const shareTxt = `لباس سایز بزرگ مردانه در تبریز — المارت (${fa(list.length)} مدل 3XL تا ${topBig} از ${fa(min)} تومان با ارسال سراسری و پیک تبریز):`;
+    const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareTxt)}`;
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(`${shareTxt} ${pageUrl}`)}`;
+    const catTableRows = cats.map(([k, c]) => {
+      const cl = list.filter((p) => p.cat === k);
+      const cSizes = BIG.filter((z) => cl.some((p) => liveSizes(p).includes(z)));
+      const cSzTxt = cSizes.length > 1 ? `${cSizes[0]} تا ${cSizes[cSizes.length - 1]}` : (cSizes[0] || "3XL");
+      const cMin = Math.min(...cl.map((p) => p.price));
+      const cDest = ["pants", "sweat"].includes(k) ? `${BASE}/big-size/${c.slug}/` : `${BASE}/c/${c.slug}/`;
+      const cDim = LOW_CATS.includes(k)
+        ? (() => {
+            const sp = dimSpan(ctx, BIG, [k], "دور کمر") || dimSpan(ctx, BIG, [k], "عرض ران");
+            return sp ? `کمر/ران ${fmtCm(sp)} سانت` : (k === "pants" ? "قد ۱۱۰ سانت" : "بر اساس جدول سایز");
+          })()
+        : (() => {
+            const sp = dimSpan(ctx, BIG, [k], "عرض سینه");
+            return sp ? `عرض سینه ${fmtCm(sp)} سانت` : "عرض سینه ۵۹ تا ۶۸ سانت";
+          })();
+      return `<tr><td style="text-align:start"><a href="${cDest}">${esc(c.name)} سایز بزرگ</a></td><td class="num">${fa(cl.length)} مدل</td><td style="direction:ltr;font-weight:700">${cSzTxt}</td><td class="num">${cDim}</td><td>از <b class="num">${fa(cMin)}</b> تومان</td></tr>`;
+    }).join("");
     const qa = [
       ["فروشگاه لباس سایز بزرگ مردانه در تبریز کجاست؟", `غرفه المارت در ${esc(STORE.address)} است. می‌توانید حضوری بیایید و لباس را امتحان کنید یا از همین سایت سفارش دهید.`],
       ["لباس سایز بزرگ مردانه تا چه سایزی دارید؟", "تیشرت تا {MAX:tshirt}، شلوار تا {MAX:pants} و هودی و دورس تا {MAX:sweat}؛ سایزهای موجود هر مدل روی کارت همان مدل آمده است."],
@@ -230,10 +258,12 @@ ${list.length ? `<section class="sec-sm" id="weight-products" style="padding-top
       desc: `لباس سایز بزرگ مردانه در تبریز از بازار سرپوشیده: ${fa(list.length)} مدل تیشرت، شلوار اسلش و هودی 3XL تا {MAX} از ${fa(min)} تومان؛ خرید حضوری و ارسال سراسری.`,
       schema: [crumbSchema(ctx, items), faqSchema(qa), itemList(ctx, list)],
       body: `${crumbs(ctx, items)}
-<header class="wrap phead"><h1>لباس سایز بزرگ مردانه در تبریز</h1><p>المارت ${fa(STORE.years)} سال است در بازار سرپوشیده تبریز پوشاک مردانه می‌فروشد و سایز بزرگ واقعی از 3XL تا {MAX} دارد. الان <b>${fa(list.length)} مدل</b> در سایز بزرگ موجود است.</p></header>
+<header class="wrap phead"><h1>لباس سایز بزرگ مردانه در تبریز</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خرید حضوری در بازار سرپوشیده تبریز و ارسال سراسری سایز 3XL تا {MAX}</span></div><p>فروشگاه المارت با <b>${fa(STORE.years)} سال سابقه</b> در <b>${esc(STORE.address)}</b> هم‌اکنون <b>${fa(list.length)} مدل</b> لباس سایز بزرگ مردانه (3XL تا {MAX}، مناسب وزن ۹۵ تا ۱۵۰ کیلوگرم${chestSpan ? `؛ عرض سینه بالاتنه <b class="num">${fmtCm(chestSpan)}</b> سانت` : ""}${waistSpan ? ` و کمر کشسانی شلوار <b class="num">${fmtCm(waistSpan)}</b> سانت` : ""}) را از <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف</b>)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b>` : ""} با امکان پرو حضوری در ساعات کاری بازار، پیک موتوری تبریز و ارسال روز اول کاری به کل ایران عرضه می‌کند.</p><div class="qans-pills"><a class="qans-pill" href="#tabriz-big-table">جدول دسته‌های سایز بزرگ ↓</a><a class="qans-pill" href="${BASE}/tabriz-bazaar/">آدرس و خرید از حجره تبریز</a><a class="qans-pill" href="${BASE}/size/weight/">تطبیق سایز با وزن</a><a class="qans-pill" href="${BASE}/c/shoes/black/">کفش اسپرت مشکی</a><a class="qans-pill" href="${BASE}/c/shoes/white/">کفش اسپرت سفید</a>${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>
 <section class="sec-sm" style="padding-top:8px"><div class="wrap"><div class="grid">${list.slice(0, 12).map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>
-<section class="sec-sm"><div class="wrap prose" style="max-width:760px">
-<h2>خرید حضوری در بازار تبریز</h2><p>نشانی غرفه: ${esc(STORE.address)}. اگر در تبریز هستید، بیایید و سایز را امتحان کنید؛ برای سفارش داخل شهر پیک موتوری هم داریم. تماس: ${STORE.phones.map((p) => `<a href="tel:${p}" class="num">${fa0(p)}</a>`).join(" · ")}</p>
+<section class="sec-sm" id="tabriz-big-table"><div class="wrap prose" style="max-width:760px">
+<h2>مقایسه دسته‌های سایز بزرگ موجود در تبریز</h2>
+<div class="tbl-scroll"><table><thead><tr><th>دسته سایز بزرگ</th><th>تعداد مدل</th><th>بازه سایز</th><th>تطبیق اندازه (سانت)</th><th>شروع قیمت روز</th></tr></thead><tbody>${catTableRows}</tbody></table></div>
+<h2>خرید حضوری در بازار تبریز</h2><p>نشانی غرفه: ${esc(STORE.address)}. اگر در تبریز هستید، در ساعات کاری بازار بیایید و سایز را امتحان کنید؛ برای سفارش داخل شهر پیک موتوری هم داریم. تماس: ${STORE.phones.map((p) => `<a href="tel:${p}" class="num">${fa0(p)}</a>`).join(" · ")}</p>
 <h2>سایز بزرگ در هر دسته</h2><p>${cats.map(([k, c]) => `<a href="${BASE}/c/${c.slug}/">${c.name}</a> (${fa(list.filter((p) => p.cat === k).length)} مدل)`).join(" · ")}</p>
 <h2>سوالات</h2><div class="faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
 <p>بیشتر: <a href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a> · <a href="${BASE}/size/weight/">سایز لباس بر اساس وزن</a> · <a href="${BASE}/tabriz-bazaar/">فروشگاه لباس مردانه در تبریز</a></p>

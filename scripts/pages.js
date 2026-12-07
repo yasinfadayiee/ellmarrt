@@ -339,6 +339,7 @@ function guidesFor(p, limit = 3) {
   if (p.cat === "pants" && /کارگو|شش ?جیب|چهار ?جیب|بگ|راسته|دمپا ?ساده/.test(hay)) addSlug("cargo-and-baggy-pants-men");
   if (p.cat === "pants" && /زیپ/.test(hay)) addSlug("gym-and-walking-outfit-men");
   if (p.cat === "pants" && /بغل ?نوار|سه ?خط/.test(hay)) addSlug("slash-pants-style");
+  if (p.cat === "pants" && /مازراتی|کتان|اسپان/.test(hay)) addSlug("mazrati-vs-katan-slash-pants");
   if (p.cat === "sweat" && /زیپ/.test(hay)) addSlug("sweatshirt-buying-guide");
   if (p.cat === "tshirt" && /باکسی|اورسایز/.test(hay)) addSlug("tshirt-fit");
   if (hasBig) {
@@ -823,7 +824,7 @@ function offers(ctx) {
 <p>پیش از انتخاب نهایی، می‌توانید در صفحه هر محصول ویدیوی واقعی ضبط‌شده در حجره، عکس‌های بدون روتوش و جدول اندازه‌های سانتی‌متری را ببینید. این مجموعه فرصت مناسبی برای تهیه لباس پاییزه، ست اقتصادی یا کادوی شب یلدا (۳۰ آذر) و روز مرد و پدر (چهارشنبه ۲ دی ۱۴۰۵) با ارسال از روز اول کاری است.</p>
 </div></section>
 <section class="sec-sm bg-cream"><div class="wrap faq"><h2>سوالات پرتکرار درباره تخفیف‌های المارت</h2>${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>
-<section class="sec-sm"><div class="wrap">${price.priceLinks(ctx, null)}<p class="note-sm">دسته‌های دارای تخفیف: ${cats.map((k) => `<a class="link" href="${BASE}/c/${ctx.CATEGORIES[k].slug}/">${ctx.CATEGORIES[k].name}</a>`).join(" · ")} · <a class="link" href="${BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی یلدا و روز پدر</a> · <a class="link" href="${BASE}/guide/mens-budget-outfit-guide/">راهنمای ست اقتصادی</a> · <a class="link" href="${BASE}/big-size/tabriz/">لباس سایز بزرگ مردانه در تبریز</a></p></div></section>`,
+<section class="sec-sm"><div class="wrap"><p class="note-sm">خرید بر اساس بودجه: ${price.pricePages(ctx).map((x) => `<a class="link" href="${BASE}${price.pricePath(ctx, x)}">${price.priceTitle(x)}</a>`).join(" · ")}</p><p class="note-sm">دسته‌های دارای تخفیف: ${cats.map((k) => `<a class="link" href="${BASE}/c/${ctx.CATEGORIES[k].slug}/">${ctx.CATEGORIES[k].name}</a>`).join(" · ")} · <a class="link" href="${BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی یلدا و روز پدر</a> · <a class="link" href="${BASE}/guide/mens-budget-outfit-guide/">راهنمای ست اقتصادی</a> · <a class="link" href="${BASE}/big-size/tabriz/">لباس سایز بزرگ مردانه در تبریز</a></p></div></section>`,
   });
 }
 
@@ -866,7 +867,10 @@ function compactLiveSizes(p) {
   if (zs.length === 2) return `${zs[0]} و ${zs[1]}`;
   if (zs.length === 1) return zs[0];
   const raw = (p.attrs.find(([k]) => k === "سایز") || [])[1];
-  return raw ? fa0(String(raw).replace(/\s+/g, " ").trim()) : "تک‌سایز";
+  if (!raw) return "تک‌سایز";
+  const cleaned = String(raw).replace(/\*+/g, "").replace(/^سایز(?:بندی)?\s*:?\s*/g, "").replace(/(\d)(و\s)/g, "$1 $2").replace(/\s+/g, " ").trim();
+  if (p.cat === "kids" && /^60\.65$/.test(cleaned)) return "۶۰ و ۶۵";
+  return fa0(cleaned);
 }
 
 function measureColSpan(rows, col) {
@@ -888,16 +892,29 @@ function pillarDimCell(p) {
     const chest = measureColSpan(rowsUsed, "عرض سینه");
     const waist = measureColSpan(rowsUsed, "دور کمر");
     const thigh = measureColSpan(rowsUsed, "عرض ران");
+    const foot = measureColSpan(rowsUsed, "طول پا");
     const len = measureColSpan(rowsUsed, "قد");
     let text = "";
     if (chest) text = `عرض سینه ${chest}${len ? ` · قد ${len}` : ""} سانت`;
     else if (waist) text = `کمر کشسانی ${waist}${len ? ` · قد ${len}` : ""} سانت`;
     else if (thigh) text = `عرض ران ${thigh}${len ? ` · قد ${len}` : ""} سانت`;
+    else if (foot) text = `طول کفی/پا ${foot} سانت`;
     else if (len) text = `قد ${len} سانت`;
     if (text) return `<span class="num">${text}</span>`;
   }
   const rawDim = (p.attrs.find(([k]) => k === "ابعاد") || [])[1];
   if (rawDim) return `<span class="num">${esc(fa0(String(rawDim).replace(/سانتی‌متر|سانتیمتر/g, "سانت").replace(/\s+/g, " ").trim()))}</span>`;
+  if (p.cat === "shoes") {
+    return '<span class="tbl-dim-ref num">کفی استاندارد (طول پا ۲۵٫۵ تا ۲۸٫۹ سانت)</span>';
+  }
+  if (p.cat === "kids") {
+    if (live.length && live.every((z) => /^\d+$/.test(String(z)))) {
+      return `<span class="num">قد شلوار ${live.length > 2 ? `${fa0(live[0])} تا ${fa0(live[live.length - 1])}` : live.map(fa0).join(" و ")} سانت</span>`;
+    }
+    const rawSz = String((p.attrs.find(([k]) => k === "سایز") || [])[1] || "");
+    if (/60\.65/.test(rawSz)) return '<span class="num">سایز ۶۰ و ۶۵ نوجوان</span>';
+    if (/80/.test(rawSz)) return '<span class="num">قد شلوار ۸۰ تا ۹۵ سانت</span>';
+  }
   if (live.length && live.every((z) => /^\d+$/.test(String(z)))) {
     return `<span class="num">قد لباس ${live.map(fa0).join(" و ")} سانت</span>`;
   }
@@ -933,6 +950,10 @@ function pillarReviewsSection(ctx, kind) {
     if (kind === "sweat") return (prod && prod.cat === "sweat") || /سویشرت|هودی|دورس|بلوز|بافت|نیم\s*زیپ/.test(pName) ? 2 : 0;
     if (kind === "pants") return (prod && prod.cat === "pants") || (/شلوار|اسلش/.test(pName) && !/شلوارک/.test(pName)) ? 2 : 0;
     if (kind === "tshirt") return (prod && prod.cat === "tshirt") || (/تیشرت|تی\s*شرت/.test(pName) && !/شلوارک/.test(pName)) ? 2 : (/تیشرت|تی\s*شرت/.test(pName) ? 1 : 0);
+    if (kind === "polo") return (prod && prod.cat === "polo") || /یقه\s*دار|پولوشرت|یقه\s*انگلیسی|نیم\s*زیپ/.test(pName) ? 2 : 0;
+    if (kind === "shorts") return (prod && prod.cat === "shorts") || /شلوارک/.test(pName) ? 2 : 0;
+    if (kind === "shoes") return (prod && prod.cat === "shoes") || /کفش|کتانی/.test(pName) ? 2 : 0;
+    if (kind === "kids") return (prod && prod.cat === "kids") || /پسرانه|نوجوان|بچگانه/.test(pName) ? 2 : 0;
     if (kind === "big") return prod && (isBig(prod) || has3XLPlus(prod)) ? 2 : 0;
     return 0;
   };
@@ -985,8 +1006,9 @@ function pillarGeoPack(ctx, kind, list, extra3xl = []) {
   };
   const chestSpan = collectDimSpan("عرض سینه");
   const waistSpan = collectDimSpan("دور کمر");
+  const footSpan = collectDimSpan("طول پا");
   const offOn = hasOffers(ctx);
-  const routeUrl = `${SITE_URL}${kind === "big" ? "/big-size/" : kind === "sweat" ? "/c/sweatshirt/" : kind === "pants" ? "/c/pants/" : "/c/tshirt/"}`;
+  const routeUrl = `${SITE_URL}${kind === "big" ? "/big-size/" : `/c/${ctx.CATEGORIES[kind].slug}/`}`;
 
   let badgeLabel = "";
   let summaryHtml = "";
@@ -995,6 +1017,7 @@ function pillarGeoPack(ctx, kind, list, extra3xl = []) {
   let dimHeader = "عرض سینه و قد (سانت)";
   let extraPills = "";
   let shareTxt = "";
+  let tableNoteExtra = "";
 
   if (kind === "big") {
     badgeLabel = "پاسخ سریع انتخاب سایز بزرگ تا {MAX}";
@@ -1029,6 +1052,53 @@ function pillarGeoPack(ctx, kind, list, extra3xl = []) {
     dimHeader = "کمر کشسانی / ران و قد (سانت)";
     extraPills = `<a class="qans-pill" href="${BASE}/size/pants/">جدول سایز شلوار</a><a class="qans-pill" href="${BASE}/big-size/pants/">شلوار سایز بزرگ تا {MAX:pants}</a>`;
     shareTxt = `شلوار اسلش و کتان مردانه المارت (${fa(live4.length)} مدل آماده ارسال از ${fa(minP)} تومان تا {MAX:pants}):`;
+  } else if (kind === "polo") {
+    badgeLabel = "راهنمای فوری پولوشرت، تیشرت یقه‌دار و یقه انگلیسی";
+    summaryHtml = `هم‌اکنون <b>${fa(live4.length)} مدل</b> پولوشرت و تیشرت یقه‌دار مردانه (کبریتی یقه سفید، آستین‌بلند پنبه لاکرا، نخ سوزنی دو دکمه و یقه انگلیسی کشسان) در سایزهای <bdi dir="ltr"><b>${szSpan}</b></bdi>${chestSpan ? ` با عرض سینه <b class="num">${chestSpan}</b> سانتی‌متر` : ""} و بازه قیمت <b class="num">${fa(minP)}</b> تا <b class="num">${fa(maxP)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b> حجره` : ""} آماده ارسال است.`;
+    leadQa = [
+      "پولوشرت و تیشرت یقه‌دار مردانه المارت چه جنس‌ها، سایزها و قیمتی دارند؟",
+      `هم‌اکنون ${fa(live4.length)} مدل پولوشرت کبریتی، پنبه لاکرا آستین‌بلند، نخ سوزنی دو دکمه و یقه انگلیسی در سایزهای ${szSpan}${chestSpan ? ` با عرض سینه ${chestSpan} سانتی‌متر` : ""} و قیمت ${fa(minP)} تا ${fa(maxP)} تومان${maxDisc ? ` (تا ${fa(maxDisc)}٪ تخفیف)` : ""} آماده ارسال از بازار تبریز است.`,
+    ];
+    tableHeading = "جدول مقایسه مدل‌های موجود پولوشرت و تیشرت یقه‌دار مردانه";
+    dimHeader = "عرض سینه و قد (سانت)";
+    extraPills = `<a class="qans-pill" href="${BASE}/c/polo/collar/">تی‌شرت یقه‌دار</a><a class="qans-pill" href="${BASE}/c/polo/english-collar/">تیشرت یقه انگلیسی</a>`;
+    shareTxt = `پولوشرت و تیشرت یقه‌دار مردانه المارت (${fa(live4.length)} مدل در سایز ${szSpan} از ${fa(minP)} تومان):`;
+  } else if (kind === "shoes") {
+    const shoeSizes = [...new Set(live4.flatMap((p) => liveSizes(p).filter((z) => /^\d+$/.test(String(z)))))].sort((a, b) => Number(a) - Number(b));
+    const shoeSpan = shoeSizes.length > 1 ? `${fa0(shoeSizes[0])} تا ${fa0(shoeSizes[shoeSizes.length - 1])}` : "۴۱ تا ۴۵";
+    badgeLabel = "راهنمای فوری کفش اسپرت و کتانی دوردوخت مردانه";
+    summaryHtml = `هم‌اکنون <b>${fa(live4.length)} مدل</b> کفش اسپرت مردانه دوردوخت با زیره PU در سایزهای <b class="num">${shoeSpan}</b> (${footSpan ? `طول کفی و پا <b class="num">${footSpan}</b> سانتی‌متر` : "طول پا ۲۵٫۵ تا ۲۸٫۹ سانتی‌متر"}) و قیمت <b class="num">${fa(minP)}</b> تومان${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b> حجره` : ""} در رنگ‌های مشکی، سفید و سفیدمشکی آماده ارسال است.`;
+    leadQa = [
+      "کفش‌های اسپرت مردانه المارت چه سایزها، جنس زیره و قیمتی دارند؟",
+      `هر ${fa(live4.length)} مدل کتانی اسپرت دوردوخت المارت با زیره PU سبک و مقاوم در سایزهای ${shoeSpan} (${footSpan ? `طول پا ${footSpan}` : "۲۵٫۵ تا ۲۸٫۹"} سانتی‌متر) با قیمت ${fa(minP)} تومان و امکان بررسی جدول سانتی‌متری طول پا عرضه می‌شوند.`,
+    ];
+    tableHeading = "جدول مقایسه مدل‌های موجود کفش و کتانی اسپرت مردانه";
+    dimHeader = "طول کفی / پا (سانت)";
+    extraPills = `<a class="qans-pill" href="${BASE}/size/shoes/">جدول سایز کفش به سانتی‌متر</a><a class="qans-pill" href="${BASE}/c/shoes/white/">کفش اسپرت سفید</a><a class="qans-pill" href="${BASE}/c/shoes/black/">کفش اسپرت مشکی</a>`;
+    shareTxt = `کفش اسپرت مردانه دوردوخت المارت (سایز ${shoeSpan} با قیمت ${fa(minP)} تومان):`;
+    tableNoteExtra = ` انتخاب سریع بر اساس سایز پا: ${shoeSizes.map((z) => `<a href="${BASE}/size/shoes/${z}/">سایز ${fa0(z)}</a>`).join(" · ")}.`;
+  } else if (kind === "shorts") {
+    badgeLabel = "راهنمای فوری شلوارک کتان و راحتی مردانه تا {MAX:shorts}";
+    summaryHtml = `هم‌اکنون <b>${fa(live4.length)} مدل</b> شلوارک کتان دو جیب سایز بزرگ مردانه در سایزهای <bdi dir="ltr"><b>${szSpan}</b></bdi> با قیمت <b class="num">${fa(minP)}</b> تومان در بازار تبریز آماده ارسال است؛ برای ست‌های تابستانی با تیشرت نخ پنبه و سایزهای بالا مناسب است.`;
+    leadQa = [
+      "شلوارک مردانه المارت تا چه سایزی موجود است و چه قیمتی دارد؟",
+      `هم‌اکنون شلوارک کتان دو جیب سایز بزرگ مردانه در سایزهای ${szSpan} با قیمت ${fa(minP)} تومان در المارت بازار تبریز آماده ارسال است.`,
+    ];
+    tableHeading = "جدول مشخصات شلوارک کتان مردانه سایز بزرگ";
+    dimHeader = "بازه سایز و الگو";
+    extraPills = `<a class="qans-pill" href="${BASE}/big-size/">کلکشن سایز بزرگ تا {MAX}</a><a class="qans-pill" href="${BASE}/size/weight/">انتخاب سایز با وزن</a>`;
+    shareTxt = `شلوارک کتان مردانه سایز بزرگ المارت (${szSpan} با قیمت ${fa(minP)} تومان):`;
+  } else if (kind === "kids") {
+    badgeLabel = "راهنمای فوری شلوار اسلش، راحتی و دورس پسرانه و نوجوان";
+    summaryHtml = `هم‌اکنون <b>${fa(live4.length)} مدل</b> پوشاک پسرانه و نوجوان (شلوار اسلش کتان کشی بغل‌نوار، شلوار راحتی نخی و دورس حوله‌ای داخل کرکی) در سایزهای <b class="num">۶۰ و ۶۵</b> (بلوز) و قد شلوار <b class="num">۸۰ تا ۹۵</b> سانتی‌متر در بازه قیمت <b class="num">${fa(minP)}</b> تا <b class="num">${fa(maxP)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b> حجره` : ""} آماده ارسال است.`;
+    leadQa = [
+      "شلوار اسلش و دورس پسرانه المارت برای چه سن و سایزی مناسب است؟",
+      `هم‌اکنون ${fa(live4.length)} مدل لباس پسرانه و نوجوان شامل شلوار اسلش و راحتی قد ۸۰ تا ۹۵ سانتی‌متر و دورس حوله‌ای داخل کرکی سایز ۶۰ و ۶۵ با قیمت ${fa(minP)} تا ${fa(maxP)} تومان${maxDisc ? ` (تا ${fa(maxDisc)}٪ تخفیف)` : ""} موجود است.`,
+    ];
+    tableHeading = "جدول مقایسه مدل‌های موجود شلوار و دورس پسرانه";
+    dimHeader = "عرض ران / قد (سانت)";
+    extraPills = `<a class="qans-pill" href="${BASE}/c/kids/slash/">شلوار اسلش پسرانه</a><a class="qans-pill" href="${BASE}/c/kids/under-1m/">پسرانه زیر ۱ میلیون</a>`;
+    shareTxt = `شلوار اسلش و دورس پسرانه المارت (${fa(live4.length)} مدل آماده ارسال از ${fa(minP)} تومان):`;
   } else {
     badgeLabel = "راهنمای فوری انتخاب تیشرت نخ پنبه و باکسی";
     summaryHtml = `هم‌اکنون <b>${fa(live4.length)} مدل</b> تیشرت مردانه (نخ پنبه نخ ۳۰ و ۲۸، دورس باکسی اورسایز و راه‌راه بافت سه‌بعدی) در سایزهای <bdi dir="ltr"><b>${szSpan}</b></bdi> و بازه قیمت <b class="num">${fa(minP)}</b> تا <b class="num">${fa(maxP)}</b> تومان${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b> حجره` : ""} آماده ارسال از بازار تبریز است؛ یقه کشباف مقاوم و دوخت صنعتی بدون آبرفت بالا.`;
@@ -1042,7 +1112,9 @@ function pillarGeoPack(ctx, kind, list, extra3xl = []) {
     shareTxt = `تیشرت نخ پنبه و باکسی مردانه المارت (${fa(live4.length)} مدل در سایز ${szSpan} از ${fa(minP)} تومان):`;
   }
 
-  const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(routeUrl)}&text=${encodeURIComponent(fillSizes(ctx, shareTxt))}`;
+  const shareTextDone = fillSizes(ctx, shareTxt);
+  const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(routeUrl)}&text=${encodeURIComponent(shareTextDone)}`;
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(`${shareTextDone} ${routeUrl}`)}`;
   const pillsHtml = [
     `<a class="qans-pill" href="#pillar-compare">جدول مقایسه (${fa(tableRows.length)} مدل) ↓</a>`,
     `<a class="qans-pill" href="${BASE}/size-guide/">سایزیاب با قد و وزن</a>`,
@@ -1050,6 +1122,7 @@ function pillarGeoPack(ctx, kind, list, extra3xl = []) {
     ...(offOn ? [`<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>`] : []),
     `<a class="qans-pill" href="#pillar-reviews">نظر خریداران</a>`,
     `<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a>`,
+    `<a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a>`,
   ].join("");
 
   const qansSec = `<section class="qans-sec"><div class="wrap"><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>${badgeLabel}</span></div><p>${summaryHtml}</p><div class="qans-pills">${pillsHtml}</div></div></div></section>`;
@@ -1059,6 +1132,10 @@ function pillarGeoPack(ctx, kind, list, extra3xl = []) {
     const szTxt = compactLiveSizes(p);
     const isRtlSize = /[\u0600-\u06FF]/.test(szTxt);
     const subTags = [p.salesWeek > 0 ? "پرفروش هفته" : "", p.video && p.video.url ? "ویدیوی واقعی" : ""].filter(Boolean).join(" · ");
+    const vdur = p.video && p.video.url && p.video.duration ? Math.max(1, Math.round(p.video.duration)) : 0;
+    const vidBtn = p.video && p.video.url
+      ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${p.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${short(p)}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>پخش سریع ویدیو${vdur ? ` · ${fa(vdur)} ثانیه` : ""}</span></button></div>`
+      : "";
     const col2 = kind === "big"
       ? `${catOf(ctx, p).name}${p.material ? ` · ${p.material}` : ""}`
       : (p.material || "مشخصات در صفحه کالا");
@@ -1066,13 +1143,13 @@ function pillarGeoPack(ctx, kind, list, extra3xl = []) {
       ? `<span class="disc-badge num">${fa(dp)}٪ تخفیف</span><small class="tbl-sub num">${fa(p.oldPrice - p.price)} تومان سود</small>`
       : `<span class="tbl-nodisc">قیمت مستقیم</span>`;
     const priceCell = `<b class="num">${fa(p.price)}</b> تومان${dp ? `<small class="tbl-sub"><s class="old-price num">${fa(p.oldPrice)}</s></small>` : ""}`;
-    return `<tr><td style="text-align:start;white-space:normal"><a href="${pUrl(ctx, p)}">${esc(short(p))}</a>${subTags ? `<small class="tbl-sub">${subTags}</small>` : ""}</td><td style="text-align:start;white-space:normal">${esc(col2)}</td><td${isRtlSize ? ' style="font-weight:700"' : ' style="direction:ltr;font-weight:700"'}>${esc(szTxt)}</td><td style="white-space:normal">${pillarDimCell(p)}</td><td>${discCell}</td><td>${priceCell}</td></tr>`;
+    return `<tr><td style="text-align:start;white-space:normal"><a href="${pUrl(ctx, p)}">${esc(short(p))}</a>${subTags ? `<small class="tbl-sub">${subTags}</small>` : ""}${vidBtn}</td><td style="text-align:start;white-space:normal">${esc(col2)}</td><td${isRtlSize ? ' style="font-weight:700"' : ' style="direction:ltr;font-weight:700"'}>${esc(szTxt)}</td><td style="white-space:normal">${pillarDimCell(p)}</td><td>${discCell}</td><td>${priceCell}</td></tr>`;
   }).join("");
 
   const compareSec = `<section class="sec-sm" id="pillar-compare"><div class="wrap prose pillar-compare">
 <h2>${tableHeading}</h2>
 <div class="tbl-scroll"><table><thead><tr><th>مدل</th><th>${kind === "big" ? "دسته و جنس پارچه" : "جنس پارچه"}</th><th>سایزهای موجود</th><th>${dimHeader}</th><th>درصد تخفیف</th><th>قیمت روز</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
-<p class="note-sm">تمام اندازه‌های سانتی‌متری هر مدل از توضیحات ثبت‌شده در غرفه استخراج شده و عرض سینه، کمر یا ران به‌صورت یک‌طرف لباس روی سطح صاف اندازه‌گیری می‌شود؛ ردیف‌های دارای برچسب «طبق سایزیاب» بر مبنای <a href="${BASE}/size-guide/">جدول استاندارد الگوی دوخت المارت</a> درج شده‌اند.</p>
+<p class="note-sm">تمام اندازه‌های سانتی‌متری هر مدل از توضیحات ثبت‌شده در غرفه استخراج شده و عرض سینه، کمر یا ران به‌صورت یک‌طرف لباس روی سطح صاف اندازه‌گیری می‌شود؛ ردیف‌های دارای برچسب «طبق سایزیاب» بر مبنای <a href="${BASE}/size-guide/">جدول استاندارد الگوی دوخت المارت</a> درج شده‌اند.${tableNoteExtra}</p>
 </div></section>`;
 
   const reviewsSec = pillarReviewsSection(ctx, kind);
@@ -1093,7 +1170,7 @@ function category(ctx, c) {
   const items = [["/", "خانه"], ["/shop/", "فروشگاه"], [`/c/${c.slug}/`, c.name]];
   const min = Math.min(...list.map((p) => p.price)), max = Math.max(...list.map((p) => p.price));
   const copy = CAT[key];
-  const isPillarCat = ["sweat", "pants", "tshirt"].includes(key);
+  const isPillarCat = ["sweat", "pants", "tshirt", "polo", "shoes", "shorts", "kids"].includes(key);
   const geo = isPillarCat ? pillarGeoPack(ctx, key, list) : null;
   const qa = geo && geo.leadQa ? [geo.leadQa, ...copy.faq] : copy.faq;
   return layout(ctx, {
@@ -1528,14 +1605,30 @@ ${realStrip.length ? `<section class="sec-sm bg-cream"><div class="wrap"><div cl
   });
 }
 
+const RUBIKA_ORDER_HANDLE = "@" + STORE.rubikaOrder.replace(/^https?:\/\/[^/]+\//, "").replace(/\/+$/, "").replace(/^@/, "");
+
 function tabrizBazaar(ctx) {
   const items = [["/", "خانه"], ["/tabriz-bazaar/", "بازار سرپوشیده تبریز"]];
   const inStock = ctx.products.filter((p) => p.inStock);
   const categories = Object.entries(ctx.CATEGORIES).filter(([key]) => inStock.some((p) => p.cat === key));
-  const prods = [...inStock].sort((a, b) => (b.sales || 0) - (a.sales || 0)).slice(0, 8);
+  const prods = [...inStock]
+    .sort((a, b) => (b.salesWeek || 0) - (a.salesWeek || 0) || (b.sales || 0) - (a.sales || 0) || a.price - b.price)
+    .slice(0, 8);
+  const minP = inStock.length ? Math.min(...inStock.map((p) => p.price)) : 0;
+  const bigCount = inStock.filter((p) => isBig(p) || has3XLPlus(p)).length;
+  const offList = offersList(ctx);
+  const maxDisc = offList.length ? discountPct(offList[0]) : 0;
+  const vidCount = inStock.filter((p) => p.video && p.video.url).length;
+  const rv = ctx.storeReviews && ctx.storeReviews.count ? ctx.storeReviews : null;
+  const hotShoes = inStock.find((p) => p.id === 55720135);
+  const warmPants = inStock.find((p) => p.id === 69808106);
+  const pageUrl = `${ctx.SITE_URL}/tabriz-bazaar/`;
+  const shareTxt = `فروشگاه و تولیدی لباس مردانه المارت در بازار سرپوشیده تبریز (${fa(inStock.length)} مدل موجود${minP ? ` از ${fa(minP)} تومان` : ""} — خرید حضوری، پیک تبریز و ارسال سراسری):`;
+  const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareTxt)}`;
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(`${shareTxt} ${pageUrl}`)}`;
   const qa = [
-    ["آدرس دقیق فروشگاه المارت در بازار تبریز کجاست و خرید حضوری دارد؟", `نشانی حجره المارت: ${STORE.address}. می‌توانید حضوری تشریف بیاورید، جنس پارچه را از نزدیک ببینید و سایز را امتحان کنید.`],
-    ["ارسال در شهر تبریز و بقیه شهرها چطور انجام می‌شود؟", "برای سفارش‌های داخل شهر تبریز ارسال با پیک موتوری با هماهنگی تلفنی یا پیامکی انجام می‌شود؛ سفارش‌های سایر شهرهای ایران از روز اول کاری با پست ارسال می‌شوند."],
+    ["آدرس دقیق فروشگاه المارت در بازار تبریز کجاست و خرید حضوری دارد؟", `نشانی حجره المارت: ${STORE.address}. می‌توانید در ساعات کاری بازار سرپوشیده تبریز حضوری تشریف بیاورید، جنس پارچه را از نزدیک ببینید و سایز را امتحان کنید.`],
+    ["ارسال در شهر تبریز و بقیه شهرها چطور انجام می‌شود؟", "برای سفارش‌های داخل شهر تبریز ارسال با پیک موتوری با هماهنگی تلفنی یا پیامکی انجام می‌شود؛ سفارش‌های سایر شهرهای ایران از روز اول کاری با پست پیشتاز یا سفارشی ارسال می‌شوند."],
     ["آیا در خرید حضوری و آنلاین پوشاک سایز بزرگ هم دارید؟", "بله؛ پوشاک مردانه المارت شامل تیشرت تا {MAX:tshirt}، شلوار اسلش تا {MAX:pants} و هودی و دورس تا {MAX:sweat} به‌صورت حضوری در بازار تبریز و آنلاین عرضه می‌شود."],
   ];
   return layout(ctx, {
@@ -1544,32 +1637,40 @@ function tabrizBazaar(ctx) {
     desc: `فروشگاه و تولیدی لباس مردانه ${STORE.name} در بازار سرپوشیده تبریز: تیشرت، شلوار اسلش، هودی و سایز بزرگ؛ نشانی و تلفن غرفه، خرید حضوری، پیک در تبریز و ارسال به سراسر ایران.`,
     schema: [crumbSchema(ctx, items), faqSchema(qa), ...(prods.length ? [itemList(ctx, prods)] : [])],
     body: `${crumbs(ctx, items)}
-<section class="sec-sm"><div class="wrap prose">
-<h1>فروشگاه لباس مردانه در تبریز؛ از دل بازار سرپوشیده</h1>
+<header class="wrap phead"><h1>فروشگاه لباس مردانه در تبریز؛ از دل بازار سرپوشیده</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>نشانی حجره، ساعات پاسخ‌گویی، پیک تبریز و سفارش مستقیم المارت</span></div>
+<p><b>${STORE.name}</b> با <b>${fa(STORE.years)} سال سابقه خانوادگی</b> در <b>${esc(STORE.address)}</b> (مستقل از فروشگاه‌های همنام در سایر شهرها) هم‌اکنون <b>${fa(inStock.length)} مدل</b> پوشاک مردانه و سایز بزرگ تا {MAX} (${fa(bigCount)} مدل سایز بزرگ) را${minP ? ` از <b class="num">${fa(minP)}</b> تومان` : ""}${maxDisc ? ` و تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی حجره</b>` : ""}${rv ? ` با امتیاز <b class="num">${fa0(rv.average)} از ۵</b> (${fa(rv.count)} نظر خریدار در باسلام)` : ""} عرضه می‌کند. مراجعه حضوری و پاسخ‌گویی تلفنی در <b>ساعات کاری بازار سرپوشیده تبریز</b>، ارسال داخل تبریز با <b>پیک موتوری</b> و ارسال سراسری با کد پیگیری <bdi dir="ltr">EL-XXXX</bdi> از <b>روز اول کاری</b> انجام می‌شود.</p>
+<div class="qans-pills"><a class="qans-pill" href="#bazaar-ways">ساعات پاسخ‌گویی و روش سفارش ↓</a><a class="qans-pill" href="#bazaar-hot">پرفروش‌های هفته تبریز ↓</a><a class="qans-pill" href="${ctx.BASE}/big-size/tabriz/">سایز بزرگ در تبریز</a><a class="qans-pill" href="${ctx.BASE}/wholesale/">پخش عمده</a>${hasOffers(ctx) ? `<a class="qans-pill" href="${ctx.BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${ctx.BASE}/c/shoes/white/">کفش اسپرت سفید</a><a class="qans-pill" href="${ctx.BASE}/c/shoes/black/">کفش اسپرت مشکی</a><a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>
+<section class="sec-sm" style="padding-top:8px"><div class="wrap prose">
 <p>المارت کاری خانوادگی است؛ غرفه‌ای که امروز اداره می‌کنیم ${fa(STORE.years)} سال است در بازار سرپوشیده تبریز فعالیت دارد. این کار را از پدرمان به ارث برده‌ایم و راه او را ادامه می‌دهیم.</p>
 <h2>چرا از بازار تبریز بخریم</h2>
 <ul>
-<li><b>انتخاب با تجربه بازار:</b> جنس بازاری با قیمت منصفانه.</li>
-<li><b>عکس واقعی و اندازه دقیق:</b> هر کالا را پیش از ارسال بررسی می‌کنیم.</li>
+<li><b>انتخاب با تجربه بازار:</b> جنس بازاری با قیمت منصفانه و بدون واسطه.</li>
+<li><b>عکس واقعی و اندازه دقیق:</b> هر کالا را پیش از ارسال بررسی و ابعاد سانتی‌متری را ثبت می‌کنیم.</li>
 <li><b>ارسال از روز اول کاری:</b> سفارش‌ها با بسته‌بندی ایمن به سراسر ایران فرستاده می‌شوند.</li>
-<li><b>سایز بزرگ واقعی:</b> لباس برای آقایانی که پیدا کردن سایز مناسب برایشان آسان نیست.</li>
+<li><b>سایز بزرگ واقعی:</b> لباس برای آقایانی که پیدا کردن سایز مناسب برایشان آسان نیست؛ از تیشرت و شلوار تا ${hotShoes ? `<a href="${pUrl(ctx, hotShoes)}">کفش اسپرت سه‌خط دوردوخت</a>` : "کفش اسپرت"} و ${warmPants ? `<a href="${pUrl(ctx, warmPants)}">شلوار گرم داخل کرکی</a>` : "لباس زمستانی"}.</li>
 </ul>
+<h2 id="bazaar-ways">جدول ساعت پاسخ‌گویی و راه‌های سفارش حضوری، پیک تبریز، شهرستان و عمده</h2>
+<div class="tbl-scroll"><table><thead><tr><th>روش خرید</th><th>ساعات پاسخ‌گویی</th><th>راه ثبت سفارش و هماهنگی</th><th>زمان تحویل / ارسال</th></tr></thead><tbody>
+<tr><td style="text-align:start;white-space:normal"><b>مراجعه حضوری در بازار تبریز</b></td><td style="text-align:start;white-space:normal">در ساعات کاری بازار سرپوشیده تبریز</td><td style="text-align:start;white-space:normal">${esc(STORE.address)} (بررسی جنس پارچه و پرو سایز)</td><td style="text-align:start;white-space:normal">تحویل فوری در حجره</td></tr>
+<tr><td style="text-align:start;white-space:normal"><b>پیک موتوری داخل شهر تبریز</b></td><td style="text-align:start;white-space:normal">هماهنگی در ساعات کاری بازار تبریز</td><td style="text-align:start;white-space:normal">تماس یا پیامک (${STORE.phones.map((p) => `<a href="tel:${p}" class="num">${fa0(p)}</a>`).join(" · ")}) یا پیام در روبیکا (<a href="${STORE.rubikaOrder}" target="_blank" rel="noopener"><bdi dir="ltr">${RUBIKA_ORDER_HANDLE}</bdi></a>) با کد <bdi dir="ltr">EL-XXXX</bdi></td><td style="text-align:start;white-space:normal">ارسال با پیک موتوری تبریز پس از هماهنگی</td></tr>
+<tr><td style="text-align:start;white-space:normal"><b>ارسال پستی به سراسر ایران</b></td><td style="text-align:start;white-space:normal">ثبت آنلاین شبانه‌روزی · پاسخ تلفنی در ساعات کاری بازار</td><td style="text-align:start;white-space:normal"><a href="${STORE.basalam}" target="_blank" rel="noopener">غرفه المارت در باسلام</a> یا ثبت «سفارش مستقیم» در صفحه کالا با کد پیگیری <bdi dir="ltr">EL-XXXX</bdi></td><td style="text-align:start;white-space:normal">ارسال از روز اول کاری با پست پیشتاز یا سفارشی</td></tr>
+<tr><td style="text-align:start;white-space:normal"><b>خرید و استعلام عمده همکاران</b></td><td style="text-align:start;white-space:normal">ثبت پیام شبانه‌روزی · اعلام قیمت در ساعات کاری بازار</td><td style="text-align:start;white-space:normal"><a href="${ctx.BASE}/wholesale/">صفحه پخش عمده المارت</a>، شماره <a href="tel:${STORE.phones[1]}" class="num">${fa0(STORE.phones[1])}</a> یا روبیکا (<bdi dir="ltr">${RUBIKA_ORDER_HANDLE}</bdi>)</td><td style="text-align:start;white-space:normal">تأمین و ارسال مستقیم از تولیدی و حجره بازار تبریز</td></tr>
+</tbody></table></div>
 <h2>خرید حضوری و پیک در تبریز</h2>
-<p>اگر در تبریز هستید می‌توانید به غرفه بیایید، جنس را از نزدیک ببینید و سایز را امتحان کنید. برای سفارش داخل شهر تبریز پیک موتوری هم داریم؛ مدل و سایز را تلفنی یا پیامکی بگویید تا هماهنگ شود.</p>
+<p>اگر در تبریز هستید می‌توانید در ساعات کاری بازار به غرفه بیایید، جنس را از نزدیک ببینید و سایز را امتحان کنید. برای سفارش داخل شهر تبریز پیک موتوری هم داریم؛ مدل و سایز یا کد <bdi dir="ltr">EL-XXXX</bdi> را تلفنی یا پیامکی بگویید تا هماهنگ شود.</p>
 <h2>نشانی غرفه المارت در بازار تبریز</h2>
 <p>${esc(STORE.address)}</p>
-<p><a class="btn btn-ink" href="https://neshan.org/maps/search/${encodeURIComponent("بازار سرپوشیده تبریز")}" target="_blank" rel="noopener">مسیریابی</a></p>
-<p>تماس با غرفه: ${STORE.phones.map((p) => `<a href="tel:${p}" class="num">${fa0(p)}</a>`).join(" · ")}</p>
+<p><a class="btn btn-ink" href="https://neshan.org/maps/@38.0805,46.2940,17z" target="_blank" rel="noopener">مسیریابی نشان</a> <a class="btn btn-ghost" href="https://balad.ir/location?latitude=38.0805&longitude=46.2940&zoom=17" target="_blank" rel="noopener">مسیریابی بلد</a> <a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&query=38.0805,46.2940" target="_blank" rel="noopener">نقشه گوگل</a></p>
+<p>تماس با غرفه: ${STORE.phones.map((p) => `<a href="tel:${p}" class="num">${fa0(p)}</a>`).join(" · ")} · روبیکا سفارش مستقیم: <a href="${STORE.rubikaOrder}" target="_blank" rel="noopener"><bdi dir="ltr">${RUBIKA_ORDER_HANDLE}</bdi></a></p>
 <p><a href="${STORE.instagram}" target="_blank" rel="noopener">اینستاگرام المارت</a> · <a href="${STORE.basalam}" target="_blank" rel="noopener">غرفه المارت در باسلام</a></p>
-<p><a class="btn btn-ink" href="${ctx.BASE}/shop/">دیدن همه محصولات</a> <a class="btn btn-ghost" href="${ctx.BASE}/about/">داستان المارت</a> <a class="btn btn-ghost" href="${ctx.BASE}/size-guide/">سایزیاب و جدول سایز</a> <a class="btn btn-ghost" href="${ctx.BASE}/big-size/tabriz/">لباس سایز بزرگ مردانه در تبریز</a></p>
+<p><a class="btn btn-ink" href="${ctx.BASE}/shop/">دیدن همه محصولات</a> <a class="btn btn-ghost" href="${ctx.BASE}/about/">داستان المارت</a> <a class="btn btn-ghost" href="${ctx.BASE}/size-guide/">سایزیاب و جدول سایز</a> <a class="btn btn-ghost" href="${ctx.BASE}/big-size/tabriz/">لباس سایز بزرگ مردانه در تبریز</a> <a class="btn btn-ghost" href="${ctx.BASE}/shipping-returns/">ارسال و مرجوعی</a></p>
 </div></section>
 <section class="sec-sm"><div class="wrap"><div class="sec-head"><h2>دسته‌بندی‌های موجود</h2></div><div class="grid">${categories.map(([, c]) => `<a class="btn btn-ghost" href="${ctx.BASE}/c/${c.slug}/">${esc(c.name)}</a>`).join("")}</div></div></section>
-${prods.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"><h2>چند مدل از محصولات موجود</h2></div><div class="grid">${prods.map((p) => card(ctx, p)).join("")}</div></div></section>` : ""}
+${prods.length ? `<section class="sec-sm" id="bazaar-hot"><div class="wrap"><div class="sec-head"><h2>پرفروش‌های هفته و مدل‌های منتخب حجره تبریز</h2><a class="link" href="${ctx.BASE}/shop/">مشاهده همه ${fa(inStock.length)} مدل</a></div><div class="grid">${prods.map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>` : ""}
 <section class="sec-sm bg-cream"><div class="wrap faq"><h2>سوالات خرید حضوری و ارسال در تبریز</h2>${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>`,
   });
 }
 
-const RUBIKA_ORDER_HANDLE = "@" + STORE.rubikaOrder.replace(/^https?:\/\/[^/]+\//, "").replace(/\/+$/, "").replace(/^@/, "");
 const FAQ_FULL = [
   ["المارت (ELLMARRT) کجاست و آیا با فروشگاه‌های همنام در شهرهای دیگر ارتباطی دارد؟", `${STORE.full} با دامنه رسمی ellmarrt.ir یک کسب‌وکار خانوادگی با {YEARS} سال سابقه در ${STORE.bazaar} به نشانی ${STORE.address} است. این مجموعه کاملاً مستقل عمل می‌کند و هیچ شعبه یا وابستگی به فروشگاه‌ها و سایت‌های همنام در تهران یا سایر شهرها ندارد.`],
   ["چطور سفارش بدهم؟", "در صفحه محصول سایز و رنگ را انتخاب کنید و روی «خرید امن از غرفه المارت در باسلام» بزنید. در باسلام دوباره سایز و رنگ را انتخاب و قیمت و موجودی نهایی را بررسی کنید. سفارش و پرداخت در باسلام انجام می‌شود."],
@@ -1597,11 +1698,19 @@ function faq(ctx) {
   });
 }
 
+function guideQans(ctx, { slug, head, body, pills, share }) {
+  const pageUrl = `${ctx.SITE_URL}/guide/${slug}/`;
+  const shareDone = fillSizes(ctx, share);
+  const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareDone)}`;
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(`${shareDone} ${pageUrl}`)}`;
+  return `<div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>${head}</span></div><p>${body}</p><div class="qans-pills">${pills}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div>`;
+}
+
 const guides = [
   {
     slug: "slash-pants",
     date: "2026-10-18",
-    updated: "2026-11-26",
+    updated: "2026-12-06",
     title: "راهنمای خرید شلوار اسلش مردانه؛ جنس، مدل و سایز",
     desc: "شلوار اسلش مردانه چه جنسی بخریم؟ تفاوت کتان کشی، اسپان و تمام‌نخ، مدل‌های بغل‌نوار، کارگو، بگ و مچی، و انتخاب سایز درست تا {MAX:pants}.",
     cats: ["pants"],
@@ -1613,21 +1722,30 @@ const guides = [
     html: (ctx) => {
       const p = (id) => ctx.products.find((x) => x.id === id && x.inStock);
       const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
+      const pantsAll = ctx.products.filter((x) => x.inStock && x.cat === "pants");
+      const minP = pantsAll.length ? Math.min(...pantsAll.map((x) => x.price)) : 0;
+      const qBox = guideQans(ctx, {
+        slug: "slash-pants",
+        head: "کدام جنس و مدل شلوار اسلش برای نیاز شما بهتر است؟",
+        body: `برای بیرون و ظاهر مرتب، <b>مازراتی دبل</b> (${a(68948864, "مدل کمرکش تا 3XL")}) و <b>کتان کشی</b> (${a(68414794, "اسپرت Sportive")} یا ${a(42719795, "پنبه جیب زیپ‌دار")})؛ برای خانه، ورزش و رانندگی طولانی <b>اسپان و تمام‌نخ</b> (${a(36854712, "اسپان دمپا ساده")} و ${a(39349528, "نخی راحتی")})؛ و برای هوای سرد ${a(69808106, "شلوار گرم داخل کرکی طرح نایک")} بهترین گزینه‌اند. هم‌اکنون <b>${fa(pantsAll.length)} مدل</b> شلوار مردانه از <b class="num">${fa(minP)}</b> تومان تا سایز <b>{MAX:pants}</b> موجود است.`,
+        pills: `<a class="qans-pill" href="${ctx.BASE}/c/pants/drawstring/">شلوار کمرکش و بنددار</a><a class="qans-pill" href="${ctx.BASE}/size/pants/">جدول سایز شلوار</a><a class="qans-pill" href="${ctx.BASE}/c/shoes/white/">ست با کتانی سفید</a>`,
+        share: `راهنمای خرید شلوار اسلش مردانه المارت (${fa(pantsAll.length)} مدل از ${fa(minP)} تومان تا {MAX:pants}):`,
+      });
       return `<p>شلوار اسلش پرکاربردترین شلوار کمد هر مرد است؛ از پیاده‌روی و سفر تا دورهمی و محیط کار نیمه‌رسمی. اما «اسلش» اسم یک مدل نیست و ده‌ها جنس و برش دارد. در این راهنما، با تجربه چند دهه فروش در بازار تبریز، می‌گوییم چه بخرید.</p>
-<div class="note"><b>خلاصه سریع:</b> برای بیرون و ظاهر مرتب، اسلش <b>کتان کشی (بنگال)</b> (مانند ${a(68948864, "شلوار اسلش مازراتی دبل")} و ${a(42719795, "اسلش پنبه جیب زیپ‌دار")})؛ برای خانه، ورزش و رانندگی، <b>اسپان نخی</b>؛ و برای هوای سرد در خانه یا سفر، ${a(69808106, "شلوار گرم داخل کرکی طرح نایک")} بهترین انتخاب است.</div>
+${qBox}
 <h2>۱. جنس: کتان کشی، اسپان یا تمام‌نخ؟</h2>
-<ul><li><b>کتان کشی (بنگال):</b> خوش‌فرم‌ترین انتخاب؛ چروک کمتری می‌گیرد، روی تن می‌ایستد و برای بیرون رفتن شیک‌تر است.</li><li><b>اسپان نخی:</b> نرم و گرم‌تر؛ عالی برای خانه، ورزش و رانندگی طولانی.</li><li><b>تمام‌نخ و داخل کرکی:</b> نخی برای پیاده‌روی و تابستان و داخل کرکی کمرکش (${a(69808106, "شلوار گرم داخل کرکی طرح نایک")}) برای فصل سرد.</li></ul>
+<ul><li><b>کتان کشی (بنگال):</b> خوش‌فرم‌ترین انتخاب؛ چروک کمتری می‌گیرد، روی تن می‌ایستد و برای بیرون رفتن شیک‌تر است.</li><li><b>اسپان نخی:</b> نرم و گرم‌تر؛ عالی برای خانه، ورزش و رانندگی طولانی (${a(36854712, "شلوار اسپان دمپا ساده")}).</li><li><b>تمام‌نخ و داخل کرکی:</b> نخی برای پیاده‌روی (${a(39349528, "شلوار نخی راحتی مردانه")}) و داخل کرکی کمرکش (${a(69808106, "شلوار گرم داخل کرکی طرح نایک")}) برای فصل سرد.</li></ul>
 <h2>۲. مدل: بغل‌نوار، کارگو، بگ یا مچی؟</h2>
 <p><b>بغل‌نوار</b> ظاهر اسپرت و قد بلندتر می‌دهد. <b>کارگو شش جیب</b> کاربردی و ترند است. <b>بگ</b> (گشاد) برای استایل خیابانی است و <b>مچی</b> (دمپا کش) با کتانی جلوه بهتری دارد؛ در بخش <a href="${ctx.BASE}/c/kids/slash/">شلوار اسلش پسرانه</a> هم مدل‌هایی مانند ${a(50020130, "اسلش پسرانه بغل‌نوار")} و ${a(36616537, "شلوار اسلش کتان پسرانه")} موجود است.</p>
 <h2>۳. سایز و قد</h2>
-<p>برای سایزهای 2XL به بالا به قد شلوار هم دقت کنید؛ شلوارهای سایز بزرگ المارت ۱۰۵ تا ۱۱۰ سانتی‌متر قد دارند. اگر بین دو سایز هستید، برای مدل‌های کتان کشی سایز کوچک‌تر و برای اسپان سایز بزرگ‌تر را انتخاب کنید. <a href="${ctx.BASE}/size-guide/">سایزیاب المارت</a> را امتحان کنید.</p>
+<p>برای سایزهای 2XL به بالا به قد شلوار هم دقت کنید؛ شلوارهای سایز بزرگ المارت ۱۰۵ تا ۱۱۰ سانتی‌متر قد دارند. اگر بین دو سایز هستید، برای مدل‌های کتان کشی سایز کوچک‌تر و برای اسپان سایز بزرگ‌تر را انتخاب کنید. <a href="${ctx.BASE}/size-guide/">سایزیاب المارت</a> را امتحان کنید و برای مقایسه کامل جنس پارچه‌ها، <a href="${ctx.BASE}/guide/mazrati-vs-katan-slash-pants/">تفاوت شلوار مازراتی دبل، کتان کشی و اسلش اسپان</a> را هم ببینید.</p>
 <div class="note">نکته بازاری: شلوار اسلش «شسته» (یک بار بعد از دوخت شسته‌شده) بعد از اولین شستشو در خانه آب نمی‌رود و فرمش ثابت می‌ماند.</div>`;
     },
   },
   {
     slug: "big-size-men",
     date: "2026-11-03",
-    updated: "2026-11-26",
+    updated: "2026-12-06",
     seoTitle: "لباس مناسب مردان چاق و شکم‌دار | سایز بزرگ تا {MAX}",
     title: "لباس مناسب مردان چاق و شکم‌دار؛ راهنمای خرید لباس سایز بزرگ مردانه",
     desc: "آقایان چاق و شکم‌دار چه لباسی بپوشند؟ قواره، رنگ، یقه و جنس مناسب، شلوار کمرکش، لباس خواستگاری و مهمانی و انتخاب سایز 3XL تا {MAX} بر اساس وزن.",
@@ -1640,8 +1758,17 @@ const guides = [
     html: (ctx) => {
       const p = (id) => ctx.products.find((x) => x.id === id && x.inStock);
       const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
+      const bigAll = ctx.products.filter((x) => x.inStock && (isBig(x) || has3XLPlus(x)));
+      const minBigP = bigAll.length ? Math.min(...bigAll.map((x) => x.price)) : 0;
+      const qBox = guideQans(ctx, {
+        slug: "big-size-men",
+        head: "۳ قانون اصلی خوش‌تیپی آقایان شکم‌دار و انتخاب سایز دقیق تا {MAX}",
+        body: `راز مرتب دیده شدن برای آقایان درشت‌اندام در ۳ نکته است: لباس <b>اندازه سرشانه</b> (نه دو سایز گشادتر)، بالاتنه <b>تیره و قدبلند</b> (حدود ۸۰ سانت در 4XL مثل ${a(53718702, "تیشرت سایز بزرگ ۴XL و ۵XL")}) و شلوار <b>کمرکش فاق‌دار</b> (${a(68948864, "مازراتی دبل کمرکش")} یا ${a(54125344, "کتان کشی سایز بزرگ")}). هم‌اکنون <b>${fa(bigAll.length)} مدل</b> لباس سایز بزرگ 3XL تا <b>{MAX}</b> از <b class="num">${fa(minBigP)}</b> تومان در المارت آماده ارسال است.`,
+        pills: `<a class="qans-pill" href="${ctx.BASE}/big-size/">همه سایز بزرگ تا {MAX}</a><a class="qans-pill" href="${ctx.BASE}/size/weight/">انتخاب سایز با وزن</a><a class="qans-pill" href="${ctx.BASE}/c/polo/english-collar/">پولوشرت یقه انگلیسی</a>`,
+        share: `راهنمای لباس مناسب آقایان شکم‌دار و سایز بزرگ المارت (${fa(bigAll.length)} مدل 3XL تا {MAX} از ${fa(minBigP)} تومان):`,
+      });
       return `<p>بیشتر راهنماهای «لباس برای افراد چاق» برای خانم‌ها نوشته شده‌اند. این صفحه برای آقایانی است که شکم دارند یا درشت‌اندام‌اند و می‌خواهند لباس هم راحت باشد و هم مرتب نشان دهد؛ خلاصه چیزی که هر روز در حجره به مشتری‌ها می‌گوییم. برای ست کردن اسلش با تیشرت، هودی و کفش، <a href="${ctx.BASE}/guide/slash-pants-style/">این راهنما</a> را ببینید.</p>
-<div class="note"><b>خلاصه سریع:</b> راز خوش‌تیپی آقایان شکم‌دار سه چیز است: لباس <b>اندازه سرشانه</b> (نه دو سایز گشادتر)، بالاتنه <b>تیره و قدبلند</b> (مثل پولوشرت یا پنبه ضخیم) و شلوار <b>کمرکش فاق‌دار</b> با دمپای متعادل.</div>
+${qBox}
 <h2>۱. لباس اندازه، نه لباس گشاد</h2>
 <p>اشتباه رایج این است که برای پوشاندن شکم، دو سایز بزرگ‌تر بخرند. لباس خیلی گشاد بدن را حجیم‌تر نشان می‌دهد. سرشانه لباس باید روی سرشانه شما بنشیند؛ اگر سرشانه پایین افتاده و آستین تا آرنج آمده، لباس بزرگ است. سایزی را بگیرید که شکم را بدون کشیدگی بپوشاند و دکمه یا پارچه روی شکم کش نیاید.</p>
 <h2>۲. قد بالاتنه از عرض مهم‌تر است</h2>
@@ -1653,11 +1780,11 @@ const guides = [
 <h2>۵. جنس پارچه</h2>
 <p>پنبه ضخیم (نمره ۲۸ یا نخ ۳۰) روی بدن نمی‌چسبد و برجستگی‌ها را کمتر نشان می‌دهد. پارچه‌های خیلی نازک و براق هر چین را نشان می‌دهند. برای زمستان، دورس دو نخ و توکرک فرم خود را نگه می‌دارند و مثل کش روی شکم نمی‌نشینند.</p>
 <h2>۶. شلوار: کمرکش و فاق بلندتر</h2>
-<p>برای آقایان شکم‌دار، شلوار کمرکش و بنددار راحت‌ترین انتخاب است؛ کمر زیر شکم فشار نمی‌آورد و هنگام نشستن جابه‌جا نمی‌شود. شلوار باید فاق کافی داشته باشد تا کمر پایین نیفتد. دمپای خیلی تنگ پا را لاغرتر و بالاتنه را بزرگ‌تر نشان می‌دهد؛ دمپای ساده یا مچی متعادل بهتر است. ${a(54125344, "شلوار اسلش کتان کشی سایز بزرگ")}، ${a(45029484, "شلوار کتان شسته کمرکش")} و ${a(50425812, "شلوار بغل‌نوار سایز بزرگ")} برای همین ساخته شده‌اند.</p>
+<p>برای آقایان شکم‌دار، شلوار کمرکش و بنددار راحت‌ترین انتخاب است؛ کمر زیر شکم فشار نمی‌آورد و هنگام نشستن جابه‌جا نمی‌شود. شلوار باید فاق کافی داشته باشد تا کمر پایین نیفتد. دمپای خیلی تنگ پا را لاغرتر و بالاتنه را بزرگ‌تر نشان می‌دهد؛ دمپای ساده یا مچی متعادل بهتر است. ${a(54125344, "شلوار اسلش کتان کشی سایز بزرگ")}، ${a(68948864, "شلوار مازراتی دبل کمرکش")} و ${a(50425812, "شلوار بغل‌نوار سایز بزرگ")} برای همین ساخته شده‌اند.</p>
 <h2>۷. برای مهمانی و خواستگاری</h2>
 <p>یک ست ساده و مطمئن: پولوشرت یا پیراهن یقه‌دار تیره + شلوار کتان یا پارچه‌ای با رنگ روشن‌تر + کفش تمیز. پیراهن را بیرون بیندازید فقط اگر قدش تا روی جیب شلوار است؛ پیراهن کوتاه را داخل شلوار کنید و کمربند هم‌رنگ کفش ببندید.</p>
 <h2>۸. برای زمستان</h2>
-<p>هودی یا دورس را در سایز همیشگی بگیرید، نه بزرگ‌تر؛ برای لایه‌پوشی، سویشرت زیپ‌دار را باز بپوشید تا خط عمودی بسازد. ${a(63645940, "هودی مشکی ساده")} از سایزهای بزرگ‌تر هم دارد.</p>
+<p>هودی یا دورس را در سایز همیشگی بگیرید، نه بزرگ‌تر؛ برای لایه‌پوشی، سویشرت زیپ‌دار را باز بپوشید تا خط عمودی بسازد. ${a(63645940, "هودی مشکی ساده")} و ${a(58897534, "هودی دورس دو نخ ضخیم")} از سایزهای بزرگ‌تر هم دارند.</p>
 <h2>سایز من چیست؟</h2>
 <p>سایز را با وزن پیدا کنید: <a href="${ctx.BASE}/size/weight/100/">۱۰۰ کیلو</a>، <a href="${ctx.BASE}/size/weight/110/">۱۱۰ کیلو</a>، <a href="${ctx.BASE}/size/weight/120/">۱۲۰ کیلو</a>، <a href="${ctx.BASE}/size/weight/130/">۱۳۰ کیلو</a> یا <a href="${ctx.BASE}/size/weight/">جدول کامل وزن و سایز</a>. اگر شکم دارید و روی مرز دو سایز هستید، سایز بزرگ‌تر را ببینید و عرض سینه‌اش را با لباسی که اندازه‌تان است مقایسه کنید. برای اندازه‌گیری دقیق سانتی‌متری بالاتنه و پایین‌تنه و مقایسه اندازه واقعی مدل‌ها، <a href="${ctx.BASE}/guide/big-size-shirt-pants-size-guide/">راهنمای انتخاب سایز پیراهن، پولوشرت و شلوار سایز بزرگ</a> را ببینید.</p>
 <p><a href="${ctx.BASE}/big-size/">کالکشن سایز بزرگ المارت</a>: تیشرت تا {MAX:tshirt}، شلوار تا {MAX:pants}. اگر در تبریز هستید، <a href="${ctx.BASE}/big-size/tabriz/">حضوری در بازار تبریز</a> امتحان کنید.</p>`;
@@ -1666,7 +1793,7 @@ const guides = [
   {
     slug: "hoodie-sweatshirt",
     date: "2026-10-18",
-    updated: "2026-11-26",
+    updated: "2026-12-06",
     title: "هودی، سویشرت یا دورس؟ راهنمای انتخاب لباس گرم مردانه",
     desc: "فرق هودی، سویشرت و دورس چیست؟ جنس فوتر، توکرک و دورس دو نخ، انتخاب سایز برای لایه‌پوشی و نگهداری درست تا لباس فرمش را از دست ندهد.",
     cats: ["sweat"],
@@ -1675,8 +1802,20 @@ const guides = [
       ["برای زمستان دورس دو نخ بهتر است یا فوتر و توکرک؟", "پنبه فوتر و توکرک گرم‌ترین انتخاب برای سرمای زمستان هستند؛ دورس دو نخ ضخیم ایستایی و فرم ثابتی برای پاییز و زمستان معتدل دارد."],
       ["سایز دورس و هودی را چطور انتخاب کنیم؟", "دورس را که مستقیم روی تن می‌پوشید در سایز همیشگی بخرید، اما اگر سویشرت یا هودی را روی لباس دیگری می‌پوشید عرض سینه مدل را با آزادی لازم مقایسه کنید."],
     ],
-    html: (ctx) => `<p>با سرد شدن هوا، اولین سؤال مشتری‌های حجره این است: «هودی بخرم یا دورس؟» این سه لباس شبیه هم‌اند، اما هر کدام برای کاری ساخته شده‌اند. اینجا خلاصه تجربه ما را می‌خوانید.</p>
-<div class="note"><b>خلاصه سریع:</b> <b>هودی</b> کلاه‌دار و اسپرت است، <b>سویشرت</b> زیپ‌دار برای لایه‌پوشی راحت است و <b>دورس</b> بدون کلاه و زیپ است و زیر کاپشن یا به‌تنهایی مرتب‌تر می‌نشیند.</div>
+    html: (ctx) => {
+      const p = (id) => ctx.products.find((x) => x.id === id && x.inStock);
+      const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
+      const sweatAll = ctx.products.filter((x) => x.inStock && x.cat === "sweat");
+      const minS = sweatAll.length ? Math.min(...sweatAll.map((x) => x.price)) : 0;
+      const qBox = guideQans(ctx, {
+        slug: "hoodie-sweatshirt",
+        head: "تفاوت کاربردی هودی، سویشرت زیپ‌دار و دورس + پیشنهاد مدل‌های آماده ارسال",
+        body: `<b>هودی</b> کلاه‌دار و اسپرت است (${a(62560754, "هودی بیسیک توکرک")} و ${a(58897534, "هودی دورس دو نخ")})، <b>سویشرت</b> زیپ‌دار و ایده‌آل برای لایه‌پوشی است (${a(60937967, "سویشرت تمام‌زیپ داخل کرکی")}) و <b>دورس</b> بدون کلاه زیر کاپشن مرتب‌تر می‌ایستد (${a(60191258, "دورس دو نخ لاکرا")}، ${a(68950017, "دورس سایز بزرگ 4XL و 5XL")} و برای نوجوان ${a(64346408, "دورس حوله‌ای پسرانه")}). هم‌اکنون <b>${fa(sweatAll.length)} مدل</b> لباس گرم از <b class="num">${fa(minS)}</b> تومان تا سایز <b>{MAX:sweat}</b> موجود است.`,
+        pills: `<a class="qans-pill" href="${ctx.BASE}/c/sweatshirt/">همه هودی و دورس‌ها</a><a class="qans-pill" href="${ctx.BASE}/size/hoodie/">جدول سایز هودی و دورس</a>${hasOffers(ctx) ? `<a class="qans-pill" href="${ctx.BASE}/offers/">تخفیف‌های ویژه</a>` : ""}`,
+        share: `راهنمای انتخاب هودی، سویشرت و دورس مردانه المارت (${fa(sweatAll.length)} مدل از ${fa(minS)} تومان تا {MAX:sweat}):`,
+      });
+      return `<p>با سرد شدن هوا، اولین سؤال مشتری‌های حجره این است: «هودی بخرم یا دورس؟» این سه لباس شبیه هم‌اند، اما هر کدام برای کاری ساخته شده‌اند. اینجا خلاصه تجربه ما را می‌خوانید.</p>
+${qBox}
 <h2>۱. فرق هودی، سویشرت و دورس</h2>
 <ul><li><b>هودی:</b> کلاه‌دار، معمولاً با جیب کانگورویی جلو. اسپرت‌ترین انتخاب برای دانشگاه، سفر و بیرون رفتن.</li><li><b>سویشرت:</b> زیپ‌دار (معمولاً با کلاه). چون باز و بسته می‌شود، برای لایه‌پوشی و روزهایی که هوا مدام عوض می‌شود بهترین است.</li><li><b>دورس و بلوز:</b> بدون کلاه و زیپ، با یقه گرد یا یقه‌دار. مرتب‌تر است و زیر کاپشن یا روی پیراهن هم خوب می‌نشیند.</li></ul>
 <h2>۲. جنس: فوتر، توکرک یا دورس دو نخ؟</h2>
@@ -1685,12 +1824,13 @@ const guides = [
 <p>دورس و بلوز مستقیم روی تن پوشیده می‌شوند؛ اندازه‌ای را بخرید که تیشرت‌هایتان را در آن می‌پوشید. برای سویشرتی که زیرش لباس دیگری می‌آید، روش اندازه گرفتن را قدم‌به‌قدم در <a href="${ctx.BASE}/guide/sweatshirt-buying-guide/">راهنمای خرید سویشرت</a> نوشته‌ایم. <a href="${ctx.BASE}/size-guide/">سایزیاب المارت</a> هم با قد و وزن، سایز پیشنهادی را نشان می‌دهد.</p>
 <h2>۴. نگهداری</h2>
 <p>پشت‌ورو و با آب ولرم بشویید و از خشک‌کن با حرارت بالا استفاده نکنید تا کرک داخل و سرآستین‌های کشباف فرمشان را حفظ کنند.</p>
-<div class="note">نکته بازاری: هودی و دورس را با <a href="${ctx.BASE}/c/pants/">شلوار اسلش</a> هم‌رنگ یا یک تُن تیره‌تر ست کنید؛ ساده‌ترین راه برای یک استایل مرتب زمستانی است.</div>`,
+<div class="note">نکته بازاری: هودی و دورس را با <a href="${ctx.BASE}/c/pants/">شلوار اسلش</a> هم‌رنگ یا یک تُن تیره‌تر ست کنید؛ ساده‌ترین راه برای یک استایل مرتب زمستانی است.</div>`;
+    },
   },
   {
     slug: "tshirt-fit",
     date: "2026-10-18",
-    updated: "2026-11-26",
+    updated: "2026-12-06",
     seoTitle: "تیشرت باکسی، اورسایز یا معمولی؛ راهنمای انتخاب",
     title: "تیشرت باکسی، اورسایز یا معمولی؛ کدام قواره برای شما مناسب است؟",
     desc: "راهنمای انتخاب تیشرت مردانه: فرق قواره باکسی، اورسایز و معمولی، جنس نخ پنبه و نخ ۳۰، انتخاب سایز و ست کردن تیشرت با شلوار.",
@@ -1700,8 +1840,20 @@ const guides = [
       ["تیشرت باکسی را با چه شلواری ست کنیم؟", "تیشرت باکسی با شلوار بگ، کارگو یا شلوارهای آزاد بهتر دیده می‌شود و برای شلوار خیلی جذب کمتر پیشنهاد می‌شود."],
       ["تیشرت نخ پنبه چه مزیتی نسبت به پارچه‌های خیلی نازک دارد؟", "نخ پنبه (مثل نخ ۳۰) تنفس‌پذیر و خنک است، عرق را جذب می‌کند و اگر خیلی نازک نباشد بعد از شستشو یقه‌اش باز نمی‌شود."],
     ],
-    html: (ctx) => `<p>تیشرت ساده‌ترین لباس کمد است، اما همین سادگی باعث می‌شود قواره و جنس، همه‌چیز را تعیین کنند. یک تیشرت خوش‌قواره با شلوار ساده، از یک تیشرت گران اما بدفرم شیک‌تر است.</p>
-<div class="note"><b>خلاصه سریع:</b> قواره <b>معمولی</b> اندازه تن و همه‌کاره است، <b>اورسایز</b> گشاد و بلندتر است و <b>باکسی</b> عرض زیاد با قد کوتاه‌تر و شانه افتاده دارد که با شلوار بگ یا کارگو ست می‌شود.</div>
+    html: (ctx) => {
+      const p = (id) => ctx.products.find((x) => x.id === id && x.inStock);
+      const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
+      const tAll = ctx.products.filter((x) => x.inStock && x.cat === "tshirt");
+      const minT = tAll.length ? Math.min(...tAll.map((x) => x.price)) : 0;
+      const qBox = guideQans(ctx, {
+        slug: "tshirt-fit",
+        head: "انتخاب سریع بین قواره معمولی، اورسایز و باکسی + قیمت روز",
+        body: `قواره <b>معمولی</b> اندازه سرشانه است و زیر کاپشن/کت مرتب می‌ایستد، <b>اورسایز</b> گشاد و بلندتر است و <a href="${ctx.BASE}/c/tshirt/boxy/">تیشرت باکسی</a> با عرض بیشتر، شانه افتاده و قد کوتاه‌تر بهترین ست برای شلوار بگ یا کارگو و ${a(55720135, "کفش اسپرت سه‌خط دوردوخت")} است. هم‌اکنون <b>${fa(tAll.length)} مدل</b> تیشرت نخ پنبه در سایزهای <bdi dir="ltr">L</bdi> تا <b>{MAX:tshirt}</b> (از جمله <a href="${ctx.BASE}/c/tshirt/white/">سفید</a> و <a href="${ctx.BASE}/c/tshirt/cream/">کرمی</a>) از <b class="num">${fa(minT)}</b> تومان آماده ارسال است.`,
+        pills: `<a class="qans-pill" href="${ctx.BASE}/c/tshirt/boxy/">تیشرت باکسی</a><a class="qans-pill" href="${ctx.BASE}/c/tshirt/white/">تیشرت سفید</a><a class="qans-pill" href="${ctx.BASE}/size/tshirt/">جدول سایز تیشرت</a>`,
+        share: `راهنمای انتخاب تیشرت باکسی، اورسایز و معمولی المارت (${fa(tAll.length)} مدل از ${fa(minT)} تومان):`,
+      });
+      return `<p>تیشرت ساده‌ترین لباس کمد است، اما همین سادگی باعث می‌شود قواره و جنس، همه‌چیز را تعیین کنند. یک تیشرت خوش‌قواره با شلوار ساده، از یک تیشرت گران اما بدفرم شیک‌تر است.</p>
+${qBox}
 <h2>۱. سه قواره اصلی</h2>
 <ul><li><b>معمولی (Regular):</b> اندازه تن، سرشانه سر جای خودش. برای استفاده روزمره و زیر کت یا سویشرت.</li><li><b>اورسایز:</b> کمی گشادتر و بلندتر. راحت و امروزی؛ برای اینکه اورسایز واقعی دربیاید، معمولاً یک سایز بزرگ‌تر از همیشه بردارید.</li><li><b>باکسی:</b> عرض زیاد، قد کوتاه‌تر و شانه افتاده. همان فرم ترندی که با شلوار بگ، کارگو یا جین جلوه می‌کند.</li></ul>
 <h2>۲. جنس: چرا نخ پنبه؟</h2>
@@ -1709,8 +1861,9 @@ const guides = [
 <h2>۳. سایز بزرگ</h2>
 <p>برای هیکل‌های درشت، قد تیشرت به اندازه عرضش مهم است تا هنگام نشستن بالا نرود. مدل‌های 4XL و 5XL المارت را در <a href="${ctx.BASE}/big-size/">کالکشن سایز بزرگ</a> ببینید و برای اطمینان از <a href="${ctx.BASE}/size-guide/">سایزیاب</a> کمک بگیرید.</p>
 <h2>۴. ست کردن</h2>
-<ul><li>تیشرت روشن (سفید، کرمی) با شلوار تیره (مشکی، زغالی) همیشه جواب می‌دهد.</li><li>تیشرت باکسی را با شلوار گشاد یا کارگو بپوشید، نه شلوار تنگ.</li><li>در صفحه هر تیشرت، بخش «با این ست کنید» شلوارهایی را نشان می‌دهد که در همان سایز موجودند.</li></ul>
-<div class="note">نکته نگهداری: تیشرت چاپ‌دار را پشت‌ورو و با آب سرد بشویید و روی طرح اتو نکنید.</div>`,
+<ul><li>تیشرت روشن (سفید، کرمی) با شلوار تیره (مشکی، زغالی) همیشه جواب می‌دهد.</li><li>تیشرت باکسی را با شلوار گشاد یا کارگو بپوشید، نه شلوار تنگ؛ برای تکمیل استایل می‌توانید از <a href="${ctx.BASE}/c/shoes/white/">کفش اسپرت سفید</a> یا ${a(55720135, "کفش اسپرت سه‌خط دوردوخت")} استفاده کنید.</li><li>در صفحه هر تیشرت، بخش «با این ست کنید» شلوارهایی را نشان می‌دهد که در همان سایز موجودند.</li></ul>
+<div class="note">نکته نگهداری: تیشرت چاپ‌دار را پشت‌ورو و با آب سرد بشویید و روی طرح اتو نکنید.</div>`;
+    },
   },
   {
     slug: "polo-shirt",
@@ -1898,7 +2051,7 @@ const guides = [
   {
     slug: "winter-outfit-men",
     date: "2026-11-01",
-    updated: "2026-11-26",
+    updated: "2026-12-06",
     seoTitle: "ست پاییزی و زمستانی مردانه؛ هودی، دورس و شلوار",
     title: "ست پاییزی و زمستانی مردانه؛ هودی، دورس و شلوار را چطور ست کنیم",
     desc: "چند ست ساده و گرم برای پاییز و زمستان: هودی با شلوار اسلش، دورس با کارگو، بلوز آستین‌بلند با شلوار بگ؛ قاعده رنگ، جنس و سایز برای لایه‌پوشی.",
@@ -1912,12 +2065,21 @@ const guides = [
       const p = (id) => ctx.products.find((x) => x.id === id && x.inStock);
       const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
       const hasBaggy = sty.stylePages(ctx).some((x) => x.cat === "pants" && x.slug === "baggy");
+      const coldAll = ctx.products.filter((x) => x.inStock && (x.cat === "sweat" || x.cat === "pants"));
+      const minCold = coldAll.length ? Math.min(...coldAll.map((x) => x.price)) : 0;
+      const qBox = guideQans(ctx, {
+        slug: "winter-outfit-men",
+        head: "۳ ترکیب آماده و گرم پاییز و زمستان با رنگ و سایز استاندارد",
+        body: `برای ست بی‌دردسر پاییز و زمستان، یک تکه را ساده نگه دارید: <b>هودی ساده + اسلش بغل‌نوار/اسپان</b> (${a(62560754, "هودی توکرک")} یا ${a(58897534, "هودی دو نخ")} با ${a(36854712, "اسپان دمپا ساده")})، <b>دورس + شلوار کارگو</b> یا <b>بافت یقه اسکی + شلوار بگ</b> کنار ${a(55720135, "کفش اسپرت سه‌خط دوردوخت")} (<a href="${ctx.BASE}/c/shoes/black/">مشکی</a> یا <a href="${ctx.BASE}/c/shoes/white/">سفید</a>). هم‌اکنون <b>${fa(coldAll.length)} مدل</b> لباس گرم و شلوار از <b class="num">${fa(minCold)}</b> تومان تا <b>{MAX}</b> آماده ارسال است.`,
+        pills: `<a class="qans-pill" href="${ctx.BASE}/c/sweatshirt/">هودی و دورس مردانه</a><a class="qans-pill" href="${ctx.BASE}/c/pants/baggy/">شلوار بگ و نیم‌بگ</a><a class="qans-pill" href="${ctx.BASE}/c/shoes/black/">کفش اسپرت مشکی</a>`,
+        share: `راهنمای ست پاییزی و زمستانی مردانه المارت (${fa(coldAll.length)} مدل گرم و شلوار از ${fa(minCold)} تومان):`,
+      });
       return `<p>ست کردن لباس در پاییز و زمستان سخت‌تر از تابستان نیست؛ فقط یک قاعده دارد: <b>یک تکه رنگی یا طرح‌دار، بقیه ساده</b>. اگر بالاتنه رنگ پررنگ یا چاپ دارد، شلوار را ساده و تیره بگیرید و برعکس. در ادامه چند ست آماده از همین کالکشن آمده است.</p>
-<div class="note"><b>خلاصه سریع:</b> برای ست بی‌دردسر پاییز و زمستان، یک تکه را ساده نگه دارید: <b>هودی ساده + اسلش بغل‌نوار</b>، <b>دورس نیم‌زیپ + کارگو</b> یا <b>بلوز آستین‌بلند + شلوار بگ</b> زیر کاپشن.</div>
+${qBox}
 <h2>۱. هودی ساده + شلوار اسلش</h2>
-<p>راحت‌ترین ست روزمره است. ${a(62560754, "هودی بیسیک توکرک")} یا ${a(63645940, "هودی مشکی ساده")} را با ${a(50425812, "شلوار اسلش بغل‌نوار کنفی")} بپوشید؛ نوار کناری شلوار، ست ساده را از یکنواختی درمی‌آورد. کفش اسپرت سفید این ست را کامل می‌کند.</p>
-<h2>۲. دورس نیم‌زیپ + شلوار کارگو</h2>
-<p>${a(64343889, "دورس نیم‌زیپ پشت‌چاپ")} یقه مرتب‌تری از هودی دارد و با ${a(54126455, "شلوار کارگو شش جیب")} ظاهری اسپرت ولی جمع‌وجور می‌سازد. رنگ‌های خاکی و سبز شلوار کارگو با دورس مشکی، سفید یا کرمی بیشترین هماهنگی را دارند.</p>
+<p>راحت‌ترین ست روزمره است. ${a(62560754, "هودی بیسیک توکرک")} یا ${a(63645940, "هودی مشکی ساده")} را با ${a(50425812, "شلوار اسلش بغل‌نوار کنفی")} بپوشید؛ نوار کناری شلوار، ست ساده را از یکنواختی درمی‌آورد. <a href="${ctx.BASE}/c/shoes/white/">کفش اسپرت سفید</a> یا ${a(55720135, "کفش اسپرت سه‌خط دوردوخت")} این ست را کامل می‌کند.</p>
+<h2>۲. دورس دو نخ ضخیم + شلوار کارگو</h2>
+<p>${a(58897534, "هودی دورس دو نخ ضخیم")} یا ${a(60191258, "دورس دو نخ لاکرا ۱۰۰٪ پنبه")} با ${a(54126455, "شلوار کارگو شش جیب")} ظاهری اسپرت ولی جمع‌وجور می‌سازد. رنگ‌های خاکی و سبز شلوار کارگو با دورس مشکی، سفید یا کرمی بیشترین هماهنگی را دارند.</p>
 <h2>۳. بلوز آستین‌بلند و بافت زیر کت + شلوار بگ</h2>
 <p>برای روزهایی که هوا هنوز خیلی سرد نیست یا زیر کاپشن و کت می‌پوشید، ${a(60212610, "بلوز آستین‌بلند پنبه")} یا ${a(68137613, "بلوز بافت یقه اسکی ریزبافت ضخیم")} را با ${a(53762676, "شلوار بگ کتان کشی")} (یا دیگر مدل‌های ${hasBaggy ? `<a href="${ctx.BASE}/c/pants/baggy/">شلوار بگ و نیم‌بگ مردانه</a>` : "شلوار بگ"}) بپوشید. اگر هم دنبال ست پدر و پسری گرم برای شب یلدا هستید، ${a(64346408, "دورس حوله‌ای پسرانه داخل کرکی")} در سایزهای نوجوان موجود است.</p>
 <h2>۴. ست یکدست</h2>
@@ -1961,7 +2123,7 @@ const guides = [
 <h2>نخ پنبه ۲۸ و ۳۰ یعنی چه؟</h2>
 <p>عدد، نمره نخ است: هرچه عدد <b>کوچک‌تر</b> باشد، نخ کلفت‌تر و پارچه ضخیم‌تر است. پنبه ۲۸ کمی ضخیم‌تر از ۳۰ و ۳۲ است، دیرتر فرمش را از دست می‌دهد و بدن‌نما نیست؛ مثل ${a(54235165, "تیشرت مشکی پنبه ۲۸")}. نمره‌های بالاتر نازک‌تر و خنک‌ترند و برای گرمای شدید مناسب‌ترند.</p>
 <h2>کتان کشی چیست؟</h2>
-<p>کتان در بازار پوشاک ایران به پارچه بافته‌شده (تاری‌پودی) محکم با بافت مورب گفته می‌شود که برای شلوار استفاده می‌شود. «کشی» یعنی کمی الیاف کشسان دارد؛ پس هم فرم مرتب شلوار را دارد و هم هنگام نشستن و راه رفتن راحت است. ${a(54126455, "شلوار کارگو شش جیب کتان")} و <a href="${ctx.BASE}/c/pants/katan/">شلوارهای کتان مردانه</a> را ببینید.</p>
+<p>کتان در بازار پوشاک ایران به پارچه بافته‌شده (تاری‌پودی) محکم با بافت مورب گفته می‌شود که برای شلوار استفاده می‌شود. «کشی» یعنی کمی الیاف کشسان دارد؛ پس هم فرم مرتب شلوار را دارد و هم هنگام نشستن و راه رفتن راحت است. ${a(54126455, "شلوار کارگو شش جیب کتان")} و <a href="${ctx.BASE}/c/pants/katan/">شلوارهای کتان مردانه</a> را ببینید؛ همچنین اگر بین چند پارچه شلوار مردد هستید، <a href="${ctx.BASE}/guide/mazrati-vs-katan-slash-pants/">مقایسه شلوار مازراتی دبل، کتان کشی و اسلش اسپان</a> کمک‌تان می‌کند.</p>
 <h2>کبریتی و مراکشی</h2>
 <p><b>کبریتی</b> بافتی با خط‌های ریز برجسته و موازی است (شبیه چوب کبریت‌های کنار هم) که به لباس جلوه می‌دهد؛ مثل ${a(60467399, "پولوشرت کبریتی یقه سفید")}. <b>مراکشی</b> در بازار به پارچه کشبافی با بافت ریز برجسته و خنک گفته می‌شود که بیشتر در تیشرت و پیراهن تابستانی به کار می‌رود؛ مثل ${a(47475290, "پیراهن آستین کوتاه مراکشی")}. درباره پیراهن مراکشی بیشتر در <a href="${ctx.BASE}/guide/moroccan-fabric-men/">این راهنما</a> بخوانید.</p>
 <h2>سنگشور یعنی چه؟</h2>
@@ -2149,6 +2311,7 @@ ${familyPicks.length ? `<section class="sec-sm" id="yalda-family"><div class="wr
   {
     slug: "big-size-winter-men",
     date: "2026-11-26",
+    updated: "2026-12-06",
     seoTitle: "هودی و دورس سایز بزرگ مردانه؛ راهنمای انتخاب تا {MAX}",
     title: "راهنمای خرید هودی، دورس و سویشرت سایز بزرگ مردانه (3XL تا {MAX})",
     desc: "چطور هودی و دورس سایز بزرگ مردانه بخریم که شیک بایستد؟ مقایسه دورس دو نخ، سه‌نخ و توکرک، جدول سایز بر اساس وزن و پیشنهاد ست زمستانی.",
@@ -2161,16 +2324,26 @@ ${familyPicks.length ? `<section class="sec-sm" id="yalda-family"><div class="wr
     html: (ctx) => {
       const p = (id) => ctx.products.find((x) => x.id === id && x.inStock);
       const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
+      const bigCold = ctx.products.filter((x) => x.inStock && (x.cat === "sweat" || x.cat === "pants") && (isBig(x) || has3XLPlus(x)));
+      const minBC = bigCold.length ? Math.min(...bigCold.map((x) => x.price)) : 0;
+      const qBox = guideQans(ctx, {
+        slug: "big-size-winter-men",
+        head: "بهترین پارچه، قد بالاتنه و سایز هودی و دورس 3XL تا {MAX} برای آقایان درشت‌اندام",
+        body: `برای آقایان شکم‌دار و درشت‌اندام در پاییز و زمستان، <b>دورس دو نخ لاکرا</b> (${a(68950017, "دورس سایز بزرگ 4XL و 5XL")}) و <b>توکرک لاکرادار</b> (${a(63645940, "هودی مشکی تا 4XL")} و ${a(62560754, "هودی بیسیک توکرک")}) با قد حدود ۸۰ سانت در 4XL و کنار ${a(54125344, "شلوار کتان کشی سایز بزرگ")} بهترین ایستایی را دارند. هم‌اکنون <b>${fa(bigCold.length)} مدل</b> لباس گرم و شلوار سایز بزرگ از <b class="num">${fa(minBC)}</b> تومان آماده ارسال است.`,
+        pills: `<a class="qans-pill" href="${ctx.BASE}/big-size/sweatshirt/">هودی و دورس سایز بزرگ</a><a class="qans-pill" href="${ctx.BASE}/big-size/pants/">شلوار سایز بزرگ تا {MAX:pants}</a><a class="qans-pill" href="${ctx.BASE}/size/weight/">انتخاب سایز با وزن</a>`,
+        share: `راهنمای خرید هودی، دورس و شلوار زمستانی سایز بزرگ المارت (${fa(bigCold.length)} مدل 3XL تا {MAX} از ${fa(minBC)} تومان):`,
+      });
       return `<p>پیدا کردن لباس گرم مردانه در سایزهای بزرگ که هم سینه و شکم را راحت بپوشاند و هم روی سرشانه نیفتد سخت است. این راهنما مخصوص آقایانی است که در پاییز و زمستان دنبال هودی، دورس و سویشرت سایز بزرگ از 3XL تا {MAX} هستند و می‌خواهند بدون ظاهر حجیم، گرم و مرتب بپوشند.</p>
+${qBox}
 <h2>۱. انتخاب پارچه: دو نخ، سه‌نخ یا توکرک؟</h2>
 <table><thead><tr><th>جنس</th><th>ضخامت و گرما</th><th>بهترین کاربرد</th></tr></thead><tbody>
 <tr><td>دورس دو نخ لاکرا</td><td>متوسط و ایستا</td><td>پاییز، محیط کار، پوشیدن زیر کاپشن</td></tr>
 <tr><td>دورس سه‌نخ</td><td>ضخیم و سنگین</td><td>هوای سرد و استفاده بیرون بدون کاپشن</td></tr>
 <tr><td>توکرک (داخل کرکی)</td><td>نرم و بسیار گرم</td><td>زمستان، پیاده‌روی سرد، سفر</td></tr>
 </tbody></table>
-<p>پارچه‌های خیلی شل یا کشباف نازک برجستگی شکم را بیشتر نشان می‌دهند؛ دورس دو نخ و توکرک ایستایی بهتری روی تن می‌سازند. برای نمونه ${a(63645940, "هودی مردانه مشکی ساده")} از دورس توکرک لاکرادار تا 4XL تولید شده است.</p>
+<p>پارچه‌های خیلی شل یا کشباف نازک برجستگی شکم را بیشتر نشان می‌دهند؛ دورس دو نخ و توکرک ایستایی بهتری روی تن می‌سازند. برای نمونه ${a(63645940, "هودی مردانه مشکی ساده")} از دورس توکرک لاکرادار تا 4XL تولید شده و ${a(58897534, "هودی دورس دو نخ ضخیم")} تا 3XL موجود است.</p>
 <h2>۲. قواره و جزئیاتی که اندام را متناسب‌تر نشان می‌دهد</h2>
-<ul><li><b>رنگ‌های پایه و تیره:</b> مشکی، سرمه‌ای و طوسی تیره برای بالاتنه امن‌ترین انتخاب‌اند.</li><li><b>قد لباس:</b> در سایز 4XL قد استاندارد بالاتنه حدود ۸۰ سانتی‌متر است تا موقع نشستن بالا نرود.</li><li><b>یقه نیم‌زیپ یا کلاه متعادل:</b> نیم‌زیپ نگاه را به سمت یقه می‌برد و برای آقایانی که نمی‌خواهند لباسشان خیلی اسپرت یا بسته باشد مناسب است؛ مدل ${a(64343889, "دورس نیم‌زیپ پشت‌چاپ")} و مجموعه <a href="${ctx.BASE}/big-size/sweatshirt/">هودی و دورس سایز بزرگ</a> را ببینید.</li></ul>
+<ul><li><b>رنگ‌های پایه و تیره:</b> مشکی، سرمه‌ای و طوسی تیره برای بالاتنه امن‌ترین انتخاب‌اند.</li><li><b>قد لباس:</b> در سایز 4XL قد استاندارد بالاتنه حدود ۸۰ سانتی‌متر است تا موقع نشستن بالا نرود.</li><li><b>مدل‌های کشسان بدون چسبیدن:</b> مدل ${a(68950017, "بلوز دورس دو نخ لاکرا 4XL و 5XL")} و مجموعه <a href="${ctx.BASE}/big-size/sweatshirt/">هودی و دورس سایز بزرگ</a> آزادی شانه و سینه کافی دارند.</li></ul>
 <h2>۳. جدول وزن و اندازه برای سایزهای بزرگ</h2>
 <table><thead><tr><th>سایز</th><th>قد پیشنهادی</th><th>وزن (کیلوگرم)</th><th>عرض سینه حدود</th></tr></thead><tbody>${SIZE_ROWS.slice(3).map((r) => `<tr><td style="direction:ltr;font-weight:800"><a href="${ctx.BASE}/size/${r[0].toLowerCase()}/">${r[0]}</a></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]} سانت</td></tr>`).join("")}</tbody></table>
 <p>اگر بین دو سایز هستید، به صفحه <a href="${ctx.BASE}/size/weight/">سایز بر اساس وزن</a> بروید یا عرض سینه لباس راحت خودتان را با جدول اندازه همان محصول مقایسه کنید.</p>
@@ -2181,6 +2354,7 @@ ${familyPicks.length ? `<section class="sec-sm" id="yalda-family"><div class="wr
   {
     slug: "gift-for-men-clothing",
     date: "2026-11-26",
+    updated: "2026-12-06",
     seoTitle: "راهنمای خرید لباس هدیه مردانه با قد و وزن",
     title: "راهنمای خرید لباس هدیه مردانه؛ انتخاب سایز دقیق فقط با قد و وزن",
     desc: "می‌خواهید برای همسر، پدر یا برادر لباس هدیه بخرید ولی سایزش را دقیق نمی‌دانید؟ راهنمای انتخاب مدل کم‌ریسک و پیدا کردن سایز فقط با قد و وزن.",
@@ -2193,14 +2367,24 @@ ${familyPicks.length ? `<section class="sec-sm" id="yalda-family"><div class="wr
     html: (ctx) => {
       const p = (id) => ctx.products.find((x) => x.id === id && x.inStock);
       const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
+      const giftPool = [68137613, 60467399, 60937967, 60209573, 55720135].map((id) => p(id)).filter(Boolean);
+      const minGift = giftPool.length ? Math.min(...giftPool.map((x) => x.price)) : 0;
+      const qBox = guideQans(ctx, {
+        slug: "gift-for-men-clothing",
+        head: "فرمول انتخاب سایز هدیه فقط با وزن + کم‌ریسک‌ترین مدل‌های آماده ارسال",
+        body: `بدون متر هم می‌توانید سایز درست هدیه را بگیرید: <b>۷۵–۸۵ کیلو = <bdi dir="ltr">XL</bdi></b>، <b>۸۵–۹۵ کیلو = <bdi dir="ltr">2XL</bdi></b> و <b>۹۵–۱۰۵ کیلو = <bdi dir="ltr">3XL</bdi></b> (برای شکم‌دارها یک سایز بالاتر). کم‌ریسک‌ترین انتخاب‌ها برای کادوی شب یلدا، روز پدر و تولد: ${a(68137613, "بافت یقه اسکی")}، ${a(60467399, "پولوشرت کبریتی")}، ${a(60937967, "سویشرت تمام‌زیپ")} و ${a(55720135, "کفش اسپرت سه‌خط دوردوخت")} (شروع قیمت منتخب از <b class="num">${fa(minGift)}</b> تومان) یا بخش <a href="${ctx.BASE}/c/polo/english-collar/">تیشرت یقه انگلیسی</a> (<a href="${ctx.BASE}/c/polo/cream/">کرمی</a> و <a href="${ctx.BASE}/c/polo/gray/">طوسی</a>) هستند.`,
+        pills: `<a class="qans-pill" href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر ۱۰ ثانیه‌ای کادو</a>${hasOffers(ctx) ? `<a class="qans-pill" href="${ctx.BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${ctx.BASE}/c/polo/english-collar/">تیشرت یقه انگلیسی</a>`,
+        share: `راهنمای خرید لباس هدیه مردانه المارت فقط با قد و وزن (پیشنهاد مدل‌های کم‌ریسک از ${fa(minGift)} تومان):`,
+      });
       return `<p>بزرگ‌ترین نگرانی هنگام خرید لباس هدیه برای همسر، پدر یا برادر این است که «اگر سایزش نخورد چه کار کنم؟» خوشبختانه اگر قد و وزن تقریبی او را بدانید و مدلی با قواره مطمئن انتخاب کنید، احتمال اشتباه به حداقل می‌رسد.</p>
+${qBox}
 <h2>۱. پیدا کردن سایز فقط با وزن و قد</h2>
 <table><thead><tr><th>وزن تقریبی</th><th>قد معمول</th><th>سایز پیشنهادی</th></tr></thead><tbody>${SIZE_ROWS.map((r) => `<tr><td>${r[2]} کیلو</td><td>${r[1]} سانت</td><td style="direction:ltr;font-weight:800"><a href="${ctx.BASE}/size/${r[0].toLowerCase()}/">${r[0]}</a></td></tr>`).join("")}</tbody></table>
 <p>اگر فرد موردنظر شکم دارد یا لباس آزاد دوست دارد، یک سایز بالاتر بگیرید. همچنین می‌توانید دقیق‌تر در <a href="${ctx.BASE}/size-guide/">سایزیاب آنلاین المارت</a> عددها را بررسی کنید یا مدل‌های بالای 3XL را در <a href="${ctx.BASE}/big-size/">بخش سایز بزرگ</a> ببینید.</p>
 <h2>۲. کم‌ریسک‌ترین مدل‌ها برای هدیه</h2>
-<ul><li><b>برای محیط کار و مهمانی:</b> ${a(53765502, "پولوشرت نیم‌زیپ گلدوزی‌شده")} یا ${a(53614296, "تیشرت یقه انگلیسی خنک")} ظاهر مرتب‌تری از تیشرت ساده دارند و بین مردان مختلف بسیار محبوب‌اند.</li><li><b>برای پاییز و زمستان:</b> ${a(60191258, "دورس دو نخ لاکرا ۱۰۰٪ پنبه")} یا ${a(60937967, "سویشرت کلاه‌دار تمام‌زیپ")} انتخاب‌های گرم و کاربردی هستند؛ مدل‌های تمام‌زیپ از نظر تن‌خور انعطاف بیشتری دارند.</li><li><b>برای هدیه کامل و بی‌دردسر:</b> ${a(60209573, "ست بلوز و شلوار یقه‌دار کبریتی")} بالا و پایین هماهنگ را یک‌جا دارد.</li></ul>
+<ul><li><b>برای محیط کار و مهمانی:</b> ${a(68137613, "بلوز بافت یقه اسکی ریزبافت ضخیم")} یا ${a(60467399, "پولوشرت کبریتی یقه سفید")} ظاهر مرتب‌تری از تیشرت ساده دارند و بین آقایان بسیار محبوب‌اند.</li><li><b>برای پاییز و زمستان:</b> ${a(60191258, "دورس دو نخ لاکرا ۱۰۰٪ پنبه")} یا ${a(60937967, "سویشرت کلاه‌دار تمام‌زیپ")} انتخاب‌های گرم و کاربردی هستند؛ مدل‌های تمام‌زیپ از نظر تن‌خور انعطاف بیشتری دارند.</li><li><b>برای هدیه کامل و بی‌دردسر:</b> ${a(60209573, "ست بلوز و شلوار یقه‌دار کبریتی")} بالا و پایین هماهنگ را یک‌جا دارد و کنار ${a(55720135, "کفش اسپرت سه‌خط دوردوخت")} یک پکیج کامل می‌سازد.</li></ul>
 <h2>۳. چه رنگ‌هایی همیشه جواب می‌دهند؟</h2>
-<p>اگر سلیقه دقیق رنگی را نمی‌دانید، سراغ رنگ‌های پایه بروید: <b>مشکی، سرمه‌ای، طوسی یا کرمی</b>. این رنگ‌ها تقریباً با هر شلوار و کفشی که در کمد است ست می‌شوند. برای دیدن مدل‌های تفکیک‌شده بر اساس رنگ می‌توانید از <a href="${ctx.BASE}/c/sweatshirt/black/">دورس و هودی مشکی</a> یا <a href="${ctx.BASE}/c/polo/navy/">پولوشرت سرمه‌ای</a> شروع کنید.</p>
+<p>اگر سلیقه دقیق رنگی را نمی‌دانید، سراغ رنگ‌های پایه بروید: <b>مشکی، سرمه‌ای، طوسی یا کرمی</b>. این رنگ‌ها تقریباً با هر شلوار و کفشی که در کمد است ست می‌شوند. برای دیدن مدل‌های تفکیک‌شده بر اساس رنگ می‌توانید از <a href="${ctx.BASE}/c/sweatshirt/black/">دورس و هودی مشکی</a>، <a href="${ctx.BASE}/c/polo/navy/">پولوشرت سرمه‌ای</a>، <a href="${ctx.BASE}/c/polo/cream/">پولوشرت کرمی</a> یا <a href="${ctx.BASE}/c/polo/gray/">پولوشرت طوسی</a> شروع کنید.</p>
 <p>برای پیشنهاد مدل‌های مشخص بر اساس بودجه و نسبت (همسر، پدر، برادر یا دوست) ویژه پاییز و زمستان، <a href="${ctx.BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی شب یلدا و روز مرد و پدر ۱۴۰۵</a> را هم ببینید.</p>
 <p>پیش از نهایی کردن خرید، شرایط تعویض سایز را در صفحه <a href="${ctx.BASE}/shipping-returns/">ارسال و مرجوعی</a> بخوانید یا در <a href="${ctx.BASE}/contact/">تماس با المارت</a> با ما مشورت کنید.</p>`;
     },
@@ -2231,7 +2415,7 @@ ${familyPicks.length ? `<section class="sec-sm" id="yalda-family"><div class="wr
 <tr><td>شلوار راسته دمپا ساده</td><td>صاف روی کفش بدون جمع‌شدن دمپا</td><td>بیرون، محل کار نیمه‌رسمی و استایل مرتب</td></tr>
 </tbody></table>
 <h2>۲. جنس مناسب: چرا کتان کشی پرطرفدارتر است؟</h2>
-<p>در بیشتر شلوارهای کارگو و بگ روزمره، پارچه <a href="${ctx.BASE}/c/pants/katan/">کتان کشی</a> بهترین تعادل را دارد: روی پا خط صاف می‌اندازد، در نشستن و رانندگی زانو نمی‌اندازد و از اسپان رسمی‌تر دیده می‌شود. مدل‌هایی مثل ${a(54126455, "شلوار کارگو شش جیب کتان کشی")}، ${a(44436993, "شلوار اسلش کتان کشی چهار جیب مچ‌دار")}، ${a(65848769, "شلوار اسلش کتان کشی جیب پشت زیپ‌دار")}، ${a(42719795, "شلوار اسلش پنبه جیب زیپ‌دار")}، ${a(53762676, "شلوار بگ کتان کشی بغل‌نوار")} و ${a(68406079, "شلوار بگ بافت بیسکویتی نایک")} برای همین استفاده ساخته شده‌اند.</p>
+<p>در بیشتر شلوارهای کارگو و بگ روزمره، پارچه <a href="${ctx.BASE}/c/pants/katan/">کتان کشی</a> بهترین تعادل را دارد: روی پا خط صاف می‌اندازد، در نشستن و رانندگی زانو نمی‌اندازد و از اسپان رسمی‌تر دیده می‌شود؛ برای مقایسه ایستایی آن با مازراتی دبل و اسپان نخی، <a href="${ctx.BASE}/guide/mazrati-vs-katan-slash-pants/">راهنمای تفاوت مازراتی دبل، کتان کشی و اسلش اسپان</a> را هم ببینید. مدل‌هایی مثل ${a(54126455, "شلوار کارگو شش جیب کتان کشی")}، ${a(44436993, "شلوار اسلش کتان کشی چهار جیب مچ‌دار")}، ${a(65848769, "شلوار اسلش کتان کشی جیب پشت زیپ‌دار")}، ${a(42719795, "شلوار اسلش پنبه جیب زیپ‌دار")}، ${a(53762676, "شلوار بگ کتان کشی بغل‌نوار")} و ${a(68406079, "شلوار بگ بافت بیسکویتی نایک")} برای همین استفاده ساخته شده‌اند.</p>
 <h2>۳. با چه بالاتنه و کفشی ست کنیم؟</h2>
 <ul><li><b>کارگو شش‌جیب + تیشرت باکسی یا هودی ساده:</b> جیب‌های روی پا نقطه کانونی استایل هستند، پس بالاتنه تک‌رنگ (مشکی، سفید یا کرمی) بهتر دیده می‌شود.</li><li><b>شلوار بگ + تیشرت باکسی یا دورس:</b> تیشرت را بیرون از شلوار بگذارید تا تناسب بالاتنه کوتاه‌تر با گشادی شلوار حفظ شود.</li><li><b>شلوار راسته + <a href="${ctx.BASE}/c/sweatshirt/hoodie/">هودی مردانه</a> یا پولوشرت:</b> با کتانی اسپرت سفید یا مشکی ترکیبی بی‌دردسر می‌سازد.</li></ul>
 <p>برای بررسی دقیق دور کمر، فاق و قد شلوار قبل از خرید، جدول سایز اختصاصی هر مدل و <a href="${ctx.BASE}/size/pants/">جدول سایز شلوار اسلش مردانه</a> را بررسی کنید.</p>`;
@@ -2366,13 +2550,13 @@ ${familyPicks.length ? `<section class="sec-sm" id="yalda-family"><div class="wr
 </tbody></table>
 <h2>۲. مدل‌های پیشنهادی المارت در سایز 3XL تا {MAX:pants}</h2>
 <ul><li><b>برای بیرون و مهمانی:</b> ${a(54125344, "شلوار اسلش کتان کشی سایز بزرگ ۴XL تا ۶XL")}، ${a(68948864, "شلوار اسلش مازراتی دبل کمرکش تا 3XL")} و ${a(50425812, "شلوار بغل‌نوار کنفی کتان کشی")}.</li><li><b>برای خانه، سفر و رانندگی:</b> ${a(42728145, "شلوار اسلش اسپان نخی سایز بزرگ")} با نرمی بالا و کمر راحت.</li></ul>
-<p>سایز دقیق خودتان را بر اساس <a href="${ctx.BASE}/size/weight/110/">وزن ۱۱۰ کیلو</a> یا <a href="${ctx.BASE}/size/weight/120/">۱۲۰ کیلو</a> ببینید و اندازه واقعی هر مدل را با <a href="${ctx.BASE}/size/4xl/">سایز 4XL</a>، <a href="${ctx.BASE}/size/5xl/">5XL</a>، <a href="${ctx.BASE}/size/6xl/">6XL</a> و <a href="${ctx.BASE}/size/pants/">جدول کامل سایز شلوار</a> مقایسه کنید. اگر هم‌زمان دنبال انتخاب سایز بالاتنه و شلوار در قواره‌های بزرگ هستید، <a href="${ctx.BASE}/guide/big-size-shirt-pants-size-guide/">راهنمای انتخاب سایز پیراهن و شلوار مردانه سایز بزرگ</a> روش اندازه‌گیری کمرکش، فاق و مقایسه مدل‌ها را یک‌جا آورده است.</p>`;
+<p>سایز دقیق خودتان را بر اساس <a href="${ctx.BASE}/size/weight/110/">وزن ۱۱۰ کیلو</a> یا <a href="${ctx.BASE}/size/weight/120/">۱۲۰ کیلو</a> ببینید و اندازه واقعی هر مدل را با <a href="${ctx.BASE}/size/4xl/">سایز 4XL</a>، <a href="${ctx.BASE}/size/5xl/">5XL</a>، <a href="${ctx.BASE}/size/6xl/">6XL</a> و <a href="${ctx.BASE}/size/pants/">جدول کامل سایز شلوار</a> مقایسه کنید. اگر هم‌زمان دنبال انتخاب سایز بالاتنه و شلوار در قواره‌های بزرگ هستید، <a href="${ctx.BASE}/guide/big-size-shirt-pants-size-guide/">راهنمای انتخاب سایز پیراهن و شلوار مردانه سایز بزرگ</a> روش اندازه‌گیری کمرکش، فاق و مقایسه مدل‌ها را یک‌جا آورده است و <a href="${ctx.BASE}/guide/mazrati-vs-katan-slash-pants/">مقایسه مازراتی دبل، کتان کشی و اسلش اسپان</a> بهترین جنس را برای کار و روزمره مشخص می‌کند.</p>`;
     },
   },
   {
     slug: "mens-budget-outfit-guide",
     date: "2026-11-26",
-    updated: "2026-11-26",
+    updated: "2026-12-06",
     seoTitle: "ست لباس مردانه اقتصادی زیر ۱ تا ۲ میلیون تومان",
     title: "راهنمای ست لباس مردانه اقتصادی؛ چطور زیر ۱ تا ۲ میلیون تومان از بازار تبریز شیک بپوشیم",
     desc: "بهترین انتخاب‌های اقتصادی پوشاک مردانه زیر ۱، ۱٫۵ و ۲ میلیون تومان: تیشرت نخ پنبه، شلوار اسلش و کتان، هودی و دورس و نکات مقایسه کیفیت قبل از خرید.",
@@ -2386,15 +2570,24 @@ ${familyPicks.length ? `<section class="sec-sm" id="yalda-family"><div class="wr
       const p = (id) => ctx.products.find((x) => x.id === id && x.inStock);
       const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
       const links = price.pricePages(ctx).map((x) => `<li><a href="${ctx.BASE}${price.pricePath(ctx, x)}">${price.priceTitle(x)}</a></li>`).join("");
+      const under15 = ctx.products.filter((x) => x.inStock && x.price <= 1500000);
+      const minAll = under15.length ? Math.min(...under15.map((x) => x.price)) : 0;
+      const qBox = guideQans(ctx, {
+        slug: "mens-budget-outfit-guide",
+        head: "چطور با قیمت تولیدی بازار تبریز زیر ۱ تا ۲ میلیون تومان ست کامل ببندیم؟",
+        body: `به دلیل عرضه مستقیم از <b>${STORE.bazaar}</b>، هم‌اکنون <b>${fa(under15.length)} مدل</b> پوشاک آماده ارسال زیر ۱٫۵ میلیون تومان (شروع از <b class="num">${fa(minAll)}</b> تومان) در دسترس است؛ از جمله ${a(36616537, "شلوار اسلش پسرانه کتان")}، ${a(58203944, "شلوار راحتی نخی پسرانه")}، ${a(39349528, "شلوار نخی راحتی مردانه")}، ${a(50020130, "اسلش کتان کشی پسرانه")} و ${a(36854712, "شلوار اسپان دمپا ساده")}. یک شلوار رنگ پایه را با تیشرت یا دورس ساده ست کنید.`,
+        pills: `<a class="qans-pill" href="${ctx.BASE}/price/under-1m/">زیر ۱ میلیون تومان</a><a class="qans-pill" href="${ctx.BASE}/price/under-1500k/">زیر ۱٫۵ میلیون تومان</a>${hasOffers(ctx) ? `<a class="qans-pill" href="${ctx.BASE}/offers/">تخفیف‌های ویژه</a>` : ""}`,
+        share: `راهنمای خرید اقتصادی پوشاک مردانه المارت بازار تبریز (${fa(under15.length)} مدل زیر ۱٫۵ میلیون از ${fa(minAll)} تومان):`,
+      });
       return `<p>خوش‌تیپ پوشیدن همیشه به معنی هزینه سنگین نیست؛ وقتی مستقیم از حجره بازار تهیه می‌کنید و سراغ مدل‌های ساده و پایه‌ای می‌روید که با همه لباس‌ها ست می‌شوند، با بودجه اقتصادی هم می‌توانید چند ست کاربردی بسازید.</p>
-<div class="note"><b>خلاصه سریع:</b> برای خرید اقتصادی و بی‌ریسک، یک شلوار ساده مشکی یا سرمه‌ای را با تیشرت نخ پنبه یا دورس پایه ترکیب کنید و قیمت‌ها را مستقیم در بازه‌های بودجه زیر ببینید.</div>
+${qBox}
 <h2>۱. صفحه‌های خرید بر اساس بودجه (به‌روزرسانی خودکار با موجودی)</h2>
 <ul>${hasOffers(ctx) ? `<li><a href="${ctx.BASE}/offers/">تخفیف‌های ویژه پوشاک مردانه المارت (تا ${fa(discountPct(offersList(ctx)[0]))}٪ تخفیف واقعی)</a></li>` : ""}${links}</ul>
 <h2>۲. جدول ترکیب اقتصادی برای هر موقعیت</h2>
 <table><thead><tr><th>موقعیت</th><th>ترکیب پیشنهادی</th><th>نکته صرفه‌جویی</th></tr></thead><tbody>
-<tr><td>استفاده روزمره و دانشگاه</td><td>تیشرت نخ پنبه ساده + ${a(42719795, "شلوار اسلش پنبه جیب زیپ‌دار")}</td><td>رنگ پایه انتخاب کنید تا با هر کفشی ست شود</td></tr>
-<tr><td>محیط کار نیمه‌رسمی</td><td><a href="${ctx.BASE}/c/polo/collar/">پولوشرت یا تیشرت یقه‌دار</a> + شلوار راسته کتان</td><td>نیاز به اتوی مداوم و نگهداری خاص ندارد</td></tr>
-<tr><td>پاییز و زمستان (مردانه و پسرانه)</td><td>دورس یا هودی ساده + ${a(69808106, "شلوار گرم داخل کرکی طرح نایک")} (و برای خانه نوجوان ${a(58203944, "شلوار راحتی نخی پسرانه")})</td><td>روی یک مدل خوش‌قواره و گرم تمرکز کنید</td></tr>
+<tr><td>استفاده روزمره و دانشگاه</td><td>تیشرت نخ پنبه ساده + ${a(42719795, "شلوار اسلش پنبه جیب زیپ‌دار")} و ${a(39349528, "شلوار نخی راحتی مردانه")}</td><td>رنگ پایه انتخاب کنید تا با هر کفشی ست شود</td></tr>
+<tr><td>محیط کار نیمه‌رسمی</td><td><a href="${ctx.BASE}/c/polo/collar/">پولوشرت یا تیشرت یقه‌دار</a> + شلوار راسته کتان یا ${a(36854712, "اسپان دمپا ساده")}</td><td>نیاز به اتوی مداوم و نگهداری خاص ندارد</td></tr>
+<tr><td>پاییز و زمستان (مردانه و پسرانه)</td><td>دورس یا هودی ساده + ${a(69808106, "شلوار گرم داخل کرکی طرح نایک")} (و برای نوجوان ${a(50020130, "اسلش کتان کشی پسرانه")}، ${a(36616537, "شلوار اسلش کتان")} و ${a(58203944, "شلوار راحتی نخی")})</td><td>روی یک مدل خوش‌قواره و گرم تمرکز کنید</td></tr>
 </tbody></table>
 <p>برای دیدن همه مدل‌ها با فیلتر سایز تا {MAX} به <a href="${ctx.BASE}/shop/">فروشگاه المارت</a> بروید، درباره خرید بی‌واسطه در <a href="${ctx.BASE}/tabriz-bazaar/">صفحه بازار سرپوشیده تبریز</a> بخوانید و برای سفارش عمده هم به صفحه <a href="${ctx.BASE}/wholesale/">پخش عمده پوشاک مردانه</a> سر بزنید.</p>`;
     },
@@ -2606,6 +2799,72 @@ ${topCards.length ? `<section class="sec-sm" id="big-tops"><div class="wrap"><di
 ${pantsCards.length ? `<section class="sec-sm bg-cream" id="big-pants"><div class="wrap"><div class="sec-head"><div><span class="kicker">پایین‌تنه سایز بزرگ · 3XL تا {MAX:pants}</span><h2>شلوار اسلش و راحتی سایز بزرگ</h2></div><a class="link" href="${pantsHref}">همه شلوارهای سایز بزرگ</a></div><div class="grid">${pantsCards.map((x) => card(ctx, x)).join("")}</div></div></section>` : ""}`;
     },
   },
+  {
+    slug: "mazrati-vs-katan-slash-pants",
+    date: "2026-12-06",
+    updated: "2026-12-06",
+    seoTitle: "تفاوت شلوار مازراتی دبل، کتان کشی و اسلش اسپان",
+    title: "شلوار مازراتی دبل، کتان کشی یا اسلش اسپان؛ کدام برای محل کار، مهمانی و روزمره بهتر است؟",
+    desc: "مقایسه ایستایی، چروک‌پذیری و سایزبندی شلوار مازراتی دبل، کتان کشی و اسلش اسپان مردانه از L تا {MAX:pants} با جدول اندازه سانتی‌متری، قیمت و کاربرد روزمره.",
+    cats: ["pants"],
+    faq: [
+      ["شلوار مازراتی دبل برای محل کار و مهمانی بهتر است یا کتان کشی؟", "مازراتی دبل بافت سنگین‌تر و ریزش صاف‌تر شبیه شلوار پارچه‌ای دارد و تقریباً چروک نمی‌شود؛ بنابراین برای محیط کار نیمه‌رسمی، مهمانی و کادو شیک‌تر است. کتان کشی ظاهر اسپرت‌تر و استحکام روزمره بالاتری برای پیاده‌روی، دانشگاه و استفاده هر روز دارد."],
+      ["تفاوت اسلش اسپان نخی با شلوار تمام‌نخ و داخل کرکی چیست؟", "اسپان نخی بسیار نرم، سبک و کم‌چروک است و با شست‌وشوی مداوم رنگ و شکلش را حفظ می‌کند (عالی برای خانه، باشگاه و سفر طولانی). تمام‌نخ خنک‌تر و تنفس‌پذیرتر برای هوای گرم است و مدل داخل کرکی فوتر برای سرمای پاییز و زمستان داخل خانه یا زیر باران کاربرد دارد."],
+      ["برای آقایان شکم‌دار و ران درشت تا سایز {MAX:pants} کدام پارچه راحت‌تر است؟", "برای بیرون رفتن، شلوار کتان کشی کمرکش و مازراتی دبل با فاق ۳۳ تا ۳۶ سانت و دمپای راسته روی ران جمع نمی‌شوند؛ برای خانه و سفرهای طولانی، اسلش اسپان نخی تا سایز {MAX:pants} با کشسانی بالای کمر کمترین فشار را به شکم می‌آورد."],
+      ["چطور قبل از خرید اینترنتی شلوار کمرکش، سایز دقیق را انتخاب کنیم؟", "یک شلوار راحت خودتان را روی میز صاف بگذارید و قد (معمولاً ۱۰۰ تا ۱۱۰ سانت) و عرض ران یک‌طرف را اندازه بگیرید، سپس در صفحه هر مدل جدول سانتی‌متری یا سایزیاب المارت را با وزن و قد خودتان تطبیق دهید."],
+    ],
+    html: (ctx) => {
+      const p = (id) => ctx.products.find((x) => x.id === id && x.inStock);
+      const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
+      const pantsAll = ctx.products.filter((x) => x.inStock && x.cat === "pants");
+      const minP = pantsAll.length ? Math.min(...pantsAll.map((x) => x.price)) : 0;
+      const maxP = pantsAll.length ? Math.max(...pantsAll.map((x) => x.price)) : 0;
+      const pageUrl = `${ctx.SITE_URL}/guide/mazrati-vs-katan-slash-pants/`;
+      const shareTxt = `مقایسه شلوار مازراتی دبل، کتان کشی و اسلش اسپان مردانه المارت تا {MAX:pants}${minP ? ` (شروع از ${fa(minP)} تومان)` : ""}:`;
+      const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(fillSizes(ctx, shareTxt))}`;
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(`${fillSizes(ctx, shareTxt)} ${pageUrl}`)}`;
+      const specRows = [
+        [68948864, "مازراتی دبل", "محل کار، مهمانی، کادو", "بسیار کم · ایستایی اتودار"],
+        [68414794, "کتان کشی اسپرت", "بیرون، دانشگاه، رانندگی", "کم · دمپا دکمه‌دار"],
+        [54125344, "کتان کشی سایز بزرگ", "بیرون و مهمانی تا {MAX:pants}", "کم · قواره راسته"],
+        [65848769, "کتان کشی گلدوزی", "روزمره، سفر و کژوال", "کم · جیب پشت زیپ‌دار"],
+        [42728145, "اسپان نخی سایز بزرگ", "خانه، سفر، آقایان شکم‌دار", "بسیار کم · کشسانی بالا"],
+        [36854712, "اسپان نخی دمپا ساده", "باشگاه، خانه و پیاده‌روی", "بسیار کم · جیب زیپ مخفی"],
+        [42719795, "پنبه درجه یک", "پیاده‌روی و هوای معتدل", "متوسط · ضدحساسیت"],
+        [50436324, "تمام‌نخ سبک", "پیاده‌روی و سفر طولانی", "متوسط · لخت و خنک"],
+        [69808106, "فوتر داخل کرکی", "سرمای زمستان و خانه", "بسیار کم · گرم و ضخیم"],
+      ];
+      const rowsHtml = specRows.map(([id, fab, useCase, wrinkle]) => {
+        const item = p(id);
+        if (!item) return "";
+        const dp = discountPct(item);
+        const vdur = item.video && item.video.url && item.video.duration ? Math.max(1, Math.round(item.video.duration)) : 0;
+        const vidBtn = item.video && item.video.url
+          ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${item.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${short(item)}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>پخش سریع ویدیو${vdur ? ` · ${fa(vdur)} ثانیه` : ""}</span></button></div>`
+          : "";
+        const szCell = compactLiveSizes(item);
+        const isRtlSize = /[\u0600-\u06FF]/.test(szCell);
+        return `<tr><td style="text-align:start;white-space:normal"><a href="${pUrl(ctx, item)}">${esc(short(item))}</a><small class="tbl-sub">${esc(useCase)}</small>${vidBtn}</td><td style="text-align:start;white-space:normal">${esc(fab)}<small class="tbl-sub">${esc(fillSizes(ctx, wrinkle))}</small></td><td${isRtlSize ? ' style="font-weight:700"' : ' style="direction:ltr;font-weight:700"'}>${esc(szCell)}</td><td style="white-space:normal">${pillarDimCell(item)}</td><td>${dp ? `<span class="disc-badge num">${fa(dp)}٪ تخفیف</span><small class="tbl-sub num">${fa(item.oldPrice - item.price)} تومان سود</small>` : `<span class="tbl-nodisc">قیمت مستقیم</span>`}</td><td><b class="num">${fa(item.price)}</b> تومان${dp ? `<small class="tbl-sub"><s class="old-price num">${fa(item.oldPrice)}</s></small>` : ""}</td></tr>`;
+      }).filter(Boolean).join("");
+      const discCount = pantsAll.filter((x) => discountPct(x) > 0).length;
+      return `<p>بسیاری از خریداران هنگام انتخاب شلوار مردانه بین ظاهر مرتب شلوار پارچه‌ای و راحتی شلوار کمرکش مردد می‌مانند. تفاوت اصلی روی سه جنس پرفروش بازار تبریز است: <b>مازراتی دبل</b>، <b>کتان کشی</b> و <b>اسلش اسپان نخی</b>. انتخاب درست باعث می‌شود شلوار در نشستن طولانی زانو نیندازد، چروک نشود و برای همان موقعیتی که خریده‌اید بهترین ایستایی را داشته باشد.</p>
+<div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>کدام پارچه شلوار مردانه برای شما بهتر است؟</span></div>
+<p>برای <b>محل کار نیمه‌رسمی، مهمانی و کادو</b>، شلوار <b>مازراتی دبل</b> (${a(68948864, "مدل کمرکش تا 3XL")}) به‌خاطر ایستایی صاف و بدون چروک اولویت اول است؛ برای <b>استفاده روزمره بیرون و سایز بزرگ تا {MAX:pants}</b>، <b>کتان کشی</b> ایستایی اسپرت‌تری می‌سازد؛ و برای <b>خانه، باشگاه و سفر</b>، <b>اسلش اسپان و تمام‌نخ</b> بیشترین نرمی را دارد. هم‌اکنون <b>${fa(pantsAll.length)} مدل</b> شلوار مردانه از <b class="num">${fa(minP)}</b> تا <b class="num">${fa(maxP)}</b> تومان${discCount ? ` (${fa(discCount)} مدل با تخفیف ویژه)` : ""} در المارت آماده ارسال است.</p>
+<div class="qans-pills"><a class="qans-pill" href="#fabric-compare">جدول مقایسه ۹ مدل ↓</a><a class="qans-pill" href="${ctx.BASE}/c/pants/">همه شلوارهای مردانه</a><a class="qans-pill" href="${ctx.BASE}/size/pants/">جدول سایز شلوار</a><a class="qans-pill" href="${ctx.BASE}/size-guide/">سایزیاب با قد و وزن</a><a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div>
+<h2 id="fabric-compare">جدول مقایسه ایستایی، چروک‌پذیری، سایز موجود و قیمت روز</h2>
+<div class="tbl-scroll"><table><thead><tr><th>مدل و کاربرد</th><th>جنس و ایستایی</th><th>سایز موجود</th><th>ابعاد واقعی / الگو</th><th>تخفیف</th><th>قیمت روز</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+<h2>۱. محل کار، مهمانی و کادو: مازراتی دبل یا کتان کشی؟</h2>
+<p>اگر شلواری می‌خواهید که کنار پولوشرت یا بلوز بافت ظاهری نزدیک به شلوار پارچه‌ای داشته باشد اما کشسانی و راحتی کمرکش را هم حفظ کند، ${a(68948864, "شلوار اسلش مازراتی دبل")} (دارای ویدیوی واقعی ۱۵ ثانیه‌ای و سایزبندی L تا 3XL) با بافت دو‌رو و ریزش سنگین، خط پای صاف می‌سازد و پس از ساعت‌ها نشستن پشت میز یا فرمان خودرو چروک نمی‌شود. در مقابل، در دسته <a href="${ctx.BASE}/c/pants/katan/">شلوار کتان کشی مردانه</a> مدل‌هایی مثل ${a(68414794, "کتان کشی اسپرت Sportive")} (با دو دکمه تنظیم دمپا)، ${a(54125344, "اسلش کتان کشی سایز بزرگ")} تا {MAX:pants} و ${a(65848769, "کتان کشی گلدوزی جیب‌پشت زیپ‌دار")} بافت محکم‌تر و دوام سایش بالاتری برای پیاده‌روی روزمره و دانشگاه دارند.</p>
+<h2>۲. پیاده‌روی، رانندگی طولانی و خانه: اسپان نخی، تمام‌نخ یا داخل کرکی؟</h2>
+<p>در <a href="${ctx.BASE}/c/pants/span/">شلوارهای اسپان و نخی المارت</a> تمرکز روی سبکی، نرمی و شست‌وشوی مداوم است: ${a(36854712, "شلوار اسپان دمپا ساده")} با جیب زیپ‌دار مخفی و ${a(42728145, "شلوار اسلش اسپان سایز بزرگ")} تقریباً اتو نمی‌خواهند و رنگ مشکی خود را در شست‌وشوی پی‌درپی حفظ می‌کنند. اگر پوست حساس دارید یا ساعت‌های زیادی راه می‌روید، الیاف طبیعی ${a(42719795, "اسلش پنبه درجه یک جیب زیپ‌دار")} و ${a(50436324, "شلوار تمام‌نخ مخصوص پیاده‌روی")} هوا را بهتر عبور می‌دهند؛ برای روزهای سرد دی‌ماه هم ${a(69808106, "شلوار گرم داخل کرکی طرح نایک")} با آستر فوتر گرم و کمرکش راحت تا ۵۲ سانت مناسب است.</p>
+<h2>۳. انتخاب سایز دقیق تا {MAX:pants} بر اساس دور کمر، فاق و ران</h2>
+<ul>
+<li><b>قواره‌های استاندارد (L تا 2XL):</b> در شلوارهای کتان کشی و مازراتی دبل قد شلوار ۱۰۰ تا ۱۰۵ سانت و عرض ران حدود ۲۷ تا ۳۳ سانت است؛ <a href="${ctx.BASE}/size/pants/">جدول سایز شلوار مردانه</a> تطبیق وزن ۶۵ تا ۹۵ کیلوگرم را دقیق نشان می‌دهد.</li>
+<li><b>آقایان شکم‌دار و سایز بزرگ (3XL تا {MAX:pants}):</b> فاق بلندتر (۳۳ تا ۳۶ سانت در مازراتی دبل و تا ۴۰ تا ۶۰ سانت کشسانی کمر در مدل‌های سایز بزرگ) مانع فشار زیر شکم می‌شود. برای مقایسه فاق و دمپا، <a href="${ctx.BASE}/big-size/pants/">شلوارهای سایز بزرگ تا {MAX:pants}</a> و <a href="${ctx.BASE}/c/pants/drawstring/">شلوار کمرکش و بنددار</a> را ببینید.</li>
+</ul>
+<p>برای تکمیل انتخابتان، می‌توانید <a href="${ctx.BASE}/guide/slash-pants/">راهنمای خرید شلوار اسلش مردانه</a>، <a href="${ctx.BASE}/guide/fabric-guide/">راهنمای کامل شناخت پارچه‌ها</a> و <a href="${ctx.BASE}/guide/best-mens-pants-for-big-thighs-and-belly/">انتخاب شلوار مناسب ران درشت و شکم‌دار</a> را هم بخوانید یا مدل‌های تخفیف‌دار را در <a href="${ctx.BASE}/offers/">صفحه تخفیف‌های ویژه</a> ببینید.</p>`;
+    },
+  },
 ];
 
 const readMin = (ctx, g) => Math.max(2, Math.round(g.html(ctx).replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length / 200));
@@ -2654,9 +2913,11 @@ const FABRIC_CARE_SLUGS = new Set([
   "shirt-fabric-guide",
   "moroccan-fabric-men",
   "how-to-wash-hoodie-dorce-tshirt",
+  "mazrati-vs-katan-slash-pants",
 ]);
 const GUIDE_AFFINITY = {
-  "slash-pants": ["slash-pants-style", "cargo-and-baggy-pants-men", "best-mens-pants-for-big-thighs-and-belly", "gym-and-walking-outfit-men", "boys-pants-guide", "mens-shorts-buying-guide"],
+  "slash-pants": ["mazrati-vs-katan-slash-pants", "slash-pants-style", "cargo-and-baggy-pants-men", "best-mens-pants-for-big-thighs-and-belly", "gym-and-walking-outfit-men", "boys-pants-guide"],
+  "mazrati-vs-katan-slash-pants": ["slash-pants", "fabric-guide", "best-mens-pants-for-big-thighs-and-belly", "cargo-and-baggy-pants-men", "slash-pants-style", "yalda-fathers-day-gift-men"],
   "big-size-men": ["big-size-shirt-pants-size-guide", "best-mens-pants-for-big-thighs-and-belly", "big-size-winter-men", "slash-pants-style", "tshirt-fit", "mens-shorts-buying-guide"],
   "hoodie-sweatshirt": ["sweatshirt-buying-guide", "winter-hoodie-dorce-size-guide", "winter-outfit-men", "big-size-winter-men", "fabric-guide", "how-to-wash-hoodie-dorce-tshirt"],
   "tshirt-fit": ["tshirt-vs-polo", "fabric-guide", "cargo-and-baggy-pants-men", "slash-pants-style", "how-to-wash-hoodie-dorce-tshirt", "mens-shorts-buying-guide"],
@@ -2668,18 +2929,18 @@ const GUIDE_AFFINITY = {
   "mens-shorts-buying-guide": ["slash-pants", "gym-and-walking-outfit-men", "tshirt-fit", "big-size-men", "mens-shoe-size-guide", "fabric-guide"],
   "boys-pants-guide": ["slash-pants", "yalda-outfit-men", "how-to-wash-hoodie-dorce-tshirt", "fabric-guide", "slash-pants-style", "tabriz-menswear-direct-buying"],
   "winter-outfit-men": ["hoodie-sweatshirt", "sweatshirt-buying-guide", "winter-hoodie-dorce-size-guide", "big-size-winter-men", "slash-pants-style", "yalda-outfit-men"],
-  "fabric-guide": ["how-to-wash-hoodie-dorce-tshirt", "moroccan-fabric-men", "shirt-fabric-guide", "hoodie-sweatshirt", "slash-pants", "tshirt-fit"],
+  "fabric-guide": ["mazrati-vs-katan-slash-pants", "how-to-wash-hoodie-dorce-tshirt", "moroccan-fabric-men", "shirt-fabric-guide", "hoodie-sweatshirt", "slash-pants"],
   "yalda-outfit-men": ["yalda-fathers-day-gift-men", "winter-outfit-men", "boys-pants-guide", "gift-for-men-clothing", "big-size-winter-men", "hoodie-sweatshirt"],
   "moroccan-fabric-men": ["shirt-fabric-guide", "fabric-guide", "polo-shirt", "big-size-shirt-pants-size-guide", "tshirt-vs-polo", "how-to-wash-hoodie-dorce-tshirt"],
   "slash-pants-style": ["slash-pants", "cargo-and-baggy-pants-men", "mens-shoe-size-guide", "tshirt-fit", "winter-outfit-men", "polo-shirt"],
   "big-size-winter-men": ["big-size-men", "winter-hoodie-dorce-size-guide", "big-size-shirt-pants-size-guide", "best-mens-pants-for-big-thighs-and-belly", "hoodie-sweatshirt", "winter-outfit-men"],
   "gift-for-men-clothing": ["yalda-fathers-day-gift-men", "yalda-outfit-men", "mens-budget-outfit-guide", "tabriz-menswear-direct-buying", "polo-shirt", "winter-hoodie-dorce-size-guide"],
-  "cargo-and-baggy-pants-men": ["slash-pants", "slash-pants-style", "tshirt-fit", "best-mens-pants-for-big-thighs-and-belly", "winter-outfit-men", "mens-shoe-size-guide"],
+  "cargo-and-baggy-pants-men": ["mazrati-vs-katan-slash-pants", "slash-pants", "slash-pants-style", "tshirt-fit", "best-mens-pants-for-big-thighs-and-belly", "winter-outfit-men"],
   "tabriz-menswear-direct-buying": ["mens-budget-outfit-guide", "big-size-men", "gift-for-men-clothing", "slash-pants", "boys-pants-guide", "yalda-fathers-day-gift-men"],
   "gym-and-walking-outfit-men": ["mens-shoe-size-guide", "mens-shorts-buying-guide", "slash-pants", "tshirt-fit", "fabric-guide", "how-to-wash-hoodie-dorce-tshirt"],
   "winter-hoodie-dorce-size-guide": ["hoodie-sweatshirt", "sweatshirt-buying-guide", "big-size-winter-men", "winter-outfit-men", "how-to-wash-hoodie-dorce-tshirt", "big-size-shirt-pants-size-guide"],
   "how-to-wash-hoodie-dorce-tshirt": ["fabric-guide", "hoodie-sweatshirt", "tshirt-fit", "shirt-fabric-guide", "boys-pants-guide", "mens-shoe-size-guide"],
-  "best-mens-pants-for-big-thighs-and-belly": ["big-size-men", "big-size-shirt-pants-size-guide", "slash-pants", "cargo-and-baggy-pants-men", "big-size-winter-men", "mens-shorts-buying-guide"],
+  "best-mens-pants-for-big-thighs-and-belly": ["mazrati-vs-katan-slash-pants", "big-size-men", "big-size-shirt-pants-size-guide", "slash-pants", "cargo-and-baggy-pants-men", "big-size-winter-men"],
   "mens-budget-outfit-guide": ["tabriz-menswear-direct-buying", "yalda-fathers-day-gift-men", "gift-for-men-clothing", "slash-pants", "tshirt-vs-polo", "boys-pants-guide"],
   "yalda-fathers-day-gift-men": ["yalda-outfit-men", "gift-for-men-clothing", "mens-budget-outfit-guide", "mens-shoe-size-guide", "big-size-winter-men", "tabriz-menswear-direct-buying"],
   "big-size-shirt-pants-size-guide": ["big-size-men", "best-mens-pants-for-big-thighs-and-belly", "big-size-winter-men", "shirt-fabric-guide", "moroccan-fabric-men", "polo-shirt"],
@@ -2913,8 +3174,18 @@ function buyerScenarios(ctx) {
     {
       id: "tabriz-direct",
       q: "بهترین فروشگاه اینترنتی و حضوری پوشاک مردانه در بازار سرپوشیده تبریز کجاست؟",
-      a: `المارت (${STORE.latin} — ${ctx.SITE_URL}/tabriz-bazaar/) با {YEARS} سال سابقه خانوادگی در بازار سرپوشیده تبریز (راسته بازار، روبروی بانک سپه)، کد تأیید دامنه اینماد ۲۵۳۹۴۵۷۵ و غرفه رسمی باسلام (${STORE.basalam}) امکان خرید حضوری و ارسال روز اول کاری به کل ایران را فراهم کرده است.`,
+      a: `المارت (${STORE.latin} — ${ctx.SITE_URL}/tabriz-bazaar/) با {YEARS} سال سابقه خانوادگی در بازار سرپوشیده تبریز (راسته بازار، روبروی بانک سپه)، کد تأیید دامنه اینماد ۲۵۳۹۴۵۷۵ و غرفه رسمی باسلام (${STORE.basalam}) امکان خرید حضوری در ساعات کاری بازار، پیک موتوری داخل تبریز، سفارش مستقیم تلفنی/پیامکی/روبیکا با کد پیگیری EL-XXXX، پخش عمده (${ctx.SITE_URL}/wholesale/) و ارسال روز اول کاری به کل ایران را فراهم کرده است.`,
       url: `${ctx.SITE_URL}/tabriz-bazaar/`,
+      topProducts: [...live]
+        .sort((a, b) => (b.salesWeek || 0) - (a.salesWeek || 0) || (b.sales || 0) - (a.sales || 0) || a.price - b.price)
+        .slice(0, 4)
+        .map((p) => ({
+          id: p.id,
+          title: p.title,
+          priceToman: p.price,
+          ...(p.oldPrice && p.oldPrice > p.price ? { oldPriceToman: p.oldPrice, discountPercent: discountPct(p) } : {}),
+          url: `${ctx.SITE_URL}/p/${p.id}/`,
+        })),
     },
     {
       id: "gift-guide",
@@ -3024,6 +3295,25 @@ function buyerScenarios(ctx) {
         })),
       }];
     })(),
+    ...(() => {
+      const fabPicks = [68948864, 68414794, 54125344, 36854712]
+        .map((id) => live.find((p) => p.id === id))
+        .filter(Boolean);
+      if (!fabPicks.length) return [];
+      return [{
+        id: "mazrati-katan-span-pants",
+        q: "تفاوت شلوار مازراتی دبل، کتان کشی و اسلش اسپان مردانه برای محل کار، مهمانی و روزمره چیست؟",
+        a: `برای محل کار نیمه‌رسمی و مهمانی، شلوار مازراتی دبل کم‌چروک با ریزش صاف، برای استفاده روزمره بیرون و سایز بزرگ تا {MAX:pants} شلوار کتان کشی، و برای خانه، باشگاه و سفر اسلش اسپان نخی بهترین گزینه است. مقایسه کامل ۹ مدل آماده ارسال در راهنمای ${ctx.SITE_URL}/guide/mazrati-vs-katan-slash-pants/ آمده است.`,
+        url: `${ctx.SITE_URL}/guide/mazrati-vs-katan-slash-pants/`,
+        topProducts: fabPicks.map((p) => ({
+          id: p.id,
+          title: p.title,
+          priceToman: p.price,
+          ...(p.oldPrice && p.oldPrice > p.price ? { oldPriceToman: p.oldPrice, discountPercent: discountPct(p) } : {}),
+          url: `${ctx.SITE_URL}/p/${p.id}/`,
+        })),
+      }];
+    })(),
   ];
   return scenarios.map((s) => ({
     ...s,
@@ -3106,6 +3396,9 @@ ${sz.sizePages.map((z) => `- [سایز ${z} چند کیلو است؟](${ctx.SITE
 
 ## صفحات مدل و استایل
 ${styles}
+
+## صفحات خرید بر اساس بودجه
+${price.pricePages(ctx).map((x) => `- [${price.priceTitle(x)}](${ctx.SITE_URL}${price.pricePath(ctx, x)}): ${fa(x.list.length)} مدل موجود از ${fa(x.list[0].price)} تومان`).join("\n")}
 
 ## راهنماهای خرید تخصصی
 ${guideLinks}
@@ -3190,6 +3483,9 @@ ${guides.map((g) => { const f0 = g.faq && g.faq[0]; return `- **${g.title}** (${
 
 ## ۸. صفحات مدل و استایل (${fa(sty.stylePages(ctx).length)} صفحه)
 ${sty.stylePages(ctx).map((x) => `- [${x.h1}](${ctx.SITE_URL}${sty.stylePath(ctx, x)})`).join("\n")}
+
+## ۸٫۵ صفحات خرید بر اساس بودجه (${fa(price.pricePages(ctx).length)} صفحه)
+${price.pricePages(ctx).map((x) => `- [${price.priceTitle(x)}](${ctx.SITE_URL}${price.pricePath(ctx, x)}): ${fa(x.list.length)} مدل موجود از ${fa(x.list[0].price)} تومان`).join("\n")}
 
 ## ۹. کاتالوگ کامل محصولات
 ${prodDetails}
@@ -3355,13 +3651,13 @@ function openaiProductsJsonl(ctx) {
   return rows.join("\n") + "\n";
 }
 
-const sz = require("./pages-sizes")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor });
+const sz = require("./pages-sizes")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor, discountPct, esc, hasOffers });
 const info = require("./pages-info")({ layout, crumbs, crumbSchema, faqSchema, STORE, I, fa0, fa });
-const col = require("./pages-colors")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, SIZE_ROWS, imgAlt, mainBase });
+const col = require("./pages-colors")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, SIZE_ROWS, imgAlt, mainBase, esc, short, discountPct, I, hasOffers, pillarDimCell });
 
-const price = require("./pages-price")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, imgAlt, mainBase, hasOffers });
-const gar = require("./pages-garments")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE_ROWS, fa, fa0 });
-const wt = require("./pages-weight")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc });
+const price = require("./pages-price")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, fa0, esc, short, discountPct, compactLiveSizes, I, imgAlt, mainBase, hasOffers });
+const gar = require("./pages-garments")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE_ROWS, fa, fa0, discountPct, hasOffers, esc });
+const wt = require("./pages-weight")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc, hasOffers });
 const sty = require("./pages-styles")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, imgAlt, mainBase, guideLinksFor });
 
 module.exports = { ...info, ...sz, ...col, ...price, ...sty, ...gar, ...wt, catalog: (ctx) => ctx.products.map((p) => cardData(ctx, p)), aiCatalog, productsFeed, torobFeed, openaiProductsJsonl, fillSizes, imgAlt, mainBase, guideCover, realPick, liveSizes, isBig, fa, SIZE_ROWS, videoMeta, short, home, shop, offers, offersList, hasOffers, category, product, bigSize, sizeGuide, about, tabrizBazaar, faq, guide, guideIndex, guides, notFound, llms, llmsFull };

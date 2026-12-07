@@ -50,7 +50,7 @@ const ALT = { "طوسی": "خاکستری", "مشکی": "سیاه", "قهوه‌
 const SIZE_ORDER = ["S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "6XL"];
 const bySize = (a, b) => (SIZE_ORDER.indexOf(a) + 1 || 99 + parseFloat(a)) - (SIZE_ORDER.indexOf(b) + 1 || 99 + parseFloat(b));
 
-module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, SIZE_ROWS, imgAlt, mainBase }) => {
+module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, SIZE_ROWS, imgAlt, mainBase, esc, short, discountPct, I, hasOffers, pillarDimCell }) => {
   const rank = (a, b) => (b.sales || 0) - (a.sales || 0) || a.price - b.price;
   // the product with the colour switched to g, so its card shows that colour's studio shot
   const asColor = (p, g) => {
@@ -124,18 +124,51 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const noun = NOUN[cat][0];
     const isTargetCtr = cat === "sweat" && (g === "سفید" || g === "آبی");
     const isBlackSweat = cat === "sweat" && g === "مشکی";
+    const isGeoColorTarget = (cat === "pants" && ["مشکی", "طوسی", "سرمه‌ای"].includes(g)) || (cat === "polo" && ["مشکی", "سرمه‌ای"].includes(g));
     const letterSizes = sizes.filter((s) => SIZE_ORDER.includes(s));
     const numSizes = sizes.filter((s) => !SIZE_ORDER.includes(s));
     const sizeTxt = sizes.length > 1 ? `از ${sizes[0]} تا ${sizes[sizes.length - 1]}` : sizes[0] || "";
     const letterSpan = letterSizes.length > 1 ? `${letterSizes[0]} تا ${letterSizes[letterSizes.length - 1]}` : letterSizes[0] || "";
     const numSpan = numSizes.length > 1 ? `${fa0(numSizes[0])} و ${fa0(numSizes[numSizes.length - 1])}` : (numSizes[0] ? fa0(numSizes[0]) : "");
     const maxDisc = isBlackSweat ? live.reduce((m, p) => (p.oldPrice && p.oldPrice > p.price ? Math.max(m, Math.round((1 - p.price / p.oldPrice) * 100)) : m), 0) : 0;
+    const allMaxDisc = live.reduce((m, p) => Math.max(m, discountPct ? discountPct(p) : (p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0)), 0);
+    const vidCount = live.filter((p) => p.video && p.video.url).length;
     const chestNums = (isTargetCtr || isBlackSweat) ? live.flatMap((p) => {
       const m = measures(p);
       const matchSizes = isBlackSweat ? p.variants.filter((v) => v.stock > 0 && v.color && group(v.color) === "مشکی" && v.size).map((v) => v.size) : letterSizes;
       return m ? m.rows.filter(([z]) => matchSizes.includes(z)).map(([, v]) => parseFloat(v["عرض سینه"])).filter((n) => !isNaN(n)) : [];
     }) : [];
     const chestSpan = chestNums.length >= 2 ? `${fa0(Math.min(...chestNums))} تا ${fa0(Math.max(...chestNums))}` : "";
+    const colorSizesOf = (p) => {
+      const matched = [...new Set(p.variants.filter((v) => v.stock > 0 && v.color && group(v.color) === g && v.size).map((v) => v.size))].sort(bySize);
+      return matched.length ? matched : liveSizes(p);
+    };
+    const colorPricesOf = (p) => {
+      const matched = p.variants.filter((v) => v.stock > 0 && v.color && group(v.color) === g && Number.isFinite(v.price) && v.price > 0).map((v) => v.price);
+      return matched.length ? matched : [p.price];
+    };
+    const colSpan = (rows, col) => {
+      const nums = rows.flatMap(([, v]) => String(v[col] || "").match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(Number.isFinite);
+      if (!nums.length) return "";
+      const lo = Math.min(...nums), hi = Math.max(...nums);
+      return lo === hi ? fa0(lo) : `${fa0(lo)} تا ${fa0(hi)}`;
+    };
+    const geoDimNums = isGeoColorTarget ? live.flatMap((p) => {
+      const m = measures(p);
+      if (!m) return [];
+      const cs = colorSizesOf(p);
+      const hit = cs.length ? m.rows.filter(([z]) => cs.includes(z)) : m.rows;
+      const rowsUsed = hit.length ? hit : m.rows;
+      const colName = cat === "pants" ? (m.cols.includes("دور کمر") ? "دور کمر" : "عرض ران") : "عرض سینه";
+      return rowsUsed.flatMap(([, v]) => String(v[colName] || "").match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(Number.isFinite);
+    }) : [];
+    const geoDimSpan = geoDimNums.length >= 2
+      ? (Math.min(...geoDimNums) === Math.max(...geoDimNums) ? fa0(Math.min(...geoDimNums)) : `${fa0(Math.min(...geoDimNums))} تا ${fa0(Math.max(...geoDimNums))}`)
+      : (geoDimNums.length === 1 ? fa0(geoDimNums[0]) : "");
+    const pageUrl = `${ctx.SITE_URL}${path}`;
+    const shareTxt = `${h1} المارت (${fa(nIn)} مدل موجود${sizeTxt ? ` در سایز ${sizeTxt}` : ""}${nIn ? ` از ${fa(min)} تومان` : ""}${allMaxDisc ? ` با تا ${fa(allMaxDisc)}٪ تخفیف` : ""}):`;
+    const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareTxt)}`;
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(`${shareTxt} ${pageUrl}`)}`;
     const L = SIZE_ROWS && SIZE_ROWS.find((r) => r[0] === ((isTargetCtr || isBlackSweat) ? (letterSizes[0] || sizes[0]) : sizes[0]));
     const blueSizeDesc = [letterSizes.length ? `دورس و هودی در سایزهای ${letterSizes.join("، ")}` : "", numSizes.length ? `بلوز بافت در سایز ${numSizes.map(fa0).join(" و ")}` : ""].filter(Boolean).join(" و ");
     const qa = [
@@ -203,13 +236,62 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
         : (rawDesc.length > 160 && nIn
             ? `${fa(nIn)} مدل ${cat === "sweat" ? `دورس ${g} و هودی ${g}` : `${noun} ${g} ${NOUN[cat][1]}`}${sizeTxt ? ` (${sizeTxt})` : ""} از ${fa(min)} تومان؛ ارسال روز اول کاری.`
             : rawDesc);
+    const geoExtraPills = cat === "pants"
+      ? `<a class="qans-pill" href="${BASE}/size/pants/">جدول سایز شلوار</a><a class="qans-pill" href="${BASE}/c/pants/drawstring/">شلوار کمرکش و بنددار</a><a class="qans-pill" href="${BASE}/big-size/pants/">سایز بزرگ تا {MAX:pants}</a>`
+      : `<a class="qans-pill" href="${BASE}/c/polo/collar/">تی‌شرت یقه‌دار مردانه</a><a class="qans-pill" href="${BASE}/c/polo/english-collar/">تیشرت یقه انگلیسی</a><a class="qans-pill" href="${BASE}/c/polo/cream/">پولوشرت کرمی</a><a class="qans-pill" href="${BASE}/c/polo/gray/">پولوشرت طوسی</a>`;
     const headBlock = isTargetCtr
       ? (g === "سفید"
-          ? `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>راهنمای خرید و موجودی دورس سفید و هودی سفید مردانه</span></div><p>${nIn ? `الان <b>${fa(nIn)} مدل</b> <b>دورس سفید مردانه</b>، هودی سفید توکرک و بلوز پنبه سفید در سایز <b>${letterSpan}</b>${chestSpan ? ` (عرض سینه <b>${chestSpan}</b> سانتی‌متر)` : ""} و قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان موجود است؛ پرفروش‌ترین مدل‌ها بالای فهرست آمده‌اند.` : `مدل‌های دورس سفید و هودی سفید مردانه فعلاً تمام شده‌اند؛ موجودی هر چند ساعت از باسلام به‌روز می‌شود.`}</p><div class="qans-pills">${letterSpan ? `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${letterSpan}</bdi></span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}<a class="qans-pill" href="${BASE}/size/hoodie/">جدول سایز هودی و دورس ←</a><a class="qans-pill" href="${BASE}/c/sweatshirt/dorce/">همه مدل‌های دورس</a></div></div></header>`
-          : `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>موجودی و سایزبندی دورس آبی، هودی و بافت مردانه</span></div><p>${nIn ? `الان <b>${fa(nIn)} مدل</b> در طیف آبی، آبی روشن، آبی تیره و آبی سیج (دورس دو نخ ۱۰۰٪ پنبه، هودی توکرک و بلوز بافت یقه اسکی) در سایز <b>${letterSpan}</b>${numSpan ? ` (و سایز قدی <b>${numSpan}</b> در مدل بافت)` : ""}${chestSpan ? ` با عرض سینه <b>${chestSpan}</b> سانتی‌متر` : ""} و بازه قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان آماده ارسال است.` : `مدل‌های دورس آبی و هودی آبی مردانه فعلاً تمام شده‌اند؛ موجودی هر چند ساعت از باسلام به‌روز می‌شود.`}</p><div class="qans-pills">${letterSpan ? `<span class="qans-pill">سایز دورس و هودی: <bdi dir="ltr">${letterSpan}</bdi></span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}<a class="qans-pill" href="${BASE}/size/hoodie/">جدول سایز هودی و دورس ←</a><a class="qans-pill" href="${BASE}/c/sweatshirt/sky/">رنگ آبی روشن (هوایی)</a></div></div></header>`)
+          ? `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>راهنمای خرید و موجودی دورس سفید و هودی سفید مردانه</span></div><p>${nIn ? `الان <b>${fa(nIn)} مدل</b> <b>دورس سفید مردانه</b>، هودی سفید توکرک و بلوز پنبه سفید در سایز <b>${letterSpan}</b>${chestSpan ? ` (عرض سینه <b>${chestSpan}</b> سانتی‌متر)` : ""} و قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان موجود است؛ پرفروش‌ترین مدل‌ها بالای فهرست آمده‌اند.` : `مدل‌های دورس سفید و هودی سفید مردانه فعلاً تمام شده‌اند؛ موجودی هر چند ساعت از باسلام به‌روز می‌شود.`}</p><div class="qans-pills">${letterSpan ? `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${letterSpan}</bdi></span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}${nIn ? `<a class="qans-pill" href="#color-compare">جدول مقایسه مدل‌ها ↓</a>` : ""}<a class="qans-pill" href="${BASE}/size/hoodie/">جدول سایز هودی و دورس ←</a><a class="qans-pill" href="${BASE}/c/sweatshirt/dorce/">همه مدل‌های دورس</a>${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>`
+          : `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>موجودی و سایزبندی دورس آبی، هودی و بافت مردانه</span></div><p>${nIn ? `الان <b>${fa(nIn)} مدل</b> در طیف آبی، آبی روشن، آبی تیره و آبی سیج (دورس دو نخ ۱۰۰٪ پنبه، هودی توکرک و بلوز بافت یقه اسکی) در سایز <b>${letterSpan}</b>${numSpan ? ` (و سایز قدی <b>${numSpan}</b> در مدل بافت)` : ""}${chestSpan ? ` با عرض سینه <b>${chestSpan}</b> سانتی‌متر` : ""} و بازه قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان آماده ارسال است.` : `مدل‌های دورس آبی و هودی آبی مردانه فعلاً تمام شده‌اند؛ موجودی هر چند ساعت از باسلام به‌روز می‌شود.`}</p><div class="qans-pills">${letterSpan ? `<span class="qans-pill">سایز دورس و هودی: <bdi dir="ltr">${letterSpan}</bdi></span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}${nIn ? `<a class="qans-pill" href="#color-compare">جدول مقایسه مدل‌ها ↓</a>` : ""}<a class="qans-pill" href="${BASE}/size/hoodie/">جدول سایز هودی و دورس ←</a><a class="qans-pill" href="${BASE}/c/sweatshirt/sky/">رنگ آبی روشن (هوایی)</a>${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>`)
       : isBlackSweat
         ? `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>راهنمای خرید دورس مشکی، هودی توکرک و ست مشکی مردانه</span></div><p>${nIn ? `الان <b>${fa(nIn)} مدل</b> <b>دورس مشکی</b>، هودی سه‌نخ توکرک، سویشرت تمام‌زیپ و ست کبریتی مشکی در سایز <b>${letterSpan}</b>${chestSpan ? ` (عرض سینه <b>${chestSpan}</b> سانتی‌متر)` : ""} و قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف</b> روی مدل‌های منتخب)` : ""} آماده ارسال از ${STORE.bazaar} است.` : `مدل‌های دورس و هودی مشکی مردانه فعلاً تمام شده‌اند؛ موجودی هر چند ساعت از باسلام به‌روز می‌شود.`}</p><div class="qans-pills">${letterSpan ? `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${letterSpan}</bdi></span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}<a class="qans-pill" href="#black-compare">مقایسه مدل‌های مشکی ↓</a><a class="qans-pill" href="${BASE}/size/hoodie/">جدول سایز هودی و دورس</a><a class="qans-pill" href="${BASE}/big-size/sweatshirt/">سایز بزرگ تا {MAX:sweat}</a></div></div></header>`
-        : `<header class="wrap phead"><h1>${h1}</h1><p>${nIn ? `${fa(nIn)} مدل ${leadNoun} که الان موجود است${sizeTxt ? ` در سایز ${sizeTxt}` : ""}. پرفروش‌ترین‌ها اول آمده‌اند.` : `مدل‌های ${leadNoun} المارت فعلاً تمام شده‌اند.`} رنگ و موجودی هر مدل را در صفحه محصول بررسی کنید.</p></header>`;
+        : isGeoColorTarget
+          ? `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>موجودی، سایزبندی و قیمت روز ${h1}</span></div><p>${nIn ? `هم‌اکنون <b>${fa(nIn)} مدل</b> ${leadNoun} در رنگ <b>${g}</b>${sizeTxt ? ` با سایزهای <b>${sizeTxt}</b>` : ""}${geoDimSpan ? ` (${cat === "pants" ? "کمر کشسانی" : "عرض سینه"} <b class="num">${geoDimSpan}</b> سانتی‌متر)` : ""} و قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان${allMaxDisc ? ` (تا <b>${fa(allMaxDisc)}٪ تخفیف واقعی</b>)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b> حجره` : ""} آماده ارسال روز اول کاری از ${STORE.bazaar} است.` : `مدل‌های ${leadNoun} فعلاً تمام شده‌اند؛ موجودی هر چند ساعت از باسلام به‌روز می‌شود.`}</p><div class="qans-pills">${sizeTxt ? `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${sizeTxt}</bdi></span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}${nIn ? `<a class="qans-pill" href="#color-compare">جدول مقایسه مدل‌ها ↓</a>` : ""}${geoExtraPills}${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>`
+          : `<header class="wrap phead"><h1>${h1}</h1><p>${nIn ? `${fa(nIn)} مدل ${leadNoun} که الان موجود است${sizeTxt ? ` در سایز ${sizeTxt}` : ""}. پرفروش‌ترین‌ها اول آمده‌اند.` : `مدل‌های ${leadNoun} المارت فعلاً تمام شده‌اند.`} رنگ و موجودی هر مدل را در صفحه محصول بررسی کنید.</p></header>`;
+    const colorDimCell = (p, cSizes) => {
+      const m = measures(p);
+      if (m) {
+        const hit = cSizes.length ? m.rows.filter(([z]) => cSizes.includes(z)) : m.rows;
+        const rowsUsed = hit.length ? hit : m.rows;
+        const chest = colSpan(rowsUsed, "عرض سینه");
+        const waist = colSpan(rowsUsed, "دور کمر");
+        const thigh = colSpan(rowsUsed, "عرض ران");
+        const len = colSpan(rowsUsed, "قد");
+        const txt = chest
+          ? `عرض سینه ${chest}${len ? ` · قد ${len}` : ""} سانت`
+          : waist
+            ? `کمر کشسانی ${waist}${len ? ` · قد ${len}` : ""} سانت`
+            : thigh
+              ? `عرض ران ${thigh}${len ? ` · قد ${len}` : ""} سانت`
+              : len
+                ? `قد ${len} سانت`
+                : "";
+        if (txt) return `<span class="num">${txt}</span>`;
+      }
+      return pillarDimCell ? pillarDimCell(p) : "—";
+    };
+    const compareSec = (isTargetCtr || isGeoColorTarget) && live.length ? `<section class="sec-sm" id="color-compare"><div class="wrap prose pillar-compare">
+<h2>جدول مقایسه مدل‌های موجود ${h1}</h2>
+<div class="tbl-scroll"><table><thead><tr><th>مدل</th><th>جنس پارچه</th><th>سایز موجود (${g})</th><th>اندازه ثبت‌شده (سانت)</th><th>تخفیف و سود شما</th><th>قیمت روز</th></tr></thead><tbody>${live.map((p) => {
+      const cSizes = colorSizesOf(p).map((s) => (/^\d+$/.test(String(s)) ? fa0(s) : String(s)));
+      const szCell = cSizes.length > 2 ? `${cSizes[0]} تا ${cSizes[cSizes.length - 1]}` : cSizes.length === 2 ? `${cSizes[0]} و ${cSizes[1]}` : (cSizes[0] || "تک‌سایز");
+      const isRtlSz = /[\u0600-\u06FF]/.test(szCell) || szCell === "تک‌سایز";
+      const pTitle = short ? short(p) : p.title.split(" | ")[0];
+      const pColorMin = Math.min(...colorPricesOf(p));
+      const dp = p.oldPrice && p.oldPrice > pColorMin ? Math.round((1 - pColorMin / p.oldPrice) * 100) : 0;
+      const vdur = p.video && p.video.url && p.video.duration ? Math.max(1, Math.round(p.video.duration)) : 0;
+      const vidBtn = p.video && p.video.url && I
+        ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${p.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${pTitle}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>پخش سریع ویدیو${vdur ? ` · ${fa(vdur)} ثانیه` : ""}</span></button></div>`
+        : "";
+      const subTags = [p.salesWeek > 0 ? "پرفروش هفته" : "", p.video && p.video.url ? "ویدیوی واقعی" : ""].filter(Boolean).join(" · ");
+      const discCell = dp
+        ? `<span class="disc-badge num">${fa(dp)}٪ تخفیف</span><small class="tbl-sub num">${fa(p.oldPrice - pColorMin)} تومان سود</small>`
+        : `<span class="tbl-nodisc">قیمت مستقیم</span>`;
+      const priceCell = `<b class="num">${fa(pColorMin)}</b> تومان${dp ? `<small class="tbl-sub"><s class="old-price num">${fa(p.oldPrice)}</s></small>` : ""}`;
+      return `<tr><td style="text-align:start;white-space:normal"><a href="${BASE}/p/${p.id}/">${esc(pTitle)}</a>${subTags ? `<small class="tbl-sub">${subTags}</small>` : ""}${vidBtn}</td><td style="text-align:start;white-space:normal">${esc(p.material || "مشخصات در صفحه کالا")}</td><td${isRtlSz ? ' style="font-weight:700"' : ' style="direction:ltr;font-weight:700"'}>${esc(szCell)}</td><td style="white-space:normal">${colorDimCell(p, colorSizesOf(p))}</td><td>${discCell}</td><td>${priceCell}</td></tr>`;
+    }).join("")}</tbody></table></div>
+<p class="note-sm">اندازه‌ها با لباس صاف روی میز ثبت شده‌اند؛ برای تطبیق دقیق با قد و وزن از <a href="${BASE}/size-guide/">سایزیاب آنلاین</a> استفاده کنید.</p>
+</div></section>` : "";
     const blackTable = isBlackSweat && live.length ? `<h2 id="black-compare">مقایسه مدل‌های موجود دورس و هودی مشکی مردانه</h2><div class="tbl-scroll"><table><thead><tr><th>مدل</th><th>جنس پارچه</th><th>سایز مشکی</th><th>عرض سینه (سانت)</th><th>قیمت روز</th></tr></thead><tbody>${live.map((p) => {
       const bSizes = [...new Set(p.variants.filter((v) => v.stock > 0 && v.color && group(v.color) === "مشکی" && v.size).map((v) => v.size))].sort(bySize);
       const sTxt = bSizes.length > 2 ? `${bSizes[0]} تا ${bSizes[bSizes.length - 1]}` : bSizes.length === 2 ? `${bSizes[0]} و ${bSizes[1]}` : (bSizes[0] || "—");
@@ -229,6 +311,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       body: `${crumbs(ctx, items)}
 ${headBlock}
 <section class="sec-sm" style="padding-top:8px"><div class="wrap"><div class="grid">${list.map((p, k) => card(ctx, asColor(p, g), k < 2)).join("")}</div></div></section>
+${compareSec}
 <section class="sec-sm"><div class="wrap prose"><h2>درباره رنگ ${g}</h2><p>${COLORS[g][1]}</p>${blackTable}<p>مدل‌های بالا از ${ctx.CATEGORIES[cat].name} مجموعه المارت هستند. اگر درباره سایز مطمئن نیستید، <a href="${BASE}/size-guide/">سایزیاب</a> را با قد و وزنتان امتحان کنید.</p></div></section>
 <section class="sec-sm bg-cream"><div class="wrap faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>
 <section class="sec-sm"><div class="wrap">${colorLinks(ctx, cat)}<p class="note-sm"><a class="link" href="${BASE}/c/${c.slug}/">همه ${c.plural}</a> · <a class="link" href="${BASE}/shop/">فروشگاه</a> · <a class="link" href="${BASE}/size-guide/">سایزیاب</a></p></div></section>`,

@@ -13,7 +13,7 @@ const GARMENTS = {
 // same groups as the pants table on /size-guide/ (weight, pants length)
 const PANTS = { L: ["۶۵ تا ۸۵", "۱۰۰"], XL: ["۶۵ تا ۸۵", "۱۰۰"], "2XL": ["۸۵ تا ۹۵", "۱۰۵"], "3XL": ["۹۰ تا ۱۰۵", "۱۱۰"], "4XL": ["۱۰۵ تا ۱۲۰", "۱۱۰"], "5XL": ["۱۲۰ به بالا", "۱۱۰"], "6XL": ["۱۲۰ به بالا", "۱۱۰"] };
 
-module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE_ROWS, fa, fa0 }) => {
+module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE_ROWS, fa, fa0, discountPct, hasOffers, esc }) => {
   const ORDER = SIZE_ROWS.map((r) => r[0]);
   const rank = (a, b) => (b.sales || 0) - (a.sales || 0) || a.price - b.price;
   const sizeLink = (ctx, z) => `<a href="${ctx.BASE}/size/${z.toLowerCase()}/">${z}</a>`;
@@ -54,6 +54,31 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE
       return `<h3><a href="${BASE}/p/${p.id}/">${p.title}</a></h3><div class="msr-t"><table><thead><tr><th>سایز</th>${c.map((x) => `<th>${x}</th>`).join("")}</tr></thead><tbody>${m.rows.map(([z, v]) => `<tr><td style="direction:ltr;font-weight:800">${z}</td>${c.map((x) => `<td class="num">${v[x] ? fa0(v[x]) : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
     };
     const min = Math.min(...list.map((p) => p.price));
+    const maxDisc = discountPct ? Math.max(0, ...list.map(discountPct)) : 0;
+    const chartColSpan = (colName) => {
+      const nums = charts
+        .flatMap(({ m }) => m.rows.flatMap(([, v]) => String(v[colName] || "").match(/\d+(?:\.\d+)?/g) || []))
+        .map(Number)
+        .filter(Number.isFinite);
+      if (!nums.length) return "";
+      const lo = Math.min(...nums), hi = Math.max(...nums);
+      return lo === hi ? fa0(lo) : `${fa0(lo)} تا ${fa0(hi)}`;
+    };
+    const chestSpan = k !== "pants" ? chartColSpan("عرض سینه") : "";
+    const waistSpan = k === "pants" ? chartColSpan("دور کمر") : "";
+    const lenSpan = chartColSpan("قد");
+    const pageUrl = `${ctx.SITE_URL}${path}`;
+    const shareTxt = `${G.h1} در المارت (${fa(list.length)} مدل موجود و ${fa(charts.length)} جدول سانتی‌متر واقعی از ${fa(min)} تومان):`;
+    const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareTxt)}`;
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(`${shareTxt} ${pageUrl}`)}`;
+    const qansSummary = k === "pants"
+      ? `برای انتخاب سایز دقیق <b>${G.noun}</b>، شلوار راحت خود را صاف روی میز بگذارید و <b>پهنای کمر</b> (عادی تا کشیده${waistSpan ? `؛ <b class="num">${waistSpan}</b> سانتی‌متر` : ""})، <b>فاق</b> و <b>قد شلوار</b>${lenSpan ? ` (<b class="num">${lenSpan}</b> سانتی‌متر)` : ""} را با جدول <b>${fa(charts.length)} مدل</b> واقعی مقایسه کنید. در سایزبندی المارت از <bdi dir="ltr">L–XL</bdi> (۶۵–۸۵ کیلو) تا <b>{MAX:${G.cats[0]}}</b> (۱۲۰ کیلو به بالا) پوشش دارد و هم‌اکنون <b>${fa(list.length)} مدل</b> از <b class="num">${fa(min)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف</b>)` : ""} آماده ارسال است.`
+      : `برای تطبیق دقیق سایز <b>${G.noun}</b>، لباس راحت خود را صاف روی میز پهن کنید و فاصله <b>زیر بغل تا زیر بغل (عرض سینه)</b>${chestSpan ? ` (<b class="num">${chestSpan}</b> سانتی‌متر در مدل‌های جدول‌دار)` : ""} و <b>قد لباس</b>${lenSpan ? ` (<b class="num">${lenSpan}</b> سانتی‌متر)` : ""} را با جدول <b>${fa(charts.length)} مدل</b> واقعی مقایسه کنید${k === "hoodie" ? " (برای لایه‌پوشی روی تیشرت ۲ تا ۳ سانت آزادی اضافه بگیرید)" : ""}. سایزبندی از <bdi dir="ltr">L</bdi> (۶۶–۷۵ کیلو) تا <b>{MAX:${G.cats[0]}}</b> است و <b>${fa(list.length)} مدل</b> از <b class="num">${fa(min)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف</b>)` : ""} موجود است.`;
+    const extraHubPills = k === "tshirt"
+      ? `<a class="qans-pill" href="${BASE}/c/tshirt/white/">تیشرت سفید مردانه</a><a class="qans-pill" href="${BASE}/c/tshirt/cream/">تیشرت کرمی</a><a class="qans-pill" href="${BASE}/c/polo/english-collar/">تیشرت یقه انگلیسی</a>`
+      : k === "hoodie"
+        ? `<a class="qans-pill" href="${BASE}/big-size/sweatshirt/">هودی و دورس سایز بزرگ</a><a class="qans-pill" href="${BASE}/c/polo/gray/">پولوشرت طوسی</a>`
+        : `<a class="qans-pill" href="${BASE}/c/pants/drawstring/">شلوار کمرکش و بنددار</a><a class="qans-pill" href="${BASE}/big-size/pants/">شلوار سایز بزرگ تا {MAX:pants}</a><a class="qans-pill" href="${BASE}/size/shoes/">جدول سایز کفش</a>`;
     const others = garmentKinds(ctx).filter((x) => x !== k).map((x) => ` · <a href="${BASE}/size/${x}/">${GARMENTS[x].h1}</a>`).join("");
 
     return layout(ctx, {
@@ -63,12 +88,12 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE
       image: `${ctx.SITE_URL}/assets/og/${list[0].id}.jpg`,
       schema: [crumbSchema(ctx, items), faqSchema(qa), itemList(ctx, list)],
       body: `${crumbs(ctx, items)}
-<header class="wrap phead"><h1>${G.h1}</h1><p>اول با قد و وزن سایز تقریبی را پیدا کنید، بعد آن را با اندازه واقعی همان مدل مقایسه کنید. ${G.also} هم در این صفحه آمده‌اند.</p></header>
-<section class="sec-sm" style="padding-top:8px"><div class="wrap prose" style="max-width:820px">
+<header class="wrap phead"><h1>${G.h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>تطبیق فوری ${k === "pants" ? "دور کمر و قد شلوار" : "عرض سینه و قد لباس"} به سانتی‌متر</span></div><p>${qansSummary}</p><div class="qans-pills"><a class="qans-pill" href="#garment-general">جدول قد و وزن ↓</a><a class="qans-pill" href="#garment-models">مدل‌های موجود (${fa(list.length)}) ↓</a>${charts.length ? `<a class="qans-pill" href="#garment-real-cm">اندازه واقعی ${fa(charts.length)} مدل ↓</a>` : ""}${extraHubPills}${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>
+<section class="sec-sm" id="garment-general" style="padding-top:8px"><div class="wrap prose" style="max-width:820px">
 <h2>سایز ${G.noun} بر اساس قد و وزن</h2>${general}
 </div></section>
-<section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">موجود الان</span><h2>${G.noun} مردانه در همه سایزها</h2></div></div><div class="grid">${list.slice(0, 12).map((p, i) => card(ctx, p, i < 2)).join("")}</div></div></section>
-<section class="sec-sm"><div class="wrap prose" style="max-width:820px">
+<section class="sec-sm" id="garment-models"><div class="wrap"><div class="sec-head"><div><span class="kicker">موجود الان</span><h2>${G.noun} مردانه در همه سایزها</h2></div></div><div class="grid">${list.slice(0, 12).map((p, i) => card(ctx, p, i < 2)).join("")}</div></div></section>
+<section class="sec-sm" id="garment-real-cm"><div class="wrap prose" style="max-width:820px">
 ${charts.length ? `<h2>اندازه واقعی هر مدل (سانتی‌متر)</h2><p>این اعداد را فروشنده برای هر مدل با لباس صاف روی میز نوشته است؛ دو مدل با یک اسم سایز می‌توانند چند سانت فرق داشته باشند.</p>${charts.map(modelTable).join("")}` : ""}
 <h2>سوالات سایز ${G.noun}</h2><div class="faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
 <p>بیشتر: <a href="${BASE}/size-guide/">سایزیاب با قد و وزن</a> · <a href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a>${others}${["tshirt", "pants"].includes(k) ? ` · <a href="${BASE}/guide/big-size-shirt-pants-size-guide/">راهنمای سایز پیراهن و شلوار سایز بزرگ</a>` : ""}</p>
