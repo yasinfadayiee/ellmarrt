@@ -341,6 +341,7 @@ function guidesFor(p, limit = 3) {
   if (p.cat === "pants" && /بغل ?نوار|سه ?خط/.test(hay)) addSlug("slash-pants-style");
   if (p.cat === "pants" && /مازراتی|کتان|اسپان/.test(hay)) addSlug("mazrati-vs-katan-slash-pants");
   if (p.cat === "sweat" && /زیپ/.test(hay)) addSlug("sweatshirt-buying-guide");
+  if ((p.cat === "sweat" || p.cat === "polo") && /یقه ?اسکی|بافت|سلانیک|دورس.*دو ?نخ|کبریتی|آستین ?بلند/.test(hay)) addSlug("turtleneck-selanik-vs-dorce-men");
   if (p.cat === "tshirt" && /باکسی|اورسایز/.test(hay)) addSlug("tshirt-fit");
   if (hasBig) {
     if (p.cat === "pants") {
@@ -1045,7 +1046,7 @@ function pillarGeoPack(ctx, kind, list, extra3xl = []) {
     shareTxt = `کلکشن لباس سایز بزرگ مردانه المارت (${fa(allPool.length)} مدل آماده ارسال 3XL تا {MAX} از ${fa(minP)} تومان):`;
   } else if (kind === "sweat") {
     badgeLabel = "راهنمای فوری هودی، دورس، سویشرت و بلوز";
-    summaryHtml = `هم‌اکنون <b>${fa(live4.length)} مدل</b> هودی سه‌نخ توکرک، سویشرت تمام‌زیپ، دورس دو نخ لاکرا، بلوز پنبه‌ای و بافت یقه اسکی در سایزهای <bdi dir="ltr"><b>${szSpan}</b></bdi> (و قدی <b class="num">۷۰ و ۷۵</b> سانت در مدل بافت)${chestSpan ? ` با عرض سینه <b class="num">${chestSpan}</b> سانتی‌متر` : ""} و بازه قیمت <b class="num">${fa(minP)}</b> تا <b class="num">${fa(maxP)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b> روی ${fa(discItems.length)} مدل)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b> از بافت پارچه` : ""} آماده ارسال است.`;
+    summaryHtml = `هم‌اکنون <b>${fa(live4.length)} مدل</b> هودی سه‌نخ توکرک، سویشرت تمام‌زیپ، دورس دو نخ لاکرا، بلوز پنبه‌ای و بافت یقه اسکی در سایزهای <bdi dir="ltr"><b>${szSpan}</b></bdi> (و قدی <b class="num">۶۵ تا ۷۵</b> سانت در مدل بافت)${chestSpan ? ` با عرض سینه <b class="num">${chestSpan}</b> سانتی‌متر` : ""} و بازه قیمت <b class="num">${fa(minP)}</b> تا <b class="num">${fa(maxP)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b> روی ${fa(discItems.length)} مدل)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b> از بافت پارچه` : ""} آماده ارسال است.`;
     leadQa = [
       "هودی و دورس مردانه المارت در چه جنس‌ها، سایزها و بازه قیمتی موجود است؟",
       `هم‌اکنون ${fa(live4.length)} مدل هودی، دورس و بلوز گرم مردانه (شامل سه‌نخ توکرک، پنبه فوتر، دورس دو نخ لاکرا ۱۰۰٪ پنبه، کبریتی و بافت کشی) در سایزهای ${szSpan}${chestSpan ? ` با عرض سینه ${chestSpan} سانتی‌متر` : ""} و قیمت ${fa(minP)} تا ${fa(maxP)} تومان${maxDisc ? ` (تا ${fa(maxDisc)}٪ تخفیف)` : ""} آماده ارسال از بازار تبریز است.`,
@@ -2182,7 +2183,7 @@ ${qBox}
 <h2>۲. دورس دو نخ ضخیم + شلوار کارگو</h2>
 <p>${a(58897534, "هودی دورس دو نخ ضخیم")} یا ${a(60191258, "دورس دو نخ لاکرا ۱۰۰٪ پنبه")} با ${a(54126455, "شلوار کارگو شش جیب")} ظاهری اسپرت ولی جمع‌وجور می‌سازد. رنگ‌های خاکی و سبز شلوار کارگو با دورس مشکی، سفید یا کرمی بیشترین هماهنگی را دارند.</p>
 <h2>۳. بلوز آستین‌بلند و بافت زیر کت + شلوار بگ</h2>
-<p>برای روزهایی که هوا هنوز خیلی سرد نیست یا زیر کاپشن و کت می‌پوشید، ${a(60212610, "بلوز آستین‌بلند پنبه")} یا ${a(68137613, "بلوز بافت یقه اسکی ریزبافت ضخیم")} را با ${a(53762676, "شلوار بگ کتان کشی")} (یا دیگر مدل‌های ${hasBaggy ? `<a href="${ctx.BASE}/c/pants/baggy/">شلوار بگ و نیم‌بگ مردانه</a>` : "شلوار بگ"}) بپوشید. اگر هم دنبال ست پدر و پسری گرم برای شب یلدا هستید، ${a(64346408, "دورس حوله‌ای پسرانه داخل کرکی")} در سایزهای نوجوان موجود است.</p>
+<p>برای روزهایی که هوا هنوز خیلی سرد نیست یا زیر کاپشن و کت می‌پوشید، ${a(60212610, "بلوز آستین‌بلند پنبه")} یا ${a(68137613, "بلوز بافت یقه اسکی ریزبافت ضخیم")} را با ${a(53762676, "شلوار بگ کتان کشی")} (یا دیگر مدل‌های ${hasBaggy ? `<a href="${ctx.BASE}/c/pants/baggy/">شلوار بگ و نیم‌بگ مردانه</a>` : "شلوار بگ"}) بپوشید؛ اگر بین بافت یقه اسکی، سلانیک و دورس دو نخ مردد هستید، <a href="${ctx.BASE}/guide/turtleneck-selanik-vs-dorce-men/">مقایسه لایه‌پوشی زیر کاپشن و محل کار</a> را ببینید. اگر هم دنبال ست پدر و پسری گرم برای شب یلدا هستید، ${a(64346408, "دورس حوله‌ای پسرانه داخل کرکی")} در سایزهای نوجوان موجود است.</p>
 <h2>۴. ست یکدست</h2>
 <p>اگر حوصله انتخاب ندارید، ${a(60209573, "ست بلوز و شلوار یقه‌دار")} بالا و پایین را از یک پارچه دارد. برای اینکه ست یکدست بی‌روح دیده نشود، کفش یا کلاه را از رنگ دیگری انتخاب کنید و برای هدیه دادن می‌توانید <a href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند ست و کادو</a> را هم امتحان کنید. برای روزهای خیلی سرد در خانه یا به عنوان لایه گرم زیر شلوار هم ${a(69808106, "شلوار گرم داخل کرکی طرح نایک")} کمرکش گزینه گرمی است.</p>
 <h2>قاعده رنگ در فصل سرد</h2>
@@ -2222,7 +2223,7 @@ ${qBox}
 <h2>دورس چیست؟</h2>
 <p>دورس یک نوع پارچه کشباف (بافتنی) است که رویش صاف و پشتش حلقه‌حلقه یا کرکی است. لباسی که از این پارچه دوخته شود را هم «دورس» می‌گویند: بلوز آستین‌بلند گرم بدون کلاه و زیپ. دورس از تیشرت ضخیم‌تر و گرم‌تر است و برای پاییز و زمستان پوشیده می‌شود؛ مثل ${a(60191258, "دورس دو نخ لاکرا")} و ${a(68950017, "بلوز دورس دو نخ سایز بزرگ 4XL و 5XL")}.</p>
 <h2>دورس دو نخ و سه نخ چه فرقی دارند؟</h2>
-<p>«نخ» تعداد رشته‌هایی است که در بافت به هم تابیده شده‌اند. <b>دو نخ</b> سبک‌تر و انعطاف‌پذیرتر است و برای پاییز و داخل خانه مناسب است. <b>سه نخ</b> ضخیم‌تر، سنگین‌تر و گرم‌تر است و برای زمستان سرد انتخاب بهتری است. اگر دورس «لاکرا» باشد (مانند مدل‌های <a href="${ctx.BASE}/c/sweatshirt/lycra/">دورس و هودی لاکرادار مردانه</a>) کمی الیاف کشسان دارد و در یقه و مچ شل نمی‌شود.</p>
+<p>«نخ» تعداد رشته‌هایی است که در بافت به هم تابیده شده‌اند. <b>دو نخ</b> سبک‌تر و انعطاف‌پذیرتر است و برای پاییز و داخل خانه مناسب است. <b>سه نخ</b> ضخیم‌تر، سنگین‌تر و گرم‌تر است و برای زمستان سرد انتخاب بهتری است. اگر دورس «لاکرا» باشد (مانند مدل‌های <a href="${ctx.BASE}/c/sweatshirt/lycra/">دورس و هودی لاکرادار مردانه</a>) کمی الیاف کشسان دارد و در یقه و مچ شل نمی‌شود؛ تفاوت دقیق آن با بافت ریز یقه اسکی و سلانیک در <a href="${ctx.BASE}/guide/turtleneck-selanik-vs-dorce-men/">راهنمای انتخاب لباس زیر کاپشن و محل کار</a> بررسی شده است.</p>
 <h2>توکرک یعنی چه؟</h2>
 <p>توکرک (داخل کرکی) یعنی سطح داخلی پارچه برس خورده و نرم و پرزدار شده است. این لایه هوا را نگه می‌دارد و لباس را گرم‌تر می‌کند؛ برای همین بیشتر در هودی و سویشرت زمستانی استفاده می‌شود، مثل ${a(62560754, "هودی بیسیک توکرک")} و ${a(63645940, "هودی مشکی توکرک لاکرادار")}.</p>
 <h2>فرق اسپان با نخ پنبه</h2>
@@ -2506,7 +2507,7 @@ ${qBox}
 <table><thead><tr><th>وزن تقریبی</th><th>قد معمول</th><th>سایز پیشنهادی</th></tr></thead><tbody>${SIZE_ROWS.map((r) => `<tr><td>${r[2]} کیلو</td><td>${r[1]} سانت</td><td style="direction:ltr;font-weight:800"><a href="${ctx.BASE}/size/${r[0].toLowerCase()}/">${r[0]}</a></td></tr>`).join("")}</tbody></table>
 <p>اگر فرد موردنظر شکم دارد یا لباس آزاد دوست دارد، یک سایز بالاتر بگیرید. همچنین می‌توانید دقیق‌تر در <a href="${ctx.BASE}/size-guide/">سایزیاب آنلاین المارت</a> عددها را بررسی کنید یا مدل‌های بالای 3XL را در <a href="${ctx.BASE}/big-size/">بخش سایز بزرگ</a> ببینید.</p>
 <h2>۲. کم‌ریسک‌ترین مدل‌ها برای هدیه</h2>
-<ul><li><b>برای محیط کار و مهمانی:</b> ${a(68137613, "بلوز بافت یقه اسکی ریزبافت ضخیم")} یا ${a(60467399, "پولوشرت کبریتی یقه سفید")} ظاهر مرتب‌تری از تیشرت ساده دارند و بین آقایان بسیار محبوب‌اند.</li><li><b>برای پاییز و زمستان:</b> ${a(60191258, "دورس دو نخ لاکرا ۱۰۰٪ پنبه")} یا ${a(60937967, "سویشرت کلاه‌دار تمام‌زیپ")} انتخاب‌های گرم و کاربردی هستند؛ مدل‌های تمام‌زیپ از نظر تن‌خور انعطاف بیشتری دارند.</li><li><b>برای هدیه کامل و بی‌دردسر:</b> ${a(60209573, "ست بلوز و شلوار یقه‌دار کبریتی")} بالا و پایین هماهنگ را یک‌جا دارد و کنار ${a(55720135, "کفش اسپرت سه‌خط دوردوخت")} یک پکیج کامل می‌سازد.</li></ul>
+<ul><li><b>برای محیط کار و مهمانی:</b> ${a(68137613, "بلوز بافت یقه اسکی ریزبافت ضخیم")} یا ${a(60467399, "پولوشرت کبریتی یقه سفید")} ظاهر مرتب‌تری از تیشرت ساده دارند و بین آقایان بسیار محبوب‌اند (در <a href="${ctx.BASE}/guide/turtleneck-selanik-vs-dorce-men/">مقایسه بافت یقه اسکی، سلانیک و دورس دو نخ</a> فرق آن‌ها را زیر کاپشن و در محل کار می‌بینید).</li><li><b>برای پاییز و زمستان:</b> ${a(60191258, "دورس دو نخ لاکرا ۱۰۰٪ پنبه")} یا ${a(60937967, "سویشرت کلاه‌دار تمام‌زیپ")} انتخاب‌های گرم و کاربردی هستند؛ مدل‌های تمام‌زیپ از نظر تن‌خور انعطاف بیشتری دارند.</li><li><b>برای هدیه کامل و بی‌دردسر:</b> ${a(60209573, "ست بلوز و شلوار یقه‌دار کبریتی")} بالا و پایین هماهنگ را یک‌جا دارد و کنار ${a(55720135, "کفش اسپرت سه‌خط دوردوخت")} یک پکیج کامل می‌سازد.</li></ul>
 <h2>۳. چه رنگ‌هایی همیشه جواب می‌دهند؟</h2>
 <p>اگر سلیقه دقیق رنگی را نمی‌دانید، سراغ رنگ‌های پایه بروید: <b>مشکی، سرمه‌ای، طوسی یا کرمی</b>. این رنگ‌ها تقریباً با هر شلوار و کفشی که در کمد است ست می‌شوند. برای دیدن مدل‌های تفکیک‌شده بر اساس رنگ می‌توانید از <a href="${ctx.BASE}/c/sweatshirt/black/">دورس و هودی مشکی</a>، <a href="${ctx.BASE}/c/polo/navy/">پولوشرت سرمه‌ای</a>، <a href="${ctx.BASE}/c/polo/cream/">پولوشرت کرمی</a> یا <a href="${ctx.BASE}/c/polo/gray/">پولوشرت طوسی</a> شروع کنید.</p>
 <p>برای پیشنهاد مدل‌های مشخص بر اساس بودجه و نسبت (همسر، پدر، برادر یا دوست) ویژه پاییز و زمستان، <a href="${ctx.BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی شب یلدا و روز مرد و پدر ۱۴۰۵</a> را هم ببینید.</p>
@@ -2841,7 +2842,7 @@ ${qBox}
 <p class="note-sm">مشاهده فهرست کامل بازه‌ها: ${hasOffers(ctx) ? `<a href="${ctx.BASE}/offers/">تخفیف‌های ویژه المارت</a> · ` : ""}<a href="${priceHref("1m")}">همه مدل‌های زیر ۱ میلیون</a> · <a href="${priceHref("2m")}">همه مدل‌های زیر ۲ میلیون</a> · قیمت و موجودی تمام مدل‌ها مستقیم از غرفه المارت در بازار سرپوشیده تبریز به‌روز می‌شود.</p>
 <h2>۲. پیشنهاد کادو بر اساس گیرنده (همسر، پدر، برادر و دوست)</h2>
 <h3>برای همسر</h3>
-<p>برای همسر، ترکیبی از گرمای زمستانی و ظاهر مرتب برای دورهمی‌های شب یلدا و بیرون رفتن بهترین نتیجه را می‌دهد. ${a(68137613, "بلوز بافت یقه اسکی ریزبافت")} زیر کت یا کاپشن بسیار شیک می‌ایستد و ${a(60209573, "ست بلوز و شلوار یقه‌دار کبریتی")} هدیه‌ای آماده و یکدست در رنگ‌های زمستانی است. اگر لباس تک را ترجیح می‌دهید، ${a(60467399, "پولوشرت کبریتی یقه سفید")} یا ${a(60937967, "سویشرت کلاه‌دار تمام‌زیپ داخل کرکی")} گزینه‌هایی کاربردی در دسته‌های ${catLink("sweat", "هودی و دورس مردانه")} و ${catLink("polo", "پولوشرت و یقه‌دار")} هستند.</p>
+<p>برای همسر، ترکیبی از گرمای زمستانی و ظاهر مرتب برای دورهمی‌های شب یلدا و بیرون رفتن بهترین نتیجه را می‌دهد. ${a(68137613, "بلوز بافت یقه اسکی ریزبافت")} زیر کت یا کاپشن بسیار شیک می‌ایستد و ${a(60209573, "ست بلوز و شلوار یقه‌دار کبریتی")} هدیه‌ای آماده و یکدست در رنگ‌های زمستانی است. اگر لباس تک را ترجیح می‌دهید، ${a(60467399, "پولوشرت کبریتی یقه سفید")} یا ${a(60937967, "سویشرت کلاه‌دار تمام‌زیپ داخل کرکی")} گزینه‌هایی کاربردی در دسته‌های ${catLink("sweat", "هودی و دورس مردانه")} و ${catLink("polo", "پولوشرت و یقه‌دار")} هستند (یا <a href="${ctx.BASE}/guide/turtleneck-selanik-vs-dorce-men/">مقایسه بافت یقه اسکی، سلانیک و دورس دو نخ</a> را ببینید).</p>
 <h3>برای پدر</h3>
 <p>در کادوی روز پدر، راحتی کمر و یقه و جنس نرم پارچه از هر چیز مهم‌تر است. ${a(60192679, "پولوشرت آستین‌بلند یقه‌دار")} برای مهمانی و محیط کار آرام انتخابی سنگین و مرتب است، و ${a(43994736, "تیشرت یقه‌دار دو دکمه نخ سوزنی")} برای بودجه اقتصادی‌تر بسیار خوش‌تیپ می‌نشیند. برای پایین‌تنه، ${a(68948864, "شلوار اسلش مازراتی دبل کمرکش")} تا سایز 3XL، ${a(50436324, "شلوار اسلش تمام‌نخ مخصوص پیاده‌روی و سفر")} یا ${a(54125344, "شلوار اسلش کتان کشی سایز بزرگ")} با کمرکش راحت دوخته شده‌اند و مدل‌های بیشتر را در بخش ${hasDrawstring ? `<a href="${ctx.BASE}/c/pants/drawstring/">شلوار کمرکش و بنددار مردانه</a>` : "شلوار کمرکش"} می‌بینید؛ برای پدران درشت‌اندام، ${a(68950017, "بلوز دورس دو نخ لاکرا سایز بزرگ")} و ${a(53718702, "تیشرت نخ پنبه سایز بزرگ")} همراه با صفحه <a href="${ctx.BASE}/big-size/">لباس سایز بزرگ مردانه تا {MAX}</a> و دسته ${catLink("pants", "شلوار مردانه")} قواره‌های واقعی تا {MAX:pants} را پوشش می‌دهند.</p>
 <h3>برای برادر</h3>
@@ -3054,6 +3055,75 @@ ${pantsCards.length ? `<section class="sec-sm bg-cream" id="big-pants"><div clas
 <p>برای تکمیل انتخابتان، می‌توانید <a href="${ctx.BASE}/guide/slash-pants/">راهنمای خرید شلوار اسلش مردانه</a>، <a href="${ctx.BASE}/guide/fabric-guide/">راهنمای کامل شناخت پارچه‌ها</a> و <a href="${ctx.BASE}/guide/best-mens-pants-for-big-thighs-and-belly/">انتخاب شلوار مناسب ران درشت و شکم‌دار</a> را هم بخوانید یا مدل‌های تخفیف‌دار را در <a href="${ctx.BASE}/offers/">صفحه تخفیف‌های ویژه</a> ببینید.</p>`;
     },
   },
+  {
+    slug: "turtleneck-selanik-vs-dorce-men",
+    date: "2026-12-07",
+    updated: "2026-12-07",
+    seoTitle: "بافت یقه اسکی، بلوز سلانیک یا دورس دو نخ لاکرا",
+    title: "بافت یقه اسکی، بلوز سلانیک یا دورس دو نخ لاکرا؛ زیر کاپشن، محیط کار و کادوی روز پدر کدام بهتر است؟",
+    desc: "مقایسه بافت یقه اسکی، سلانیک، دورس دو نخ لاکرا و پولوشرت کبریتی تا سایز {MAX:sweat} برای زیر کاپشن، محل کار و کادوی روز پدر با جدول سانتی‌متر و قیمت تومان.",
+    cats: ["sweat", "polo", "pants"],
+    faq: [
+      ["زیر کاپشن و کت در محیط کار، بافت یقه اسکی بهتر است یا دورس دو نخ لاکرا؟", "اگر در مسیر رفت‌وآمد سرما زیاد است یا زیر کت اسپرت ظاهر مرتب بدون نیاز به شال‌گردن می‌خواهید، بلوز بافت یقه اسکی ریزبافت با یقه ۵ سانتی انتخاب شیک‌تر و گرم‌تری است. اما اگر محیط کار گرم است یا آزادی حرکت و تنفس‌پذیری بیشتر می‌خواهید، دورس دو نخ لاکرا ۱۰۰٪ پنبه بدون تعریق زیر کاپشن می‌نشیند."],
+      ["فرق پارچه سلانیک و کبریتی با دورس دو نخ و دورس توکرک چیست؟", "بافت سلانیک و پارچه کبریتی خطوط عمودی ریز و برجسته دارند که ایستایی نیمه‌رسمی‌تر از دورس ساده می‌سازند؛ دورس دو نخ بافت صاف و متعادل پاییزی/زیرکاپشنی دارد و دورس توکرک با پرز داخلی سنگین‌ترین گزینه برای سرمای شدید در فضای باز بدون کاپشن است."],
+      ["برای کادوی روز پدر و روز مرد (۲ دی ۱۴۰۵) کدام مدل کم‌خطاترین سایزبندی را تا {MAX:sweat} دارد؟", "برای پدران شیک‌پوش، پولوشرت کبریتی یقه سفید (با ۴۲٪ تخفیف واقعی و ۶ رنگ) و پولوشرت آستین‌بلند پنبه لاکرا تا 3XL بسیار کم‌ریسک‌اند؛ برای اندام‌های درشت‌تر در سایز 4XL و 5XL نیز بلوز دورس دو نخ لاکرا سایز بزرگ (عرض سینه ۶۱ و ۶۵ سانت) و شلوار کمرکش مازراتی دبل (تا 3XL) بهترین انتخاب هدیه‌اند."],
+      ["چطور سایز قدی ۶۵ تا ۷۵ بافت یقه اسکی و سایز XL تا {MAX:sweat} دورس را بدون پرو انتخاب کنیم؟", "یک بلوز یا دورس خوش‌اندازه خودتان را صاف روی میز بگذارید و از زیر یک بغل تا زیر بغل دیگر (عرض سینه) و از سرشانه تا پایین لباس (قد) را متر بزنید؛ در جدول مقایسه همین راهنما عرض سینه واقعی مدل‌ها از ۵۲ تا ۶۵ سانت و قد ۶۵ تا ۸۵ سانت آمده است و در بافت یقه اسکی سایزهای ۶۵، ۷۰ و ۷۵ بیانگر قد لباس به سانتی‌متر با کشسانی عرضی مناسب‌اند."],
+    ],
+    html: (ctx) => {
+      const p = (id) => ctx.products.find((x) => x.id === id && x.inStock);
+      const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
+      const topPool = ctx.products.filter((x) => x.inStock && ["sweat", "polo"].includes(x.cat));
+      const minP = topPool.length ? Math.min(...topPool.map((x) => x.price)) : 0;
+      const maxP = topPool.length ? Math.max(...topPool.map((x) => x.price)) : 0;
+      const pageUrl = `${ctx.SITE_URL}/guide/turtleneck-selanik-vs-dorce-men/`;
+      const shareTxt = `مقایسه بافت یقه اسکی، بلوز سلانیک و دورس دو نخ لاکرا المارت تا {MAX:sweat}${minP ? ` (شروع از ${fa(minP)} تومان)` : ""}:`;
+      const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(fillSizes(ctx, shareTxt))}`;
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(`${fillSizes(ctx, shareTxt)} ${pageUrl}`)}`;
+      const specRows = [
+        [68137613, "بافت کشی ریز متراکم", "زیر کت و کاپشن، محل کار، کادو", "ضخیم و کشسان · یقه اسکی ۵ سانتی"],
+        [64345318, "سلانیک پنبه‌ای یقه گرد", "محیط کار نیمه‌رسمی و مهمانی", "متوسط · خطوط عمودی ظریف"],
+        [60467399, "مراکشی کبریتی یقه سفید", "محل کار، مهمانی و کادوی اقتصادی", "متوسط · بافت راه‌راه بدون پرز"],
+        [60192679, "پنبه دو نخ لاکرا یقه‌دار", "محیط کار گرم و استفاده روزمره", "متعادل · رسمی‌تر از دورس یقه گرد"],
+        [60191258, "دورس دو نخ لاکرا ۱۰۰٪ پنبه", "زیر کاپشن، دانشگاه و روزمره", "متعادل · تنفس‌پذیر و خوش‌فرم"],
+        [68950017, "دورس دو نخ لاکرا قواره آزاد", "آقایان سایز بزرگ و کادوی روز پدر", "متعادل و مقاوم · دوخت صنعتی"],
+        [60211729, "پنبه نمره ۲۸ آستین‌بلند", "لایه‌پوشی سبک در دفاتر گرم", "سبک تا متوسط · بسیار نرم"],
+        [60209573, "ست کبریتی دو دکمه یقه‌دار", "پکیج آماده کادوی روز پدر و دورهمی", "متوسط · ایستایی مرتب بلوز و شلوار"],
+        [62560754, "دورس حوله‌ای توکرک کلاه‌دار", "بیرون در سرمای شدید بدون کاپشن", "ضخیم داخل کرکی · گرم‌ترین لایه"],
+        [68948864, "شلوار مازراتی دبل کمرکش", "شلوار مکمل بافت و پولوشرت در محل کار", "سنگین و صاف · بدون چروک"],
+      ];
+      const rowsHtml = specRows.map(([id, fab, useCase, stand]) => {
+        const item = p(id);
+        if (!item) return "";
+        const dp = discountPct(item);
+        const vdur = item.video && item.video.url && item.video.duration ? Math.max(1, Math.round(item.video.duration)) : 0;
+        const vidBtn = item.video && item.video.url
+          ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${item.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${short(item)}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>پخش سریع ویدیو${vdur ? ` · ${fa(vdur)} ثانیه` : ""}</span></button></div>`
+          : "";
+        const szCell = compactLiveSizes(item);
+        const isRtlSize = /[\u0600-\u06FF]/.test(szCell);
+        return `<tr><td style="text-align:start;white-space:normal"><a href="${pUrl(ctx, item)}">${esc(short(item))}</a><small class="tbl-sub">${esc(useCase)}</small>${vidBtn}</td><td style="text-align:start;white-space:normal">${esc(fab)}<small class="tbl-sub">${esc(fillSizes(ctx, stand))}</small></td><td${isRtlSize ? ' style="font-weight:700"' : ' style="direction:ltr;font-weight:700"'}>${esc(szCell)}</td><td style="white-space:normal">${pillarDimCell(item)}</td><td>${dp ? `<span class="disc-badge num">${fa(dp)}٪ تخفیف</span><small class="tbl-sub num">${fa(item.oldPrice - item.price)} تومان سود</small>` : `<span class="tbl-nodisc">قیمت مستقیم</span>`}</td><td><b class="num">${fa(item.price)}</b> تومان${dp ? `<small class="tbl-sub"><s class="old-price num">${fa(item.oldPrice)}</s></small>` : ""}</td></tr>`;
+      }).filter(Boolean).join("");
+      const discCount = topPool.filter((x) => discountPct(x) > 0).length;
+      return `<p>وقتی هوای دی‌ماه سرد می‌شود، خیلی از آقایان و خریداران کادوی روز پدر بین <b>بافت یقه اسکی</b>، <b>بلوز سلانیک و بافت‌های کبریتی</b> و <b>دورس دو نخ لاکرا</b> می‌مانند. اگر زیر کت یا کاپشن می‌پوشید، انتخاب جنس اشتباه می‌تواند باعث تعریق در محیط بسته، پف کردن سرشانه یا سرد ماندن گردن در خیابان شود.</p>
+<div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>بافت یقه اسکی، سلانیک یا دورس دو نخ لاکرا؛ کدام را بگیریم؟</span></div>
+<p>برای <b>زیر کت و کاپشن در سرمای بیرون و ظاهر مرتب</b>، ${a(68137613, "بلوز بافت یقه اسکی ۵ رنگ")} با یقه ۵ سانتی؛ برای <b>محل کار نیمه‌رسمی و مهمانی</b> (جایگزین بافت عمودی سلانیک)، ${a(60467399, "پولوشرت کبریتی یقه سفید")} (۴۲٪ تخفیف) یا ${a(60192679, "پولوشرت آستین‌بلند پنبه لاکرا")}؛ و برای <b>راحتی تنفس‌پذیر روزمره و سایز بزرگ تا {MAX:sweat}</b>، ${a(60191258, "دورس دو نخ لاکرا ۱۰۰٪ پنبه")} و ${a(68950017, "دورس سایز بزرگ 4XL و 5XL")} بهترین گزینه‌اند. هم‌اکنون <b>${fa(topPool.length)} مدل</b> آماده ارسال از <b class="num">${fa(minP)}</b> تا <b class="num">${fa(maxP)}</b> تومان${discCount ? ` (${fa(discCount)} مدل با تخفیف ویژه)` : ""} در بازار سرپوشیده تبریز موجود است.</p>
+<div class="qans-pills"><a class="qans-pill" href="#knit-dorce-compare">جدول مقایسه ۹ مدل ↓</a><a class="qans-pill" href="${ctx.BASE}/c/sweatshirt/lycra/">دورس و هودی لاکرادار</a><a class="qans-pill" href="${ctx.BASE}/c/polo/collar/">پولوشرت و یقه‌دار</a><a class="qans-pill" href="${ctx.BASE}/size/hoodie/">جدول سایز هودی و دورس</a><a class="qans-pill" href="${ctx.BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر</a><a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div>
+<h2 id="knit-dorce-compare">جدول مقایسه ضخامت، ایستایی، سایز و قیمت روز مدل‌های موجود</h2>
+<div class="tbl-scroll"><table><thead><tr><th>مدل و کاربرد</th><th>بافت و ایستایی</th><th>سایز موجود</th><th>ابعاد ثبت‌شده / الگو</th><th>تخفیف</th><th>قیمت روز</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+<h2>۱. زیر کاپشن و کت: بافت یقه اسکی، سلانیک یا دورس دو نخ لاکرا؟</h2>
+<p><b>بافت یقه اسکی (${a(68137613, "مدل ریزبافت کشی ۵ رنگ")}):</b> تراکم بافت ریز و کشی دارد که هوا را نگه می‌دارد و با یقه ۵ سانتی، گردن را بدون شال‌گردن گرم نگه می‌دارد. چون رویه صافی دارد و پرز نمی‌دهد، زیر کت پاییزی و کاپشن خیلی تمیز می‌ایستد و در رنگ‌های پایه (سرمه‌ای، زیتونی دودی، گرافیتی، بژ شنی و آبی سیج) راحت ست می‌شود.</p>
+<p><b>بافت سلانیک و مدل‌های کبریتی:</b> ${a(64345318, "بلوز سلانیک مردانه")} به خاطر خطوط عمودی ظریف روی پارچه پنبه‌ای، ایستایی میانی بین بافت و دورس دارد و تیپ کژوال-اسمارت می‌سازد؛ در حال حاضر نزدیک‌ترین و پرفروش‌ترین جایگزین‌های نیمه‌رسمی با خطوط راه‌راه ظریف در المارت، ${a(60467399, "پولوشرت کبریتی یقه سفید")} (دارای ویدیوی ۱۷ ثانیه‌ای و ۶ رنگ شامل <a href="${ctx.BASE}/c/polo/navy/">سرمه‌ای</a> و <a href="${ctx.BASE}/c/polo/white/">سفید</a>) و ${a(60209573, "ست بلوز و شلوار یقه‌دار کبریتی")} هستند که هم در محل کار و هم در مهمانی مرتب دیده می‌شوند.</p>
+<p><b>دورس دو نخ لاکرا در مقایسه با دورس توکرک:</b> اگر در دفتر کار یا خودرو هوا گرم‌تر است و زیر کاپشن فقط یک لایه تنفس‌پذیر می‌خواهید، ${a(60191258, "دورس دو نخ لاکرا ۱۰۰٪ پنبه")} یا ${a(60211729, "بلوز آستین‌بلند پنبه نمره ۲۸")} آزادی حرکت بالایی دارد و کش لاکرا مانع شل‌شدن سرآستین می‌شود. اما اگر بدون کاپشن در سرمای بیرون می‌روید، ${a(62560754, "هودی بیسیک توکرک شش رنگ")} لایه کرکی داخلی و کلاه گرم‌تری دارد.</p>
+<h2>۲. بهترین انتخاب برای محیط کار و کادوی روز پدر (۲ دی ۱۴۰۵)</h2>
+<ul>
+<li><b>تیپ اداری و نیمه‌رسمی:</b> ${a(60192679, "پولوشرت آستین‌بلند پنبه لاکرا")} و ${a(60467399, "پولوشرت کبریتی")} کنار ${a(68948864, "شلوار اسلش مازراتی دبل")} (۳۰٪ تخفیف، کمرکش و ایستایی صاف تا 3XL) ترکیبی بسیار مرتب برای محل کار و هدیه روز پدر می‌سازند؛ رنگ‌های محبوب‌تر را در <a href="${ctx.BASE}/c/polo/gray/">پولوشرت طوسی</a> و <a href="${ctx.BASE}/c/polo/nescafe/">پولوشرت نسکافه‌ای</a> هم ببینید.</li>
+<li><b>هدیه سایز بزرگ (4XL و 5XL):</b> برای پدران و آقایان درشت‌اندام، ${a(68950017, "بلوز دورس دو نخ لاکرا سایز بزرگ")} با عرض سینه ۶۱ تا ۶۵ سانتی‌متر، دوخت صنعتی و ویدیوی واقعی ۱۳ ثانیه‌ای کم‌ریسک‌ترین انتخاب کادویی است.</li>
+<li><b>مکمل اقتصادی و ست پدر و پسری:</b> در کنار بالاتنه، می‌توانید برای استفاده راحت در خانه ${a(69808106, "شلوار گرم داخل کرکی فوتر")} یا ${a(65850316, "پیژامه تترون چهارخانه تولید المارت")} (۶۵۰٬۰۰۰ تومان) و برای ست پسرانه نوجوان ${a(64346408, "دورس حوله‌ای پسرانه داخل کرکی")} (با ۴۵٪ تخفیف در سایز ۶۰ و ۶۵) را هم اضافه کنید.</li>
+</ul>
+<h2>۳. راهنمای انتخاب سایز دقیق از قد ۶۵ تا ۷۵ و XL تا {MAX:sweat} بدون پرو</h2>
+<p>یک بلوز یا دورس اندازه خودتان را صاف روی میز بگذارید و فاصله زیر دو بغل (عرض سینه) و سرشانه تا پایین لباس (قد) را متر بزنید: در مدل‌های یقه‌دار و دورس ساده XL معمولاً عرض سینه ۵۲ تا ۵۴ سانت و 2XL/3XL عرض سینه ۵۵ تا ۵۷ سانت دارند، و در قواره‌های 4XL و 5XL این عدد به ۶۱ و ۶۵ سانت می‌رسد. در بافت یقه اسکی کشی هم اعداد ۶۵، ۷۰ و ۷۵ نشان‌دهنده قد لباس به سانتی‌متر هستند. جزئیات هر پارچه را در <a href="${ctx.BASE}/guide/fabric-guide/">راهنمای کامل شناخت پارچه‌ها</a>، اندازه‌های دقیق‌تر را در <a href="${ctx.BASE}/guide/winter-hoodie-dorce-size-guide/">راهنمای سایز هودی و دورس زمستانی</a> و جدول بودجه هدایا را در <a href="${ctx.BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی شب یلدا و روز پدر</a> ببینید یا از <a href="${ctx.BASE}/size-guide/">سایزیاب آنلاین المارت</a> کمک بگیرید.</p>`;
+    },
+  },
 ];
 
 const readMin = (ctx, g) => Math.max(2, Math.round(g.html(ctx).replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length / 200));
@@ -3090,12 +3160,14 @@ const WINTER_GUIDE_SLUGS = new Set([
   "big-size-winter-men",
   "yalda-outfit-men",
   "yalda-fathers-day-gift-men",
+  "turtleneck-selanik-vs-dorce-men",
 ]);
 const GIFT_GUIDE_SLUGS = new Set([
   "gift-for-men-clothing",
   "yalda-fathers-day-gift-men",
   "yalda-outfit-men",
   "mens-budget-outfit-guide",
+  "turtleneck-selanik-vs-dorce-men",
 ]);
 const FABRIC_CARE_SLUGS = new Set([
   "fabric-guide",
@@ -3103,12 +3175,14 @@ const FABRIC_CARE_SLUGS = new Set([
   "moroccan-fabric-men",
   "how-to-wash-hoodie-dorce-tshirt",
   "mazrati-vs-katan-slash-pants",
+  "turtleneck-selanik-vs-dorce-men",
 ]);
 const GUIDE_AFFINITY = {
   "slash-pants": ["mazrati-vs-katan-slash-pants", "slash-pants-style", "cargo-and-baggy-pants-men", "best-mens-pants-for-big-thighs-and-belly", "gym-and-walking-outfit-men", "boys-pants-guide"],
   "mazrati-vs-katan-slash-pants": ["slash-pants", "fabric-guide", "best-mens-pants-for-big-thighs-and-belly", "cargo-and-baggy-pants-men", "slash-pants-style", "yalda-fathers-day-gift-men"],
+  "turtleneck-selanik-vs-dorce-men": ["yalda-fathers-day-gift-men", "winter-outfit-men", "fabric-guide", "hoodie-sweatshirt", "winter-hoodie-dorce-size-guide", "polo-shirt"],
   "big-size-men": ["big-size-shirt-pants-size-guide", "best-mens-pants-for-big-thighs-and-belly", "big-size-winter-men", "slash-pants-style", "tshirt-fit", "mens-shorts-buying-guide"],
-  "hoodie-sweatshirt": ["sweatshirt-buying-guide", "winter-hoodie-dorce-size-guide", "winter-outfit-men", "big-size-winter-men", "fabric-guide", "how-to-wash-hoodie-dorce-tshirt"],
+  "hoodie-sweatshirt": ["turtleneck-selanik-vs-dorce-men", "sweatshirt-buying-guide", "winter-hoodie-dorce-size-guide", "winter-outfit-men", "big-size-winter-men", "fabric-guide"],
   "tshirt-fit": ["tshirt-vs-polo", "fabric-guide", "cargo-and-baggy-pants-men", "slash-pants-style", "how-to-wash-hoodie-dorce-tshirt", "mens-shorts-buying-guide"],
   "polo-shirt": ["tshirt-vs-polo", "shirt-fabric-guide", "moroccan-fabric-men", "big-size-shirt-pants-size-guide", "slash-pants-style", "mens-shorts-buying-guide"],
   "tshirt-vs-polo": ["polo-shirt", "tshirt-fit", "shirt-fabric-guide", "fabric-guide", "how-to-wash-hoodie-dorce-tshirt", "mens-budget-outfit-guide"],
@@ -3117,13 +3191,13 @@ const GUIDE_AFFINITY = {
   "mens-shoe-size-guide": ["gym-and-walking-outfit-men", "slash-pants-style", "cargo-and-baggy-pants-men", "yalda-fathers-day-gift-men", "how-to-wash-hoodie-dorce-tshirt", "mens-shorts-buying-guide"],
   "mens-shorts-buying-guide": ["slash-pants", "gym-and-walking-outfit-men", "tshirt-fit", "big-size-men", "mens-shoe-size-guide", "fabric-guide"],
   "boys-pants-guide": ["slash-pants", "yalda-outfit-men", "how-to-wash-hoodie-dorce-tshirt", "fabric-guide", "slash-pants-style", "tabriz-menswear-direct-buying"],
-  "winter-outfit-men": ["hoodie-sweatshirt", "sweatshirt-buying-guide", "winter-hoodie-dorce-size-guide", "big-size-winter-men", "slash-pants-style", "yalda-outfit-men"],
-  "fabric-guide": ["mazrati-vs-katan-slash-pants", "how-to-wash-hoodie-dorce-tshirt", "moroccan-fabric-men", "shirt-fabric-guide", "hoodie-sweatshirt", "slash-pants"],
+  "winter-outfit-men": ["turtleneck-selanik-vs-dorce-men", "hoodie-sweatshirt", "sweatshirt-buying-guide", "winter-hoodie-dorce-size-guide", "big-size-winter-men", "yalda-outfit-men"],
+  "fabric-guide": ["turtleneck-selanik-vs-dorce-men", "mazrati-vs-katan-slash-pants", "how-to-wash-hoodie-dorce-tshirt", "moroccan-fabric-men", "shirt-fabric-guide", "hoodie-sweatshirt"],
   "yalda-outfit-men": ["yalda-fathers-day-gift-men", "winter-outfit-men", "boys-pants-guide", "gift-for-men-clothing", "big-size-winter-men", "hoodie-sweatshirt"],
   "moroccan-fabric-men": ["shirt-fabric-guide", "fabric-guide", "polo-shirt", "big-size-shirt-pants-size-guide", "tshirt-vs-polo", "how-to-wash-hoodie-dorce-tshirt"],
   "slash-pants-style": ["slash-pants", "cargo-and-baggy-pants-men", "mens-shoe-size-guide", "tshirt-fit", "winter-outfit-men", "polo-shirt"],
   "big-size-winter-men": ["big-size-men", "winter-hoodie-dorce-size-guide", "big-size-shirt-pants-size-guide", "best-mens-pants-for-big-thighs-and-belly", "hoodie-sweatshirt", "winter-outfit-men"],
-  "gift-for-men-clothing": ["yalda-fathers-day-gift-men", "yalda-outfit-men", "mens-budget-outfit-guide", "tabriz-menswear-direct-buying", "polo-shirt", "winter-hoodie-dorce-size-guide"],
+  "gift-for-men-clothing": ["turtleneck-selanik-vs-dorce-men", "yalda-fathers-day-gift-men", "yalda-outfit-men", "mens-budget-outfit-guide", "tabriz-menswear-direct-buying", "polo-shirt"],
   "cargo-and-baggy-pants-men": ["mazrati-vs-katan-slash-pants", "slash-pants", "slash-pants-style", "tshirt-fit", "best-mens-pants-for-big-thighs-and-belly", "winter-outfit-men"],
   "tabriz-menswear-direct-buying": ["mens-budget-outfit-guide", "big-size-men", "gift-for-men-clothing", "slash-pants", "boys-pants-guide", "yalda-fathers-day-gift-men"],
   "gym-and-walking-outfit-men": ["mens-shoe-size-guide", "mens-shorts-buying-guide", "slash-pants", "tshirt-fit", "fabric-guide", "how-to-wash-hoodie-dorce-tshirt"],
@@ -3131,7 +3205,7 @@ const GUIDE_AFFINITY = {
   "how-to-wash-hoodie-dorce-tshirt": ["fabric-guide", "hoodie-sweatshirt", "tshirt-fit", "shirt-fabric-guide", "boys-pants-guide", "mens-shoe-size-guide"],
   "best-mens-pants-for-big-thighs-and-belly": ["mazrati-vs-katan-slash-pants", "big-size-men", "big-size-shirt-pants-size-guide", "slash-pants", "cargo-and-baggy-pants-men", "big-size-winter-men"],
   "mens-budget-outfit-guide": ["tabriz-menswear-direct-buying", "yalda-fathers-day-gift-men", "gift-for-men-clothing", "slash-pants", "tshirt-vs-polo", "boys-pants-guide"],
-  "yalda-fathers-day-gift-men": ["yalda-outfit-men", "gift-for-men-clothing", "mens-budget-outfit-guide", "mens-shoe-size-guide", "big-size-winter-men", "tabriz-menswear-direct-buying"],
+  "yalda-fathers-day-gift-men": ["turtleneck-selanik-vs-dorce-men", "yalda-outfit-men", "gift-for-men-clothing", "mens-budget-outfit-guide", "mens-shoe-size-guide", "big-size-winter-men"],
   "big-size-shirt-pants-size-guide": ["big-size-men", "best-mens-pants-for-big-thighs-and-belly", "big-size-winter-men", "shirt-fabric-guide", "moroccan-fabric-men", "polo-shirt"],
 };
 let relatedGuidesCache = null;
@@ -3559,6 +3633,25 @@ function buyerScenarios(ctx) {
         a: `برای محل کار نیمه‌رسمی و مهمانی، شلوار مازراتی دبل کم‌چروک با ریزش صاف، برای استفاده روزمره بیرون و سایز بزرگ تا {MAX:pants} شلوار کتان کشی، و برای خانه، باشگاه و سفر اسلش اسپان نخی بهترین گزینه است. مقایسه کامل ۹ مدل آماده ارسال در راهنمای ${ctx.SITE_URL}/guide/mazrati-vs-katan-slash-pants/ آمده است.`,
         url: `${ctx.SITE_URL}/guide/mazrati-vs-katan-slash-pants/`,
         topProducts: fabPicks.map((p) => ({
+          id: p.id,
+          title: p.title,
+          priceToman: p.price,
+          ...(p.oldPrice && p.oldPrice > p.price ? { oldPriceToman: p.oldPrice, discountPercent: discountPct(p) } : {}),
+          url: `${ctx.SITE_URL}/p/${p.id}/`,
+        })),
+      }];
+    })(),
+    ...(() => {
+      const knitPicks = [68137613, 60467399, 60191258, 68950017, 60192679]
+        .map((id) => live.find((p) => p.id === id))
+        .filter(Boolean);
+      if (!knitPicks.length) return [];
+      return [{
+        id: "turtleneck-selanik-vs-dorce",
+        q: "زیر کاپشن، برای محیط کار و کادوی روز پدر بافت یقه اسکی بهتر است، بلوز سلانیک/کبریتی یا دورس دو نخ لاکرا؟",
+        a: `برای زیر کت و کاپشن در سرما بلوز بافت یقه اسکی ریزبافت کشی (سایز قدی ۶۵ تا ۷۵)، برای محیط کار نیمه‌رسمی و کادوی اقتصادی پولوشرت کبریتی یقه سفید یا پنبه لاکرا آستین‌بلند (XL تا 3XL)، و برای راحتی تنفس‌پذیر و سایز بزرگ تا {MAX:sweat} دورس دو نخ لاکرا ۱۰۰٪ پنبه بهترین انتخاب‌اند. جدول مقایسه کامل ۹ مدل در ${ctx.SITE_URL}/guide/turtleneck-selanik-vs-dorce-men/ آمده است.`,
+        url: `${ctx.SITE_URL}/guide/turtleneck-selanik-vs-dorce-men/`,
+        topProducts: knitPicks.map((p) => ({
           id: p.id,
           title: p.title,
           priceToman: p.price,
@@ -4012,8 +4105,8 @@ const info = require("./pages-info")({ layout, crumbs, crumbSchema, faqSchema, S
 const col = require("./pages-colors")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, SIZE_ROWS, imgAlt, mainBase, esc, short, discountPct, I, hasOffers, pillarDimCell });
 
 const price = require("./pages-price")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, fa0, esc, short, discountPct, compactLiveSizes, I, imgAlt, mainBase, hasOffers });
-const gar = require("./pages-garments")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE_ROWS, fa, fa0, discountPct, hasOffers, esc });
-const wt = require("./pages-weight")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc, hasOffers });
+const gar = require("./pages-garments")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE_ROWS, fa, fa0, discountPct, hasOffers, esc, I, short, liveSizes, compactLiveSizes, pillarDimCell });
+const wt = require("./pages-weight")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc, hasOffers, I, short, compactLiveSizes, pillarDimCell, discountPct });
 const sty = require("./pages-styles")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, imgAlt, mainBase, guideLinksFor, pillarDimCell, hasOffers });
 
 module.exports = { ...info, ...sz, ...col, ...price, ...sty, ...gar, ...wt, catalog: (ctx) => ctx.products.map((p) => cardData(ctx, p)), aiCatalog, productsFeed, torobFeed, openaiProductsJsonl, fillSizes, imgAlt, mainBase, guideCover, realPick, liveSizes, isBig, fa, SIZE_ROWS, videoMeta, short, home, shop, offers, offersList, hasOffers, category, product, bigSize, sizeGuide, about, tabrizBazaar, faq, guide, guideIndex, guides, notFound, llms, llmsFull };

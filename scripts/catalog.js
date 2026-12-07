@@ -28,14 +28,14 @@ const SIZE_RULES = [
   [/xxl/, () => "2XL"],
   [/xl/, () => "XL"],
   [/(?<![a-z])([lms])(?![a-z])/, (m) => m[1].toUpperCase()],
-  [/(?<!\d)(4[0-6]|7[05]|8[05]|9[05])(?!\d)/, (m) => m[1]],
+  [/(?<!\d)(4[0-6]|6[05]|7[05]|8[05]|9[05])(?!\d)/, (m) => m[1]],
 ];
 
 const COLOR_FIX = [
   [/^ط\.?\s*روشن$/, "طوسی روشن"], [/^ط\.?\s*تیره$/, "طوسی تیره"], [/^روشن$/, "طوسی روشن"], [/^تیره$/, "طوسی تیره"],
   [/^غازی$/, "کله‌غازی"], [/^کله غازی$/, "کله‌غازی"], [/^ساده$/, "مشکی ساده"], [/^لوزی$/, "مشکی طرح لوزی"],
   [/^سرمه( ای| ‌ای|‌ای)?$/, "سرمه‌ای"], [/^قهو?اه? ?ای$|^قهوه ای$/, "قهوه‌ای"], [/^نسکافه ?ای$/, "نسکافه‌ای"],
-  [/^پسته ?ای$/, "پسته‌ای"], [/^ابی(?= |$)/, "آبی"], [/^آبی ?تیره$/, "آبی تیره"], [/^آبی ?روشن$/, "آبی روشن"], [/^ابی ?(تیره|روشن)$/, (m, t) => "آبی " + t], [/^سبز ساقه ?ای$/, "سبز ساقه‌ای"], [/^پایین /, ""],
+  [/^پسته ?ای$/, "پسته‌ای"], [/^ابی(?= |$)/, "آبی"], [/^آبی ?تیره$/, "آبی تیره"], [/^آبی ?روشن$/, "آبی روشن"], [/^ابی ?(تیره|روشن)$/, (m, t) => "آبی " + t], [/^سبز ساقه ?ای$/, "سبز ساقه‌ای"], [/^خاکستری گرافیت$/, "خاکستری گرافیتی"], [/^پایین /, ""],
 ];
 
 // "مشکی 4xl" | "رنگ و سایز:طوسی تیره xl" | "2xl 105" | "41 سفید" -> {color,size}
@@ -96,7 +96,32 @@ function load() {
     if (O.cat && CATEGORIES[O.cat]) cat = O.cat;
     // sizes read better with Latin digits (2XL, not ۲XL)
     const title = rawTitle.replace(/[۰-۹](?=XL)/g, (x) => "۰۱۲۳۴۵۶۷۸۹".indexOf(x));
-    const variants = (d.variants || []).map(parseVariant);
+    const rawVariants = (d.variants || []).map(parseVariant);
+    const variants = [];
+    (d.variants || []).forEach((rv, idx) => {
+      const pv = rawVariants[idx];
+      if (!pv.size) {
+        const propText = (rv.properties || []).map((p) => (p.property && p.property.title) || "").join(" ").replace(/‌/g, " ").toLowerCase();
+        const propSizes = [];
+        let rest = propText;
+        for (;;) {
+          let hit = null;
+          for (const [re, fn] of SIZE_RULES) {
+            const m = rest.match(re);
+            if (m && (!hit || m.index < hit.m.index)) hit = { m, fn };
+          }
+          if (!hit) break;
+          const sz = hit.fn(hit.m);
+          if (!propSizes.includes(sz)) propSizes.push(sz);
+          rest = rest.slice(0, hit.m.index) + " " + rest.slice(hit.m.index + hit.m[0].length);
+        }
+        if (propSizes.length >= 2) {
+          for (const sz of propSizes) variants.push({ ...pv, size: sz });
+          return;
+        }
+      }
+      variants.push(pv);
+    });
     const sizes = [...new Set(variants.map((v) => v.size).filter(Boolean))].sort((a, b) => {
       const ia = SIZE_ORDER.indexOf(a), ib = SIZE_ORDER.indexOf(b);
       return ia >= 0 && ib >= 0 ? ia - ib : String(a).localeCompare(String(b), "en", { numeric: true });
@@ -112,7 +137,7 @@ function load() {
     const mi = attrs.findIndex(([k]) => k === "جنس");
     if (mi >= 0) attrs[mi] = ["جنس", cleanMaterial(s.id, attrs[mi][1])];
     const material = mi >= 0 ? attrs[mi][1] : null;
-    const stockTotal = variants.length ? variants.reduce((a, v) => a + (v.stock || 0), 0) : d.inventory || s.stock || 0;
+    const stockTotal = rawVariants.length ? rawVariants.reduce((a, v) => a + (v.stock || 0), 0) : d.inventory || s.stock || 0;
     const price = Math.round(d.price / 10);
     const primary = Math.round((d.primary_price || d.price) / 10);
     const rating = s.rating && s.rating.count > 0 && s.rating.average ? { avg: s.rating.average, count: s.rating.count } : null;

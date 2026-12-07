@@ -13,9 +13,10 @@ const GARMENTS = {
 // same groups as the pants table on /size-guide/ (weight, pants length)
 const PANTS = { L: ["۶۵ تا ۸۵", "۱۰۰"], XL: ["۶۵ تا ۸۵", "۱۰۰"], "2XL": ["۸۵ تا ۹۵", "۱۰۵"], "3XL": ["۹۰ تا ۱۰۵", "۱۱۰"], "4XL": ["۱۰۵ تا ۱۲۰", "۱۱۰"], "5XL": ["۱۲۰ به بالا", "۱۱۰"], "6XL": ["۱۲۰ به بالا", "۱۱۰"] };
 
-module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE_ROWS, fa, fa0, discountPct, hasOffers, esc }) => {
+module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE_ROWS, fa, fa0, discountPct, hasOffers, esc, I, short, liveSizes, compactLiveSizes, pillarDimCell }) => {
   const ORDER = SIZE_ROWS.map((r) => r[0]);
   const rank = (a, b) => (b.sales || 0) - (a.sales || 0) || a.price - b.price;
+  const rankCompare = (a, b) => (Boolean(b.video && b.video.url) - Boolean(a.video && a.video.url)) || ((discountPct ? discountPct(b) : 0) - (discountPct ? discountPct(a) : 0)) || ((b.salesWeek || 0) - (a.salesWeek || 0)) || rank(a, b);
   const sizeLink = (ctx, z) => `<a href="${ctx.BASE}/size/${z.toLowerCase()}/">${z}</a>`;
 
   const garmentList = (ctx, k) => ctx.products.filter((p) => p.inStock && GARMENTS[k].cats.includes(p.cat)).sort(rank);
@@ -49,10 +50,33 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE
     const general = k !== "pants"
       ? `<table><thead><tr><th>سایز</th><th>وزن (کیلوگرم)</th><th>قد شما (سانتی‌متر)</th><th>عرض سینه ${k === "hoodie" ? "لباس" : "تیشرت"}</th><th>قد ${k === "hoodie" ? "لباس" : "تیشرت"}</th></tr></thead><tbody>${SIZE_ROWS.map((r) => `<tr><td style="direction:ltr;font-weight:800">${sizeLink(ctx, r[0])}</td><td>${r[2]}</td><td>${r[1]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</tbody></table>`
       : `<table><thead><tr><th>سایز</th><th>وزن (کیلوگرم)</th><th>قد شلوار (سانتی‌متر)</th></tr></thead><tbody>${ORDER.map((z) => `<tr><td style="direction:ltr;font-weight:800">${sizeLink(ctx, z)}</td><td>${PANTS[z][0]}</td><td>${PANTS[z][1]}</td></tr>`).join("")}</tbody></table>`;
+    const vidBtnOf = (p, wrap = true) => {
+      if (!p.video || !p.video.url || !I) return "";
+      const vdur = p.video.duration ? Math.max(1, Math.round(p.video.duration)) : 0;
+      const lbl = short ? short(p) : p.title.split(" | ")[0];
+      const btn = `<button type="button" class="tbl-vid-btn" data-qv="${p.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${lbl}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>پخش سریع ویدیو${vdur ? ` · ${fa(vdur)} ثانیه` : ""}</span></button>`;
+      return wrap ? `<div class="tbl-vid-wrap">${btn}</div>` : btn;
+    };
     const modelTable = ({ p, m }) => {
       const c = cols.filter((x) => m.rows.some(([, v]) => v[x]));
-      return `<h3><a href="${BASE}/p/${p.id}/">${p.title}</a></h3><div class="msr-t"><table><thead><tr><th>سایز</th>${c.map((x) => `<th>${x}</th>`).join("")}</tr></thead><tbody>${m.rows.map(([z, v]) => `<tr><td style="direction:ltr;font-weight:800">${z}</td>${c.map((x) => `<td class="num">${v[x] ? fa0(v[x]) : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+      const dp = discountPct ? discountPct(p) : 0;
+      const priceBar = `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 10px"><span class="tbl-price"><b class="num">${fa(p.price)}</b> تومان${dp ? ` <span class="disc-badge num">${fa(dp)}٪ تخفیف</span><s class="old-price num">${fa(p.oldPrice)}</s>` : ""}</span>${vidBtnOf(p, false)}</div>`;
+      return `<h3><a href="${BASE}/p/${p.id}/">${p.title}</a></h3>${priceBar}<div class="msr-t"><table><thead><tr><th>سایز</th>${c.map((x) => `<th>${x}</th>`).join("")}</tr></thead><tbody>${m.rows.map(([z, v]) => `<tr><td style="direction:ltr;font-weight:800">${z}</td>${c.map((x) => `<td class="num">${v[x] ? fa0(v[x]) : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
     };
+    const compareRows = [...list].sort(rankCompare).slice(0, 12).map((p) => {
+      const dp = discountPct ? discountPct(p) : 0;
+      const szList = compactLiveSizes ? compactLiveSizes(p) : (liveSizes ? liveSizes(p).join("، ") : "—");
+      const isRtlSz = /[\u0600-\u06FF]/.test(szList);
+      const subTags = [p.salesWeek > 0 ? "پرفروش هفته" : "", p.video && p.video.url ? "ویدیوی واقعی" : ""].filter(Boolean).join(" · ");
+      const discCell = dp
+        ? `<span class="disc-badge num">${fa(dp)}٪ تخفیف</span><small class="tbl-sub num">${fa(p.oldPrice - p.price)} تومان سود</small>`
+        : `<span class="tbl-nodisc">قیمت مستقیم</span>`;
+      const priceCell = `<b class="num">${fa(p.price)}</b> تومان${dp ? `<small class="tbl-sub"><s class="old-price num">${fa(p.oldPrice)}</s></small>` : ""}`;
+      return `<tr><td style="text-align:start;white-space:normal"><a href="${BASE}/p/${p.id}/">${esc(short ? short(p) : p.title.split(" | ")[0])}</a>${subTags ? `<small class="tbl-sub">${subTags}</small>` : ""}${vidBtnOf(p, true)}</td><td style="text-align:start;white-space:normal">${esc(p.material || "مشخصات در صفحه کالا")}</td><td${isRtlSz ? ' style="font-weight:700"' : ' style="direction:ltr;font-weight:700"'}>${esc(szList || "—")}</td><td style="white-space:normal">${pillarDimCell ? pillarDimCell(p) : "—"}</td><td>${discCell}</td><td>${priceCell}</td></tr>`;
+    }).join("");
+    const compareSec = compareRows
+      ? `<section class="sec-sm" id="garment-compare"><div class="wrap prose pillar-compare"><h2>جدول مقایسه سایز، تخفیف و ویدیوی مدل‌های ${G.noun}</h2><div class="tbl-scroll"><table><thead><tr><th>مدل</th><th>جنس پارچه</th><th>سایزهای موجود</th><th>ابعاد ثبت‌شده / الگو</th><th>درصد تخفیف</th><th>قیمت روز</th></tr></thead><tbody>${compareRows}</tbody></table></div><p class="note-sm">دکمه‌های «پخش سریع ویدیو» ویدیوی واقعی همان مدل را بدون ترک صفحه پخش می‌کنند.</p></div></section>`
+      : "";
     const min = Math.min(...list.map((p) => p.price));
     const maxDisc = discountPct ? Math.max(0, ...list.map(discountPct)) : 0;
     const chartColSpan = (colName) => {
@@ -81,6 +105,12 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE
         : `<a class="qans-pill" href="${BASE}/c/pants/drawstring/">شلوار کمرکش و بنددار</a><a class="qans-pill" href="${BASE}/big-size/pants/">شلوار سایز بزرگ تا {MAX:pants}</a><a class="qans-pill" href="${BASE}/size/shoes/">جدول سایز کفش</a>`;
     const others = garmentKinds(ctx).filter((x) => x !== k).map((x) => ` · <a href="${BASE}/size/${x}/">${GARMENTS[x].h1}</a>`).join("");
 
+    const hubLinksHtml = k === "tshirt"
+      ? `<p>رنگ‌های پرمراجعه یقه‌دار و بالاتنه: <a href="${BASE}/c/polo/white/">پولوشرت سفید</a> · <a href="${BASE}/c/polo/navy/">پولوشرت سرمه‌ای</a> · <a href="${BASE}/c/polo/nescafe/">پولوشرت نسکافه‌ای</a> · <a href="${BASE}/c/polo/gray/">پولوشرت طوسی</a>.</p>`
+      : k === "hoodie"
+        ? `<p>برای لایه‌پوشی زیر هودی و سویشرت زیپ‌دار: <a href="${BASE}/c/tshirt/white/">تیشرت سفید</a> · <a href="${BASE}/c/tshirt/cream/">تیشرت کرمی</a> · <a href="${BASE}/c/polo/white/">پولوشرت سفید</a> · <a href="${BASE}/c/polo/navy/">پولوشرت سرمه‌ای</a> · <a href="${BASE}/c/polo/nescafe/">پولوشرت نسکافه‌ای</a>.</p>`
+        : `<p>تطبیق هم‌زمان شماره کفش اسپرت با قد شلوار: <a href="${BASE}/size/shoes/41/">کفش سایز ۴۱</a> · <a href="${BASE}/size/shoes/42/">کفش سایز ۴۲</a> · <a href="${BASE}/size/shoes/43/">کفش سایز ۴۳</a> · <a href="${BASE}/size/shoes/44/">کفش سایز ۴۴</a> · <a href="${BASE}/size/shoes/45/">کفش سایز ۴۵</a>.</p>`;
+
     return layout(ctx, {
       path,
       title: `${G.h1} | سایز L تا {MAX:${G.cats[0]}} به سانتی‌متر | المارت`,
@@ -88,14 +118,16 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE
       image: `${ctx.SITE_URL}/assets/og/${list[0].id}.jpg`,
       schema: [crumbSchema(ctx, items), faqSchema(qa), itemList(ctx, list)],
       body: `${crumbs(ctx, items)}
-<header class="wrap phead"><h1>${G.h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>تطبیق فوری ${k === "pants" ? "دور کمر و قد شلوار" : "عرض سینه و قد لباس"} به سانتی‌متر</span></div><p>${qansSummary}</p><div class="qans-pills"><a class="qans-pill" href="#garment-general">جدول قد و وزن ↓</a><a class="qans-pill" href="#garment-models">مدل‌های موجود (${fa(list.length)}) ↓</a>${charts.length ? `<a class="qans-pill" href="#garment-real-cm">اندازه واقعی ${fa(charts.length)} مدل ↓</a>` : ""}${extraHubPills}${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>
+<header class="wrap phead"><h1>${G.h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>تطبیق فوری ${k === "pants" ? "دور کمر و قد شلوار" : "عرض سینه و قد لباس"} به سانتی‌متر</span></div><p>${qansSummary}</p><div class="qans-pills"><a class="qans-pill" href="#garment-general">جدول قد و وزن ↓</a><a class="qans-pill" href="#garment-compare">جدول مقایسه قیمت و ویدیو ↓</a><a class="qans-pill" href="#garment-models">مدل‌های موجود (${fa(list.length)}) ↓</a>${charts.length ? `<a class="qans-pill" href="#garment-real-cm">اندازه واقعی ${fa(charts.length)} مدل ↓</a>` : ""}${extraHubPills}${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>
 <section class="sec-sm" id="garment-general" style="padding-top:8px"><div class="wrap prose" style="max-width:820px">
-<h2>سایز ${G.noun} بر اساس قد و وزن</h2>${general}
+<h2>سایز ${G.noun} بر اساس قد و وزن</h2>${general}${k === "pants" ? `<p class="note-sm">برای نوجوانان و وزن زیر ۶۵ کیلوگرم (قد شلوار ۶۰ تا ۹۵ سانتی‌متر): <a href="${BASE}/c/kids/slash/">شلوار اسلش پسرانه</a> را ببینید.</p>` : ""}
 </div></section>
+${compareSec}
 <section class="sec-sm" id="garment-models"><div class="wrap"><div class="sec-head"><div><span class="kicker">موجود الان</span><h2>${G.noun} مردانه در همه سایزها</h2></div></div><div class="grid">${list.slice(0, 12).map((p, i) => card(ctx, p, i < 2)).join("")}</div></div></section>
 <section class="sec-sm" id="garment-real-cm"><div class="wrap prose" style="max-width:820px">
 ${charts.length ? `<h2>اندازه واقعی هر مدل (سانتی‌متر)</h2><p>این اعداد را فروشنده برای هر مدل با لباس صاف روی میز نوشته است؛ دو مدل با یک اسم سایز می‌توانند چند سانت فرق داشته باشند.</p>${charts.map(modelTable).join("")}` : ""}
 <h2>سوالات سایز ${G.noun}</h2><div class="faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
+${hubLinksHtml}
 <p>بیشتر: <a href="${BASE}/size-guide/">سایزیاب با قد و وزن</a> · <a href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a>${others}${["tshirt", "pants"].includes(k) ? ` · <a href="${BASE}/guide/big-size-shirt-pants-size-guide/">راهنمای سایز پیراهن و شلوار سایز بزرگ</a>` : ""}</p>
 </div></section>`,
     });

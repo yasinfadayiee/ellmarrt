@@ -68,7 +68,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       .map(([href, lbl]) => `<a class="qans-pill" href="${BASE}${href}">${lbl}</a>`)
       .join("");
     const EXTRA_PRODS_BY_SIZE = {
-      L: [[69808106, "شلوار گرم داخل کرکی (فری‌سایز تا ۵۲ سانت)"], [68137613, "بلوز بافت یقه اسکی (قد ۷۰/۷۵ سانت)"], [42719795, "اسلش پنبه جیب زیپ‌دار (قد ۱۰۰)"], [58203944, "شلوار راحتی نخی نوجوان (زیر ۶۵ کیلو)"], [64346408, "دورس حوله‌ای داخل کرکی نوجوان"]],
+      L: [[69808106, "شلوار گرم داخل کرکی (فری‌سایز تا ۵۲ سانت)"], [68137613, "بلوز بافت یقه اسکی (قد ۶۵ تا ۷۵ سانت)"], [42719795, "اسلش پنبه جیب زیپ‌دار (قد ۱۰۰)"], [58203944, "شلوار راحتی نخی نوجوان (زیر ۶۵ کیلو)"], [64346408, "دورس حوله‌ای داخل کرکی نوجوان"]],
       XL: [[69808106, "شلوار گرم داخل کرکی (فری‌سایز)"], [68137613, "بلوز بافت یقه اسکی (قد ۷۵ سانت)"], [65850316, "پیژامه تترون چهارخانه (کمر ۴۴ تا ۵۶)"], [42719795, "اسلش پنبه جیب زیپ‌دار (قد ۱۰۰)"]],
       "2XL": [[69808106, "شلوار گرم داخل کرکی (فری‌سایز)"], [68137613, "بلوز بافت یقه اسکی (قد ۷۵ سانت)"], [65850316, "پیژامه تترون چهارخانه (کمر ۴۴ تا ۵۶)"]],
       "3XL": [[65850316, "پیژامه تترون چهارخانه (کمر تا ۵۶ سانت)"], [42719795, "اسلش پنبه جیب زیپ‌دار (قد ۱۱۰)"]],
@@ -117,7 +117,7 @@ ${extraProdLinks.length ? `<p class="note-sm"><b>مدل‌های تک‌قدی �
   const BIG_CAT_GUIDES = {
     pants: ["best-mens-pants-for-big-thighs-and-belly", "big-size-shirt-pants-size-guide"],
     tshirt: ["big-size-men", "big-size-shirt-pants-size-guide"],
-    sweat: ["big-size-winter-men", "winter-hoodie-dorce-size-guide"],
+    sweat: ["big-size-winter-men", "winter-hoodie-dorce-size-guide", "turtleneck-selanik-vs-dorce-men"],
     polo: ["big-size-shirt-pants-size-guide", "polo-shirt"],
   };
   const bigList = (ctx, cat) => ctx.products.filter((p) => p.inStock && p.cat === cat && liveSizes(p).some((z) => BIG.includes(z)))

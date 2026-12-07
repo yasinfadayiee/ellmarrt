@@ -15,7 +15,7 @@ const num = (s) => Number(String(s).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷
 const discPct = (p) => (p && p.inStock && p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0);
 const joinOr = (a) => (a.length > 2 ? `${a.slice(0, -1).join("، ")} یا ${a[a.length - 1]}` : a.length === 2 ? `${a[0]} یا ${a[1]}` : (a[0] || "—"));
 
-module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc, hasOffers }) => {
+module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc, hasOffers, I, short, compactLiveSizes, pillarDimCell, discountPct }) => {
   const rank = (a, b) => (b.salesWeek || 0) - (a.salesWeek || 0) || discPct(b) - discPct(a) || (b.sales || 0) - (a.sales || 0) || a.price - b.price;
   const rankFor = (prefSize) => (a, b) => {
     const hasPrefA = prefSize && liveSizes(a).includes(prefSize) ? 1 : 0;
@@ -99,23 +99,51 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const seen = new Set(bigPicks.map((p) => p.id));
     const regPicks = ctx.products.filter((p) => p.inStock && !seen.has(p.id)).sort(rank).slice(0, 4);
     const picks = [...bigPicks, ...regPicks];
+    const inStockAll = ctx.products.filter((p) => p.inStock);
+    const minAllP = inStockAll.length ? Math.min(...inStockAll.map((p) => p.price)) : 0;
+    const maxAllDisc = inStockAll.length ? Math.max(0, ...inStockAll.map((p) => (discountPct ? discountPct(p) : discPct(p)))) : 0;
+    const vidAllCount = inStockAll.filter((p) => p.video && p.video.url).length;
+    const pageUrl = `${ctx.SITE_URL}${path}`;
+    const shareTxt = `جدول سایز لباس مردانه بر اساس وزن المارت (۷۰ تا ۱۵۰ کیلو از L تا {MAX}، ${fa(inStockAll.length)} مدل از ${fa(minAllP)} تومان):`;
+    const tgShare = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareTxt)}`;
+    const waShare = `https://wa.me/?text=${encodeURIComponent(`${shareTxt} ${pageUrl}`)}`;
+    const compareRows = picks.map((p) => {
+      const dp = discountPct ? discountPct(p) : discPct(p);
+      const szText = compactLiveSizes ? compactLiveSizes(p) : liveSizes(p).join("، ");
+      const isRtlSz = /[\u0600-\u06FF]/.test(szText);
+      const lbl = short ? short(p) : p.title.split(" | ")[0];
+      const vdur = p.video && p.video.url && p.video.duration ? Math.max(1, Math.round(p.video.duration)) : 0;
+      const vidBtn = p.video && p.video.url && I
+        ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${p.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${lbl}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>پخش سریع ویدیو${vdur ? ` · ${fa(vdur)} ثانیه` : ""}</span></button></div>`
+        : "";
+      const subTags = [p.salesWeek > 0 ? "پرفروش هفته" : "", p.video && p.video.url ? "ویدیوی واقعی" : ""].filter(Boolean).join(" · ");
+      const discCell = dp
+        ? `<span class="disc-badge num">${fa(dp)}٪ تخفیف</span><small class="tbl-sub num">${fa(p.oldPrice - p.price)} تومان سود</small>`
+        : `<span class="tbl-nodisc">قیمت مستقیم</span>`;
+      const priceCell = `<b class="num">${fa(p.price)}</b> تومان${dp ? `<small class="tbl-sub"><s class="old-price num">${fa(p.oldPrice)}</s></small>` : ""}`;
+      return `<tr><td style="text-align:start;white-space:normal"><a href="${ctx.BASE}/p/${p.id}/">${esc(lbl)}</a>${subTags ? `<small class="tbl-sub">${subTags}</small>` : ""}${vidBtn}</td><td style="text-align:start;white-space:normal">${esc(p.material || "مشخصات در صفحه کالا")}</td><td${isRtlSz ? ' style="font-weight:700"' : ' style="direction:ltr;font-weight:700"'}>${esc(szText || "—")}</td><td style="white-space:normal">${pillarDimCell ? pillarDimCell(p) : "—"}</td><td>${discCell}</td><td>${priceCell}</td></tr>`;
+    }).join("");
     return layout(ctx, {
       path,
       title: "سایز لباس مردانه بر اساس وزن | جدول L تا {MAX}",
       desc: `جدول سایز لباس مردانه بر اساس وزن: برای هر وزن از ${fa0(WEIGHTS[0])} تا ${fa0(WEIGHTS[WEIGHTS.length - 1])} کیلو سایز تیشرت، هودی و شلوار را ببینید؛ از L تا {MAX} با اندازه واقعی مدل‌های المارت.`,
       schema: [crumbSchema(ctx, items), faqSchema(qa), ...(picks.length ? [itemList(ctx, picks)] : [])],
       body: `${crumbs(ctx, items)}
-<header class="wrap phead"><h1>سایز لباس مردانه بر اساس وزن</h1><p>وزنتان را پیدا کنید تا سایز تیشرت و شلوار را ببینید. روی هر وزن بزنید تا اندازه دقیق و مدل‌های موجود همان سایز را ببینید.</p>${weightStrip(ctx, null)}</header>
-<section class="sec-sm" style="padding-top:8px"><div class="wrap prose" style="max-width:860px">
+<header class="wrap phead"><h1>سایز لباس مردانه بر اساس وزن</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>انتخاب فوری سایز تیشرت، هودی و شلوار برای وزن ۷۰ تا ۱۵۰ کیلوگرم</span></div><p>وزنتان را در جدول پایین انتخاب کنید تا سایز دقیق بالاتنه (<bdi dir="ltr"><b>L تا 5XL</b></bdi>) و شلوار (<bdi dir="ltr"><b>L تا {MAX}</b></bdi>) را همراه با اندازه‌های سانتی‌متری روی میز ببینید. هم‌اکنون <b>${fa(inStockAll.length)} مدل آماده ارسال</b> از <b class="num">${fa(minAllP)}</b> تومان${maxAllDisc ? ` (تا <b>${fa(maxAllDisc)}٪ تخفیف واقعی</b>)` : ""}${vidAllCount ? ` و <b>${fa(vidAllCount)} ویدیوی واقعی</b> حجره` : ""} موجود است.</p><div class="qans-pills"><a class="qans-pill" href="#weight-matrix">جدول کامل وزن‌ها ↓</a>${compareRows ? `<a class="qans-pill" href="#weight-compare">مقایسه مدل‌های پرفروش و تخفیف‌دار ↓</a>` : ""}<a class="qans-pill" href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند کادو</a>${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${ctx.BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div>${weightStrip(ctx, null)}</header>
+<section class="sec-sm" id="weight-matrix" style="padding-top:8px"><div class="wrap prose" style="max-width:860px">
 <div class="tbl-scroll"><table><thead><tr><th>وزن</th><th>تیشرت، هودی، پیراهن</th><th>شلوار</th><th>مدل‌های آماده ارسال</th></tr></thead><tbody>${weightPages.map((w) => {
   const wp = weightProducts(ctx, w);
   const wpMin = wp.list.length ? Math.min(...wp.list.map((p) => p.price)) : 0;
-  return `<tr><td style="font-weight:800">${wLink(ctx, w)}</td><td style="direction:ltr;font-weight:700">${topFor(w).join(" / ")}</td><td style="direction:ltr;font-weight:700">${pantsFor(w).join(" / ") || "—"}</td><td>${wp.list.length ? `<a href="${ctx.BASE}/size/weight/${w}/"><span class="num">${fa(wp.list.length)}</span> مدل (از <span class="num">${fa(wpMin)}</span> تومان)</a>` : "—"}</td></tr>`;
+  const wpMaxDisc = wp.list.length ? Math.max(0, ...wp.list.map((p) => (discountPct ? discountPct(p) : discPct(p)))) : 0;
+  return `<tr><td style="font-weight:800">${wLink(ctx, w)}</td><td style="direction:ltr;font-weight:700">${topFor(w).join(" / ")}</td><td style="direction:ltr;font-weight:700">${pantsFor(w).join(" / ") || "—"}</td><td>${wp.list.length ? `<a href="${ctx.BASE}/size/weight/${w}/"><span class="num">${fa(wp.list.length)}</span> مدل (از <span class="num">${fa(wpMin)}</span> تومان)</a>${wpMaxDisc ? ` <span class="disc-badge num">تا ${fa(wpMaxDisc)}٪ تخفیف</span>` : ""}` : "—"}</td></tr>`;
 }).join("")}</tbody></table></div>
+<p class="note-sm">برای نوجوانان و وزن زیر ۶۵ کیلوگرم (سایز عددی ۶۰ تا ۹۵): <a href="${ctx.BASE}/c/kids/slash/">شلوار اسلش پسرانه</a> را ببینید.</p>
 </div></section>
 ${picks.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">پرفروش‌ترین‌ها</span><h2>نمونه مدل‌های موجود (معمولی و سایز بزرگ)</h2></div><a class="link" href="${ctx.BASE}/shop/">همه مدل‌ها</a></div><div class="grid">${picks.map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>` : ""}
+${compareRows ? `<section class="sec-sm" id="weight-compare"><div class="wrap prose pillar-compare"><h2>جدول مقایسه سایز، تخفیف و ویدیو در مدل‌های منتخب</h2><div class="tbl-scroll"><table><thead><tr><th>مدل</th><th>جنس پارچه</th><th>سایزهای موجود</th><th>ابعاد ثبت‌شده / الگو</th><th>درصد تخفیف</th><th>قیمت روز</th></tr></thead><tbody>${compareRows}</tbody></table></div></div></section>` : ""}
 <section class="sec-sm"><div class="wrap prose" style="max-width:760px">
 <h2>سوالات</h2><div class="faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
+<p>تکمیل ست بر اساس رنگ و شماره کفش: <a href="${ctx.BASE}/c/tshirt/white/">تیشرت سفید</a> · <a href="${ctx.BASE}/c/tshirt/cream/">تیشرت کرمی</a> · <a href="${ctx.BASE}/c/polo/white/">پولوشرت سفید</a> · <a href="${ctx.BASE}/c/polo/navy/">پولوشرت سرمه‌ای</a> · <a href="${ctx.BASE}/c/polo/nescafe/">پولوشرت نسکافه‌ای</a> · <a href="${ctx.BASE}/c/polo/gray/">پولوشرت طوسی</a> · کفش اسپرت سایز <a href="${ctx.BASE}/size/shoes/41/">۴۱</a>، <a href="${ctx.BASE}/size/shoes/42/">۴۲</a>، <a href="${ctx.BASE}/size/shoes/43/">۴۳</a>، <a href="${ctx.BASE}/size/shoes/44/">۴۴</a> و <a href="${ctx.BASE}/size/shoes/45/">۴۵</a>.</p>
 <p>بیشتر: <a href="${ctx.BASE}/size-guide/">سایزیاب با قد و وزن</a> · <a href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند کادو</a> · <a href="${ctx.BASE}/size/tshirt/">جدول سایز تیشرت مردانه</a> · <a href="${ctx.BASE}/size/pants/">جدول سایز شلوار اسلش مردانه</a> · <a href="${ctx.BASE}/big-size/">لباس سایز بزرگ مردانه</a> · <a href="${ctx.BASE}/big-size/tabriz/">لباس سایز بزرگ در تبریز</a> · <a href="${ctx.BASE}/c/polo/collar/">تی‌شرت یقه‌دار مردانه</a> · <a href="${ctx.BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی یلدا و روز پدر</a></p>
 </div></section>`,
     });
@@ -176,6 +204,36 @@ ${picks.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head
       ...(pants.some((z) => ["2XL", "3XL"].includes(z)) ? [`<a href="${BASE}/p/65848172/">شلوار اسلش کتان کشی راسته نایک</a>`] : []),
       ...(pants.some((z) => ["4XL", "5XL", "6XL"].includes(z)) ? [`<a href="${BASE}/p/54125344/">شلوار اسلش کتان کشی سایز بزرگ تا 6XL</a>`] : []),
     ];
+    const hubMap = new Map();
+    const addHub = (href, lbl) => { if (!hubMap.has(href)) hubMap.set(href, `<a href="${BASE}${href}">${lbl}</a>`); };
+    if (w <= 75) {
+      addHub("/c/kids/slash/", "شلوار اسلش پسرانه زیر ۶۵ کیلو");
+      addHub("/size/shoes/41/", "کفش سایز ۴۱");
+      addHub("/size/shoes/42/", "کفش سایز ۴۲");
+    }
+    if (w >= 75 && w <= 95) {
+      addHub("/c/polo/white/", "پولوشرت سفید");
+      addHub("/c/polo/gray/", "پولوشرت طوسی");
+      addHub("/c/polo/navy/", "پولوشرت سرمه‌ای");
+      addHub("/c/polo/nescafe/", "پولوشرت نسکافه‌ای");
+      addHub("/size/shoes/42/", "کفش سایز ۴۲");
+      addHub("/size/shoes/43/", "کفش سایز ۴۳");
+    }
+    if (w >= 95 && w <= 105) {
+      addHub("/c/polo/white/", "پولوشرت سفید");
+      addHub("/c/polo/navy/", "پولوشرت سرمه‌ای");
+      addHub("/c/polo/nescafe/", "پولوشرت نسکافه‌ای");
+      addHub("/c/tshirt/cream/", "تیشرت کرمی");
+      addHub("/size/shoes/44/", "کفش سایز ۴۴");
+    }
+    if (w >= 105 && w <= 130) {
+      addHub("/c/tshirt/white/", "تیشرت سفید سایز بزرگ");
+      addHub("/c/tshirt/cream/", "تیشرت کرمی");
+      addHub("/size/shoes/44/", "کفش سایز ۴۴");
+      addHub("/size/shoes/45/", "کفش سایز ۴۵");
+    }
+    if (w >= 140) addHub("/size/shoes/45/", "کفش سایز ۴۵");
+    const extraHubLinks = [...hubMap.values()];
 
     const summaryLead = topMatches.length
       ? `برای وزن <b>${fa0(w)} کیلوگرم</b> سایز تیشرت، پولوشرت و هودی <bdi dir="ltr"><b>${topLabel}</b></bdi> (عرض سینه حدود <b class="num">${chText}</b> سانتی‌متر)${pants.length ? ` و سایز شلوار <bdi dir="ltr"><b>${pantLabel}</b></bdi> (قد حدود <b class="num">${pantLenText}</b> سانت)` : ""} مناسب است`
@@ -206,7 +264,7 @@ ${list.length ? `<section class="sec-sm" id="weight-products" style="padding-top
 </div></section>
 <section class="sec-sm bg-cream"><div class="wrap prose" style="max-width:860px">
 <h2>سوالات پرتکرار سایز برای وزن ${fa0(w)} کیلو</h2><div class="faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
-<p class="note-sm">${prev ? `وزن کمتر: ${wLink(ctx, prev)} · ` : ""}${next ? `وزن بیشتر: ${wLink(ctx, next)} · ` : ""}<a href="${BASE}/size/weight/">جدول کامل وزن و سایز</a> · <a href="${BASE}/size/${main.toLowerCase()}/">سایز ${main} چند کیلو است؟</a> · <a href="${BASE}/size-guide/">سایزیاب با قد و وزن</a> · <a href="${BASE}/c/polo/collar/">تی‌شرت یقه‌دار مردانه</a>${isBigWeight ? ` · <a href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a> · <a href="${BASE}/big-size/tabriz/">لباس سایز بزرگ در تبریز</a>` : ""}${extraPantLinks.length ? ` · ${extraPantLinks.join(" · ")}` : ""}</p>
+<p class="note-sm">${prev ? `وزن کمتر: ${wLink(ctx, prev)} · ` : ""}${next ? `وزن بیشتر: ${wLink(ctx, next)} · ` : ""}<a href="${BASE}/size/weight/">جدول کامل وزن و سایز</a> · <a href="${BASE}/size/${main.toLowerCase()}/">سایز ${main} چند کیلو است؟</a> · <a href="${BASE}/size-guide/">سایزیاب با قد و وزن</a> · <a href="${BASE}/c/polo/collar/">تی‌شرت یقه‌دار مردانه</a>${isBigWeight ? ` · <a href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a> · <a href="${BASE}/big-size/tabriz/">لباس سایز بزرگ در تبریز</a>` : ""}${extraPantLinks.length ? ` · ${extraPantLinks.join(" · ")}` : ""}${extraHubLinks.length ? ` · ${extraHubLinks.join(" · ")}` : ""}</p>
 </div></section>`,
     });
   }

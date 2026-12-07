@@ -133,7 +133,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const numSizes = sizes.filter((s) => !SIZE_ORDER.includes(s));
     const sizeTxt = sizes.length > 1 ? `از ${sizes[0]} تا ${sizes[sizes.length - 1]}` : sizes[0] || "";
     const letterSpan = letterSizes.length > 1 ? `${letterSizes[0]} تا ${letterSizes[letterSizes.length - 1]}` : letterSizes[0] || "";
-    const numSpan = numSizes.length > 1 ? `${fa0(numSizes[0])} و ${fa0(numSizes[numSizes.length - 1])}` : (numSizes[0] ? fa0(numSizes[0]) : "");
+    const numSpan = numSizes.length > 2 ? `${fa0(numSizes[0])} تا ${fa0(numSizes[numSizes.length - 1])}` : numSizes.length === 2 ? `${fa0(numSizes[0])} و ${fa0(numSizes[1])}` : (numSizes[0] ? fa0(numSizes[0]) : "");
     const maxDisc = isBlackSweat ? live.reduce((m, p) => (p.oldPrice && p.oldPrice > p.price ? Math.max(m, Math.round((1 - p.price / p.oldPrice) * 100)) : m), 0) : 0;
     const allMaxDisc = live.reduce((m, p) => Math.max(m, discountPct ? discountPct(p) : (p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0)), 0);
     const vidCount = live.filter((p) => p.video && p.video.url).length;
