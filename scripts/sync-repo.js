@@ -3,6 +3,7 @@
 //   node scripts/sync-repo.js
 const { execFileSync } = require("node:child_process");
 const path = require("node:path");
+const { checkHostLock, printDecommissionedBanner } = require("./host-lock");
 
 const ROOT = path.join(__dirname, "..");
 
@@ -24,6 +25,8 @@ function main() {
 
   if (localHead === remoteHead) {
     console.log(`Already up to date at ${localHead.slice(0, 8)}`);
+    const lock = checkHostLock();
+    if (!lock.ok) printDecommissionedBanner(lock);
     return;
   }
 
@@ -43,6 +46,8 @@ function main() {
 
   git(["pull", "--ff-only", "origin", "main"], { stdio: "inherit" });
   console.log("Synced:", git(["log", "-1", "--oneline"]).trim());
+  const lock = checkHostLock();
+  if (!lock.ok) printDecommissionedBanner(lock);
 }
 
 main();

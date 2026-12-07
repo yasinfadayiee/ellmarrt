@@ -7,6 +7,7 @@ const path = require("node:path");
 const { load } = require("./catalog");
 const CURATED = require("../data/curated");
 const { measures } = require("./measures");
+const { checkHostLock, printDecommissionedBanner } = require("./host-lock");
 
 const ROOT = path.join(__dirname, "..");
 const DOCS = path.join(ROOT, "docs");
@@ -145,6 +146,29 @@ function readGscLatest() {
 
 function main() {
   const asJson = process.argv.includes("--json");
+  const lock = checkHostLock();
+  if (!lock.ok) {
+    if (asJson) {
+      console.log(
+        JSON.stringify(
+          {
+            status: "HOST_DECOMMISSIONED",
+            stopImmediately: true,
+            activeHost: lock.activeHost,
+            currentHost: lock.currentHost,
+            instruction:
+              "این سیستم قبلی توسط مدیر پروژه از چرخه خارج شده و موتور رشد روی سیستم جدید فعال است. بلافاصله بدون هیچ ویرایش، بیلد یا انتشاری کار این شیفت را متوقف کن.",
+            backlog: { openCount: 0, doneCount: 0, nextTask: null, openTasks: [] },
+          },
+          null,
+          2
+        )
+      );
+    } else {
+      printDecommissionedBanner(lock);
+    }
+    return;
+  }
   const todayIso = new Date().toISOString().slice(0, 10);
   const { products, storeReviews } = load();
   const inStock = products.filter((p) => p.inStock);

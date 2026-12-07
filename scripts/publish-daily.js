@@ -4,6 +4,7 @@
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
+const { assertActiveHost } = require("./host-lock");
 
 const ROOT = path.join(__dirname, "..");
 
@@ -14,6 +15,7 @@ const FORBIDDEN = [
   "data-raw/",
   "admin/",
   ".github/",
+  "scripts/host-lock.js",
 ];
 
 const git = (args, opts = {}) =>
@@ -53,6 +55,7 @@ function buildCommitMessage() {
 }
 
 function main() {
+  assertActiveHost();
   const dirty = getDirtyPaths();
   const forbiddenHits = dirty.filter((p) =>
     FORBIDDEN.some((rule) => (rule.endsWith("/") ? p.startsWith(rule) : p === rule))
@@ -85,6 +88,7 @@ function main() {
     }
   }
 
+  assertActiveHost();
   nodeScript("scripts/build.js");
   nodeScript("scripts/check-seo.js");
 
