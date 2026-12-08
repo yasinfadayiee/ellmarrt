@@ -169,7 +169,7 @@
    "slug": "تیشرت-یقه-دار-مردانه"
   }
  ],
- "inventory": 10,
+ "inventory": 9,
  "net_weight": 800,
  "net_weight_decimal": 800,
  "created_at": "2026-08-03T21:23:09+03:30",
@@ -309,7 +309,7 @@
    "id": 61072818,
    "price": 11500000,
    "primary_price": 11500000,
-   "stock": 2,
+   "stock": 1,
    "order": null,
    "properties": [
     {
