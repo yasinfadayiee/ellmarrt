@@ -125,10 +125,14 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const isTargetCtr = cat === "sweat" && (g === "سفید" || g === "آبی");
     const isBlackSweat = cat === "sweat" && g === "مشکی";
     const isGraySweat = cat === "sweat" && g === "طوسی";
-    const isGeoColorTarget = (cat === "pants" && ["مشکی", "طوسی", "سرمه‌ای"].includes(g))
-      || (cat === "polo" && ["مشکی", "سرمه‌ای"].includes(g))
+    const isCtrColorBatch = (cat === "pants" && (g === "طوسی" || g === "سرمه‌ای"))
+      || (cat === "polo" && g === "مشکی")
+      || (cat === "sweat" && g === "نارنجی");
+    const isGeoColorTarget = (cat === "pants" && ["مشکی", "طوسی", "سرمه‌ای", "یشمی", "سبز ساقه‌ای"].includes(g))
+      || (cat === "polo" && ["مشکی", "سرمه‌ای", "کرمی", "طوسی", "نسکافه‌ای", "سفید"].includes(g))
       || (cat === "sweat" && ["طوسی", "زرشکی", "یشمی", "کرمی"].includes(g))
-      || (cat === "tshirt" && ["مشکی", "سفید"].includes(g));
+      || (cat === "tshirt" && ["مشکی", "سفید"].includes(g))
+      || (cat === "shoes" && ["مشکی", "سفید"].includes(g));
     const letterSizes = sizes.filter((s) => SIZE_ORDER.includes(s));
     const numSizes = sizes.filter((s) => !SIZE_ORDER.includes(s));
     const sizeTxt = sizes.length > 1 ? `از ${sizes[0]} تا ${sizes[sizes.length - 1]}` : sizes[0] || "";
@@ -157,15 +161,29 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       const lo = Math.min(...nums), hi = Math.max(...nums);
       return lo === hi ? fa0(lo) : `${fa0(lo)} تا ${fa0(hi)}`;
     };
-    const geoDimNums = isGeoColorTarget ? live.flatMap((p) => {
+    const extractGeoDims = (colName) => live.flatMap((p) => {
       const m = measures(p);
-      if (!m) return [];
+      if (!m || !m.cols.includes(colName)) return [];
       const cs = colorSizesOf(p);
       const hit = cs.length ? m.rows.filter(([z]) => cs.includes(z)) : m.rows;
       const rowsUsed = hit.length ? hit : m.rows;
-      const colName = cat === "pants" ? (m.cols.includes("دور کمر") ? "دور کمر" : "عرض ران") : "عرض سینه";
       return rowsUsed.flatMap(([, v]) => String(v[colName] || "").match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(Number.isFinite);
-    }) : [];
+    });
+    let geoDimLabel = cat === "shoes" ? "طول پا" : cat === "pants" ? "کمر کشسانی" : "عرض سینه";
+    let geoDimNums = [];
+    if (isGeoColorTarget) {
+      if (cat === "shoes") {
+        geoDimNums = extractGeoDims("طول پا");
+      } else if (cat === "pants") {
+        geoDimNums = extractGeoDims("دور کمر");
+        if (!geoDimNums.length) {
+          geoDimNums = extractGeoDims("عرض ران");
+          geoDimLabel = "عرض ران";
+        }
+      } else {
+        geoDimNums = extractGeoDims("عرض سینه");
+      }
+    }
     const geoDimSpan = geoDimNums.length >= 2
       ? (Math.min(...geoDimNums) === Math.max(...geoDimNums) ? fa0(Math.min(...geoDimNums)) : `${fa0(Math.min(...geoDimNums))} تا ${fa0(Math.max(...geoDimNums))}`)
       : (geoDimNums.length === 1 ? fa0(geoDimNums[0]) : "");
@@ -174,13 +192,13 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       : letterSpan
         ? `سایزهای <bdi dir="ltr"><b>${letterSpan}</b></bdi>`
         : numSpan
-          ? `قد <b>${numSpan}</b>`
+          ? (cat === "shoes" ? `شماره <b>${numSpan}</b>` : `قد <b>${numSpan}</b>`)
           : (sizeTxt ? `سایزهای <b>${sizeTxt}</b>` : "");
     const geoSizePill = letterSpan && numSpan
       ? `<bdi dir="ltr">${letterSpan}</bdi> · قد ${numSpan}`
       : letterSpan
         ? `<bdi dir="ltr">${letterSpan}</bdi>`
-        : (numSpan ? `قد ${numSpan}` : sizeTxt);
+        : (numSpan ? (cat === "shoes" ? numSpan : `قد ${numSpan}`) : sizeTxt);
     const shareSizeTxt = letterSpan && numSpan ? `${letterSpan} و قد ${numSpan}` : (letterSpan || numSpan || sizeTxt);
     const geoPriceTxt = min === max
       ? `<b class="num">${fa(min)}</b> تومان`
@@ -230,15 +248,41 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
                   h1,
                 ]
               : [`${h1}${alt} | قیمت و مدل‌ها`])
-          : (nIn >= MIN
-              ? [
-                  `خرید ${h1}${alt} | ${fa(nIn)} مدل از ${fa(min)} تومان`,
-                  `خرید ${h1}${alt} | از ${fa(min)} تومان`,
-                  `خرید ${h1} | از ${fa(min)} تومان`,
-                  `خرید ${h1}`,
-                ]
-              : [`${h1}${alt} | قیمت و مدل‌ها`, `${h1} | قیمت و مدل‌ها`]);
-    const pageTitle = titleOptions.find((t) => t.length + 9 <= (isGraySweat ? 62 : ((isTargetCtr || isBlackSweat) ? 65 : 68))) || titleOptions[titleOptions.length - 1];
+          : isCtrColorBatch
+            ? (nIn >= MIN
+                ? (cat === "pants" && g === "طوسی"
+                    ? [
+                        `شلوار طوسی مردانه (خاکستری) | ${fa(nIn)} مدل از ${fa(min)} تومان`,
+                        ...(letterSpan ? [`شلوار طوسی مردانه (${letterSpan}) | از ${fa(min)} تومان`] : []),
+                        `شلوار طوسی مردانه | از ${fa(min)} تومان`,
+                      ]
+                    : cat === "pants" && g === "سرمه‌ای"
+                      ? [
+                          ...(letterSpan ? [`شلوار سرمه‌ای مردانه (${letterSpan}) | از ${fa(min)} تومان`] : []),
+                          `شلوار سرمه‌ای (سورمه‌ای) مردانه | از ${fa(min)} تومان`,
+                          `شلوار سرمه‌ای مردانه | از ${fa(min)} تومان`,
+                        ]
+                      : cat === "polo" && g === "مشکی"
+                        ? [
+                            ...(letterSpan ? [`پولوشرت مشکی مردانه (${letterSpan}) | از ${fa(min)} تومان`] : []),
+                            `پولوشرت مشکی مردانه (سیاه) | از ${fa(min)} تومان`,
+                            `پولوشرت مشکی مردانه | از ${fa(min)} تومان`,
+                          ]
+                        : [
+                            `دورس و هودی نارنجی مردانه | ${fa(nIn)} مدل از ${fa(min)} تومان`,
+                            ...(letterSpan ? [`دورس و هودی نارنجی (${letterSpan}) | از ${fa(min)} تومان`] : []),
+                            `دورس و هودی نارنجی مردانه | از ${fa(min)} تومان`,
+                          ])
+                : [`${h1}${alt} | قیمت و مدل‌ها`])
+            : (nIn >= MIN
+                ? [
+                    `خرید ${h1}${alt} | ${fa(nIn)} مدل از ${fa(min)} تومان`,
+                    `خرید ${h1}${alt} | از ${fa(min)} تومان`,
+                    `خرید ${h1} | از ${fa(min)} تومان`,
+                    `خرید ${h1}`,
+                  ]
+                : [`${h1}${alt} | قیمت و مدل‌ها`, `${h1} | قیمت و مدل‌ها`]);
+    const pageTitle = titleOptions.find((t) => t.length + 9 <= ((isGraySweat || isCtrColorBatch) ? 62 : ((isTargetCtr || isBlackSweat) ? 65 : 68))) || titleOptions[titleOptions.length - 1];
     const leadNoun = cat === "sweat" ? `دورس ${g} و هودی ${g} مردانه` : `${noun} ${g}${alt} ${NOUN[cat][1]}`;
     const rawDesc = isTargetCtr
       ? (nIn
@@ -264,13 +308,24 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
         : (rawDesc.length > 160 && nIn
             ? `${fa(nIn)} مدل ${cat === "sweat" ? `دورس ${g} و هودی ${g}` : `${noun} ${g} ${NOUN[cat][1]}`}${sizeTxt ? ` (${sizeTxt})` : ""} از ${fa(min)} تومان؛ ارسال روز اول کاری.`
             : rawDesc);
+    const poloSiblings = cat === "polo"
+      ? [
+          ["کرمی", "cream", "پولوشرت کرمی"],
+          ["طوسی", "gray", "پولوشرت طوسی"],
+          ["سفید", "white", "پولوشرت سفید"],
+          ["نسکافه‌ای", "nescafe", "پولوشرت نسکافه‌ای"],
+          ["سرمه‌ای", "navy", "پولوشرت سرمه‌ای"],
+        ].filter(([cg]) => cg !== g).slice(0, 2).map(([, slug, lbl]) => `<a class="qans-pill" href="${BASE}/c/polo/${slug}/">${lbl}</a>`).join("")
+      : "";
     const geoExtraPills = cat === "pants"
-      ? `<a class="qans-pill" href="${BASE}/size/pants/">جدول سایز شلوار</a><a class="qans-pill" href="${BASE}/c/pants/drawstring/">شلوار کمرکش و بنددار</a><a class="qans-pill" href="${BASE}/big-size/pants/">سایز بزرگ تا {MAX:pants}</a>`
+      ? `<a class="qans-pill" href="${BASE}/size/pants/">جدول سایز شلوار</a>${(g === "یشمی" || g === "سبز ساقه‌ای") ? `<a class="qans-pill" href="${BASE}/c/pants/cargo/">شلوار کارگو و جیب‌دار</a>` : ""}<a class="qans-pill" href="${BASE}/c/pants/drawstring/">شلوار کمرکش و بنددار</a><a class="qans-pill" href="${BASE}/big-size/pants/">سایز بزرگ تا {MAX:pants}</a>`
       : cat === "polo"
-        ? `<a class="qans-pill" href="${BASE}/c/polo/collar/">تی‌شرت یقه‌دار مردانه</a><a class="qans-pill" href="${BASE}/c/polo/english-collar/">تیشرت یقه انگلیسی</a><a class="qans-pill" href="${BASE}/c/polo/cream/">پولوشرت کرمی</a><a class="qans-pill" href="${BASE}/c/polo/gray/">پولوشرت طوسی</a>`
-        : cat === "sweat"
-          ? `<a class="qans-pill" href="${BASE}/size/hoodie/">راهنمای سایز هودی و دورس ←</a>${(g === "زرشکی" || g === "یشمی") ? `<a class="qans-pill" href="${BASE}/guide/yalda-outfit-men/">راهنمای ست شب یلدا</a><a class="qans-pill" href="${BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر</a>` : `<a class="qans-pill" href="${BASE}/c/sweatshirt/lycra/">دورس و هودی لاکرادار</a><a class="qans-pill" href="${BASE}/big-size/sweatshirt/">سایز بزرگ هودی و دورس</a>`}`
-          : `<a class="qans-pill" href="${BASE}/size/tshirt/">راهنمای سایز تیشرت ←</a><a class="qans-pill" href="${BASE}/c/tshirt/cotton/">تیشرت نخ پنبه</a><a class="qans-pill" href="${BASE}/c/tshirt/boxy/">تیشرت باکسی</a>`;
+        ? `<a class="qans-pill" href="${BASE}/c/polo/collar/">تی‌شرت یقه‌دار مردانه</a><a class="qans-pill" href="${BASE}/c/polo/english-collar/">تیشرت یقه انگلیسی</a><a class="qans-pill" href="${BASE}/size/tshirt/">جدول سایز بالاتنه</a>${poloSiblings}`
+        : cat === "shoes"
+          ? `<a class="qans-pill" href="${BASE}/size/shoes/">جدول سایز کفش (۴۱ تا ۴۵) ←</a><a class="qans-pill" href="${BASE}/guide/mens-shoe-size-guide/">راهنمای سایز و خرید کفش</a><a class="qans-pill" href="${BASE}/c/shoes/${g === "مشکی" ? "white" : "black"}/">کفش اسپرت ${g === "مشکی" ? "سفید" : "مشکی"}</a>`
+          : cat === "sweat"
+            ? `<a class="qans-pill" href="${BASE}/size/hoodie/">راهنمای سایز هودی و دورس ←</a>${(g === "زرشکی" || g === "یشمی") ? `<a class="qans-pill" href="${BASE}/guide/yalda-outfit-men/">راهنمای ست شب یلدا</a><a class="qans-pill" href="${BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر</a>` : `<a class="qans-pill" href="${BASE}/c/sweatshirt/lycra/">دورس و هودی لاکرادار</a><a class="qans-pill" href="${BASE}/big-size/sweatshirt/">سایز بزرگ هودی و دورس</a>`}`
+            : `<a class="qans-pill" href="${BASE}/size/tshirt/">راهنمای سایز تیشرت ←</a><a class="qans-pill" href="${BASE}/c/tshirt/cotton/">تیشرت نخ پنبه</a><a class="qans-pill" href="${BASE}/c/tshirt/boxy/">تیشرت باکسی</a>`;
     const headBlock = isTargetCtr
       ? (g === "سفید"
           ? `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>راهنمای خرید و موجودی دورس سفید و هودی سفید مردانه</span></div><p>${nIn ? `الان <b>${fa(nIn)} مدل</b> <b>دورس سفید مردانه</b>، هودی سفید توکرک و بلوز پنبه سفید در سایز <b>${letterSpan}</b>${chestSpan ? ` (عرض سینه <b>${chestSpan}</b> سانتی‌متر)` : ""} و قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان موجود است؛ پرفروش‌ترین مدل‌ها بالای فهرست آمده‌اند.` : `مدل‌های دورس سفید و هودی سفید مردانه فعلاً تمام شده‌اند؛ موجودی هر چند ساعت از باسلام به‌روز می‌شود.`}</p><div class="qans-pills">${letterSpan ? `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${letterSpan}</bdi></span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}${nIn ? `<a class="qans-pill" href="#color-compare">جدول مقایسه مدل‌ها ↓</a>` : ""}<a class="qans-pill" href="${BASE}/size/hoodie/">جدول سایز هودی و دورس ←</a><a class="qans-pill" href="${BASE}/c/sweatshirt/dorce/">همه مدل‌های دورس</a>${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>`
@@ -278,7 +333,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       : isBlackSweat
         ? `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>راهنمای خرید دورس مشکی، هودی توکرک و ست مشکی مردانه</span></div><p>${nIn ? `الان <b>${fa(nIn)} مدل</b> <b>دورس مشکی</b>، هودی سه‌نخ توکرک، سویشرت تمام‌زیپ و ست کبریتی مشکی در سایز <b>${letterSpan}</b>${chestSpan ? ` (عرض سینه <b>${chestSpan}</b> سانتی‌متر)` : ""} و قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف</b> روی مدل‌های منتخب)` : ""} آماده ارسال از ${STORE.bazaar} است.` : `مدل‌های دورس و هودی مشکی مردانه فعلاً تمام شده‌اند؛ موجودی هر چند ساعت از باسلام به‌روز می‌شود.`}</p><div class="qans-pills">${letterSpan ? `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${letterSpan}</bdi></span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}<a class="qans-pill" href="#black-compare">مقایسه مدل‌های مشکی ↓</a><a class="qans-pill" href="${BASE}/size/hoodie/">جدول سایز هودی و دورس</a><a class="qans-pill" href="${BASE}/big-size/sweatshirt/">سایز بزرگ تا {MAX:sweat}</a></div></div></header>`
         : isGeoColorTarget
-          ? `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>موجودی، سایزبندی و قیمت روز ${h1}</span></div><p>${nIn ? `هم‌اکنون <b>${fa(nIn)} مدل</b> ${leadNoun} در رنگ <b>${g}</b>${geoSizeDesc ? ` با ${geoSizeDesc}` : ""}${geoDimSpan ? ` (${cat === "pants" ? "کمر کشسانی" : "عرض سینه"} <b class="num">${geoDimSpan}</b> سانتی‌متر)` : ""} و قیمت ${geoPriceTxt}${allMaxDisc ? ` (تا <b>${fa(allMaxDisc)}٪ تخفیف واقعی</b>)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b> حجره` : ""} آماده ارسال روز اول کاری از ${STORE.bazaar} است.` : `مدل‌های ${leadNoun} فعلاً تمام شده‌اند؛ موجودی هر چند ساعت از باسلام به‌روز می‌شود.`}</p><div class="qans-pills">${geoSizePill ? `<span class="qans-pill">سایز موجود: ${geoSizePill}</span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}${nIn ? `<a class="qans-pill" href="#color-compare">جدول مقایسه مدل‌ها ↓</a>` : ""}${geoExtraPills}${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>`
+          ? `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>موجودی، سایزبندی و قیمت روز ${h1}</span></div><p>${nIn ? `هم‌اکنون <b>${fa(nIn)} مدل</b> ${leadNoun} در رنگ <b>${g}</b>${geoSizeDesc ? ` با ${geoSizeDesc}` : ""}${geoDimSpan ? ` (${geoDimLabel} <b class="num">${geoDimSpan}</b> سانتی‌متر)` : ""} و قیمت ${geoPriceTxt}${allMaxDisc ? ` (تا <b>${fa(allMaxDisc)}٪ تخفیف واقعی</b>)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b> حجره` : ""} آماده ارسال روز اول کاری از ${STORE.bazaar} است.` : `مدل‌های ${leadNoun} فعلاً تمام شده‌اند؛ موجودی هر چند ساعت از باسلام به‌روز می‌شود.`}</p><div class="qans-pills">${geoSizePill ? `<span class="qans-pill">سایز موجود: ${geoSizePill}</span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}${nIn ? `<a class="qans-pill" href="#color-compare">جدول مقایسه مدل‌ها ↓</a>` : ""}${geoExtraPills}${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>`
           : `<header class="wrap phead"><h1>${h1}</h1><p>${nIn ? `${fa(nIn)} مدل ${leadNoun} که الان موجود است${sizeTxt ? ` در سایز ${sizeTxt}` : ""}. پرفروش‌ترین‌ها اول آمده‌اند.` : `مدل‌های ${leadNoun} المارت فعلاً تمام شده‌اند.`} رنگ و موجودی هر مدل را در صفحه محصول بررسی کنید.</p></header>`;
     const colorDimCell = (p, cSizes) => {
       const m = measures(p);
@@ -288,6 +343,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
         const chest = colSpan(rowsUsed, "عرض سینه");
         const waist = colSpan(rowsUsed, "دور کمر");
         const thigh = colSpan(rowsUsed, "عرض ران");
+        const foot = colSpan(rowsUsed, "طول پا");
         const len = colSpan(rowsUsed, "قد");
         const txt = chest
           ? `عرض سینه ${chest}${len ? ` · قد ${len}` : ""} سانت`
@@ -295,9 +351,11 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
             ? `کمر کشسانی ${waist}${len ? ` · قد ${len}` : ""} سانت`
             : thigh
               ? `عرض ران ${thigh}${len ? ` · قد ${len}` : ""} سانت`
-              : len
-                ? `قد ${len} سانت`
-                : "";
+              : foot
+                ? `طول کفی/پا ${foot} سانت`
+                : len
+                  ? `قد ${len} سانت`
+                  : "";
         if (txt) return `<span class="num">${txt}</span>`;
       }
       return pillarDimCell ? pillarDimCell(p) : "—";
@@ -322,7 +380,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       const priceCell = `<b class="num">${fa(pColorMin)}</b> تومان${dp ? `<small class="tbl-sub"><s class="old-price num">${fa(p.oldPrice)}</s></small>` : ""}`;
       return `<tr><td style="text-align:start;white-space:normal"><a href="${BASE}/p/${p.id}/">${esc(pTitle)}</a>${subTags ? `<small class="tbl-sub">${subTags}</small>` : ""}${vidBtn}</td><td style="text-align:start;white-space:normal">${esc(p.material || "مشخصات در صفحه کالا")}</td><td${isRtlSz ? ' style="font-weight:700"' : ' style="direction:ltr;font-weight:700"'}>${esc(szCell)}</td><td style="white-space:normal">${colorDimCell(p, colorSizesOf(p))}</td><td>${discCell}</td><td>${priceCell}</td></tr>`;
     }).join("")}</tbody></table></div>
-<p class="note-sm">اندازه‌ها با لباس صاف روی میز ثبت شده‌اند؛ برای تطبیق دقیق با قد و وزن از <a href="${BASE}/size-guide/">سایزیاب آنلاین</a> استفاده کنید.</p>
+<p class="note-sm">${cat === "shoes" ? `اندازه طول پا از پاشنه تا نوک بلندترین انگشت ثبت شده است؛ برای انتخاب دقیق شماره از <a href="${BASE}/size/shoes/">جدول سایز کفش مردانه</a> کمک بگیرید.` : `اندازه‌ها با لباس صاف روی میز ثبت شده‌اند؛ برای تطبیق دقیق با قد و وزن از <a href="${BASE}/size-guide/">سایزیاب آنلاین</a> استفاده کنید.`}</p>
 </div></section>` : "";
     const blackTable = isBlackSweat && live.length ? `<h2 id="black-compare">مقایسه مدل‌های موجود دورس و هودی مشکی مردانه</h2><div class="tbl-scroll"><table><thead><tr><th>مدل</th><th>جنس پارچه</th><th>سایز مشکی</th><th>عرض سینه (سانت)</th><th>قیمت روز</th></tr></thead><tbody>${live.map((p) => {
       const bSizes = [...new Set(p.variants.filter((v) => v.stock > 0 && v.color && group(v.color) === "مشکی" && v.size).map((v) => v.size))].sort(bySize);

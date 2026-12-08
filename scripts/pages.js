@@ -1857,6 +1857,14 @@ function guideQans(ctx, { slug, head, body, pills, share }) {
   return `<div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>${head}</span></div><p>${body}</p><div class="qans-pills">${pills}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div>`;
 }
 
+function yaldaShippingSteps(ctx, postDetail) {
+  return `<div class="order-steps" aria-label="مهلت ارسال پستی شهرستان و پیک فوری تبریز">
+  <div class="order-step"><i>۱</i><div><b>مهلت ارسال پستی شهرستان‌ها</b><span>${postDetail}</span></div></div>
+  <div class="order-step"><i>۲</i><div><b>پیک موتوری فوری و خرید حضوری تبریز</b><span>هماهنگی تلفنی ارسال با پیک در شهر تبریز یا مراجعه حضوری به <a href="${ctx.BASE}/tabriz-bazaar/">حجره بازار سرپوشیده تبریز</a> (${esc(STORE.address)}).</span></div></div>
+  <div class="order-step"><i>۳</i><div><b>خرید امن باسلام یا مستقیم با کد <bdi dir="ltr">EL-XXXX</bdi></b><span>پرداخت امن در باسلام یا ثبت تلفنی و پیامکی (<span class="num">${STORE.phones.map(fa0).join(" و ")}</span>) و روبیکا (<bdi dir="ltr">@aliegbal</bdi>) همراه با کنترل سایز و دوخت پیش از ارسال.</span></div></div>
+</div>`;
+}
+
 const guides = [
   {
     slug: "slash-pants",
@@ -1873,6 +1881,7 @@ const guides = [
     html: (ctx) => {
       const p = (id) => ctx.products.find((x) => x.id === id && x.inStock);
       const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
+      const hasCuffed = sty.stylePages(ctx).some((x) => x.cat === "pants" && x.slug === "cuffed");
       const pantsAll = ctx.products.filter((x) => x.inStock && x.cat === "pants");
       const minP = pantsAll.length ? Math.min(...pantsAll.map((x) => x.price)) : 0;
       const qBox = guideQans(ctx, {
@@ -2374,7 +2383,7 @@ ${qBox}
   {
     slug: "yalda-outfit-men",
     date: "2026-11-03",
-    updated: "2026-12-04",
+    updated: "2026-12-08",
     seoTitle: "لباس شب یلدا مردانه ۱۴۰۵ | ست زرشکی، یشمی و تا {MAX:sweat}",
     title: "لباس شب یلدا مردانه ۱۴۰۵؛ ست یلدایی شیک بدون طرح هندوانه (مردانه و پدر و پسر)",
     desc: "برای شب یلدا ۳۰ آذر ۱۴۰۵ چه بپوشیم؟ جدول ست یلدایی مردانه و پدر و پسر با رنگ زرشکی، یشمی و مشکی (بدون طرح هندوانه)، سایز L تا {MAX} با قیمت روز و ارسال فوری.",
@@ -2408,7 +2417,7 @@ ${qBox}
       const waShare = `https://wa.me/?text=${encodeURIComponent(`پیشنهاد ست لباس شب یلدا مردانه و پسرانه ۱۴۰۵ در المارت: ${guideUrl}`)}`;
       const setItem = p(60209573);
       const setCols = liveCols(setItem);
-      const rows = [
+      const yaldaSpecs = [
         [43994736, "اقتصادی سبز یلدایی (زیر ۱ میلیون)", "تیشرت یقه‌دار دو دکمه سبز نخ سوزنی", null],
         [60094668, "دورهمی زرشکی و مشکی (۱ تا ۲ میلیون)", "دورس دو نخ لاکرا ۱۰۰٪ پنبه (زرشکی و مشکی)", null],
         [60467399, "نیمه‌رسمی یشمی و مشکی (تخفیف‌دار)", "پولوشرت کبریتی یقه سفید", [53762676, "شلوار بگ کتان کشی یشمی", "شلوار"]],
@@ -2416,18 +2425,26 @@ ${qBox}
         [60209573, `ست یکدست آماده (${setCols.length ? setCols.slice(0, 2).join(" و ") : "زمستانی"})`, "ست بلوز و شلوار یقه‌دار کبریتی", null],
         [68950017, "سایز بزرگ واقعی (4XL تا {MAX})", "بلوز دورس دو نخ سایز بزرگ مشکی", [54125344, "شلوار اسلش کتان کشی یشمی", "شلوار"]],
         [64346408, "ست پسرانه و پدر و پسر", "دورس حوله‌ای پسرانه یشمی", [50020130, "شلوار اسلش پسرانه بغل‌نوار", "شلوار"]],
-      ].map(([id, style, label, pair]) => {
-        const main = p(id);
-        if (!main) return "";
-        const extraProd = pair && p(pair[0]);
+      ];
+      const yaldaEntries = yaldaSpecs
+        .map(([id, style, label, pair]) => ({ main: p(id), style, label, extraProd: pair && p(pair[0]), pair }))
+        .filter((x) => x.main);
+      const copyYaldaLines = yaldaEntries.map(({ main, style, label, extraProd, pair }, idx) => {
+        const dp = discountPct(main);
+        const pairTxt = extraProd ? ` + ${pair[1]} (${fa(extraProd.price)} تومان)` : "";
+        return `${fa(idx + 1)}) ${style}: ${label}${pairTxt} — سایز ${szSpan(main)} — ${fa(main.price)} تومان${dp ? ` (${fa(dp)}٪ تخفیف)` : ""}\n${ctx.SITE_URL}/p/${main.id}/`;
+      }).join("\n");
+      const copyYaldaText = `🍉 لیست آماده ست لباس شب یلدا (۳۰ آذر) و کادوی روز پدر (۲ دی ۱۴۰۵) — المارت بازار تبریز:\n\n${copyYaldaLines}\n\nارسال از روز اول کاری با پست به سراسر ایران و پیک فوری در تبریز | سایزبندی تا {MAX}\nراهنمای ست یلدا: ${guideUrl}`;
+      const rows = yaldaEntries.map(({ main, style, label, extraProd, pair }) => {
         const extra = extraProd ? ` + <a href="${pUrl(ctx, extraProd)}">${pair[1]}</a>` : "";
         const off = main.oldPrice && main.oldPrice > main.price ? ` <small>(${fa(Math.round((1 - main.price / main.oldPrice) * 100))}٪ تخفیف)</small>` : "";
         const extraPrice = extraProd ? `<br><small>${pair[2]}: <span class="num">${fa(extraProd.price)}</span> تومان</small>` : "";
         return `<tr><td>${style}</td><td><a href="${pUrl(ctx, main)}">${label}</a>${extra}</td><td style="direction:ltr;font-weight:700">${szSpan(main)}</td><td class="num"><b>${fa(main.price)}</b> تومان${off}${extraPrice}</td></tr>`;
-      }).filter(Boolean).join("");
+      }).join("");
       const setColorText = setCols.length ? setCols.join("، ") : "زمستانی";
       return `<p>شب یلدا (۳۰ آذر ۱۴۰۵) بیشتر یک دورهمی خانوادگی است تا مهمانی رسمی؛ لباس باید گرم و راحت باشد و در عکس‌ها خوب دیده شود. به‌جای چاپ‌های هندوانه‌ای تکراری که بعد از یک شب کنار گذاشته می‌شوند، کافی است <b>رنگ یلدا</b> را در لباسی بپوشید که تا پایان زمستان کاربردی بماند.</p>
-<div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه انتخاب ست شب یلدا ۳۰ آذر ۱۴۰۵</span></div><p>${yaldaList.length ? `در حال حاضر <b>${fa(yaldaList.length)} مدل</b> متناسب با رنگ‌های یلدا (زرشکی، یشمی، سبز و مشکی) در سایز <b>L تا {MAX}</b> و بازه قیمت <b class="num">${fa(minP)}</b> تا <b class="num">${fa(maxP)}</b> تومان در المارت آماده ارسال است؛ از تیشرت و دورس اقتصادی تا ست پسرانه و سایز بزرگ.` : "پیشنهادهای ست شب یلدا المارت بر اساس رنگ‌های زرشکی، یشمی و مشکی بدون طرح هندوانه آماده شده‌اند."}</p><div class="qans-pills"><a class="qans-pill" href="#yalda-table">جدول بودجه و سایز ↓</a><a class="qans-pill" href="#yalda-colors">مدل‌های زرشکی و یشمی</a><a class="qans-pill" href="#yalda-family">ست پدر و پسر و سایز بزرگ</a><a class="qans-pill" href="${ctx.BASE}/size-guide/">سایزیاب ۱۰ ثانیه‌ای</a><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک‌گذاری در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div>
+<div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه انتخاب ست شب یلدا ۳۰ آذر ۱۴۰۵</span></div><p>${yaldaList.length ? `در حال حاضر <b>${fa(yaldaList.length)} مدل</b> متناسب با رنگ‌های یلدا (زرشکی، یشمی، سبز و مشکی) در سایز <b>L تا {MAX}</b> و بازه قیمت <b class="num">${fa(minP)}</b> تا <b class="num">${fa(maxP)}</b> تومان در المارت آماده ارسال است؛ از تیشرت و دورس اقتصادی تا ست پسرانه و سایز بزرگ.` : "پیشنهادهای ست شب یلدا المارت بر اساس رنگ‌های زرشکی، یشمی و مشکی بدون طرح هندوانه آماده شده‌اند."}</p><div class="qans-pills"><a class="qans-pill" href="#yalda-table">جدول بودجه و سایز ↓</a><a class="qans-pill" href="#yalda-colors">مدل‌های زرشکی و یشمی</a><a class="qans-pill" href="#yalda-family">ست پدر و پسر و سایز بزرگ</a><a class="qans-pill" href="${ctx.BASE}/size-guide/">سایزیاب ۱۰ ثانیه‌ای</a><button type="button" class="qans-pill" data-copy-tpl="copy-list-yalda-outfits">کپی لیست ست یلدا با قیمت روز برای تلگرام و روبیکا</button><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک‌گذاری در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div>
+<template id="copy-list-yalda-outfits">${esc(copyYaldaText)}</template>
 <h2 id="yalda-table">جدول سریع ست یلدا بر اساس بودجه و سایز</h2>
 <table><thead><tr><th>سبک و رنگ ست</th><th>مدل پیشنهادی موجود</th><th>سایز</th><th>قیمت روز</th></tr></thead><tbody>${rows}</tbody></table>
 <h2>رنگ‌های یلدایی شیک برای آقایان (بدون طرح هندوانه)</h2>
@@ -2443,6 +2460,7 @@ ${qBox}
 <h2>۵. ست یلدا برای آقایان سایز بزرگ (3XL تا {MAX})</h2>
 <p>در قواره‌های درشت، رنگ‌های تیره با برش استاندارد بالاتنه را کشیده‌تر نشان می‌دهند؛ ${aPrice(68950017, "بلوز دورس دو نخ لاکرا سایز بزرگ")} (سایز 4XL و 5XL) همراه با ${aPrice(54125344, "شلوار اسلش کتان کشی یشمی تا {MAX:pants}")} راحت‌ترین ترکیب برای نشستن طولانی شب یلدا است. برای اطمینان از سایز، <a href="${ctx.BASE}/size/weight/">جدول سایز بر اساس وزن</a> و <a href="${ctx.BASE}/guide/big-size-men/">راهنمای لباس مردان شکم‌دار</a> را ببینید.</p>
 <h2>زمان سفارش پیش از ۳۰ آذر</h2>
+${yaldaShippingSteps(ctx, "تحویل بسته به پست پیشتاز یا سفارشی در روز اول کاری از تبریز؛ ثبت سفارش در بازه پیش رو برای پرهیز از ترافیک پستی منتهی به شب یلدا (۳۰ آذر) و روز پدر (چهارشنبه ۲ دی ۱۴۰۵).")}
 <p>سفارش‌ها از روز اول کاری از <a href="${ctx.BASE}/tabriz-bazaar/">حجره المارت در بازار سرپوشیده تبریز</a> ارسال می‌شوند و جزئیات پست پیشتاز و تعویض سایز در صفحه <a href="${ctx.BASE}/shipping-returns/">ارسال و مرجوعی</a> آمده است. اگر کنار لباس خودتان دنبال ایده هدیه برای شب یلدا و روز مرد و پدر (چهارشنبه ۲ دی ۱۴۰۵ — ۱۳ رجب) هستید، <a href="${ctx.BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی شب یلدا و روز مرد و پدر</a> را بر اساس بودجه ببینید.</p>`;
     },
     sections: (ctx) => {
@@ -2534,6 +2552,7 @@ ${qBox}
     html: (ctx) => {
       const p = (id) => ctx.products.find((x) => x.id === id && x.inStock);
       const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
+      const hasCuffed = sty.stylePages(ctx).some((x) => x.cat === "pants" && x.slug === "cuffed");
       const pantsAll = ctx.products.filter((x) => x.inStock && x.cat === "pants");
       const minP = pantsAll.length ? Math.min(...pantsAll.map((x) => x.price)) : 0;
       const qBox = guideQans(ctx, {
@@ -2554,7 +2573,7 @@ ${qBox}
 <h2>شلوار اسلش با هودی و دورس</h2>
 <p>هودی و اسلش ست همیشگی پاییز و زمستان است. اگر هودی رنگی است، شلوار مشکی یا طوسی؛ اگر هودی مشکی است، شلوار یشمی یا طوسی روشن ست جذاب‌تری می‌سازد. <a href="${ctx.BASE}/c/sweatshirt/hoodie/">هودی‌ها</a> را ببینید.</p>
 <h2>با شلوار اسلش چه کفشی بپوشیم؟</h2>
-<ul><li><b>کتانی و کفش اسپرت:</b> بهترین و رایج‌ترین انتخاب. با دمپای مچی یا کش‌دار، شلوار روی کفش جمع می‌شود و کفش کامل دیده می‌شود؛ ${a(55720135, "کفش اسپرت سه‌خط")} یا ${a(43999644, "کفش اسپرت دوردوخت")}.</li><li><b>نیم‌بوت:</b> با اسلش کارگو و کتان کشی تیره برای زمستان.</li><li><b>دمپایی روفرشی و صندل:</b> فقط برای خانه و سفر؛ برای بیرون، ست را خیلی خانگی نشان می‌دهد.</li><li><b>کفش رسمی چرم:</b> با اسلش ست نمی‌شود.</li></ul>
+<ul><li><b>کتانی و کفش اسپرت:</b> بهترین و رایج‌ترین انتخاب. با ${hasCuffed ? `<a href="${ctx.BASE}/c/pants/cuffed/">شلوار اسلش مچ‌دار و جاگر</a>` : "دمپای مچی یا کش‌دار"}، شلوار روی کفش جمع می‌شود و کفش کامل دیده می‌شود؛ ${a(55720135, "کفش اسپرت سه‌خط")} یا ${a(43999644, "کفش اسپرت دوردوخت")}.</li><li><b>نیم‌بوت:</b> با اسلش کارگو و کتان کشی تیره برای زمستان.</li><li><b>دمپایی روفرشی و صندل:</b> فقط برای خانه و سفر؛ برای بیرون، ست را خیلی خانگی نشان می‌دهد.</li><li><b>کفش رسمی چرم:</b> با اسلش ست نمی‌شود.</li></ul>
 <p>کفش سفید ساده با تقریباً هر رنگ اسلش هماهنگ است؛ اگر فقط یک جفت کتانی دارید، سفید یا مشکی بخرید.</p>
 <h2>رنگ شلوار اسلش با چه رنگی ست می‌شود؟</h2>
 <ul><li><b>مشکی:</b> با همه رنگ‌ها؛ امن‌ترین انتخاب.</li><li><b>طوسی:</b> با سفید، مشکی، سرمه‌ای و یشمی.</li><li><b>یشمی و سبز ساقه‌ای:</b> با مشکی، سفید، کرمی و نسکافه‌ای؛ با قرمز و نارنجی نه.</li><li><b>کرمی و استخوانی:</b> با مشکی، سرمه‌ای، قهوه‌ای و یشمی.</li></ul>
@@ -2907,7 +2926,7 @@ ${qBox}
   {
     slug: "yalda-fathers-day-gift-men",
     date: "2026-11-27",
-    updated: "2026-12-04",
+    updated: "2026-12-08",
     seoTitle: "کادوی شب یلدا و روز مرد و پدر ۱۴۰۵ | راهنمای هدیه مردانه",
     title: "راهنمای کادوی شب یلدا و روز مرد و پدر ۱۴۰۵ (چهارشنبه ۲ دی؛ ۱۳ رجب ۱۴۴۸)",
     desc: "راهنمای کادوی شب یلدا (۳۰ آذر) و روز مرد و پدر (چهارشنبه ۲ دی ۱۴۰۵): پیشنهاد لباس مردانه واقعی بازار تبریز بر اساس بودجه برای همسر، پدر، برادر و دوست.",
@@ -2946,7 +2965,7 @@ ${qBox}
       const guideUrl = `${ctx.SITE_URL}/guide/yalda-fathers-day-gift-men/`;
       const tgShare = `https://t.me/share/url?url=${encodeURIComponent(guideUrl)}&text=${encodeURIComponent("راهنمای کادوی شب یلدا (۳۰ آذر) و روز مرد و پدر ۱۴۰۵ (۲ دی) با قیمت روز و تخفیف — المارت")}`;
       const waShare = `https://wa.me/?text=${encodeURIComponent(`راهنمای کادوی شب یلدا و روز پدر ۱۴۰۵ (المارت بازار تبریز): ${guideUrl}`)}`;
-      const giftTableRows = [
+      const giftSpecs = [
         ["زیر ۱ میلیون (دوست و اقتصادی)", 68414794, "شلوار کتان کشی اسپرت Sportive کمرکش"],
         ["زیر ۱ میلیون (پدر و یلدا)", 43994736, "تیشرت یقه‌دار دو دکمه سبز نخ سوزنی"],
         ["زیر ۱ میلیون (سایز بزرگ تا {MAX:pants})", 54125344, "شلوار اسلش کتان کشی سایز بزرگ"],
@@ -2957,15 +2976,21 @@ ${qBox}
         ["بالای ۲ میلیون (سایز بزرگ زمستانی)", 68950017, "بلوز دورس دو نخ لاکرا ۴XL و ۵XL"],
         ["بالای ۲ میلیون (هدیه شیک همسر)", 68137613, "بلوز بافت یقه اسکی ریزبافت ضخیم"],
         ["بالای ۲ میلیون (ست کامل کادویی)", 60209573, "ست بلوز و شلوار یقه‌دار کبریتی"],
-      ].map(([tier, id, label]) => {
-        const item = p(id);
-        if (!item) return "";
+      ];
+      const giftEntries = giftSpecs.map(([tier, id, label]) => ({ tier, item: p(id), label })).filter((x) => x.item);
+      const copyGiftLines = giftEntries.map(({ tier, item, label }, idx) => {
+        const dp = discountPct(item);
+        return `${fa(idx + 1)}) ${tier}: ${label} — سایز ${szSpan(item)} — ${fa(item.price)} تومان${dp ? ` (${fa(dp)}٪ تخفیف)` : ""}\n${ctx.SITE_URL}/p/${item.id}/`;
+      }).join("\n");
+      const copyGiftText = `🎁 لیست آماده کادوی شب یلدا (۳۰ آذر) و روز مرد و پدر (چهارشنبه ۲ دی ۱۴۰۵) — المارت بازار تبریز:\n\n${copyGiftLines}\n\nارسال از روز اول کاری با پست به سراسر ایران و پیک موتوری در تبریز | سایزبندی تا {MAX}\nراهنمای کامل و جدول بودجه: ${guideUrl}`;
+      const giftTableRows = giftEntries.map(({ tier, item, label }) => {
         const dp = discountPct(item);
         const priceHtml = `<span class="tbl-price"><b class="num">${fa(item.price)}</b> تومان${dp ? ` <span class="disc-badge num">${fa(dp)}٪ تخفیف</span><s class="old-price num">${fa(item.oldPrice)}</s>` : ""}</span>`;
         return `<tr><td style="text-align:start;white-space:normal">${tier}</td><td style="text-align:start;white-space:normal"><a href="${pUrl(ctx, item)}">${label}</a></td><td style="direction:ltr;font-weight:700">${szSpan(item)}</td><td>${priceHtml}</td></tr>`;
-      }).filter(Boolean).join("");
+      }).join("");
       return `<p>در پاییز و زمستان ۱۴۰۵ دو مناسبت عزیز پشت سر هم می‌افتند: <b>شب یلدا (۳۰ آذر ۱۴۰۵)</b> و بلافاصله بعد از آن <b>روز مرد و روز پدر (چهارشنبه ۲ دی ۱۴۰۵ — ۱۳ رجب ۱۴۴۸)</b>. برای هدیه دادن در این دو روز، بهترین انتخاب لباسی است که هم به هوای سرد دی‌ماه بیاید و هم در طول سال کاربردی بماند، نه کادویی که ته کمد بماند.</p>
-<div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه راهنمای کادوی شب یلدا (۳۰ آذر) و روز مرد و پدر (۲ دی ۱۴۰۵)</span></div><p>${giftPool.length ? `هم‌اکنون <b>${fa(giftPool.length)} مدل منتخب کادویی</b> از پوشاک مردانه المارت در سایزهای <b>L تا {MAX}</b> با قیمت روز از <b class="num">${fa(minGiftP)}</b> تا <b class="num">${fa(maxGiftP)}</b> تومان${maxGiftDisc ? ` (شامل <b>${fa(discGifts.length)} مدل</b> با تا <b>${fa(maxGiftDisc)}٪ تخفیف</b> واقعی باسلام)` : ""} آماده ارسال از روز اول کاری از ${STORE.bazaar} است.` : "پیشنهادهای کادویی شب یلدا و روز پدر المارت بر اساس بودجه و سایز واقعی تا {MAX} چیده شده‌اند."}</p><div class="qans-pills"><a class="qans-pill" href="#gift-table">جدول بودجه و سایز ↓</a><a class="qans-pill" href="#budget-under-1m">زیر ۱ میلیون</a><a class="qans-pill" href="#budget-1m-2m">۱ تا ۲ میلیون</a><a class="qans-pill" href="#budget-over-2m">بالای ۲ میلیون</a><a class="qans-pill" href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند کادو</a><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div>
+<div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه راهنمای کادوی شب یلدا (۳۰ آذر) و روز مرد و پدر (۲ دی ۱۴۰۵)</span></div><p>${giftPool.length ? `هم‌اکنون <b>${fa(giftPool.length)} مدل منتخب کادویی</b> از پوشاک مردانه المارت در سایزهای <b>L تا {MAX}</b> با قیمت روز از <b class="num">${fa(minGiftP)}</b> تا <b class="num">${fa(maxGiftP)}</b> تومان${maxGiftDisc ? ` (شامل <b>${fa(discGifts.length)} مدل</b> با تا <b>${fa(maxGiftDisc)}٪ تخفیف</b> واقعی باسلام)` : ""} آماده ارسال از روز اول کاری از ${STORE.bazaar} است.` : "پیشنهادهای کادویی شب یلدا و روز پدر المارت بر اساس بودجه و سایز واقعی تا {MAX} چیده شده‌اند."}</p><div class="qans-pills"><a class="qans-pill" href="#gift-table">جدول بودجه و سایز ↓</a><a class="qans-pill" href="#budget-under-1m">زیر ۱ میلیون</a><a class="qans-pill" href="#budget-1m-2m">۱ تا ۲ میلیون</a><a class="qans-pill" href="#budget-over-2m">بالای ۲ میلیون</a><a class="qans-pill" href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند کادو</a><button type="button" class="qans-pill" data-copy-tpl="copy-list-yalda-gifts">کپی لیست کادو با قیمت روز برای تلگرام و روبیکا</button><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div>
+<template id="copy-list-yalda-gifts">${esc(copyGiftText)}</template>
 <h2 id="gift-table">۱. جدول آماده خرید کادوی یلدا و روز مرد بر اساس بودجه و سایز</h2>
 <div class="tbl-scroll"><table><thead><tr><th>بازه بودجه و گیرنده</th><th>مدل برگزیده المارت</th><th>سایز موجود</th><th>قیمت روز</th></tr></thead><tbody>${giftTableRows}</tbody></table></div>
 <p class="note-sm">مشاهده فهرست کامل بازه‌ها: ${hasOffers(ctx) ? `<a href="${ctx.BASE}/offers/">تخفیف‌های ویژه المارت</a> · ` : ""}<a href="${priceHref("1m")}">همه مدل‌های زیر ۱ میلیون</a> · <a href="${priceHref("2m")}">همه مدل‌های زیر ۲ میلیون</a> · قیمت و موجودی تمام مدل‌ها مستقیم از غرفه المارت در بازار سرپوشیده تبریز به‌روز می‌شود.</p>
@@ -2979,6 +3004,7 @@ ${qBox}
 <h3>برای دوست یا همکار</h3>
 <p>برای دوست یا همکار معمولاً لباسی مناسب است که بودجه متعادل داشته باشد و به سلیقه بیشتر آقایان بخورد. ${a(54116388, "تیشرت یقه انگلیسی پارچه خارجی خنک و کشسان")}، ${a(54235165, "تیشرت مشکی مردانه پنبه ۲۸")} در دسته ${catLink("tshirt", "تیشرت مردانه")} و ${a(68414794, "شلوار کتان کشی اسپرت کمرکش")} یا ${a(44438413, "شلوار راحتی نخ و پنبه سه جیب زیپ‌دار")} انتخاب‌هایی کم‌ریسک و پرکاربردند.</p>
 <h2>۳. زمان سفارش و انتخاب سایز بدون حدس زدن</h2>
+${yaldaShippingSteps(ctx, "تحویل بسته به پست پیشتاز یا سفارشی در روز اول کاری از تبریز؛ ثبت زودتر سفارش در آذرماه برای پرهیز از ترافیک پستی منتهی به شب یلدا (۳۰ آذر) و روز مرد و پدر (چهارشنبه ۲ دی ۱۴۰۵).")}
 <p>چون شب یلدا (۳۰ آذر ۱۴۰۵) و روز مرد و پدر (چهارشنبه ۲ دی ۱۴۰۵) در یک هفته قرار می‌گیرند، سفارش‌هایی که حدود یک تا دو هفته پیش از یلدا ثبت شوند راحت‌تر پیش از شلوغی پستی آخر آذر به دستتان می‌رسند. سفارش‌ها از روز اول کاری از <a href="${ctx.BASE}/tabriz-bazaar/">بازار سرپوشیده تبریز</a> به سراسر ایران پست می‌شوند و در شهر تبریز امکان ارسال با پیک و مراجعه حضوری هم وجود دارد. خرید شما هم از طریق درگاه امن باسلام و هم با سفارش مستقیم و کد پیگیری ثبت می‌شود.</p>
 <p>برای انتخاب سایز بدون نگرانی، قد و وزن تقریبی فرد مقابل را در <a href="${ctx.BASE}/size-guide/">سایزیاب المارت</a> وارد کنید و جدول سانتی‌متری هر مدل را ببینید؛ روش کامل‌تر سایزگیری هدیه را در <a href="${ctx.BASE}/guide/gift-for-men-clothing/">راهنمای خرید لباس هدیه مردانه</a> و ایده رنگ‌بندی ویژه یلدا را در <a href="${ctx.BASE}/guide/yalda-outfit-men/">راهنمای لباس شب یلدا مردانه</a> نوشته‌ایم. همچنین اگر نیاز به تعویض سایز پیش آمد، شرایط آن در صفحه <a href="${ctx.BASE}/shipping-returns/">ارسال و مرجوعی</a> توضیح داده شده است.</p>`;
     },
@@ -3135,6 +3161,7 @@ ${pantsCards.length ? `<section class="sec-sm bg-cream" id="big-pants"><div clas
     html: (ctx) => {
       const p = (id) => ctx.products.find((x) => x.id === id && x.inStock);
       const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
+      const hasCuffed = sty.stylePages(ctx).some((x) => x.cat === "pants" && x.slug === "cuffed");
       const pantsAll = ctx.products.filter((x) => x.inStock && x.cat === "pants");
       const minP = pantsAll.length ? Math.min(...pantsAll.map((x) => x.price)) : 0;
       const maxP = pantsAll.length ? Math.max(...pantsAll.map((x) => x.price)) : 0;
@@ -3699,6 +3726,28 @@ function buyerScenarios(ctx) {
         a: `در بخش شلوار کمرکش و بنددار مردانه المارت (${ctx.SITE_URL}/c/pants/drawstring/) هم‌اکنون ${fa(liveD.length)} مدل آماده ارسال (مازراتی دبل، کتان کشی اسپرت، بگ بیسکویتی و داخل کرکی فوتر) در سایزهای ${dSpan} از قیمت ${fa(minDP)} تومان${maxDDisc ? ` با تا ${fa(maxDDisc)}٪ تخفیف واقعی` : ""}${vidD ? ` و ${fa(vidD)} ویدیوی واقعی حجره` : ""} موجود است؛ برای سایزهای 4XL تا {MAX:pants} هم بخش تخصصی ${ctx.SITE_URL}/big-size/pants/ در دسترس است.`,
         url: `${ctx.SITE_URL}/c/pants/drawstring/`,
         topProducts: liveD.map((p) => ({
+          id: p.id,
+          title: p.title,
+          priceToman: p.price,
+          ...(p.oldPrice && p.oldPrice > p.price ? { oldPriceToman: p.oldPrice, discountPercent: discountPct(p) } : {}),
+          url: `${ctx.SITE_URL}/p/${p.id}/`,
+        })),
+      }];
+    })(),
+    ...(() => {
+      const cuffedPg = sty.stylePages(ctx).find((x) => x.cat === "pants" && x.slug === "cuffed");
+      const liveC = cuffedPg ? cuffedPg.list.filter((p) => p.inStock) : [];
+      if (liveC.length < 2) return [];
+      const minCP = Math.min(...liveC.map((p) => p.price));
+      const vidC = liveC.filter((p) => p.video && p.video.url).length;
+      const cSizes = [...new Set(liveC.flatMap((p) => liveSizes(p).filter((z) => LETTER.includes(z))))].sort((a, b) => LETTER.indexOf(a) - LETTER.indexOf(b));
+      const cSpan = cSizes.length > 1 ? `${cSizes[0]} تا ${cSizes[cSizes.length - 1]}` : (cSizes[0] || "XL تا 4XL");
+      return [{
+        id: "cuffed-jogger-pants",
+        q: "کدام شلوار اسلش مچ‌دار و جاگر کتان مردانه برای کتانی اسپرت، رانندگی، پیاده‌روی و سایز بزرگ مناسب است؟",
+        a: `در بخش شلوار اسلش مچ‌دار و جاگر مردانه المارت (${ctx.SITE_URL}/c/pants/cuffed/) هم‌اکنون ${fa(liveC.length)} مدل کتان آماده ارسال (کارگو شش‌جیب دمپاکش و جاگر ۵ جیب کتان اعلا در سایز بزرگ 3XL و 4XL) در سایزهای ${cSpan} از قیمت ${fa(minCP)} تومان${vidC ? ` همراه با ${fa(vidC)} ویدیوی واقعی حجره` : ""} موجود است.`,
+        url: `${ctx.SITE_URL}/c/pants/cuffed/`,
+        topProducts: liveC.map((p) => ({
           id: p.id,
           title: p.title,
           priceToman: p.price,

@@ -52,6 +52,8 @@ const STYLES = [
     "شلوار بگ و نیم‌بگ برش آزاد در ران و ساق دارد و روی کفش اسپرت راحت می‌افتد؛ با تیشرت باکسی، دورس و هودی توکرک استایل خیابانی امروزی می‌سازد و هنگام نشستن و پیاده‌روی آزادی حرکت بیشتری نسبت به اسلش جذب می‌دهد."],
   ["pants", "drawstring", "شلوار کمرکش و بنددار مردانه", /کمر ?کش|کمر ?بنددار|بنددار/,
     "شلوار کمرکش و بنددار به‌جای دکمه و زیپ سفت، کش پهن و بند تنظیم دور کمر دارد تا هنگام نشستن طولانی، رانندگی، سفر و بعد از وعده غذایی به شکم و پهلو فشار نیاورد. مدل‌های مازراتی دبل و کتان کشی برای بیرون، محیط کار نیمه‌رسمی و کادوی روز پدر ظاهر مرتبی دارند، مدل بیسکویتی برای استایل آزاد خیابانی مناسب است و مدل داخل کرکی فوتر برای خانه و روزهای سرد زمستان کاربرد دارد."],
+  ["pants", "cuffed", "شلوار اسلش مچ‌دار و جاگر مردانه", /مچ ?دار|دمپا ?کش|مچی|جاگر/,
+    "شلوار اسلش مچ‌دار (دمپاکش) و جاگر مردانه در پایین پاچه کش یا مچ جمع‌شونده دارد تا شلوار بالای قوزک بایستد، زیر پاشنه نرود و فرم کتانی اسپرت یا نیم‌بوت زمستانی کامل دیده شود؛ انتخابی خوش‌استایل و کاربردی از کتان کشی و کتان اعلا برای پیاده‌روی، رانندگی، موتور، سفر و روزهای بارانی در سایزهای معمولی و سایز بزرگ."],
   ["pants", "zip-pocket", "شلوار جیب زیپ‌دار مردانه", /جیب.*زیپ|زیپ ?دار/,
     "شلوار جیب زیپ‌دار برای پیاده‌روی، باشگاه، موتور و رانندگی امن‌تر است؛ گوشی، سوئیچ و کارت هنگام نشستن یا حرکت از جیب بیرون نمی‌افتد."],
   ["pants", "span", "شلوار اسپان مردانه", /اسپان/,
@@ -69,6 +71,7 @@ const ALT = {
   zip: "نیم‌زیپ و تمام‌زیپ",
   baggy: "استایل آزاد",
   drawstring: "کمر کشی راحت",
+  cuffed: "دمپاکش",
   "english-collar": "پولوشرت یقه انگلیسی",
   "zip-pocket": "اسلش جیب‌دار",
   lycra: "کشسان و خوش‌فرم",
@@ -79,6 +82,7 @@ const STYLE_GUIDES = {
   "pants/cargo": ["cargo-and-baggy-pants-men", "slash-pants"],
   "pants/baggy": ["cargo-and-baggy-pants-men", "tshirt-fit"],
   "pants/drawstring": ["best-mens-pants-for-big-thighs-and-belly", "yalda-fathers-day-gift-men", "slash-pants"],
+  "pants/cuffed": ["slash-pants-style", "mens-shoe-size-guide", "slash-pants"],
   "pants/katan": ["mazrati-vs-katan-slash-pants", "fabric-guide", "slash-pants"],
   "pants/cotton": ["fabric-guide", "slash-pants"],
   "pants/straight": ["cargo-and-baggy-pants-men", "best-mens-pants-for-big-thighs-and-belly"],
@@ -145,6 +149,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const isEnglishCollar = cat === "polo" && pg.slug === "english-collar";
     const isBaggy = cat === "pants" && pg.slug === "baggy";
     const isDrawstring = cat === "pants" && pg.slug === "drawstring";
+    const isCuffed = cat === "pants" && pg.slug === "cuffed";
     const isCargo = cat === "pants" && pg.slug === "cargo";
     const isKatan = cat === "pants" && pg.slug === "katan";
     const isSideStripe = cat === "pants" && pg.slug === "side-stripe";
@@ -225,6 +230,10 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
         ["چرا شلوار کمرکش و بنددار مردانه برای رانندگی، سفر، آقایان شکم‌دار و کادوی روز پدر مناسب‌تر است؟", "کش پهن به همراه بند تنظیم باعث می‌شود دور کمر هنگام نشستن پشت فرمان، سفر طولانی یا تغییر وزن چند سانتی‌متر جا باز کند و روی شکم فشار نیاورد؛ به همین دلیل هنگام خرید هدیه روز مرد و پدر که دور کمر دقیق را نمی‌دانید هم انتخاب کم‌خطاتری نسبت به شلوار کمربندی رسمی است."],
         ["اعداد کمر کشسانی در جدول شلوار کمرکش چه معنایی دارند و برای سایز 4XL به بالا چه مدلی بگیریم؟", "عدد اول پهنای کمر در حالت عادی (بدون کشش) و عدد دوم بیشترین باز شدن کش روی میز است؛ برای دور کامل کمر هر عدد را دو برابر حساب کنید. در این صفحه مدل‌های کمرکش تا سایز 3XL و فری‌سایز گردآوری شده‌اند و برای سایزهای 4XL تا {MAX:pants} می‌توانید مجموعه تخصصی شلوار سایز بزرگ مردانه را ببینید."],
       ] : []),
+      ...(isCuffed ? [
+        ["تفاوت شلوار اسلش مچ‌دار و جاگر با شلوار راسته دمپا ساده در چیست؟", "در شلوار اسلش مچ‌دار (دمپاکش) و جاگر، پاچه شلوار با کش نرم بالای قوزک پا جمع می‌شود تا روی زمین یا زیر کفش کشیده نشود، کتانی اسپرت و ساق نیم‌بوت کامل دیده شود و در پیاده‌روی، دوچرخه، موتور و هوای بارانی پاییز و زمستان تمیز بماند؛ اگر ریزش صاف روی کفش را ترجیح می‌دهید بخش شلوار راسته و دمپا ساده را ببینید."],
+        ["کدام مدل شلوار جاگر و دمپاکش المارت برای سایز بزرگ 3XL و 4XL مناسب است؟", "هر دو مدل کتان این مجموعه سایز بزرگ دارند: اسلش کتان کشی دمپاکش تا سایز 3XL و اسلش جاگر ۵ جیب کتان اعلا در سایزهای 3XL و 4XL (قد ۱۰۰ و ۱۰۳ سانتی‌متر، عرض ران ۲۸ و ۳۴ سانتی‌متر، عرض دمپا ۲۰ و ۲۴ سانتی‌متر و فاق ۳۳ و ۳۵ سانتی‌متر) با کمر کشی بنددار و ویدیوی واقعی حجره عرضه می‌شوند."],
+      ] : []),
       ...(isLycra ? [
         ["مزیت دورس و هودی لاکرادار مردانه نسبت به دورس معمولی چیست؟", "وجود الیاف کشسان لاکرا باعث می‌شود پارچه همراه حرکت سرشانه و آرنج کش بیاید و پس از شست‌وشو یقه، سرآستین و لبه پایین شل نمی‌شود. در المارت هم مدل‌های دورس دو نخ ۱۰۰٪ پنبه لاکرادار (مناسب پاییز و زیر کاپشن) و هم هودی توکرک لاکرادار برای سرمای زمستان عرضه می‌شود."],
         ["عرض سینه دورس و هودی لاکرادار المارت تا سایز {MAX:sweat} چند سانتی‌متر است؟", "در مدل‌های دارای جدول اندازه، عرض سینه از ۴۹ تا ۵۷ سانتی‌متر در سایزهای XL تا 3XL (دورس چاپی و هودی توکرک) و از ۶۱ تا ۶۵ سانتی‌متر با قد ۸۰ تا ۸۵ سانتی‌متر در بلوز دورس سایز بزرگ 4XL و 5XL متغیر است."],
@@ -276,16 +285,23 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
                     `خرید دورس و هودی لاکرادار مردانه`,
                   ]
                 : [`دورس و هودی لاکرادار مردانه | مدل‌ها و موجودی`])
-            : (nIn
-                ? [
-                    `خرید ${h1}${altTxt} | ${fa(nIn)} مدل از ${fa(min)} تومان`,
-                    `خرید ${h1} | ${fa(nIn)} مدل از ${fa(min)} تومان`,
-                    `خرید ${h1}${altTxt} | از ${fa(min)} تومان`,
-                    `خرید ${h1} | از ${fa(min)} تومان`,
-                    `خرید ${h1}`,
-                  ]
-                : [`${h1} | مدل‌ها و موجودی`]);
-    const pageTitle = titleOptions.find((t) => t.length + 9 <= (isCargo ? 62 : (isCollar || isDrawstring || isLycra ? 65 : 68))) || titleOptions[titleOptions.length - 1];
+            : isCuffed
+              ? (nIn
+                  ? [
+                      `شلوار اسلش مچ‌دار و جاگر مردانه | از ${fa(min)} تومان`,
+                      `خرید شلوار اسلش مچ‌دار و جاگر مردانه`,
+                    ]
+                  : [`شلوار اسلش مچ‌دار و جاگر مردانه | مدل‌ها و موجودی`])
+              : (nIn
+                  ? [
+                      `خرید ${h1}${altTxt} | ${fa(nIn)} مدل از ${fa(min)} تومان`,
+                      `خرید ${h1} | ${fa(nIn)} مدل از ${fa(min)} تومان`,
+                      `خرید ${h1}${altTxt} | از ${fa(min)} تومان`,
+                      `خرید ${h1} | از ${fa(min)} تومان`,
+                      `خرید ${h1}`,
+                    ]
+                  : [`${h1} | مدل‌ها و موجودی`]);
+    const pageTitle = titleOptions.find((t) => t.length + 9 <= ((isCargo || isCuffed) ? 62 : (isCollar || isDrawstring || isLycra ? 65 : 68))) || titleOptions[titleOptions.length - 1];
     const collarLead = isCollar ? "تی‌شرت یقه‌دار و پولوشرت مردانه" : `${h1}${ALT[pg.slug] ? ` یا ${ALT[pg.slug]}` : ""}`;
     const rawDesc = isCollar
       ? (nIn
@@ -303,9 +319,13 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
             ? (nIn
                 ? `خرید دورس و هودی لاکرادار مردانه (${fa(nIn)} مدل دورس دو نخ و توکرک${sizeSpan ? `، سایز ${sizeSpan}` : ""}) از ${fa(min)} تومان${maxDisc ? ` با تا ${fa(maxDisc)}٪ تخفیف` : ""}${vidCount ? " و ویدیوی واقعی" : ""}؛ ارسال فوری از تبریز.`
                 : `مدل‌های دورس و هودی لاکرادار مردانه المارت از بازار تبریز؛ موجودی و قیمت روز هر چند ساعت از باسلام به‌روز می‌شود.`)
-            : (nIn
-                ? `${fa(nIn)} مدل ${collarLead}${sizeTxt ? `، سایز ${sizeTxt}` : ""} از بازار تبریز؛ قیمت از ${fa(min)} تومان، ارسال روز اول کاری و خرید از باسلام.`
-                : `مدل‌های ${h1} المارت فعلاً ناموجودند. جزئیات مدل‌ها و موجودی به‌روز را بررسی کنید.`);
+            : isCuffed
+              ? (nIn
+                  ? `خرید شلوار اسلش مچ‌دار، دمپاکش و جاگر کتان مردانه (${fa(nIn)} مدل موجود${sizeSpan ? `، سایز ${sizeSpan}` : ""}) از ${fa(min)} تومان${vidCount ? " با ویدیوی واقعی حجره" : ""}؛ ارسال فوری از بازار تبریز.`
+                  : `مدل‌های شلوار اسلش مچ‌دار و جاگر مردانه المارت از بازار تبریز؛ موجودی و قیمت روز هر چند ساعت از باسلام به‌روز می‌شود.`)
+              : (nIn
+                  ? `${fa(nIn)} مدل ${collarLead}${sizeTxt ? `، سایز ${sizeTxt}` : ""} از بازار تبریز؛ قیمت از ${fa(min)} تومان، ارسال روز اول کاری و خرید از باسلام.`
+                  : `مدل‌های ${h1} المارت فعلاً ناموجودند. جزئیات مدل‌ها و موجودی به‌روز را بررسی کنید.`);
     const pageDesc = rawDesc.length > 162 && nIn
       ? (isCollar
           ? `${fa(nIn)} مدل تی‌شرت یقه‌دار مردانه و پولوشرت${sizeSpan ? ` (${sizeSpan})` : ""} از ${fa(min)} تومان؛ جدول سایز و ارسال فوری از بازار تبریز.`
@@ -315,7 +335,9 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
               ? `${fa(nIn)} مدل شلوار کمرکش و بنددار مردانه${drawSizeSpan ? ` (سایز ${drawSizeSpan})` : ""} از ${fa(min)} تومان${maxDisc ? ` با تا ${fa(maxDisc)}٪ تخفیف` : ""}؛ ارسال فوری از بازار تبریز.`
               : isLycra
                 ? `${fa(nIn)} مدل دورس و هودی لاکرادار مردانه${sizeSpan ? ` (${sizeSpan})` : ""} از ${fa(min)} تومان${maxDisc ? ` با تا ${fa(maxDisc)}٪ تخفیف` : ""}؛ ارسال فوری از بازار تبریز.`
-                : `${fa(nIn)} مدل ${isCollar ? "تی‌شرت یقه‌دار مردانه" : h1}${sizeTxt ? `، سایز ${sizeTxt}` : ""}؛ قیمت از ${fa(min)} تومان، ارسال از بازار تبریز.`)
+                : isCuffed
+                  ? `${fa(nIn)} مدل شلوار اسلش مچ‌دار و جاگر کتان مردانه${sizeSpan ? ` (سایز ${sizeSpan})` : ""} از ${fa(min)} تومان؛ ارسال فوری از بازار تبریز.`
+                  : `${fa(nIn)} مدل ${isCollar ? "تی‌شرت یقه‌دار مردانه" : h1}${sizeTxt ? `، سایز ${sizeTxt}` : ""}؛ قیمت از ${fa(min)} تومان، ارسال از بازار تبریز.`)
       : rawDesc;
     const shareUrl = `${ctx.SITE_URL}${path}`;
     const shareSizeTxt = isDrawstring ? drawSizeSpan : sizeSpan;
@@ -324,6 +346,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const waShare = `https://wa.me/?text=${encodeURIComponent(`${shareLabel} ${shareUrl}`)}`;
     const allStyles = stylePages(ctx);
     const hasBaggy = allStyles.some((x) => x.cat === "pants" && x.slug === "baggy");
+    const hasCuffed = allStyles.some((x) => x.cat === "pants" && x.slug === "cuffed");
     const hasSet = allStyles.some((x) => x.cat === "sweat" && x.slug === "set");
     const styleQansMeta = {
       "pants/cargo": {
@@ -350,7 +373,13 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
         id: "straight-compare",
         sub: "شلوارهای نخی، اسپان و کتان کشی بدون کش مچ برای بیرون و روزمره",
         dimNote: " (قد <b class=\"num\">۱۰۰ تا ۱۱۰</b> سانتی‌متر بدون جمع‌شدن دمپا)",
-        pills: `<a class="qans-pill" href="${BASE}/guide/mazrati-vs-katan-slash-pants/">مقایسه مازراتی، کتان و اسپان ←</a><a class="qans-pill" href="${BASE}/c/pants/black/">شلوار مشکی</a><a class="qans-pill" href="${BASE}/c/pants/navy/">شلوار سرمه‌ای</a><a class="qans-pill" href="${BASE}/c/polo/black/">پولوشرت مشکی</a><a class="qans-pill" href="${BASE}/size/pants/">جدول سایز شلوار</a>`,
+        pills: `${hasCuffed ? `<a class="qans-pill" href="${BASE}/c/pants/cuffed/">اسلش مچ‌دار و جاگر</a>` : ""}<a class="qans-pill" href="${BASE}/guide/mazrati-vs-katan-slash-pants/">مقایسه مازراتی، کتان و اسپان ←</a><a class="qans-pill" href="${BASE}/c/pants/black/">شلوار مشکی</a><a class="qans-pill" href="${BASE}/c/pants/navy/">شلوار سرمه‌ای</a><a class="qans-pill" href="${BASE}/c/polo/black/">پولوشرت مشکی</a><a class="qans-pill" href="${BASE}/size/pants/">جدول سایز شلوار</a>`,
+      },
+      "pants/cuffed": {
+        id: "cuffed-compare",
+        sub: "اسلش دمپاکش و جاگر ۵ جیب کتان با کش نرم بالای قوزک برای ست کتانی اسپرت و نیم‌بوت",
+        dimNote: thighSpan ? ` (عرض ران <b class="num">${thighSpan}</b> سانتی‌متر)` : "",
+        pills: `<a class="qans-pill" href="${BASE}/c/pants/straight/">شلوار راسته و دمپا ساده</a><a class="qans-pill" href="${BASE}/c/shoes/">ست با کفش اسپرت</a><a class="qans-pill" href="${BASE}/guide/slash-pants-style/">راهنمای ست اسلش ←</a><a class="qans-pill" href="${BASE}/big-size/pants/">شلوار سایز بزرگ تا {MAX:pants}</a><a class="qans-pill" href="${BASE}/size/pants/">جدول سایز شلوار</a>`,
       },
       "sweat/hoodie": {
         id: "hoodie-compare",
@@ -525,6 +554,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       "polo/collar": ["collar-compare", "جدول مقایسه سایز، عرض سینه و قیمت تی‌شرت یقه‌دار و پولوشرت مردانه", "جنس پارچه و نوع یقه"],
       "polo/english-collar": ["english-collar-compare", "جدول مقایسه سایز، عرض سینه و قیمت تیشرت یقه انگلیسی مردانه", "جنس پارچه و یقه"],
       "pants/drawstring": ["drawstring-compare", "جدول مقایسه مدل‌های موجود شلوار کمرکش و بنددار مردانه", "جنس پارچه و کمر"],
+      "pants/cuffed": ["cuffed-compare", "جدول مقایسه سایز، اندازه و ویدیوی شلوار اسلش مچ‌دار و جاگر مردانه", "جنس پارچه و فرم دمپا"],
       "pants/baggy": ["baggy-compare", "جدول مقایسه مدل‌های موجود شلوار بگ و نیم‌بگ مردانه", "جنس پارچه و کمر"],
       "pants/cargo": ["cargo-compare", "جدول مقایسه مدل‌های موجود شلوار کارگو و جیب‌دار مردانه", "جنس پارچه و کمر"],
       "pants/katan": ["katan-compare", "جدول مقایسه مدل‌های موجود شلوار کتان مردانه", "جنس پارچه و کمر"],

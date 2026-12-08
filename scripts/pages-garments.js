@@ -113,7 +113,9 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE
 
     return layout(ctx, {
       path,
-      title: `${G.h1} | سایز L تا {MAX:${G.cats[0]}} به سانتی‌متر | المارت`,
+      title: k === "hoodie"
+        ? `${G.h1} (L تا {MAX:${G.cats[0]}} به سانتی‌متر) | المارت`
+        : `${G.h1} | سایز L تا {MAX:${G.cats[0]}} به سانتی‌متر | المارت`,
       desc: `${G.h1} بر اساس قد و وزن${charts.length ? ` و اندازه واقعی ${fa(charts.length)} مدل (${cols.slice(0, 3).join("، ")})` : ""} به سانتی‌متر؛ روش اندازه‌گیری در خانه و ${fa(list.length)} مدل موجود از ${fa(min)} تومان.`,
       image: `${ctx.SITE_URL}/assets/og/${list[0].id}.jpg`,
       schema: [crumbSchema(ctx, items), faqSchema(qa), itemList(ctx, list)],

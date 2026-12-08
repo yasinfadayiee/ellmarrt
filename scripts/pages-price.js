@@ -49,12 +49,20 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const titleFull = `${h1} | ${fa(list.length)} مدل از ${fa(min)} تومان`;
     const titleShort = `${h1} | از ${fa(min)} تومان`;
     const isPants1500 = cat === "pants" && pg.slug === "1500k";
+    const isCtrPriceBatch = (!cat && (pg.slug === "1500k" || pg.slug === "2m")) || (pg.slug === "2m" && (cat === "pants" || cat === "sweat"));
+    const shortH1 = h1.replace(/\s+تومان$/, "");
     const pageTitle = isPants1500
       ? ([
           `شلوار مردانه زیر ۱٫۵ میلیون | ${fa(list.length)} مدل از ${fa(min)} تومان`,
           titleShort,
         ].find((t) => t.length + 9 <= 62) || titleShort)
-      : (titleFull.length + 9 <= 68 ? titleFull : titleShort);
+      : isCtrPriceBatch
+        ? ([
+            `${shortH1} | ${fa(list.length)} مدل از ${fa(min)} تومان`,
+            `${shortH1} | از ${fa(min)} تومان`,
+            titleShort,
+          ].find((t) => t.length + 9 <= 62) || titleShort)
+        : (titleFull.length + 9 <= 68 ? titleFull : titleShort);
     const qa = [
       [`${h1} چه مدل‌هایی دارد؟`, `${fa(list.length)} مدل ${cat ? NOUN[cat] : "لباس"} با قیمت از ${fa(min)} تا ${fa(max)} تومان${cats.length > 1 ? `؛ از دسته‌های ${cats.map((k) => CATEGORIES[k].name).join("، ")}` : ""}. فهرست با ارزان‌ترین مدل شروع می‌شود.`],
       ["قیمت‌ها نهایی است؟", "قیمت هر مدل همان است که در غرفه المارت در باسلام ثبت شده و هر چند ساعت یک‌بار به‌روز می‌شود؛ هنگام خرید، قیمت نهایی را در صفحه سفارش باسلام می‌بینید."],
