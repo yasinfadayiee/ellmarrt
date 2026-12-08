@@ -771,7 +771,7 @@ function shop(ctx) {
     path: "/shop/",
     title: "فروشگاه پوشاک مردانه المارت؛ همه محصولات از بازار تبریز",
     desc: `همه ${fa(P.length)} مدل پوشاک مردانه المارت: تیشرت، پولوشرت، پیراهن، هودی، دورس، شلوار اسلش، شلوارک، کفش و لباس پسرانه؛ فیلتر بر اساس سایز تا {MAX}.`,
-    schema: [crumbSchema(ctx, items), itemList(ctx, sorted)],
+    schema: [crumbSchema(ctx, items), itemList(ctx, sorted, { name: "فروشگاه پوشاک مردانه المارت", path: "/shop/" })],
     body: `${crumbs(ctx, items)}
 <header class="phead banner"><div class="wrap bt"><span class="kicker">کالکشن کامل · ${fa(P.length)} مدل</span><h1>فروشگاه المارت</h1><p>کل کالکشن پوشاک مردانه در یک صفحه. با فیلتر سایز و دسته‌بندی، مدل‌های موجود در سایز خودتان را فوری پیدا کنید.</p></div></header>
 ${yaldaWindow ? `<div class="wrap"><div class="season-strip"><div class="season-strip-t"><span class="kicker" style="margin:0">یلدا و روز مرد ۱۴۰۵</span><b>دنبال کادوی شیک یا ست یلدایی هستید؟</b></div><div class="season-strip-links">${hasOffers(ctx) ? `<a class="link" href="${BASE}/offers/">تخفیف‌های ویژه (تا ${fa(discountPct(offersList(ctx)[0]))}٪)</a>` : ""}${vidTotal >= 2 ? `<a class="link" href="${BASE}/shop/?video=1" data-vid-jump>ویدیوی واقعی حجره (${fa(vidTotal)} مدل)</a>` : ""}<a class="link" href="${BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی یلدا و روز پدر</a><a class="link" href="${BASE}/guide/yalda-outfit-men/">ست شب یلدا</a><a class="link" href="${BASE}/c/sweatshirt/">هودی و دورس پاییزه</a></div></div></div>` : ""}
@@ -839,7 +839,7 @@ function offers(ctx) {
     title: pageTitle,
     desc: pageDesc,
     image: list.length ? `${ctx.SITE_URL}/assets/og/${list[0].id}.jpg` : undefined,
-    schema: [crumbSchema(ctx, items), itemList(ctx, list), faqSchema(qa)],
+    schema: [crumbSchema(ctx, items), itemList(ctx, list, { name: "تخفیف‌های ویژه پوشاک مردانه المارت", path: "/offers/" }), faqSchema(qa)],
     body: `${crumbs(ctx, items)}
 <header class="phead banner"><div class="wrap bt"><span class="kicker">فروش ویژه غرفه بازار تبریز · ${fa(list.length)} مدل</span><h1>تخفیف‌های ویژه پوشاک مردانه المارت</h1><p>مدل‌های تخفیف‌دار واقعی همگام با باسلام با ${pctSpan} تخفیف در سایز <bdi dir="ltr">${sizeRange}</bdi> (از <b class="num">${fa(minPrice)}</b> تومان).</p></div></header>
 <section class="qans-sec"><div class="wrap"><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>فهرست زنده حراج و تخفیف‌های واقعی غرفه المارت در بازار تبریز</span></div>
@@ -1238,7 +1238,7 @@ function category(ctx, c) {
     preload: `${ctx.BASE}/assets/p/${mainBase(list[0])}-480.webp`,
     preloadSet: `${ctx.BASE}/assets/p/${mainBase(list[0])}-480.webp 480w, ${ctx.BASE}/assets/p/${mainBase(list[0])}-960.webp 960w`,
     preloadSizes: "(max-width:600px) 50vw, 25vw",
-    schema: [crumbSchema(ctx, items), itemList(ctx, list), ...(qa.length ? [faqSchema(qa)] : [])],
+    schema: [crumbSchema(ctx, items), itemList(ctx, list, { name: c.h1, path: `/c/${c.slug}/` }), ...(qa.length ? [faqSchema(qa)] : [])],
     body: `${crumbs(ctx, items)}
 <header class="phead banner"><div class="wrap bt"><span class="kicker">کالکشن ${c.name} · ${fa(list.length)} مدل</span><h1>${c.h1}</h1><p>${c.desc} قیمت‌ها از <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان.</p></div></header>
 ${geo ? geo.qansSec : ""}
@@ -1707,7 +1707,7 @@ function bigSize(ctx) {
     path: "/big-size/",
     title: bigTitle,
     desc: "خرید لباس سایز بزرگ مردانه از 3XL تا {MAX}: تیشرت سایز بزرگ، شلوار اسلش سایز بزرگ، شلوارک و پوشاک راحتی برای آقایان درشت‌اندام؛ با قواره و قد واقعی از بازار تبریز.",
-    schema: [crumbSchema(ctx, items), itemList(ctx, list), faqSchema(qa)],
+    schema: [crumbSchema(ctx, items), itemList(ctx, allBig, { name: "لباس سایز بزرگ مردانه (3XL تا {MAX})", path: "/big-size/" }), faqSchema(qa)],
     body: `${crumbs(ctx, items)}
 <header class="phead banner banner-sz"><div class="wrap bt"><span class="kicker">کالکشن ویژه · 3XL تا {MAX}</span><h1>لباس سایز بزرگ مردانه؛ واقعاً بزرگ.</h1><p>پیدا کردن لباسی که هم اندازه باشد و هم شیک، برای خیلی از آقایان سخت است. در المارت سایز بزرگ یک برچسب نیست؛ قواره سینه، قد و دمپا برای هیکل درشت دوخته شده است. همه محصولات 4XL تا {MAX} را اینجا ببینید.</p></div></header>
 ${geo ? geo.qansSec : ""}
@@ -1766,6 +1766,7 @@ ${chartLine(["tshirt", "polo", "shirt", "sweat"])}
 <tr><td style="direction:ltr;font-weight:800">5XL – 6XL</td><td>۱۲۰ به بالا</td><td>۱۱۰</td></tr></tbody></table>
 ${chartLine(["pants", "shorts"])}
 <h2>اندازه‌گیری درست در خانه</h2>
+<figure class="edu-card"><img src="${ctx.BASE}/assets/img/infocard-measure-flat.webp" alt="راهنمای تصویری اندازه‌گیری عرض سینه و قد بالاتنه و کمر، فاق و ران شلوار مردانه صاف روی میز در المارت" width="1200" height="675" loading="lazy" decoding="async"><figcaption><b>راهنمای اندازه‌گیری روی میز:</b> یک لباس خوش‌اندازه خودتان را بدون کشیدن روی سطح صاف پهن کنید؛ در بالاتنه فاصله <b>زیر بغل تا زیر بغل (عرض سینه)</b> و <b>سرشانه تا لبه پایین (قد لباس)</b> و در شلوار <b>پهنای کمر (عادی و کشیده)</b>، <b>فاق</b>، <b>عرض ران</b> و <b>قد</b> را با جدول سانتی‌متری صفحه محصول تطبیق دهید.</figcaption></figure>
 <ul><li><b>عرض سینه:</b> یک تیشرت که اندازه‌تان است را صاف روی زمین بگذارید و زیر بغل تا زیر بغل را اندازه بگیرید.</li><li><b>قد لباس:</b> از بالاترین نقطه شانه تا پایین لبه لباس.</li><li><b>قد شلوار:</b> از کمر تا پایین دمپا در کنار پا.</li></ul>
 <p>هنوز مطمئن نیستید؟ عکس و اندازه‌هایتان را در <a href="${STORE.igDm}" target="_blank" rel="noopener">اینستاگرام المارت</a> بفرستید؛ کمکتان می‌کنیم.</p>
 <h2>سوالات متداول سایز</h2>
@@ -1866,7 +1867,7 @@ function tabrizBazaar(ctx) {
     path: "/tabriz-bazaar/",
     title: `فروشگاه و تولیدی لباس مردانه در تبریز | بازار سرپوشیده | ${STORE.name}`,
     desc: `فروشگاه و تولیدی لباس مردانه ${STORE.name} در بازار سرپوشیده تبریز: تیشرت، شلوار اسلش، هودی و سایز بزرگ؛ نشانی و تلفن غرفه، خرید حضوری، پیک در تبریز و ارسال به سراسر ایران.`,
-    schema: [crumbSchema(ctx, items), faqSchema(qa), ...(prods.length ? [itemList(ctx, prods)] : [])],
+    schema: [crumbSchema(ctx, items), faqSchema(qa), ...(prods.length ? [itemList(ctx, prods, { name: "مدل‌های پرفروش حجره المارت در بازار سرپوشیده تبریز", path: "/tabriz-bazaar/" })] : [])],
     body: `${crumbs(ctx, items)}
 <header class="wrap phead"><h1>فروشگاه لباس مردانه در تبریز؛ از دل بازار سرپوشیده</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>نشانی حجره، ساعات پاسخ‌گویی، پیک تبریز و سفارش مستقیم المارت</span></div>
 <p><b>${STORE.name}</b> با <b>${fa(STORE.years)} سال سابقه خانوادگی</b> در <b>${esc(STORE.address)}</b> (مستقل از فروشگاه‌های همنام در سایر شهرها) هم‌اکنون <b>${fa(inStock.length)} مدل</b> پوشاک مردانه و سایز بزرگ تا {MAX} (${fa(bigCount)} مدل سایز بزرگ) را${minP ? ` از <b class="num">${fa(minP)}</b> تومان` : ""}${maxDisc ? ` و تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی حجره</b>` : ""}${rv ? ` با امتیاز <b class="num">${fa0(rv.average)} از ۵</b> (${fa(rv.count)} نظر خریدار در باسلام)` : ""} عرضه می‌کند. مراجعه حضوری و پاسخ‌گویی تلفنی در <b>ساعات کاری بازار سرپوشیده تبریز</b>، ارسال داخل تبریز با <b>پیک موتوری</b> و ارسال سراسری با کد پیگیری <bdi dir="ltr">EL-XXXX</bdi> از <b>روز اول کاری</b> انجام می‌شود.</p>
@@ -2300,7 +2301,7 @@ ${compareTbl}
   {
     slug: "shirt-fabric-guide",
     date: "2026-10-18",
-    updated: "2026-12-07",
+    updated: "2026-12-08",
     title: "راهنمای جنس پیراهن مردانه؛ از پنبه تا پارچه مراکشی",
     desc: "راهنمای جنس پیراهن مردانه؛ شناخت پنبه، الیاف ترکیبی و بافت مراکشی، انتخاب ضخامت و سایز مناسب بر اساس عرض سینه به سانتی‌متر و نکات شستشو و اتوکشی.",
     cats: ["shirt"],
@@ -2318,11 +2319,27 @@ ${compareTbl}
         slug: "shirt-fabric-guide",
         head: "چطور جنس درست پیراهن و بالاتنه یقه‌دار مردانه را انتخاب کنیم؟",
         body: `نام‌هایی مثل <b>مراکشی</b>، <b>کبریتی</b> و <b>آکسفورد</b> نوع بافت پارچه‌اند، نه درصد الیاف. برای روزهای گرم و پوست حساس <b>پنبه خالص</b>، برای استایل مرتب و کم‌چروک <b>بافت کبریتی یا یقه انگلیسی کشسان</b> (${a(60467399, "پولوشرت کبریتی یقه سفید")} و ${a(54116388, "تیشرت یقه انگلیسی خنک")}) و برای لایه‌پوشی چهارفصل <b>پنبه لاکرا</b> (${a(60192679, "پولوشرت آستین‌بلند")}) انتخاب دقیق‌تری است؛ مدل‌های یقه‌دار و بالاتنه المارت از <b class="num">${fa(minP)}</b> تومان با جدول عرض سینه عرضه می‌شوند.`,
-        pills: `<a class="qans-pill" href="${ctx.BASE}/c/polo/english-collar/">تیشرت یقه انگلیسی</a><a class="qans-pill" href="${ctx.BASE}/c/polo/cream/">پولوشرت کرمی</a><a class="qans-pill" href="${ctx.BASE}/c/polo/navy/">پولوشرت سرمه‌ای</a><a class="qans-pill" href="${ctx.BASE}/c/tshirt/cotton/">تیشرت نخ پنبه</a>`,
+        pills: `<a class="qans-pill" href="#shirt-fabric-compare">جدول مقایسه ۸ مدل ↓</a><a class="qans-pill" href="${ctx.BASE}/c/polo/english-collar/">تیشرت یقه انگلیسی</a><a class="qans-pill" href="${ctx.BASE}/c/polo/cream/">پولوشرت کرمی</a><a class="qans-pill" href="${ctx.BASE}/c/polo/navy/">پولوشرت سرمه‌ای</a><a class="qans-pill" href="${ctx.BASE}/c/tshirt/cotton/">تیشرت نخ پنبه</a>`,
         share: `راهنمای جنس پیراهن و پارچه‌های یقه‌دار مردانه (از پنبه و کبریتی تا مراکشی) — المارت:`,
+      });
+      const compareTbl = guideModelTable(ctx, {
+        id: "shirt-fabric-compare",
+        heading: "جدول مقایسه پارچه‌های یقه‌دار، کبریتی، پنبه لاکرا و تترون در مدل‌های موجود",
+        col2: "نوع بافت و الیاف",
+        specs: [
+          [60467399, "پولوشرت نیمه‌رسمی و مهمانی", "بافت کبریتی · یقه سفید متضاد"],
+          [60192679, "آستین‌بلند چهارفصل محیط کار", "پنبه دو نخ لاکرا یقه‌دار · ۶ رنگ"],
+          [54116388, "یقه انگلیسی خنک و کم‌چروک", "بافت برجسته خارجی · کشسان"],
+          [43994736, "تی‌شرت یقه‌دار تابستانی اقتصادی", "نخ سوزنی درجه یک · دو دکمه"],
+          [60209573, "ست کامل یقه‌دار دو دکمه", "پارچه کبریتی ایستا و کم‌چروک"],
+          [46295449, "بافت برجسته سه‌بعدی زیر کت", "راه‌راه برجسته · قواره اسپرت"],
+          [54235165, "مرجع پنبه خالص روزمره", "نخ پنبه ۲۸ ضخیم و تنفس‌پذیر"],
+          [65850316, "نمونه پارچه تترون خنک خانگی", "تترون چهارخانه سبک · تولید المارت"],
+        ],
       });
       return `<p>برای خرید پیراهن، اسم پارچه تنها بخشی از اطلاعات است. ترکیب الیاف، نوع بافت و ضخامت در کنار هم مشخص می‌کنند لباس چه حسی روی پوست دارد و چطور روی تن می‌ایستد.</p>
 ${qBox}
+${compareTbl}
 <h2>۱. جنس با بافت فرق دارد</h2>
 <p>پنبه و پلی‌استر نام الیاف‌اند، اما نام‌هایی مثل آکسفورد و کبریتی به نوع بافت اشاره دارند (مانند ${a(60209573, "ست بلوز و شلوار یقه‌دار کبریتی")}). «مراکشی» هم در بازار ممکن است برای پارچه‌های متفاوت به کار برود؛ از روی این نام نمی‌توان درصد پنبه، کشسانی یا ضخامت را قطعی دانست. ترکیب الیاف را از مشخصات یا فروشنده بپرسید.</p>
 <h2>۲. پنبه یا الیاف ترکیبی؟</h2>
@@ -2647,6 +2664,7 @@ ${compareTbl}
       return `<p>روی برچسب و توضیح لباس‌های بازار اسم‌هایی مثل دورس، اسپان، نخ پنبه و کتان کشی زیاد می‌بینید. اینجا هر کدام را کوتاه توضیح داده‌ایم تا بدانید چه می‌خرید.</p>
 ${qBox}
 ${compareTbl}
+<figure class="edu-card"><img src="${ctx.BASE}/assets/img/infocard-fabric-macro.webp" alt="مقایسه نمای نزدیک بافت دورس توکرک، دورس دو نخ لاکرا، کتان کشی و مازراتی دبل در پوشاک مردانه المارت" width="1200" height="675" loading="lazy" decoding="async"><figcaption><b>مقایسه نزدیک ۴ بافت پرکاربرد بازار تبریز:</b> <b>دورس توکرک</b> (داخل کرکی برس‌خورده برای سرمای زمستان)، <b>دورس دو نخ لاکرا</b> (رویه صاف و کشسان برای پاییز و زیر کاپشن)، <b>کتان کشی</b> (بافت مورب مقاوم برای شلوار بیرون) و <b>مازراتی دبل</b> (ایستایی صاف و کم‌چروک برای محل کار و مهمانی).</figcaption></figure>
 <h2>دورس چیست؟</h2>
 <p>دورس یک نوع پارچه کشباف (بافتنی) است که رویش صاف و پشتش حلقه‌حلقه یا کرکی است. لباسی که از این پارچه دوخته شود را هم «دورس» می‌گویند: بلوز آستین‌بلند گرم بدون کلاه و زیپ. دورس از تیشرت ضخیم‌تر و گرم‌تر است و برای پاییز و زمستان پوشیده می‌شود؛ مثل ${a(60191258, "دورس دو نخ لاکرا")} و ${a(68950017, "بلوز دورس دو نخ سایز بزرگ 4XL و 5XL")}.</p>
 <h2>دورس دو نخ و سه نخ چه فرقی دارند؟</h2>
@@ -2787,7 +2805,7 @@ ${familyPicks.length ? `<section class="sec-sm" id="yalda-family"><div class="wr
   {
     slug: "moroccan-fabric-men",
     date: "2026-11-03",
-    updated: "2026-12-07",
+    updated: "2026-12-08",
     seoTitle: "پیراهن و تیشرت مراکشی مردانه؛ ویژگی‌های پارچه مراکشی",
     title: "پیراهن و تیشرت مراکشی مردانه؛ پارچه مراکشی چیست و برای چه کسی مناسب است",
     desc: "پارچه مراکشی در لباس مردانه چیست؟ بررسی پیراهن و تیشرت یقه انگلیسی مراکشی، تفاوت با نخ پنبه، چروک‌پذیری، انتخاب سایز L تا {MAX:polo} و شستشو با مدل واقعی.",
@@ -2804,11 +2822,27 @@ ${familyPicks.length ? `<section class="sec-sm" id="yalda-family"><div class="wr
         slug: "moroccan-fabric-men",
         head: "پارچه مراکشی، بیسکویتی و بافت برجسته مردانه چه فرقی با نخ پنبه دارند؟",
         body: `پارچه مراکشی، <b>بافت بیسکویتی</b> (${a(68406079, "شلوار بگ بافت بیسکویتی نایک با ۴۸٪ تخفیف")}) و <b>کبریتی</b> (${a(60467399, "پولوشرت کبریتی یقه سفید")}) نوعی کشباف ریزبرجسته و کم‌چروک‌اند که به بدن نمی‌چسبند و با آب ۳۰ درجه و خشک‌کردن روی چوب‌لباسی فرمشان را حفظ می‌کنند.`,
-        pills: `<a class="qans-pill" href="${ctx.BASE}/c/polo/english-collar/">تیشرت یقه انگلیسی</a><a class="qans-pill" href="${ctx.BASE}/c/polo/cream/">پولوشرت کرمی</a><a class="qans-pill" href="${ctx.BASE}/c/pants/baggy/">شلوار بگ بیسکویتی و کتان</a><a class="qans-pill" href="${ctx.BASE}/c/tshirt/cotton/">تیشرت نخ پنبه</a>`,
+        pills: `<a class="qans-pill" href="#moroccan-fabric-compare">جدول مقایسه ۸ مدل ↓</a><a class="qans-pill" href="${ctx.BASE}/c/polo/english-collar/">تیشرت یقه انگلیسی</a><a class="qans-pill" href="${ctx.BASE}/c/polo/cream/">پولوشرت کرمی</a><a class="qans-pill" href="${ctx.BASE}/c/pants/baggy/">شلوار بگ بیسکویتی و کتان</a><a class="qans-pill" href="${ctx.BASE}/c/tshirt/cotton/">تیشرت نخ پنبه</a>`,
         share: `آشنایی با پارچه مراکشی، بافت بیسکویتی و کبریتی مردانه (مزایا، شست‌وشو و مقایسه با نخ پنبه) — المارت:`,
+      });
+      const compareTbl = guideModelTable(ctx, {
+        id: "moroccan-fabric-compare",
+        heading: "جدول مقایسه مدل‌های بافت بیسکویتی، کبریتی، یقه انگلیسی و نخ پنبه موجود",
+        col2: "نوع بافت و ایستایی",
+        specs: [
+          [54116388, "یقه انگلیسی جایگزین پیراهن مراکشی", "بافت برجسته خارجی · خنک و کشسان"],
+          [68406079, "شلوار بگ بافت بیسکویتی", "بافت مربعی بیسکویتی · کمرکش بنددار"],
+          [60467399, "پولوشرت کبریتی یقه سفید", "بافت خطی کبریتی · کم‌چروک و مرتب"],
+          [46295449, "تیشرت راه‌راه بافت سه‌بعدی", "بافت برجسته در خود پارچه (بدون چاپ)"],
+          [60209573, "ست بلوز و شلوار یقه‌دار", "پارچه کبریتی · دو دکمه نیمه‌رسمی"],
+          [60192679, "پولوشرت آستین‌بلند یقه‌دار", "پنبه دو نخ لاکرا · ۶ رنگ کاربردی"],
+          [54235165, "جایگزین نخ پنبه خالص (پوست حساس)", "نخ پنبه ۲۸ طبیعی · جذب رطوبت بالا"],
+          [53718702, "جایگزین نخ پنبه سایز بزرگ (4XL و 5XL)", "نخ پنبه ۳۰ خنک · قد بلند ۸۱ تا ۸۴ سانت"],
+        ],
       });
       return `<p>اگر «پارچه مراکشی» را جستجو کنید، بیشتر مطالب درباره لباس‌های سنتی کشور مراکش است. در بازار پوشاک ایران اما «مراکشی» اسم یک نوع پارچه است که در پیراهن آستین کوتاه، تیشرت و پولوشرت مردانه زیاد دیده می‌شود. این صفحه همان را توضیح می‌دهد.</p>
 ${qBox}
+${compareTbl}
 <h2>پارچه مراکشی در لباس مردانه یعنی چه؟</h2>
 <p>پارچه‌ای حلقوی (کشباف) است که روی آن نقش‌های ریز برجسته بافته شده؛ گاهی به شکل خطوط موازی (کبریتی)، گاهی دانه‌دانه (بیسکویتی) و گاهی لوزی. طرح در خود بافت است، نه چاپ؛ پس با شست‌وشو پاک نمی‌شود. چون سطح پارچه برجسته است، کمتر به بدن می‌چسبد.</p>
 <h2>ویژگی‌ها</h2>
@@ -2889,7 +2923,7 @@ ${compareTbl}
   {
     slug: "big-size-winter-men",
     date: "2026-11-26",
-    updated: "2026-12-06",
+    updated: "2026-12-08",
     seoTitle: "هودی و دورس سایز بزرگ مردانه؛ راهنمای انتخاب تا {MAX}",
     title: "راهنمای خرید هودی، دورس و سویشرت سایز بزرگ مردانه (3XL تا {MAX})",
     desc: "چطور هودی و دورس سایز بزرگ مردانه بخریم که شیک بایستد؟ مقایسه دورس دو نخ، سه‌نخ و توکرک، جدول سایز بر اساس وزن و پیشنهاد ست زمستانی.",
@@ -2908,11 +2942,27 @@ ${compareTbl}
         slug: "big-size-winter-men",
         head: "بهترین پارچه، قد بالاتنه و سایز هودی و دورس 3XL تا {MAX} برای آقایان درشت‌اندام",
         body: `برای آقایان شکم‌دار و درشت‌اندام در پاییز و زمستان، <b>دورس دو نخ لاکرا</b> (${a(68950017, "دورس سایز بزرگ 4XL و 5XL")}) و <b>توکرک لاکرادار</b> (${a(63645940, "هودی مشکی توکرک")} و ${a(62560754, "هودی بیسیک توکرک")}) با قد حدود ۸۰ سانت در 4XL و کنار ${a(54125344, "شلوار کتان کشی سایز بزرگ")} بهترین ایستایی را دارند. هم‌اکنون <b>${fa(bigCold.length)} مدل</b> لباس گرم و شلوار سایز بزرگ از <b class="num">${fa(minBC)}</b> تومان آماده ارسال است.`,
-        pills: `<a class="qans-pill" href="${ctx.BASE}/big-size/sweatshirt/">هودی و دورس سایز بزرگ</a><a class="qans-pill" href="${ctx.BASE}/big-size/pants/">شلوار سایز بزرگ تا {MAX:pants}</a><a class="qans-pill" href="${ctx.BASE}/size/weight/">انتخاب سایز با وزن</a>`,
+        pills: `<a class="qans-pill" href="#big-winter-compare">جدول مقایسه ۸ مدل گرم سایز بزرگ ↓</a><a class="qans-pill" href="${ctx.BASE}/big-size/sweatshirt/">هودی و دورس سایز بزرگ</a><a class="qans-pill" href="${ctx.BASE}/big-size/pants/">شلوار سایز بزرگ تا {MAX:pants}</a><a class="qans-pill" href="${ctx.BASE}/size/weight/">انتخاب سایز با وزن</a>`,
         share: `راهنمای خرید هودی، دورس و شلوار زمستانی سایز بزرگ المارت (${fa(bigCold.length)} مدل 3XL تا {MAX} از ${fa(minBC)} تومان):`,
+      });
+      const compareTbl = guideModelTable(ctx, {
+        id: "big-winter-compare",
+        heading: "جدول مقایسه هودی، دورس و شلوارهای زمستانی سایز بزرگ موجود (3XL به بالا)",
+        col2: "جنس پارچه و گرما",
+        specs: [
+          [68950017, "بلوز دورس سایز بزرگ 4XL و 5XL", "دورس دو نخ لاکرا · عرض سینه ۶۱ و ۶۵ سانت"],
+          [63645940, "هودی مشکی ساده زمستانی (تا 3XL)", "دورس توکرک لاکرادار · دوخت دوسوزنه"],
+          [62560754, "هودی بیسیک ۶ رنگ (تا 3XL)", "دورس حوله‌ای توکرک · کلاه بنددار"],
+          [58897534, "هودی دو نخ ضخیم پاییز و زمستان", "دورس دو نخ گرم · جیب کانگورویی"],
+          [60209573, "ست یکدست یقه‌دار (دارای سایز 3XL)", "پارچه کبریتی دو دکمه · بلوز و شلوار"],
+          [60192679, "پولوشرت آستین‌بلند لایه‌پوشی (تا 3XL)", "پنبه دو نخ لاکرا · زیر کاپشن و محل کار"],
+          [54125344, "شلوار کتان کشی ست زمستانی", "کتان کشی راسته · سایز بزرگ قدبلند"],
+          [69805513, "شلوار جاگر ۵ جیب کتان (3XL و 4XL)", "کتان اعلا ضخیم · مناسب نیم‌بوت و کتانی"],
+        ],
       });
       return `<p>پیدا کردن لباس گرم مردانه در سایزهای بزرگ که هم سینه و شکم را راحت بپوشاند و هم روی سرشانه نیفتد سخت است. این راهنما مخصوص آقایانی است که در پاییز و زمستان دنبال هودی، دورس و سویشرت سایز بزرگ از 3XL تا {MAX} هستند و می‌خواهند بدون ظاهر حجیم، گرم و مرتب بپوشند.</p>
 ${qBox}
+${compareTbl}
 <h2>۱. انتخاب پارچه: دو نخ، سه‌نخ یا توکرک؟</h2>
 <table><thead><tr><th>جنس</th><th>ضخامت و گرما</th><th>بهترین کاربرد</th></tr></thead><tbody>
 <tr><td>دورس دو نخ لاکرا</td><td>متوسط و ایستا</td><td>پاییز، محیط کار، پوشیدن زیر کاپشن</td></tr>
@@ -3169,7 +3219,7 @@ ${qBox}
   {
     slug: "best-mens-pants-for-big-thighs-and-belly",
     date: "2026-11-26",
-    updated: "2026-12-07",
+    updated: "2026-12-08",
     seoTitle: "بهترین شلوار مردانه برای ران درشت و شکم‌دار (تا {MAX:pants})",
     title: "بهترین شلوار مردانه برای ران درشت و شکم‌دار؛ انتخاب کمرکش، فاق بلند و قد مناسب تا {MAX:pants}",
     desc: "اگر ران درشت یا شکم دارید چه شلوار اسلش یا کتانی بخرید؟ مقایسه دمپا ساده، مچی متعادل و کمرکش فاق‌دار از 3XL تا {MAX:pants} با راهنمای وزن.",
@@ -3189,11 +3239,27 @@ ${qBox}
         slug: "best-mens-pants-for-big-thighs-and-belly",
         head: "چطور شلوار راحت برای ران پر و شکم‌دار تا {MAX:pants} انتخاب کنیم؟",
         body: `برای آقایان ران درشت و شکم‌دار، شلوار <b>کمرکش بنددار با فاق ۳۳ تا ۳۸ سانتی‌متر</b>، عرض ران کافی و دمپای متعادل مانند ${a(69805513, "اسلش جاگر ۵ جیب کتان (3XL و 4XL)")} یا ${a(54125344, "کتان کشی سایز بزرگ تا {MAX:pants}")} راحت‌ترین تن‌خور را دارد؛ هم‌اکنون <b>${fa(bigPants.length)} مدل</b> شلوار سایز بزرگ از <b class="num">${fa(minBP)}</b> تومان موجود است.`,
-        pills: `<a class="qans-pill" href="${ctx.BASE}/big-size/pants/">شلوار سایز بزرگ تا {MAX:pants}</a>${hasDrawstring ? `<a class="qans-pill" href="${ctx.BASE}/c/pants/drawstring/">شلوار کمرکش و بنددار</a>` : ""}<a class="qans-pill" href="${ctx.BASE}/c/pants/black/">شلوار مشکی مردانه</a><a class="qans-pill" href="${ctx.BASE}/size/weight/">انتخاب سایز با وزن</a>`,
+        pills: `<a class="qans-pill" href="#big-thigh-pants-compare">جدول مقایسه ۸ مدل شلوار ↓</a><a class="qans-pill" href="${ctx.BASE}/big-size/pants/">شلوار سایز بزرگ تا {MAX:pants}</a>${hasDrawstring ? `<a class="qans-pill" href="${ctx.BASE}/c/pants/drawstring/">شلوار کمرکش و بنددار</a>` : ""}<a class="qans-pill" href="${ctx.BASE}/c/pants/black/">شلوار مشکی مردانه</a><a class="qans-pill" href="${ctx.BASE}/size/weight/">انتخاب سایز با وزن</a>`,
         share: `بهترین شلوار مردانه برای ران درشت و شکم‌دار از 3XL تا {MAX:pants} (${fa(bigPants.length)} مدل از ${fa(minBP)} تومان) — المارت:`,
+      });
+      const compareTbl = guideModelTable(ctx, {
+        id: "big-thigh-pants-compare",
+        heading: "جدول مقایسه شلوارهای موجود مناسب ران درشت و شکم‌دار (کمرکش و سایز بزرگ)",
+        col2: "جنس، فاق و فرم دمپا",
+        specs: [
+          [69805513, "جاگر سایز بزرگ ران آزاد (3XL و 4XL)", "کتان اعلا ۵ جیب · فاق ۳۳ تا ۳۵ و ران ۲۸ تا ۳۴"],
+          [54125344, "کتان کشی سایز بزرگ بیرون", "کتان کشی خوش‌فرم · دمپا راسته و کمر راحت"],
+          [50425812, "اسلش بغل‌نوار کشیده‌تر (2XL تا 4XL)", "کتان کشی کنفی · کمر کشسانی تا ۶۰ سانت"],
+          [68948864, "مرتب برای محل کار و مهمانی (تا 3XL)", "مازراتی دبل کمرکش · فاق ۳۳ تا ۳۶ سانت"],
+          [42728145, "راحتی خانه، سفر و رانندگی (3XL تا 5XL)", "اسپان نخی نرم · کشسانی بالا"],
+          [39349528, "نخی خنک سایز بزرگ (L تا 5XL)", "نخی اعلا · دمپا ساده و آزاد"],
+          [65848172, "اسلش کتان راسته نایک (تا 3XL)", "کتان کشی قواره راسته · بدون جمع‌شدن دمپا"],
+          [69808106, "شلوار گرم زمستانی راحت", "فوتر ضخیم داخل کرکی · کمرکش تا ۵۲ سانت"],
+        ],
       });
       return `<p>آقایانی که ران پر یا شکم دارند معمولاً بین دو مشکل گیر می‌کنند: یا شلوار در کمر و ران تنگ است و هنگام نشستن فشار می‌آورد، یا اگر سایز بالاتر بگیرند دمپای شلوار بیش از حد گشاد و بی‌فرم می‌شود. راه‌حل درست، انتخاب هم‌زمان فاق، کمرکش و برش دمپاست.</p>
 ${qBox}
+${compareTbl}
 <h2>۱. سه معیار اصلی قبل از خرید شلوار سایز بزرگ</h2>
 <table><thead><tr><th>معیار</th><th>انتخاب مناسب</th><th>چرا مهم است؟</th></tr></thead><tbody>
 <tr><td>کمر و بند</td><td>کمرکش پهن و بنددار</td><td>زیر شکم جای می‌گیرد و هنگام نشستن یا رانندگی فشار نمی‌آورد</td></tr>
@@ -3854,6 +3920,9 @@ function guideIndex(ctx) {
     inLanguage: "fa-IR",
     mainEntity: {
       "@type": "ItemList",
+      "@id": `${ctx.SITE_URL}/guide/#itemlist`,
+      name: "فهرست راهنماهای خرید پوشاک مردانه المارت",
+      url: `${ctx.SITE_URL}/guide/`,
       numberOfItems: guides.length,
       itemListElement: guides.map((g, i) => ({ "@type": "ListItem", position: i + 1, url: `${ctx.SITE_URL}/guide/${g.slug}/`, name: g.title })),
     },
@@ -4968,7 +5037,7 @@ function openaiProductsJsonl(ctx) {
   return rows.join("\n") + "\n";
 }
 
-const sz = require("./pages-sizes")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor, discountPct, esc, hasOffers, I, short, fillSizes });
+const sz = require("./pages-sizes")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor, discountPct, esc, hasOffers, I, short, fillSizes, compactLiveSizes, pillarDimCell });
 const info = require("./pages-info")({ layout, crumbs, crumbSchema, faqSchema, STORE, I, fa0, fa });
 const col = require("./pages-colors")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, SIZE_ROWS, imgAlt, mainBase, esc, short, discountPct, I, hasOffers, pillarDimCell });
 

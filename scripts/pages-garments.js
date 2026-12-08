@@ -118,7 +118,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE
         : `${G.h1} | سایز L تا {MAX:${G.cats[0]}} به سانتی‌متر | المارت`,
       desc: `${G.h1} بر اساس قد و وزن${charts.length ? ` و اندازه واقعی ${fa(charts.length)} مدل (${cols.slice(0, 3).join("، ")})` : ""} به سانتی‌متر؛ روش اندازه‌گیری در خانه و ${fa(list.length)} مدل موجود از ${fa(min)} تومان.`,
       image: `${ctx.SITE_URL}/assets/og/${list[0].id}.jpg`,
-      schema: [crumbSchema(ctx, items), faqSchema(qa), itemList(ctx, list)],
+      schema: [crumbSchema(ctx, items), faqSchema(qa), itemList(ctx, list, { name: G.h1, path })],
       body: `${crumbs(ctx, items)}
 <header class="wrap phead"><h1>${G.h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>تطبیق فوری ${k === "pants" ? "دور کمر و قد شلوار" : "عرض سینه و قد لباس"} به سانتی‌متر</span></div><p>${qansSummary}</p><div class="qans-pills"><a class="qans-pill" href="#garment-general">جدول قد و وزن ↓</a><a class="qans-pill" href="#garment-compare">جدول مقایسه قیمت و ویدیو ↓</a><a class="qans-pill" href="#garment-models">مدل‌های موجود (${fa(list.length)}) ↓</a>${charts.length ? `<a class="qans-pill" href="#garment-real-cm">اندازه واقعی ${fa(charts.length)} مدل ↓</a>` : ""}${extraHubPills}${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>
 <section class="sec-sm" id="garment-general" style="padding-top:8px"><div class="wrap prose" style="max-width:820px">

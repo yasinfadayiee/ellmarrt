@@ -103,7 +103,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       title: pageTitle,
       desc: `${fa(list.length)} مدل ${what}${cat === "kids" ? "" : " مردانه"} زیر ${label} با قیمت ${fa(min)} تا ${fa(max)} تومان، از بازار تبریز. سایز و رنگ هر مدل را ببینید و از باسلام یا سفارش مستقیم بخرید.`,
       image: `${ctx.SITE_URL}/assets/og/${list[0].id}.jpg`,
-      schema: [crumbSchema(ctx, items), itemList(ctx, list), faqSchema(qa)],
+      schema: [crumbSchema(ctx, items), itemList(ctx, list, { name: h1, path }), faqSchema(qa)],
       body: `${crumbs(ctx, items)}
 <header class="wrap phead"><h1>${h1}</h1>
 <div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خرید اقتصادی از بازار سرپوشیده تبریز — ${h1}</span></div>

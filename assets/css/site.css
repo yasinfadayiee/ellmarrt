@@ -1139,3 +1139,7 @@ a.qans-pill:hover,.prose a.qans-pill:hover{border-color:var(--brand);color:var(-
 .vmodal-sz{font-size:12px;color:var(--muted);font-weight:600}
 .vmodal-pr{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
 .vmodal-pr b{font-size:17px;font-weight:900;color:var(--ink)}
+.edu-card{margin:1.25em 0 1.5em;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow-sm)}
+.edu-card img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--stone)}
+.edu-card figcaption{padding:11px 15px;font-size:13px;line-height:1.75;color:var(--ink-2);background:var(--band);border-top:1px solid var(--line-2)}
+.edu-card figcaption b{color:var(--ink);font-weight:800}

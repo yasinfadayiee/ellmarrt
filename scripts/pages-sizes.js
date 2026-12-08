@@ -5,7 +5,7 @@
 // measurements from measures() (the seller's own chart), products and prices from the live catalogue.
 const { measures } = require("./measures");
 
-module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor, discountPct, esc, hasOffers, I, short, fillSizes }) => {
+module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor, discountPct, esc, hasOffers, I, short, fillSizes, compactLiveSizes, pillarDimCell }) => {
   const SHOE_WIDTH_CM = { "41": "9.75", "42": "10.10", "43": "10.25", "44": "10.45", "45": "10.65" };
   const ORDER = SIZE_ROWS.map((r) => r[0]);
   const ALIAS = { L: ["لارج"], XL: ["ایکس لارج"], "2XL": ["XXL", "دو ایکس لارج"], "3XL": ["XXXL", "سه ایکس لارج"], "4XL": ["XXXXL", "چهار ایکس لارج"], "5XL": ["XXXXXL", "پنج ایکس لارج"], "6XL": ["XXXXXXL", "شش ایکس لارج"] };
@@ -123,7 +123,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       path,
       title: ["2XL", "3XL"].includes(s) ? `سایز ${s} (${alias[0]}) چند کیلو است؟ ${alias[0]} چه سایزی است مردانه` : `سایز ${s} چند کیلو است؟ جدول وزن و قد سایز ${s} مردانه`,
       desc: `سایز ${s} مردانه برای وزن حدود ${range(w)} کیلو و قد ${range(h)} سانتی‌متر است.${ch ? ` عرض سینه ${s} در مدل‌های ما ${ch[0] === ch[1] ? fa0(ch[0]) : `${fa0(ch[0])} تا ${fa0(ch[1])}`} سانت.` : ""}${list.length ? ` ${fa(list.length)} مدل موجود در سایز ${s}.` : ""}`,
-      schema: [crumbSchema(ctx, items), faqSchema(qa), ...(list.length ? [itemList(ctx, list)] : [])],
+      schema: [crumbSchema(ctx, items), faqSchema(qa), ...(list.length ? [itemList(ctx, list, { name: `مدل‌های موجود سایز ${s} مردانه در المارت`, path })] : [])],
       body: `${crumbs(ctx, items)}
 <header class="wrap phead"><h1>سایز ${s} مردانه چند کیلو است؟</h1>
 <div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>تطبیق وزن، قد و مدل‌های آماده ارسال در سایز ${s}</span></div>
@@ -212,14 +212,72 @@ ${extraProdLinks.length ? `<p class="note-sm"><b>مدل‌های تک‌قدی �
       ? (w(top).includes("به بالا") ? `${wStart} کیلوگرم به بالا` : `${wStart} تا ${w(top).split(" تا ").slice(-1)[0]} کیلوگرم`)
       : `${w(top)} کیلوگرم`;
     const garmentRoute = cat === "pants" ? "pants" : "hoodie";
+    const compareList = [...list].sort(
+      (a, b) =>
+        (b.salesWeek || 0) - (a.salesWeek || 0) ||
+        (discountPct ? discountPct(b) - discountPct(a) : 0) ||
+        (ORDER.indexOf(liveSizes(b).slice(-1)[0]) - ORDER.indexOf(liveSizes(a).slice(-1)[0])) ||
+        rank(a, b)
+    );
+    const bigDimCell = (p) => {
+      const m = measures(p);
+      const pBig = BIG.filter((z) => liveSizes(p).includes(z));
+      if (m) {
+        const hit = pBig.length ? m.rows.filter(([z]) => pBig.includes(z)) : m.rows;
+        const rowsUsed = hit.length ? hit : m.rows;
+        const colSpanText = (col) => {
+          const nums = rowsUsed
+            .flatMap(([, v]) => String(v[col] || "").match(/\d+(?:\.\d+)?/g) || [])
+            .map(Number)
+            .filter(Number.isFinite);
+          if (!nums.length) return "";
+          const lo = Math.min(...nums), hi = Math.max(...nums);
+          return lo === hi ? fa0(lo) : `${fa0(lo)} تا ${fa0(hi)}`;
+        };
+        const chest = colSpanText("عرض سینه");
+        const waist = colSpanText("دور کمر");
+        const thigh = colSpanText("عرض ران");
+        const rise = colSpanText("فاق");
+        const len = colSpanText("قد");
+        const parts = [
+          chest ? `سینه ${chest}` : "",
+          waist ? `کمر ${waist}` : "",
+          !waist && thigh ? `ران ${thigh}` : "",
+          rise ? `فاق ${rise}` : "",
+          len ? `قد ${len}` : "",
+        ].filter(Boolean);
+        if (parts.length) return `<span class="num">${parts.slice(0, 3).join(" · ")} سانت</span>`;
+      }
+      return pillarDimCell ? pillarDimCell(p) : "—";
+    };
+    const bigCompareRows = compareList.map((p) => {
+      const dp = discountPct ? discountPct(p) : 0;
+      const allLive = liveSizes(p);
+      const pBig = BIG.filter((z) => allLive.includes(z));
+      const pBigTxt = pBig.length > 2 ? `${pBig[0]} تا ${pBig[pBig.length - 1]}` : pBig.join(" و ");
+      const fullSzTxt = compactLiveSizes ? compactLiveSizes(p) : allLive.join("، ");
+      const hasSmaller = allLive.length > pBig.length;
+      const pTitle = short ? short(p) : p.title.split(" | ")[0];
+      const vdur = p.video && p.video.url && p.video.duration ? Math.max(1, Math.round(p.video.duration)) : 0;
+      const vidBtn = p.video && p.video.url && I
+        ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${p.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${pTitle}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>پخش سریع ویدیو${vdur ? ` · ${fa(vdur)} ثانیه` : ""}</span></button></div>`
+        : "";
+      const subTags = [p.salesWeek > 0 ? "پرفروش هفته" : "", p.video && p.video.url ? "ویدیوی واقعی" : ""].filter(Boolean).join(" · ");
+      const discCell = dp
+        ? `<span class="disc-badge num">${fa(dp)}٪ تخفیف</span><small class="tbl-sub num">${fa(p.oldPrice - p.price)} تومان سود</small>`
+        : `<span class="tbl-nodisc">قیمت مستقیم</span>`;
+      const priceCell = `<b class="num">${fa(p.price)}</b> تومان${dp ? `<small class="tbl-sub"><s class="old-price num">${fa(p.oldPrice)}</s></small>` : ""}`;
+      return `<tr><td style="text-align:start;white-space:normal"><a href="${BASE}/p/${p.id}/">${esc(pTitle)}</a>${subTags ? `<small class="tbl-sub">${subTags}</small>` : ""}${vidBtn}</td><td style="text-align:start;white-space:normal">${esc(p.material || "مشخصات در صفحه کالا")}</td><td style="direction:ltr;font-weight:800">${esc(pBigTxt || "3XL")}${hasSmaller ? `<small class="tbl-sub" style="direction:rtl">کل سایزها: ${esc(fullSzTxt)}</small>` : ""}</td><td style="white-space:normal">${bigDimCell(p)}</td><td>${discCell}</td><td>${priceCell}</td></tr>`;
+    }).join("");
     return layout(ctx, {
       path,
       title: pageTitle,
       desc: `${fa(list.length)} مدل ${B.what} مردانه ${sizes.length > 1 ? `در سایز ${sizes[0]} تا ${top}` : `در سایز ${top}`}، موجود و آماده ارسال از بازار تبریز. اندازه واقعی هر سایز، قیمت از ${fa(min)} تومان و خرید امن از باسلام.`,
-      schema: [crumbSchema(ctx, items), itemList(ctx, list), faqSchema(qa)],
+      schema: [crumbSchema(ctx, items), itemList(ctx, list, { name: B.h1, path }), faqSchema(qa)],
       body: `${crumbs(ctx, items)}
-<header class="wrap phead"><h1>${B.h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>تطبیق فوری وزن، سانتی‌متر و موجودی ${B.h1}</span></div><p>هم‌اکنون <b>${fa(list.length)} مدل</b> ${B.what} سایز بزرگ مردانه در سایزهای <bdi dir="ltr"><b>${sizes.join("، ")}</b></bdi> (مناسب وزن حدود <b>${weightSpan}</b>${dimTxt ? `؛ ${dimTxt} روی میز` : ""}) با قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>)` : ""}${vidCount ? ` و <b>${fa(vidCount)} ویدیوی واقعی</b>` : ""} آماده ارسال از ${STORE.bazaar} است.</p><div class="qans-pills"><a class="qans-pill" href="#bigcat-models">مشاهده ${fa(list.length)} مدل ↓</a>${real.length ? `<a class="qans-pill" href="#bigcat-real-cm">جدول سانتی‌متری واقعی ↓</a>` : ""}<a class="qans-pill" href="#bigcat-weight">تطبیق وزن و قد ↓</a><a class="qans-pill" href="${BASE}/size/${garmentRoute}/">جدول سایز ${B.what}</a><a class="qans-pill" href="${BASE}/big-size/tabriz/">سایز بزرگ در تبریز</a>${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>
+<header class="wrap phead"><h1>${B.h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>تطبیق فوری وزن، سانتی‌متر و موجودی ${B.h1}</span></div><p>هم‌اکنون <b>${fa(list.length)} مدل</b> ${B.what} سایز بزرگ مردانه در سایزهای <bdi dir="ltr"><b>${sizes.join("، ")}</b></bdi> (مناسب وزن حدود <b>${weightSpan}</b>${dimTxt ? `؛ ${dimTxt} روی میز` : ""}) با قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>)` : ""}${vidCount ? ` و <b>${fa(vidCount)} ویدیوی واقعی</b>` : ""} آماده ارسال از ${STORE.bazaar} است.</p><div class="qans-pills"><a class="qans-pill" href="#bigcat-models">مشاهده ${fa(list.length)} مدل ↓</a><a class="qans-pill" href="#bigcat-compare">جدول مقایسه قیمت و ویدیو (${fa(list.length)}) ↓</a>${real.length ? `<a class="qans-pill" href="#bigcat-real-cm">جدول سانتی‌متری واقعی ↓</a>` : ""}<a class="qans-pill" href="#bigcat-weight">تطبیق وزن و قد ↓</a><a class="qans-pill" href="${BASE}/size/${garmentRoute}/">جدول سایز ${B.what}</a><a class="qans-pill" href="${BASE}/big-size/tabriz/">سایز بزرگ در تبریز</a>${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>
 <section class="sec-sm" id="bigcat-models" style="padding-top:8px"><div class="wrap"><div class="grid">${list.map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>
+<section class="sec-sm" id="bigcat-compare"><div class="wrap prose pillar-compare"><h2>جدول مقایسه سایز بزرگ (3XL تا ${top})، اندازه، تخفیف و ویدیو — ${B.h1}</h2><div class="tbl-scroll"><table><thead><tr><th>مدل سایز بزرگ</th><th>جنس پارچه</th><th>سایز بزرگ موجود</th><th>اندازه سایز بزرگ (سانت)</th><th>تخفیف و سود شما</th><th>قیمت روز</th></tr></thead><tbody>${bigCompareRows}</tbody></table></div><p class="note-sm">تمام ${fa(list.length)} مدل بالا هم‌اکنون حداقل در یکی از سایزهای <bdi dir="ltr">3XL</bdi> تا <bdi dir="ltr">{MAX:${cat}}</bdi> آماده ارسال از ${STORE.bazaar} هستند.</p></div></section>
 ${real.length ? `<section class="sec-sm" id="bigcat-real-cm"><div class="wrap prose"><h2>اندازه واقعی سایزهای بزرگ</h2><p>عددها از جدول سایز خود هر مدل است (سانتی‌متر). سایز هر ردیف کنار نام مدل آمده است.</p>${realTable(ctx, real.map((r) => ({ ...r, p: { ...r.p, title: `${r.p.title} — ${r.z}` } })), cols)}</div></section>` : ""}
 <section class="sec-sm" id="bigcat-weight"><div class="wrap prose"><h2>کدام سایز؟</h2><table><thead><tr><th>سایز</th><th>وزن (کیلوگرم)</th><th>قد (سانتی‌متر)</th></tr></thead><tbody>${sizes.map((z) => { const r = SIZE_ROWS[ORDER.indexOf(z)]; return `<tr><td style="direction:ltr;font-weight:800"><a href="${BASE}/size/${slug(z)}/">${z}</a></td><td>${r[2]}</td><td>${r[1]}</td></tr>`; }).join("")}</tbody></table></div></section>
 <section class="sec-sm bg-cream"><div class="wrap faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>
@@ -268,7 +326,7 @@ ${real.length ? `<section class="sec-sm" id="bigcat-real-cm"><div class="wrap pr
       path,
       title: shoeHubTitle,
       desc: shoeHubDesc,
-      schema: [crumbSchema(ctx, items), faqSchema(qa), itemList(ctx, shoes)],
+      schema: [crumbSchema(ctx, items), faqSchema(qa), ...(shoes.length ? [itemList(ctx, shoes, { name: "کفش اسپرت مردانه المارت (سایز ۴۱ تا ۴۵)", path })] : [])],
       body: `${crumbs(ctx, items)}
 <header class="wrap phead"><h1>جدول سایز کفش مردانه (طول پا به سانتی‌متر)</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>تبدیل فوری طول پا به شماره کفش مردانه</span></div><p>برای انتخاب شماره درست، فاصله پاشنه تا نوک بلندترین انگشت را به سانتی‌متر اندازه بگیرید و با جدول زیر از <a href="${BASE}/p/${ch.p.id}/">${modelTitle}</a> مقایسه کنید (بین دو سایز، سایز بزرگ‌تر را انتخاب کنید).${shoes.length ? ` الان <b>${fa(shoes.length)} مدل</b> کفش اسپرت دوردوخت در سایز <b>${fa0(first)} تا ${fa0(last)}</b> از <b class="num">${fa(shoeMin)}</b> تومان موجود است.` : ""}</p><div class="qans-pills">${ch.rows.map(([z, v]) => `<a class="qans-pill num" href="${BASE}/size/shoes/${z}/">سایز ${fa0(z)} = ${fa0(v["طول پا"])} سانت</a>`).join("")}${shoes.length ? `<a class="qans-pill" href="#shoe-products">دیدن مدل‌های موجود ↓</a>` : ""}</div></div></header>
 <div class="wrap"><nav class="wt-strip" aria-label="پرش سریع بین سایزهای کفش">${ch.rows.map(([z]) => `<a class="wt-pill" href="${BASE}/size/shoes/${z}/">سایز ${fa0(z)}</a>`).join("")}<a class="wt-pill" href="${BASE}/c/shoes/black/">کفش مشکی</a><a class="wt-pill" href="${BASE}/c/shoes/white/">کفش سفید</a></nav></div>
@@ -341,7 +399,7 @@ ${real.length ? `<section class="sec-sm" id="bigcat-real-cm"><div class="wrap pr
       path,
       title: shoeTitle,
       desc: shoeDesc,
-      schema: [crumbSchema(ctx, items), faqSchema(qa), ...(has.length ? [itemList(ctx, has)] : [])],
+      schema: [crumbSchema(ctx, items), faqSchema(qa), ...(has.length ? [itemList(ctx, has, { name: `کفش اسپرت مردانه سایز ${fa0(z)}`, path })] : [])],
       body: `${crumbs(ctx, items)}
 <header class="wrap phead"><h1>سایز ${fa0(z)} کفش چند سانت است؟</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>اندازه دقیق طول و عرض پا در سایز ${fa0(z)} کفش مردانه</span></div><p>در جدول اندازه <a href="${BASE}/p/${ch.p.id}/">${esc(modelTitle)}</a>، سایز <b>${fa0(z)}</b> برای طول پای <b class="num">${fa0(cm)}</b> سانتی‌متر (<span class="num">${fa0(mm)}</span> میلی‌متر)${widthCm ? ` و عرض پای حدود <b class="num">${fa0(widthCm)}</b> سانتی‌متر` : ""} است. قالب کفش‌های اسپرت کمی جمع است؛ اگر پنجه پهن دارید یا بین دو سایز هستید، سایز بزرگ‌تر را انتخاب کنید.${has.length ? ` هم‌اکنون <b>${fa(has.length)} مدل</b> کفش اسپرت دوردوخت زیره PU در سایز <b>${fa0(z)}</b> از <b class="num">${fa(shoeMin)}</b> تومان آماده ارسال از ${STORE.bazaar} است.` : ""}</p><div class="qans-pills">${has.length ? `<a class="qans-pill" href="#shoe-size-models">مدل‌های موجود سایز ${fa0(z)} (${fa(has.length)}) ↓</a>` : ""}<a class="qans-pill" href="${BASE}/c/shoes/">همه کفش‌های اسپرت</a><a class="qans-pill" href="${BASE}/c/shoes/black/">کفش مشکی</a><a class="qans-pill" href="${BASE}/c/shoes/white/">کفش سفید</a><a class="qans-pill" href="${BASE}/guide/mens-shoe-size-guide/">راهنمای سایز و خرید کفش ←</a><a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>
 <div class="wrap"><nav class="wt-strip" aria-label="پرش سریع بین سایزهای کفش">${ch.rows.map(([x]) => `<a class="wt-pill" href="${BASE}/size/shoes/${x}/"${x === z ? ' aria-current="page"' : ""}>سایز ${fa0(x)}</a>`).join("")}<a class="wt-pill" href="${BASE}/size/shoes/">جدول کامل ۴۱ تا ۴۵</a></nav></div>

@@ -128,7 +128,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       path,
       title: "سایز لباس مردانه بر اساس وزن | جدول L تا {MAX}",
       desc: `جدول سایز لباس مردانه بر اساس وزن: برای هر وزن از ${fa0(WEIGHTS[0])} تا ${fa0(WEIGHTS[WEIGHTS.length - 1])} کیلو سایز تیشرت، هودی و شلوار را ببینید؛ از L تا {MAX} با اندازه واقعی مدل‌های المارت.`,
-      schema: [crumbSchema(ctx, items), faqSchema(qa), ...(picks.length ? [itemList(ctx, picks)] : [])],
+      schema: [crumbSchema(ctx, items), faqSchema(qa), ...(picks.length ? [itemList(ctx, picks, { name: "مدل‌های منتخب سایز لباس مردانه بر اساس وزن", path })] : [])],
       body: `${crumbs(ctx, items)}
 <header class="wrap phead"><h1>سایز لباس مردانه بر اساس وزن</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>انتخاب فوری سایز تیشرت، هودی و شلوار برای وزن ۷۰ تا ۱۵۰ کیلوگرم</span></div><p>وزنتان را در جدول پایین انتخاب کنید تا سایز دقیق بالاتنه (<bdi dir="ltr"><b>L تا {MAX:tshirt}</b></bdi>) و شلوار (<bdi dir="ltr"><b>L تا {MAX}</b></bdi>) را همراه با اندازه‌های سانتی‌متری روی میز ببینید. هم‌اکنون <b>${fa(inStockAll.length)} مدل آماده ارسال</b> از <b class="num">${fa(minAllP)}</b> تومان${maxAllDisc ? ` (تا <b>${fa(maxAllDisc)}٪ تخفیف واقعی</b>)` : ""}${vidAllCount ? ` و <b>${fa(vidAllCount)} ویدیوی واقعی</b> حجره` : ""} موجود است.</p><div class="qans-pills"><a class="qans-pill" href="#weight-matrix">جدول کامل وزن‌ها ↓</a>${compareRows ? `<a class="qans-pill" href="#weight-compare">مقایسه مدل‌های پرفروش و تخفیف‌دار ↓</a>` : ""}<a class="qans-pill" href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند کادو</a>${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${ctx.BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div>${weightStrip(ctx, null)}</header>
 <section class="sec-sm" id="weight-matrix" style="padding-top:8px"><div class="wrap prose" style="max-width:860px">
@@ -285,7 +285,7 @@ ${compareRows ? `<section class="sec-sm" id="weight-compare"><div class="wrap pr
       path,
       title: `سایز لباس مردانه برای وزن ${w} کیلو | تیشرت ${main}${pants.length ? `، شلوار ${mainPant}` : ""} | المارت`,
       desc: `برای وزن ${fa0(w)} کیلو سایز تیشرت و هودی ${topLabel}${pants.length ? ` و شلوار ${pantLabel}` : ""} مناسب است؛ اندازه سانتی‌متری${list.length ? ` و ${fa(list.length)} مدل آماده ارسال از ${fa(minAll)} تومان` : ""}.`,
-      schema: [crumbSchema(ctx, items), faqSchema(qa), ...(list.length ? [itemList(ctx, list)] : [])],
+      schema: [crumbSchema(ctx, items), faqSchema(qa), ...(list.length ? [itemList(ctx, list, { name: `مدل‌های مناسب وزن ${fa0(w)} کیلوگرم`, path })] : [])],
       body: `${crumbs(ctx, items)}
 <header class="wrap phead">
   <h1>سایز لباس مردانه برای وزن ${fa0(w)} کیلو</h1>
@@ -362,7 +362,7 @@ ${list.length ? `<section class="sec-sm" id="weight-products" style="padding-top
       path,
       title: tabrizTitle,
       desc: `لباس سایز بزرگ مردانه در تبریز از بازار سرپوشیده: ${fa(list.length)} مدل تیشرت، شلوار اسلش و هودی 3XL تا {MAX} از ${fa(min)} تومان؛ خرید حضوری و ارسال سراسری.`,
-      schema: [crumbSchema(ctx, items), faqSchema(qa), itemList(ctx, list)],
+      schema: [crumbSchema(ctx, items), faqSchema(qa), itemList(ctx, list, { name: "لباس سایز بزرگ مردانه در تبریز", path })],
       body: `${crumbs(ctx, items)}
 <header class="wrap phead"><h1>لباس سایز بزرگ مردانه در تبریز</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خرید حضوری در بازار سرپوشیده تبریز و ارسال سراسری سایز 3XL تا {MAX}</span></div><p>فروشگاه المارت با <b>${fa(STORE.years)} سال سابقه</b> در <b>${esc(STORE.address)}</b> هم‌اکنون <b>${fa(list.length)} مدل</b> لباس سایز بزرگ مردانه (3XL تا {MAX}، مناسب وزن ۹۵ تا ۱۵۰ کیلوگرم${chestSpan ? `؛ عرض سینه بالاتنه <b class="num">${fmtCm(chestSpan)}</b> سانت` : ""}${waistSpan ? ` و کمر کشسانی شلوار <b class="num">${fmtCm(waistSpan)}</b> سانت` : ""}) را از <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف</b>)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b>` : ""} با امکان پرو حضوری در ساعات کاری بازار، پیک موتوری تبریز و ارسال روز اول کاری به کل ایران عرضه می‌کند.</p><div class="qans-pills"><a class="qans-pill" href="#tabriz-big-table">جدول دسته‌های سایز بزرگ ↓</a><a class="qans-pill" href="${BASE}/tabriz-bazaar/">آدرس و خرید از حجره تبریز</a><a class="qans-pill" href="${BASE}/size/weight/">تطبیق سایز با وزن</a><a class="qans-pill" href="${BASE}/c/shoes/black/">کفش اسپرت مشکی</a><a class="qans-pill" href="${BASE}/c/shoes/white/">کفش اسپرت سفید</a>${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>
 <section class="sec-sm" style="padding-top:8px"><div class="wrap"><div class="grid">${list.slice(0, 12).map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>

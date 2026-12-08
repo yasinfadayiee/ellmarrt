@@ -67,6 +67,7 @@ const guideSiblingReferrers = new Map();
 let maxFooterLinks = 0;
 let checkedPages = 0;
 let videoSchemaPages = 0;
+let itemListPages = 0;
 let canonicalStore = null;
 
 for (const file of htmlFiles) {
@@ -196,6 +197,22 @@ for (const file of htmlFiles) {
   let hasFaqSchema = false;
   for (const obj of parsedSchemas) {
     if (obj["@type"] === "FAQPage") hasFaqSchema = true;
+    const il = obj["@type"] === "ItemList"
+      ? obj
+      : (obj["@type"] === "CollectionPage" && obj.mainEntity && obj.mainEntity["@type"] === "ItemList" ? obj.mainEntity : null);
+    if (il) {
+      itemListPages++;
+      assert.equal(il["@id"], `${cm[1]}#itemlist`, `ItemList.@id must equal canonical#itemlist on ${rel}: ${il["@id"]}`);
+      assert.equal(il.url, cm[1], `ItemList.url must equal canonical on ${rel}: ${il.url}`);
+      assert(typeof il.name === "string" && il.name.trim().length >= 3 && !/\{MAX(?::\w+)?\}|\{YEARS\}/.test(il.name), `Invalid/missing ItemList.name on ${rel}: ${il.name}`);
+      assert(Array.isArray(il.itemListElement) && il.itemListElement.length > 0 && il.numberOfItems === il.itemListElement.length, `Invalid ItemList.numberOfItems/itemListElement on ${rel}`);
+      il.itemListElement.forEach((li, idx) => {
+        assert.equal(li["@type"], "ListItem", `ListItem.@type mismatch on ${rel}`);
+        assert.equal(li.position, idx + 1, `ListItem.position mismatch on ${rel}`);
+        assert(typeof li.url === "string" && /^https:\/\//.test(li.url), `Invalid ListItem.url on ${rel}: ${li.url}`);
+        assert(typeof li.name === "string" && li.name.trim().length > 0, `Missing ListItem.name on ${rel}`);
+      });
+    }
     if (obj["@type"] === "Product" && obj.offers) {
       assert(obj.offers.priceValidUntil, `Missing priceValidUntil on ${rel}`);
       assert(obj.offers.shippingDetails && obj.offers.shippingDetails.deliveryTime && obj.offers.shippingDetails.deliveryTime.transitTime, `Missing shippingDetails/transitTime on ${rel}`);
@@ -350,4 +367,5 @@ for (const line of oaiLines) {
   assert(row.item_id && row.title && row.url && row.availability && row.price, `Missing required OpenAI feed field in row ${row.item_id}`);
 }
 
-console.log(`PASS: ${checkedPages} indexable pages, ${videoSchemaPages} video pages, ${guideSlugs.size} guides (min ${minGuideSiblingReferrers} sibling referrers), max ${maxFooterLinks} footer links, ${aiCat.products.length} AI-catalog products, ${imageLocs.length} sitemap images, ${distinctLastmods.size} distinct lastmod dates, 0 broken links, 0 duplicate titles/descs, 0 thin pages, 0 alt issues, full schema & GEO verified.`);
+assert(itemListPages >= 80, `Expected >=80 ItemList schemas, found ${itemListPages}`);
+console.log(`PASS: ${checkedPages} indexable pages, ${itemListPages} ItemList schemas, ${videoSchemaPages} video pages, ${guideSlugs.size} guides (min ${minGuideSiblingReferrers} sibling referrers), max ${maxFooterLinks} footer links, ${aiCat.products.length} AI-catalog products, ${imageLocs.length} sitemap images, ${distinctLastmods.size} distinct lastmod dates, 0 broken links, 0 duplicate titles/descs, 0 thin pages, 0 alt issues, full schema & GEO verified.`);

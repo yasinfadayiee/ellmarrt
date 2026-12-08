@@ -158,7 +158,11 @@ for (const pg of pages.stylePages(ctx)) emit(pages.stylePath(ctx, pg), pages.sty
 for (const pg of pages.pricePages(ctx)) emit(pages.pricePath(ctx, pg), pages.pricePage(ctx, pg), { priority: 0.7, lastmod: listLastmod(pg.list, "scripts/pages-price.js"), images: pages.priceImages(ctx, pg) });
 const bigAll = [...products.filter((p) => p.inStock && pages.isBig(p)), ...products.filter((p) => p.inStock && !pages.isBig(p) && pages.liveSizes(p).includes("3XL"))];
 emit("/big-size/", pages.bigSize(ctx), { priority: 0.85, lastmod: listLastmod(bigAll, "scripts/pages.js"), images: listImages(ctx, bigAll) });
-emit("/size-guide/", pages.sizeGuide(ctx), { priority: 0.7, lastmod: gitDate("scripts/pages.js") });
+emit("/size-guide/", pages.sizeGuide(ctx), {
+  priority: 0.7,
+  lastmod: gitDate("scripts/pages.js"),
+  images: [{ loc: `${SITE_URL}/assets/img/infocard-measure-flat.webp`, title: "راهنمای تصویری اندازه‌گیری عرض سینه بالاتنه و کمر و فاق شلوار روی میز — المارت" }],
+});
 for (const s of pages.sizePages) {
   const sList = products.filter((p) => p.inStock && pages.liveSizes(p).includes(s)).sort(rankSales);
   emit(`/size/${s.toLowerCase()}/`, pages.sizePage(ctx, s), { priority: 0.75, lastmod: listLastmod(sList, "scripts/pages-sizes.js"), images: listImages(ctx, sList) });
@@ -209,6 +213,9 @@ emit("/shipping-returns/", pages.shipping(ctx), { priority: 0.5, lastmod: gitDat
 for (const g of pages.guides) {
   const cov = pages.guideCover(ctx, g);
   const gImg = cov && assetPExists(`${pages.mainBase(cov)}-960.webp`) ? [{ loc: `${SITE_URL}/assets/p/${pages.mainBase(cov)}-960.webp`, title: g.title }] : [];
+  if (g.slug === "fabric-guide") {
+    gImg.push({ loc: `${SITE_URL}/assets/img/infocard-fabric-macro.webp`, title: "مقایسه بافت دورس توکرک، دو نخ لاکرا، کتان کشی و مازراتی دبل — المارت" });
+  }
   emit(`/guide/${g.slug}/`, pages.guide(ctx, g), { priority: 0.7, lastmod: toDate(g.updated || g.date) || gitDate("scripts/pages.js"), images: gImg });
 }
 const guideIndexImgs = [];
