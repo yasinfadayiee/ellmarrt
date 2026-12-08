@@ -30,7 +30,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, STORE, I, fa0, fa })
   <div class="contact-map">
     <div class="map-art"><img src="${ctx.BASE}/assets/img/hojreh-640.webp" width="640" height="480" loading="lazy" decoding="async" alt="حجره المارت در بازار سرپوشیده تبریز"><b>بازار سرپوشیده تبریز · راسته بازار</b></div>
     <div class="addr">${I.arch}<span><b>آدرس حجره</b>${STORE.address}<small>فروش حضوری و عمده</small></span></div>
-    <div class="routes"><a class="btn btn-ink" href="https://neshan.org/maps/@${ll},17z" target="_blank" rel="noopener">مسیریابی با نشان</a><a class="btn btn-ghost" href="https://balad.ir/location?latitude=38.0805&longitude=46.2940&zoom=17" target="_blank" rel="noopener">بلد</a><a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&query=${ll}" target="_blank" rel="noopener">گوگل مپ</a></div>
+    <div class="routes"><a class="btn btn-ink" href="https://neshan.org/maps/@${ll},17z" target="_blank" rel="noopener">مسیریابی با نشان</a><a class="btn btn-ghost" href="https://balad.ir/location?latitude=38.0805&longitude=46.2940&zoom=17" target="_blank" rel="noopener">بلد</a><a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&query=${ll}" target="_blank" rel="noopener">گوگل مپ</a><a class="btn btn-ghost" href="${ctx.BASE}/tabriz-bazaar/">راهنمای حجره و پیک تبریز</a></div>
   </div>
 </div></section>
 <section class="sec-sm bg-cream"><div class="wrap prose">
@@ -38,7 +38,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, STORE, I, fa0, fa })
   <ul>
     <li><b>مشاوره فوری انتخاب سایز:</b> قبل از تماس یا ارسال پیام در روبیکا و اینستاگرام، قد و وزن خودتان یا عرض سینه و قد یک لباس اندازه را آماده داشته باشید تا دقیق‌ترین سایز و قواره را پیشنهاد بدهیم. همچنین می‌توانید پیش از پیام دادن از <a href="${ctx.BASE}/size-guide/">سایزیاب آنلاین المارت</a> کمک بگیرید.</li>
     <li><b>ثبت و پیگیری سفارش مستقیم:</b> وقتی در صفحه هر محصول دکمه «سفارش تلفنی / پیامکی» را بزنید، یک کد پیگیری اختصاصی (مانند <bdi dir="ltr">EL-XXXX</bdi>) ساخته می‌شود. هنگام تماس با شماره‌های المارت یا پیام به <bdi dir="ltr">@aliegbal</bdi> این کد را اعلام کنید تا موجودی، رنگ، سایز و هزینه ارسال با شما هماهنگ شود.</li>
-    <li><b>خرید حضوری و پیک در تبریز:</b> فروشگاه و <a href="${ctx.BASE}/tabriz-bazaar/">حجره المارت در بازار سرپوشیده تبریز</a> با ${fa(STORE.years)} سال سابقه آماده مراجعه حضوری برای بررسی جنس پارچه و امتحان کردن سایز است. برای مشتریان داخل شهر تبریز، ارسال با پیک موتوری نیز انجام می‌شود.</li>
+    <li><b>خرید حضوری و پیک در تبریز:</b> فروشگاه و <a href="${ctx.BASE}/tabriz-bazaar/">حجره المارت در بازار سرپوشیده تبریز</a> با ${fa(STORE.years)} سال سابقه آماده مراجعه حضوری برای بررسی جنس پارچه و امتحان کردن سایز (از جمله مجموعه <a href="${ctx.BASE}/big-size/tabriz/">لباس سایز بزرگ در تبریز</a>) است. برای مشتریان داخل شهر تبریز، ارسال با پیک موتوری نیز انجام می‌شود.</li>
     <li><b>خرید عمده و همکاری فروشگاهی:</b> برای استعلام قیمت عمده تیشرت، شلوار اسلش، هودی و لباس سایز بزرگ، کد کالا و تعداد را ارسال کنید یا صفحه <a href="${ctx.BASE}/wholesale/">پخش عمده پوشاک مردانه</a> را ببینید.</li>
   </ul>
 </div></section>`,

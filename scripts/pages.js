@@ -1838,6 +1838,25 @@ function tabrizBazaar(ctx) {
   const shareTxt = `فروشگاه و تولیدی لباس مردانه المارت در بازار سرپوشیده تبریز (${fa(inStock.length)} مدل موجود${minP ? ` از ${fa(minP)} تومان` : ""} — خرید حضوری، پیک تبریز و ارسال سراسری):`;
   const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareTxt)}`;
   const waUrl = `https://wa.me/?text=${encodeURIComponent(`${shareTxt} ${pageUrl}`)}`;
+  const copyBazaarText = [
+    `📍 نشانی، تلفن و شرایط ارسال ${STORE.full} (${STORE.latin}):`,
+    `• آدرس دقیق حجره: ${STORE.address} (${fa(STORE.years)} سال سابقه در ${STORE.bazaar})`,
+    `• تلفن تماس و پیامک سفارش: ${STORE.phones.map(fa0).join(" / ")}`,
+    `• سفارش مستقیم و عمده در روبیکا: ${RUBIKA_ORDER_HANDLE} (${STORE.rubikaOrder})`,
+    `• کانال روبیکا: ${STORE.rubika} | غرفه رسمی باسلام: ${STORE.basalam}`,
+    "• پیک موتوری و خرید حضوری تبریز: مراجعه حضوری در ساعات کاری بازار سرپوشیده تبریز یا ارسال با پیک موتوری داخل تبریز با هماهنگی تلفنی",
+    "• ارسال پستی سراسر ایران: ارسال از روز اول کاری با پست پیشتاز یا سفارشی (خرید امن باسلام یا سفارش مستقیم با کد پیگیری EL-XXXX)",
+    `• موجودی آماده ارسال: ${fa(inStock.length)} مدل پوشاک مردانه و سایز بزرگ تا {MAX}${minP ? ` (شروع قیمت از ${fa(minP)} تومان)` : ""}`,
+    `• صفحه رسمی حجره بازار تبریز: ${pageUrl}`,
+  ].join("\n");
+  const bazaarDirectLinks = [
+    ...price.pricePages(ctx)
+      .filter((x) => !x.cat || (x.cat === "pants" && ["1m", "1500k"].includes(x.slug)))
+      .map((x) => `<a href="${ctx.BASE}${price.pricePath(ctx, x)}">${price.priceTitle(x)}</a>`),
+    ...col.colorPages(ctx)
+      .filter((x) => (x.cat === "tshirt" && x.g === "یشمی") || (x.cat === "pants" && x.g === "سرمه‌ای") || (x.cat === "polo" && x.g === "مشکی"))
+      .map((x) => `<a href="${ctx.BASE}${col.colorPath(ctx, x.cat, x.g)}">${col.colorTitle(x.cat, x.g)}</a>`),
+  ];
   const qa = [
     ["آدرس دقیق فروشگاه المارت در بازار تبریز کجاست و خرید حضوری دارد؟", `نشانی حجره المارت: ${STORE.address}. می‌توانید در ساعات کاری بازار سرپوشیده تبریز حضوری تشریف بیاورید، جنس پارچه را از نزدیک ببینید و سایز را امتحان کنید.`],
     ["ارسال در شهر تبریز و بقیه شهرها چطور انجام می‌شود؟", "برای سفارش‌های داخل شهر تبریز ارسال با پیک موتوری با هماهنگی تلفنی یا پیامکی انجام می‌شود؛ سفارش‌های سایر شهرهای ایران از روز اول کاری با پست پیشتاز یا سفارشی ارسال می‌شوند."],
@@ -1851,7 +1870,9 @@ function tabrizBazaar(ctx) {
     body: `${crumbs(ctx, items)}
 <header class="wrap phead"><h1>فروشگاه لباس مردانه در تبریز؛ از دل بازار سرپوشیده</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>نشانی حجره، ساعات پاسخ‌گویی، پیک تبریز و سفارش مستقیم المارت</span></div>
 <p><b>${STORE.name}</b> با <b>${fa(STORE.years)} سال سابقه خانوادگی</b> در <b>${esc(STORE.address)}</b> (مستقل از فروشگاه‌های همنام در سایر شهرها) هم‌اکنون <b>${fa(inStock.length)} مدل</b> پوشاک مردانه و سایز بزرگ تا {MAX} (${fa(bigCount)} مدل سایز بزرگ) را${minP ? ` از <b class="num">${fa(minP)}</b> تومان` : ""}${maxDisc ? ` و تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی حجره</b>` : ""}${rv ? ` با امتیاز <b class="num">${fa0(rv.average)} از ۵</b> (${fa(rv.count)} نظر خریدار در باسلام)` : ""} عرضه می‌کند. مراجعه حضوری و پاسخ‌گویی تلفنی در <b>ساعات کاری بازار سرپوشیده تبریز</b>، ارسال داخل تبریز با <b>پیک موتوری</b> و ارسال سراسری با کد پیگیری <bdi dir="ltr">EL-XXXX</bdi> از <b>روز اول کاری</b> انجام می‌شود.</p>
-<div class="qans-pills"><a class="qans-pill" href="#bazaar-ways">ساعات پاسخ‌گویی و روش سفارش ↓</a><a class="qans-pill" href="#bazaar-hot">پرفروش‌های هفته تبریز ↓</a><a class="qans-pill" href="${ctx.BASE}/big-size/tabriz/">سایز بزرگ در تبریز</a><a class="qans-pill" href="${ctx.BASE}/wholesale/">پخش عمده</a>${hasOffers(ctx) ? `<a class="qans-pill" href="${ctx.BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${ctx.BASE}/c/shoes/white/">کفش اسپرت سفید</a><a class="qans-pill" href="${ctx.BASE}/c/shoes/black/">کفش اسپرت مشکی</a><a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>
+<div class="qans-pills"><a class="qans-pill" href="#bazaar-ways">ساعات پاسخ‌گویی و روش سفارش ↓</a><a class="qans-pill" href="#bazaar-hot">پرفروش‌های هفته تبریز ↓</a><button type="button" class="qans-pill" data-copy-tpl="copy-list-tabriz-bazaar">کپی آدرس حجره، تلفن و شرایط پیک تبریز و پست (تلگرام و روبیکا)</button><a class="qans-pill" href="${ctx.BASE}/big-size/tabriz/">سایز بزرگ در تبریز</a><a class="qans-pill" href="${ctx.BASE}/wholesale/">پخش عمده</a>${hasOffers(ctx) ? `<a class="qans-pill" href="${ctx.BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${ctx.BASE}/c/shoes/white/">کفش اسپرت سفید</a><a class="qans-pill" href="${ctx.BASE}/c/shoes/black/">کفش اسپرت مشکی</a><a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div>
+<template id="copy-list-tabriz-bazaar">${esc(copyBazaarText)}</template>
+</header>
 <section class="sec-sm" style="padding-top:8px"><div class="wrap prose">
 <p>المارت کاری خانوادگی است؛ غرفه‌ای که امروز اداره می‌کنیم ${fa(STORE.years)} سال است در بازار سرپوشیده تبریز فعالیت دارد. این کار را از پدرمان به ارث برده‌ایم و راه او را ادامه می‌دهیم.</p>
 <h2>چرا از بازار تبریز بخریم</h2>
@@ -1872,10 +1893,11 @@ function tabrizBazaar(ctx) {
 <p>اگر در تبریز هستید می‌توانید در ساعات کاری بازار به غرفه بیایید، جنس را از نزدیک ببینید و سایز را امتحان کنید. برای سفارش داخل شهر تبریز پیک موتوری هم داریم؛ مدل و سایز یا کد <bdi dir="ltr">EL-XXXX</bdi> را تلفنی یا پیامکی بگویید تا هماهنگ شود.</p>
 <h2>نشانی غرفه المارت در بازار تبریز</h2>
 <p>${esc(STORE.address)}</p>
-<p><a class="btn btn-ink" href="https://neshan.org/maps/@38.0805,46.2940,17z" target="_blank" rel="noopener">مسیریابی نشان</a> <a class="btn btn-ghost" href="https://balad.ir/location?latitude=38.0805&longitude=46.2940&zoom=17" target="_blank" rel="noopener">مسیریابی بلد</a> <a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&query=38.0805,46.2940" target="_blank" rel="noopener">نقشه گوگل</a></p>
+<p><a class="btn btn-ink" href="https://neshan.org/maps/@38.0805,46.2940,17z" target="_blank" rel="noopener">مسیریابی نشان</a> <a class="btn btn-ghost" href="https://balad.ir/location?latitude=38.0805&longitude=46.2940&zoom=17" target="_blank" rel="noopener">مسیریابی بلد</a> <a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&query=38.0805,46.2940" target="_blank" rel="noopener">نقشه گوگل</a> <button type="button" class="btn btn-ghost" data-copy-tpl="copy-list-tabriz-bazaar">کپی آدرس حجره، تلفن و شرایط ارسال (تلگرام و روبیکا)</button></p>
 <p>تماس با غرفه: ${STORE.phones.map((p) => `<a href="tel:${p}" class="num">${fa0(p)}</a>`).join(" · ")} · روبیکا سفارش مستقیم: <a href="${STORE.rubikaOrder}" target="_blank" rel="noopener"><bdi dir="ltr">${RUBIKA_ORDER_HANDLE}</bdi></a></p>
 <p><a href="${STORE.instagram}" target="_blank" rel="noopener">اینستاگرام المارت</a> · <a href="${STORE.basalam}" target="_blank" rel="noopener">غرفه المارت در باسلام</a></p>
-<p><a class="btn btn-ink" href="${ctx.BASE}/shop/">دیدن همه محصولات</a> <a class="btn btn-ghost" href="${ctx.BASE}/about/">داستان المارت</a> <a class="btn btn-ghost" href="${ctx.BASE}/size-guide/">سایزیاب و جدول سایز</a> <a class="btn btn-ghost" href="${ctx.BASE}/big-size/tabriz/">لباس سایز بزرگ مردانه در تبریز</a> <a class="btn btn-ghost" href="${ctx.BASE}/shipping-returns/">ارسال و مرجوعی</a></p>
+${bazaarDirectLinks.length ? `<p class="note-sm"><b>خرید مستقیم با قیمت تولیدی بازار تبریز:</b> ${bazaarDirectLinks.join(" · ")}.</p>` : ""}
+<p><a class="btn btn-ink" href="${ctx.BASE}/shop/">دیدن همه محصولات</a> <a class="btn btn-ghost" href="${ctx.BASE}/about/">داستان المارت</a> <a class="btn btn-ghost" href="${ctx.BASE}/size-guide/">سایزیاب و جدول سایز</a> <a class="btn btn-ghost" href="${ctx.BASE}/big-size/tabriz/">لباس سایز بزرگ مردانه در تبریز</a> <a class="btn btn-ghost" href="${ctx.BASE}/shipping-returns/">ارسال و مرجوعی</a> <a class="btn btn-ghost" href="${ctx.BASE}/contact/">تماس با ما</a></p>
 </div></section>
 <section class="sec-sm"><div class="wrap"><div class="sec-head"><h2>دسته‌بندی‌های موجود</h2></div><div class="grid">${categories.map(([, c]) => `<a class="btn btn-ghost" href="${ctx.BASE}/c/${c.slug}/">${esc(c.name)}</a>`).join("")}</div></div></section>
 ${prods.length ? `<section class="sec-sm" id="bazaar-hot"><div class="wrap"><div class="sec-head"><h2>پرفروش‌های هفته و مدل‌های منتخب حجره تبریز</h2><a class="link" href="${ctx.BASE}/shop/">مشاهده همه ${fa(inStock.length)} مدل</a></div><div class="grid">${prods.map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>` : ""}
@@ -2168,7 +2190,7 @@ ${compareTbl}
   {
     slug: "polo-shirt",
     date: "2026-10-18",
-    updated: "2026-12-07",
+    updated: "2026-12-08",
     seoTitle: "پولوشرت و تیشرت یقه‌دار مردانه؛ راهنمای انتخاب",
     title: "پولوشرت و تیشرت یقه‌دار مردانه؛ انتخاب برای تابستان و محیط کار",
     desc: "پولوشرت چه جنسی بخریم؟ نخ سوزنی، مراکشی بیسکویتی یا نیم‌زیپ؛ فرق پولوشرت با تیشرت یقه انگلیسی و نحوه ست کردن برای کار و مهمانی.",
@@ -2187,11 +2209,27 @@ ${compareTbl}
         slug: "polo-shirt",
         head: "چطور بین پولوشرت نخ سوزنی، کبریتی و یقه انگلیسی انتخاب کنیم؟",
         body: `برای گرمای تابستان <b>نخ سوزنی خنک</b> (${a(43994736, "تیشرت یقه‌دار دو دکمه سبز")}) یا <b>یقه انگلیسی کشسان</b> (${a(54116388, "تیشرت یقه انگلیسی")})، برای مهمانی و پاییز <b>بافت کبریتی</b> (${a(60467399, "پولوشرت کبریتی یقه سفید ۴۲٪ تخفیف")}) و برای هوای خنک ${a(60192679, "پولوشرت آستین‌بلند شش‌رنگ")} کنار ${a(68948864, "شلوار مازراتی دبل")} یا ${a(36854712, "شلوار اسپان دمپا ساده")} بهترین ست را می‌سازد. هم‌اکنون <b>${fa(polos.length)} مدل</b> پولوشرت آماده ارسال${minPolo ? ` از <b class="num">${fa(minPolo)}</b> تومان` : ""} موجود است.`,
-        pills: `<a class="qans-pill" href="${ctx.BASE}/c/polo/">همه پولوشرت‌ها</a><a class="qans-pill" href="${ctx.BASE}/c/polo/collar/">تی‌شرت یقه‌دار</a><a class="qans-pill" href="${ctx.BASE}/c/polo/english-collar/">تیشرت یقه انگلیسی</a><a class="qans-pill" href="${ctx.BASE}/c/polo/black/">پولوشرت مشکی</a><a class="qans-pill" href="${ctx.BASE}/c/pants/navy/">ست با شلوار سرمه‌ای</a>`,
+        pills: `<a class="qans-pill" href="#polo-guide-compare">جدول مقایسه مدل‌ها ↓</a><a class="qans-pill" href="${ctx.BASE}/c/polo/">همه پولوشرت‌ها</a><a class="qans-pill" href="${ctx.BASE}/c/polo/collar/">تی‌شرت یقه‌دار</a><a class="qans-pill" href="${ctx.BASE}/c/polo/english-collar/">تیشرت یقه انگلیسی</a><a class="qans-pill" href="${ctx.BASE}/c/polo/black/">پولوشرت مشکی</a><a class="qans-pill" href="${ctx.BASE}/price/under-1500k/">زیر ۱٫۵ میلیون</a><a class="qans-pill" href="${ctx.BASE}/c/pants/navy/">ست با شلوار سرمه‌ای</a>`,
         share: `راهنمای خرید پولوشرت و تی‌شرت یقه‌دار مردانه المارت (${fa(polos.length)} مدل آماده ارسال از ${fa(minPolo)} تومان):`,
+      });
+      const compareTbl = guideModelTable(ctx, {
+        id: "polo-guide-compare",
+        heading: "جدول مقایسه مدل‌های موجود پولوشرت، نیم‌زیپ و تیشرت یقه‌دار مردانه",
+        col2: "مدل یقه و جنس پارچه",
+        specs: [
+          [60467399, "مهمانی، محل کار و پاییز", "بافت کبریتی · یقه سفید متضاد"],
+          [60192679, "آستین‌بلند چهارفصل و محیط کار", "پنبه دو نخ لاکرا یقه‌دار · ۶ رنگ"],
+          [43994736, "خنک تابستانی و اقتصادی", "نخ سوزنی درجه یک · یقه دو دکمه"],
+          [54116388, "کژوال روزمره و سفر", "یقه انگلیسی باز · بافت برجسته کشسان"],
+          [53614296, "یقه انگلیسی سبک و کم‌چروک", "پارچه خارجی خنک و کشسان"],
+          [53765502, "اسپرت نیمه‌رسمی گلدوزی‌شده", "پولوشرت نیم‌زیپ · پارچه خارجی"],
+          [53762920, "مینیمال روزهای گرم", "پولوشرت نیم‌زیپ ساده · بافت نرم"],
+          [68948864, "شلوار مکمل استایل پولوشرت", "مازراتی دبل کمرکش · ایستایی صاف"],
+        ],
       });
       return `<p>پولوشرت بین تیشرت و پیراهن ایستاده است: راحتی تیشرت را دارد و آراستگی یقه پیراهن را. برای همین انتخاب اول خیلی‌ها برای محیط کار نیمه‌رسمی، مهمانی تابستانی و سفر است.</p>
 ${qBox}
+${compareTbl}
 <h2>۱. مدل‌های رایج</h2>
 <ul><li><b>پولو دو یا سه دکمه:</b> کلاسیک‌ترین مدل؛ با شلوار کتان یا اسلش ساده.</li><li><b>نیم‌زیپ:</b> اسپرت‌تر و امروزی‌تر؛ زیپ را کمی باز بگذارید تا یقه فرم بگیرد.</li><li><b>تیشرت یقه انگلیسی:</b> یقه بازتر و پهن‌تر، حال‌وهوای تعطیلات تابستانی دارد.</li></ul>
 <h2>۲. جنس</h2>
@@ -2206,7 +2244,7 @@ ${qBox}
   {
     slug: "tshirt-vs-polo",
     date: "2026-10-18",
-    updated: "2026-12-07",
+    updated: "2026-12-08",
     title: "تفاوت تیشرت و پولوشرت؛ کدام برای شما مناسب‌تر است؟",
     desc: "تفاوت تیشرت و پولوشرت در یقه، جنس و کاربرد؛ راهنمای انتخاب برای کار و روزمره، بررسی قواره و سایز و نکته‌های شستشو و نگهداری.",
     cats: ["tshirt", "polo"],
@@ -2224,11 +2262,27 @@ ${qBox}
         slug: "tshirt-vs-polo",
         head: "برای کار، روزمره یا زیر کاپشن؛ تیشرت بگیریم یا پولوشرت؟",
         body: `برای محیط کار و دورهمی مرتب <b>پولوشرت</b> (${a(60467399, "پولوشرت کبریتی یقه سفید")} یا ${a(43994736, "یقه‌دار نخ سوزنی سبز")}) و برای استفاده روزمره، زیر کاپشن و استایل باکسی <b>تیشرت نخ پنبه</b> (${a(54235165, "تیشرت مشکی پنبه ۲۸")}، ${a(49701761, "باکسی اورسایز")} و ${a(53718702, "سایز بزرگ تا 5XL")}) کنار ${a(39349528, "شلوار نخی راحتی")} و ${a(36854712, "اسپان دمپا ساده")} کاربردی‌تراست؛ مجموعاً <b>${fa(tpPool.length)} مدل</b> تیشرت و پولو از <b class="num">${fa(minTP)}</b> تومان آماده ارسال است.`,
-        pills: `<a class="qans-pill" href="${ctx.BASE}/c/tshirt/">همه تیشرت‌ها</a><a class="qans-pill" href="${ctx.BASE}/c/polo/">همه پولوشرت‌ها</a><a class="qans-pill" href="${ctx.BASE}/c/tshirt/jade/">تیشرت سبز یشمی</a><a class="qans-pill" href="${ctx.BASE}/c/polo/black/">پولوشرت مشکی</a><a class="qans-pill" href="${ctx.BASE}/c/pants/black/">شلوار مشکی</a>`,
+        pills: `<a class="qans-pill" href="#tshirt-vs-polo-compare">جدول مقایسه مدل‌ها ↓</a><a class="qans-pill" href="${ctx.BASE}/c/tshirt/">همه تیشرت‌ها</a><a class="qans-pill" href="${ctx.BASE}/c/polo/">همه پولوشرت‌ها</a><a class="qans-pill" href="${ctx.BASE}/c/tshirt/jade/">تیشرت سبز یشمی</a><a class="qans-pill" href="${ctx.BASE}/c/polo/black/">پولوشرت مشکی</a><a class="qans-pill" href="${ctx.BASE}/price/under-1500k/">پوشاک زیر ۱٫۵ میلیون</a><a class="qans-pill" href="${ctx.BASE}/c/pants/black/">شلوار مشکی</a>`,
         share: `فرق تیشرت و پولوشرت مردانه و راهنمای انتخاب برای کار و روزمره (${fa(tpPool.length)} مدل از ${fa(minTP)} تومان — المارت):`,
+      });
+      const compareTbl = guideModelTable(ctx, {
+        id: "tshirt-vs-polo-compare",
+        heading: "جدول مقایسه مدل‌های موجود تیشرت نخ پنبه، باکسی و پولوشرت مردانه",
+        col2: "یقه، بافت و کاربرد",
+        specs: [
+          [54235165, "تیشرت پایه روزمره و زیر سویشرت", "یقه گرد · نخ پنبه ۲۸ ضخیم"],
+          [49701761, "تیشرت باکسی استایل خیابانی", "یقه گرد شانه افتاده · دورس اعلا"],
+          [53718702, "تیشرت سایز بزرگ قدبلند (4XL و 5XL)", "یقه گرد · نخ پنبه ۳۰ تنفس‌پذیر"],
+          [46295449, "تیشرت بافت‌دار زیر کت و بیرون", "یقه گرد · راه‌راه برجسته سه‌بعدی"],
+          [60467399, "پولوشرت نیمه‌رسمی و مهمانی", "یقه برگردان سفید · بافت کبریتی"],
+          [60192679, "پولوشرت آستین‌بلند محیط کار", "یقه‌دار دکمه‌دار · پنبه لاکرا ۶ رنگ"],
+          [43994736, "تی‌شرت یقه‌دار خنک اقتصادی", "یقه دو دکمه پولو · نخ سوزنی"],
+          [54116388, "حد واسط تیشرت و پیراهن تابستانی", "یقه انگلیسی باز · کشسان و کم‌چروک"],
+        ],
       });
       return `<p>برای انتخاب بین تیشرت و پولوشرت، اول به موقعیت استفاده فکر کنید. یقه ظاهر لباس را عوض می‌کند، اما راحتی و خنکی بیشتر به جنس، ضخامت و قواره بستگی دارد.</p>
 ${qBox}
+${compareTbl}
 <h2>۱. تفاوت اصلی در یقه و ظاهر</h2>
 <p>تیشرت معمولاً یقه گرد یا هفت دارد؛ پولوشرت با یقه برگردان و بخش کوتاه دکمه‌دار شناخته می‌شود. پولو اغلب ظاهر مرتب‌تری دارد و تیشرت برای پوشش راحت روزمره انتخاب ساده‌ای است.</p>
 <h2>۲. جنس و بافت را جداگانه بررسی کنید</h2>
@@ -2392,7 +2446,7 @@ ${compareTbl}
   {
     slug: "mens-shorts-buying-guide",
     date: "2026-10-12",
-    updated: "2026-12-07",
+    updated: "2026-12-08",
     seoTitle: "راهنمای خرید شلوارک مردانه و سایز بزرگ (3XL تا {MAX:shorts})",
     title: "راهنمای خرید شلوارک مردانه؛ جنس، قد شلوارک و سایز مناسب",
     desc: "راهنمای انتخاب شلوارک مردانه و سایز بزرگ تا {MAX:shorts}: مقایسه پارچه کتان و کنفی، انتخاب قد مناسب نسبت به زانو، اندازه کمر و شستشو.",
@@ -2410,11 +2464,27 @@ ${compareTbl}
         slug: "mens-shorts-buying-guide",
         head: "چطور شلوارک کتان سایز بزرگ یا شلوار خنک خانگی مناسب انتخاب کنیم؟",
         body: `برای بیرون و سفر در هوای گرم، پارچه <b>کتان دوجیب با کمرکش بنددار</b> (${a(42724724, "شلوارک کتان سایز بزرگ 3XL تا {MAX:shorts}")}${sh ? ` با قیمت <b class="num">${fa(sh.price)}</b> تومان` : ""}) جیب‌های محکم و قد تا نزدیکی زانو دارد؛ و برای استفاده خنک در خانه یا جایگزین تمام‌قد می‌توانید سراغ ${a(65850316, "پیژامه تترون چهارخانه المارت")}، ${a(39349528, "شلوار نخی راحتی دمپا ساده")} یا ${a(42719795, "اسلش پنبه جیب زیپ‌دار")} بروید.`,
-        pills: `<a class="qans-pill" href="${ctx.BASE}/c/shorts/">شلوارک مردانه</a><a class="qans-pill" href="${ctx.BASE}/big-size/">پوشاک سایز بزرگ</a><a class="qans-pill" href="${ctx.BASE}/size/weight/">انتخاب سایز با وزن</a><a class="qans-pill" href="${ctx.BASE}/c/tshirt/jade/">تیشرت سبز یشمی</a><a class="qans-pill" href="${ctx.BASE}/tabriz-bazaar/">خرید از بازار تبریز</a>`,
+        pills: `<a class="qans-pill" href="#shorts-guide-compare">جدول مقایسه مدل‌ها ↓</a><a class="qans-pill" href="${ctx.BASE}/c/shorts/">شلوارک مردانه</a><a class="qans-pill" href="${ctx.BASE}/big-size/">پوشاک سایز بزرگ</a><a class="qans-pill" href="${ctx.BASE}/c/pants/under-1m/">شلوار زیر ۱ میلیون</a><a class="qans-pill" href="${ctx.BASE}/size/weight/">انتخاب سایز با وزن</a><a class="qans-pill" href="${ctx.BASE}/c/tshirt/jade/">تیشرت سبز یشمی</a><a class="qans-pill" href="${ctx.BASE}/tabriz-bazaar/">خرید از بازار تبریز</a>`,
         share: `راهنمای خرید شلوارک مردانه و سایز بزرگ المارت تا {MAX:shorts}${sh ? ` (از ${fa(sh.price)} تومان)` : ""}:`,
+      });
+      const compareTbl = guideModelTable(ctx, {
+        id: "shorts-guide-compare",
+        heading: "جدول مقایسه شلوارک سایز بزرگ، شلوار خنک خانگی و بالاتنه مکمل",
+        col2: "جنس پارچه و موقعیت استفاده",
+        specs: [
+          [42724724, "شلوارک بیرون، سفر و سایز بزرگ", "کتان دو جیب · کمرکش بنددار"],
+          [60929591, "شلوارک سبک باشگاه و تابستان", "کنفی خنک · قواره راحت"],
+          [65850316, "راحتی خنک چهارفصل در خانه", "تترون چهارخانه سبک · تولید المارت"],
+          [39349528, "جایگزین تمام‌قد خنک تا 5XL", "نخی اعلا · دمپا ساده و جیب پشت"],
+          [44438413, "راحتی خانه و خرید روزمره", "نخ و پنبه نرم · سه جیب زیپ‌دار"],
+          [58203944, "راحتی نخی سبک نوجوان (۸۰ تا ۹۵)", "نخی تنفس‌پذیر · کمر کشی"],
+          [53718702, "تیشرت خنک مکمل شلوارک سایز بزرگ", "نخ پنبه ۳۰ · سایز 4XL و 5XL"],
+          [54116388, "بالاتنه خنک سفر و تابستان", "یقه انگلیسی · بافت کشسان و سبک"],
+        ],
       });
       return `<p>شلوارک مردانه خوب باید در هوای گرم خنک باشد، هنگام نشستن روی ران کش نیاید و کمرش بدون فشار بایستد. در <a href="${ctx.BASE}/c/${ctx.CATEGORIES.shorts.slug}/">بخش شلوارک مردانه المارت</a> مدل‌های کتان دو جیب با قواره واقعی و سایز بزرگ تا {MAX:shorts} عرضه می‌شوند.</p>
 ${qBox}
+${compareTbl}
 <h2>۱. جنس پارچه: کتان یا سبک روزمره؟</h2>
 <p>پارچه <b>کتان</b> روی پا ایستایی بهتری دارد، در سفر و بیرون مرتب دیده می‌شود و جیب‌هایش با گذاشتن موبایل یا کلید آویزان نمی‌شوند؛ مثل ${a(42724724, "شلوارک کتان دو جیب سایز بزرگ")}. مدل‌های سبک‌تر و نخی برای استفاده در خانه، گرمای شدید و استراحت بعد از تمرین راحت‌ترند؛ مانند ${a(65850316, "پیژامه تترون خنک تولید المارت")} و ${a(39349528, "شلوار نخی راحتی")}.</p>
 <h2>۲. قد شلوارک و آزادی ران</h2>
@@ -2758,7 +2828,7 @@ ${qBox}
   {
     slug: "slash-pants-style",
     date: "2026-11-03",
-    updated: "2026-12-07",
+    updated: "2026-12-08",
     seoTitle: "شلوار اسلش با چی ست میشه؟ راهنمای ست مردانه",
     title: "شلوار اسلش با چی ست میشه؟ ست کردن شلوار اسلش مردانه با تیشرت، هودی و کفش",
     desc: "شلوار اسلش با چی ست میشه؟ راهنمای ست شلوار اسلش مردانه (سایز L تا {MAX:pants}) با تیشرت، پولوشرت، هودی و کفش اسپرت + قاعده رنگ برای مدل‌های ساده و کارگو.",
@@ -2778,11 +2848,27 @@ ${qBox}
         slug: "slash-pants-style",
         head: "فرمول ست کردن شلوار اسلش با تیشرت، پولوشرت، هودی و کتانی",
         body: `قانون طلایی این است: <b>یک تکه را ساده نگه دارید</b>؛ اسلش جیب‌دار یا بغل‌نوار (${a(53762676, "بگ کتان کشی سه‌خط")} یا ${a(42719795, "اسلش پنبه جیب زیپ‌دار")}) را با تیشرت ساده، و تیشرت طرح‌دار را با ${a(36854712, "اسپان دمپا ساده مشکی")} یا ${a(39349528, "نخی طوسی")} و ${a(55720135, "کفش اسپرت سه‌خط")} بپوشید. هم‌اکنون <b>${fa(pantsAll.length)} مدل</b> شلوار اسلش و راحتی تا <b>{MAX:pants}</b> از <b class="num">${fa(minP)}</b> تومان آماده ارسال است.`,
-        pills: `<a class="qans-pill" href="${ctx.BASE}/c/pants/">همه شلوارها</a><a class="qans-pill" href="${ctx.BASE}/c/pants/black/">شلوار مشکی</a><a class="qans-pill" href="${ctx.BASE}/c/pants/jade/">شلوار سبز یشمی</a><a class="qans-pill" href="${ctx.BASE}/c/pants/stem-green/">شلوار سبز ساقه‌ای</a><a class="qans-pill" href="${ctx.BASE}/c/tshirt/jade/">تیشرت یشمی</a><a class="qans-pill" href="${ctx.BASE}/c/polo/black/">پولوشرت مشکی</a>`,
+        pills: `<a class="qans-pill" href="#slash-style-compare">جدول مقایسه ۸ مدل ست ↓</a><a class="qans-pill" href="${ctx.BASE}/c/pants/">همه شلوارها</a><a class="qans-pill" href="${ctx.BASE}/c/pants/side-stripe/">شلوار بغل‌نوار</a><a class="qans-pill" href="${ctx.BASE}/c/pants/black/">شلوار مشکی</a><a class="qans-pill" href="${ctx.BASE}/c/pants/jade/">شلوار سبز یشمی</a><a class="qans-pill" href="${ctx.BASE}/c/pants/stem-green/">شلوار سبز ساقه‌ای</a><a class="qans-pill" href="${ctx.BASE}/c/tshirt/jade/">تیشرت یشمی</a><a class="qans-pill" href="${ctx.BASE}/c/polo/black/">پولوشرت مشکی</a>`,
         share: `شلوار اسلش مردانه با چی ست میشه؟ راهنمای ست با تیشرت، هودی و کفش (${fa(pantsAll.length)} مدل از ${fa(minP)} تومان — المارت):`,
+      });
+      const compareTbl = guideModelTable(ctx, {
+        id: "slash-style-compare",
+        heading: "جدول مقایسه شلوارهای اسلش و بالاتنه و کتانی مکمل آماده ست",
+        col2: "نقش در ست و جنس پارچه",
+        specs: [
+          [53762676, "اسلش بگ سه‌خط (ست با تیشرت ساده)", "کتان کشی بغل‌نوار · قواره آزاد"],
+          [54126455, "کارگو دمپاکش (ست با باکسی و هودی)", "کتان کشی شش‌جیب · دمپا کش"],
+          [69805513, "جاگر سایز بزرگ (ست کتانی سفید/مشکی)", "کتان اعلا ۵ جیب · 3XL و 4XL"],
+          [68948864, "اسلش نیمه‌رسمی (ست با پولوشرت و بافت)", "مازراتی دبل کمرکش · بدون چروک"],
+          [36854712, "اسلش ساده زمینه تیشرت طرح‌دار", "اسپان نخی مشکی · دمپا صاف"],
+          [54127749, "بالاتنه مکمل کارگو و بگ", "تیشرت باکسی مشکی · نخ ۳۰"],
+          [62560754, "بالاتنه گرم مکمل اسلش بغل‌نوار", "هودی بیسیک توکرک · ۶ رنگ"],
+          [43999644, "کفش مکمل اسلش مچ‌دار و راسته", "کتانی اسپرت دوردوخت · زیره PU"],
+        ],
       });
       return `<p><b>شلوار اسلش چیست؟</b> اسم بازاری شلوار اسپرت راحت با کمر کش یا بنددار است که از کتان کشی، اسپان یا نخ دوخته می‌شود؛ چیزی بین شلوار ورزشی و شلوار بیرونی. همین وسط بودن باعث می‌شود با تقریباً همه لباس‌های غیررسمی ست شود. اگر هنوز نمی‌دانید چه جنس و مدلی بخرید، اول <a href="${ctx.BASE}/guide/slash-pants/">راهنمای خرید شلوار اسلش</a> را بخوانید؛ این صفحه درباره ست کردن آن است.</p>
 ${qBox}
+${compareTbl}
 <h2>قاعده اول: یک تکه ساده، یک تکه جذاب</h2>
 <p>اگر شلوار نوار کناری، جیب کارگو یا رنگ خاص دارد، بالاتنه را ساده بپوشید. اگر تیشرت طرح‌دار یا رنگی است، شلوار ساده و تیره باشد. دو تکه شلوغ کنار هم، ست را به هم می‌ریزد.</p>
 <h2>شلوار اسلش با تیشرت</h2>
@@ -2963,7 +3049,7 @@ ${qBox}
   {
     slug: "gym-and-walking-outfit-men",
     date: "2026-11-26",
-    updated: "2026-12-07",
+    updated: "2026-12-08",
     seoTitle: "لباس مردانه برای باشگاه و پیاده‌روی | شلوار، تیشرت و کفش",
     title: "راهنمای انتخاب لباس باشگاه و پیاده‌روی مردانه؛ شلوار جیب‌زیپ‌دار، تیشرت نخی و کتانی",
     desc: "برای باشگاه و پیاده‌روی چه شلوار، تیشرت و کفشی بپوشیم؟ مقایسه شلوار اسپان، تمام‌نخ و جیب زیپ‌دار، تیشرت نخ پنبه و کفش زیره PU در سایز L تا {MAX:pants}.",
@@ -2982,11 +3068,27 @@ ${qBox}
         slug: "gym-and-walking-outfit-men",
         head: "انتخاب سریع لباس باشگاه و پیاده‌روی: شلوار جیب زیپ‌دار، اسپان و کتانی زیره PU",
         body: `برای دویدن و تمرین بدون افتادن گوشی، ${a(42719795, "اسلش پنبه جیب زیپ‌دار")} و ${a(44438413, "شلوار سه جیب زیپ‌دار")}؛ برای پیاده‌روی سبک ${a(50436324, "تمام‌نخ")}، ${a(36854712, "اسپان دمپا ساده")} و ${a(39349528, "نخی راحتی")}؛ برای تمرین در هوای سرد ${a(69808106, "شلوار گرم داخل کرکی")} یا ${a(65852930, "ست غواصی ۳۵٪ تخفیف")}؛ و برای زیر پا ${a(43999644, "کفش دوردوخت زیره PU")} و ${a(55720135, "کفش سه‌خط ۴۱ تا ۴۵")} (شروع قیمت دسته از <b class="num">${fa(minG)}</b> تومان) بهترین انتخاب‌اند.`,
-        pills: `<a class="qans-pill" href="${ctx.BASE}/c/pants/zip-pocket/">شلوار جیب زیپ‌دار</a><a class="qans-pill" href="${ctx.BASE}/size/shoes/41/">کفش سایز ۴۱</a><a class="qans-pill" href="${ctx.BASE}/size/shoes/42/">کفش سایز ۴۲</a><a class="qans-pill" href="${ctx.BASE}/size/shoes/43/">کفش سایز ۴۳</a><a class="qans-pill" href="${ctx.BASE}/size/shoes/44/">کفش سایز ۴۴</a><a class="qans-pill" href="${ctx.BASE}/size/shoes/45/">کفش سایز ۴۵</a>`,
+        pills: `<a class="qans-pill" href="#gym-walking-compare">جدول مقایسه ۸ مدل ورزشی ↓</a><a class="qans-pill" href="${ctx.BASE}/c/pants/zip-pocket/">شلوار جیب زیپ‌دار</a><a class="qans-pill" href="${ctx.BASE}/c/pants/under-1500k/">شلوار زیر ۱٫۵ میلیون</a><a class="qans-pill" href="${ctx.BASE}/size/shoes/41/">کفش سایز ۴۱</a><a class="qans-pill" href="${ctx.BASE}/size/shoes/42/">کفش سایز ۴۲</a><a class="qans-pill" href="${ctx.BASE}/size/shoes/43/">کفش سایز ۴۳</a><a class="qans-pill" href="${ctx.BASE}/size/shoes/44/">کفش سایز ۴۴</a><a class="qans-pill" href="${ctx.BASE}/size/shoes/45/">کفش سایز ۴۵</a>`,
         share: `راهنمای خرید لباس باشگاه و پیاده‌روی مردانه المارت (شلوار جیب زیپ‌دار، تیشرت نخی و کتانی زیره PU از ${fa(minG)} تومان):`,
+      });
+      const compareTbl = guideModelTable(ctx, {
+        id: "gym-walking-compare",
+        heading: "جدول مقایسه شلوار، ست ورزشی، تیشرت و کتانی موجود برای باشگاه و پیاده‌روی",
+        col2: "جنس پارچه و مزیت حرکتی",
+        specs: [
+          [42719795, "باشگاه و دویدن (حفظ موبایل)", "پنبه درجه یک · جیب زیپ‌دار"],
+          [44438413, "تمرین، پیاده‌روی و سفر", "نخ و پنبه · سه جیب زیپ‌دار"],
+          [50436324, "پیاده‌روی طولانی پرفروش هفته", "تمام‌نخ سبک و تنفس‌پذیر"],
+          [36854712, "تمرین روزمره و شست‌وشوی مکرر", "اسپان نخی سبک · دمپا ساده"],
+          [65852930, "ست یکدست تمرین هوای خنک", "پارچه غواصی · بلوز نیم‌زیپ و شلوار"],
+          [69808106, "پیاده‌روی در سرمای زمستان", "فوتر ضخیم داخل کرکی · کمرکش"],
+          [54235165, "تیشرت تنفس‌پذیر تمرین", "نخ پنبه ۲۸ · جذب رطوبت طبیعی"],
+          [43999644, "کتانی پیاده‌روی و استفاده روزانه", "دوردوخت صنعتی · زیره PU سبک"],
+        ],
       });
       return `<p>لباس باشگاه و پیاده‌روی خوب نباید بعد از ده دقیقه تعریق به تن بچسبد یا هنگام حرکت محدودیت ایجاد کند. انتخاب درست سه بخش دارد: شلوار با آزادی ران و کمر راحت، بالاتنه تنفس‌پذیر و کفش سبک با کفی مقاوم.</p>
 ${qBox}
+${compareTbl}
 <h2>۱. انتخاب شلوار: جیب زیپ‌دار، تمام‌نخ یا اسپان؟</h2>
 <ul><li><b>شلوار تمام‌نخ برای پیاده‌روی و سفر:</b> تعریق را بهتر عبور می‌دهد و پوست را خنک نگه می‌دارد؛ مثل ${a(50436324, "شلوار اسلش تمام‌نخ مخصوص پیاده‌روی و سفر")} یا ${a(39349528, "شلوار نخی راحتی")}.</li><li><b>شلوار جیب زیپ‌دار و اسپان برای باشگاه و حرکت:</b> ${a(42719795, "شلوار اسلش پنبه جیب زیپ‌دار")} و ${a(44438413, "شلوار راحتی سه جیب زیپ‌دار")} کمک می‌کنند موبایل و کارت هنگام تمرین نیفتند و ${a(36854712, "اسپان دمپا ساده")} برای تمرین روزانه سبک و کم‌چروک است.</li><li><b>شلوارک یا ست ورزشی برای تمرین حرفه‌ای‌تر:</b> در هوای گرم <a href="${ctx.BASE}/c/shorts/">شلوارک کتان مردانه</a> و در هوای خنک <a href="${ctx.BASE}/c/sweatshirt/set/">ست ورزشی مردانه</a> (مانند ${a(65852930, "ست ورزشی غواصی نیم‌زیپ")}) آزادی حرکت بالایی می‌دهند.</li></ul>
 <h2>۲. بالاتنه و کفش مناسب راه رفتن طولانی</h2>
@@ -4592,11 +4694,44 @@ function productFeedMeta(ctx, p) {
   const mainImg = `${ctx.SITE_URL}/assets/p/${mainBase(p)}-960.webp`;
   const inStockColors = p.colors.filter((_, i) => p.colorInStock.includes(i));
   const activeColors = p.inStock && inStockColors.length ? inStockColors : p.colors;
-  const colorImgs = (p.colorImages || [])
-    .filter((i) => !p.inStock || p.colorInStock.includes(i))
-    .map((i) => `${ctx.SITE_URL}/assets/p/${p.id}-k${i}-960.webp`);
+  const allColorImageMap = Object.fromEntries(
+    (p.colorImages || [])
+      .filter((i) => p.colors[i])
+      .map((i) => [p.colors[i], `${ctx.SITE_URL}/assets/p/${p.id}-k${i}-960.webp`])
+  );
+  const colorImageMap = Object.fromEntries(
+    (p.colorImages || [])
+      .filter((i) => p.colors[i] && (!p.inStock || p.colorInStock.includes(i)))
+      .map((i) => [p.colors[i], `${ctx.SITE_URL}/assets/p/${p.id}-k${i}-960.webp`])
+  );
+  const colorImgs = Object.values(colorImageMap);
   const galImgs = (p.images && p.images.gallery ? p.images.gallery : []).map((g) => `${ctx.SITE_URL}/assets/p/${g.file}`);
   const extraImageUrls = [...new Set([...colorImgs, ...galImgs])].filter((u) => u !== mainImg).slice(0, 6);
+  const m = measures(p);
+  const live = liveSizes(p);
+  const rawDim = String((p.attrs.find(([k]) => k === "ابعاد") || [])[1] || "").trim();
+  const cleanRawDim = rawDim && !/توضیح|جدول|اندازه\s*گیری/.test(rawDim)
+    ? fillSizes(ctx, rawDim.replace(/سانتی‌متر|سانتیمتر/g, "سانت").replace(/\s+/g, " ").trim())
+    : "";
+  let measureDetails = [];
+  let measurementsCm = null;
+  let measurementsSummary = null;
+  if (m) {
+    const hit = live.length ? m.rows.filter(([z]) => live.includes(z)) : m.rows;
+    const rowsUsed = hit.length ? hit : m.rows;
+    measureDetails = rowsUsed
+      .map(([z, vals]) => {
+        const line = m.cols.filter((c) => vals[c]).map((c) => `${c} ${fa0(vals[c])}`).join("، ");
+        return line ? { attrName: `سایز ${z}`, attrVal: `${line} سانتی‌متر` } : null;
+      })
+      .filter(Boolean);
+    measurementsCm = Object.fromEntries(rowsUsed);
+    measurementsSummary = measureDetails.map((d) => `${d.attrName}: ${d.attrVal}`).join(" | ") || null;
+  } else if (cleanRawDim) {
+    measureDetails = [{ attrName: "ابعاد ثبت‌شده", attrVal: fa0(cleanRawDim) }];
+    measurementsCm = { "ابعاد": cleanRawDim };
+    measurementsSummary = fa0(cleanRawDim);
+  }
   let seasonCode = "all_season";
   let seasonFa = "چهارفصل";
   if (p.cat === "sweat" || [69808106, 64346408, 60467399, 60192679].includes(p.id)) {
@@ -4610,7 +4745,12 @@ function productFeedMeta(ctx, p) {
     mainImg,
     inStockColors,
     activeColors,
+    allColorImageMap,
+    colorImageMap,
     extraImageUrls,
+    measureDetails,
+    measurementsCm,
+    measurementsSummary,
     ageGroup: p.cat === "kids" ? "kids" : "adult",
     ageGroupFa: p.cat === "kids" ? "نوجوان و پسرانه" : "بزرگسال",
     gender: p.id === 58203280 ? "unisex" : "male",
@@ -4625,6 +4765,13 @@ function productsFeed(ctx) {
   const items = ctx.products.map((p) => {
     const sizes = liveSizes(p);
     const meta = productFeedMeta(ctx, p);
+    const detailXml = meta.measureDetails.slice(0, 8)
+      .map((d) => `\n<g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>${xmlEsc(d.attrName)}</g:attribute_name><g:attribute_value>${xmlEsc(d.attrVal)}</g:attribute_value></g:product_detail>`)
+      .join("");
+    const colorDetailNames = Object.keys(meta.colorImageMap);
+    const colorDetailXml = colorDetailNames.length
+      ? `\n<g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>${xmlEsc(colorDetailNames.join("، "))}</g:attribute_value></g:product_detail>`
+      : "";
     return `<item>
 <g:id>${p.id}</g:id>
 <title>${xmlEsc(p.title)}</title>
@@ -4641,7 +4788,7 @@ ${p.oldPrice && p.oldPrice > p.price ? `<g:price>${p.oldPrice * 10} IRR</g:price
 <g:product_type>${xmlEsc(catOf(ctx, p).name)}</g:product_type>${sizes.length ? `\n<g:size>${xmlEsc(sizes.join(", "))}</g:size>` : ""}${meta.activeColors.length ? `\n<g:color>${xmlEsc(meta.activeColors.join(" / "))}</g:color>` : ""}${p.material ? `\n<g:material>${xmlEsc(p.material)}</g:material>` : ""}
 <g:custom_label_0>${meta.seasonCode}</g:custom_label_0>
 <g:custom_label_1>${xmlEsc(meta.seasonFa)}</g:custom_label_1>
-<g:custom_label_2>${meta.sizeSegment}</g:custom_label_2>
+<g:custom_label_2>${meta.sizeSegment}</g:custom_label_2>${detailXml}${colorDetailXml}
 </item>`;
   }).join("\n");
   return fillSizes(ctx, `<?xml version="1.0" encoding="UTF-8"?>
@@ -4665,8 +4812,8 @@ function torobFeed(ctx) {
       return {
         product_id: String(p.id),
         page_url: `${ctx.SITE_URL}/p/${p.id}/`,
-        title: p.title,
-        subtitle: p.keyword || catOf(ctx, p).name,
+        title: fillSizes(ctx, p.title),
+        subtitle: fillSizes(ctx, p.keyword || catOf(ctx, p).name),
         current_price: p.price,
         old_price: p.oldPrice || null,
         discount_percent: discountPct(p),
@@ -4674,6 +4821,7 @@ function torobFeed(ctx) {
         availability: p.inStock ? "instock" : "outofstock",
         image_url: meta.mainImg,
         additional_images: meta.extraImageUrls,
+        color_images: meta.colorImageMap,
         video_url: p.video && p.video.url ? p.video.url : null,
         category_name: catOf(ctx, p).name,
         age_group: meta.ageGroup,
@@ -4683,10 +4831,19 @@ function torobFeed(ctx) {
         season_code: meta.seasonCode,
         material: p.material || null,
         size_summary: sizeSpanText(liveSizes(p)) || null,
+        measurements_cm: meta.measurementsCm,
+        measurements_summary: meta.measurementsSummary ? fillSizes(ctx, meta.measurementsSummary) : null,
         sizes: liveSizes(p),
         colors: meta.inStockColors,
         in_stock_colors: meta.inStockColors,
         all_colors: p.colors,
+        variants: (Array.isArray(p.variants) && p.variants.length ? p.variants : []).map((v) => ({
+          color: v.color || null,
+          size: v.size || null,
+          price: v.price > 0 ? v.price : p.price,
+          availability: (v.stock || 0) > 0 ? "instock" : "outofstock",
+          image_url: (v.color && meta.allColorImageMap[v.color]) || meta.mainImg,
+        })),
         guarantee: "ضمانت سلامت و اصالت المارت بازار تبریز و خرید امن باسلام",
       };
     }),
@@ -4711,6 +4868,13 @@ function openaiProductsJsonl(ctx) {
   };
   for (const p of ctx.products) {
     const gallery = (p.images && p.images.gallery ? p.images.gallery : []).slice(0, 4).map((g) => `${ctx.SITE_URL}/assets/p/${g.file}`);
+    const mainImgUrl = `${ctx.SITE_URL}/assets/p/${mainBase(p)}-960.webp`;
+    const allColorUrls = (p.colorImages || []).map((i) => `${ctx.SITE_URL}/assets/p/${p.id}-k${i}-960.webp`);
+    const m = measures(p);
+    const rawDim = String((p.attrs.find(([k]) => k === "ابعاد") || [])[1] || "").trim();
+    const cleanRawDim = rawDim && !/توضیح|جدول|اندازه\s*گیری/.test(rawDim)
+      ? fillSizes(ctx, rawDim.replace(/سانتی‌متر|سانتیمتر/g, "سانت").replace(/\s+/g, " ").trim())
+      : null;
     const hasVariants = Array.isArray(p.variants) && p.variants.length > 0;
     const list = hasVariants ? p.variants : [{ color: p.colors[0] || null, size: p.sizes[0] || null, stock: p.stock || 0, price: p.price }];
     const ageGroup = p.cat === "kids" ? "kids" : "adult";
@@ -4722,6 +4886,41 @@ function openaiProductsJsonl(ctx) {
       const listPrice = p.oldPrice && p.oldPrice > vPrice ? p.oldPrice : vPrice;
       const shoeInfo = p.cat === "shoes" && v.size ? shoeBySize[String(v.size)] : null;
       const kidsLen = kidsLenOf(p, v);
+      const cIdx = v.color ? p.colors.indexOf(v.color) : -1;
+      const hasColorImg = cIdx >= 0 && (p.colorImages || []).includes(cIdx);
+      const variantImg = hasColorImg ? `${ctx.SITE_URL}/assets/p/${p.id}-k${cIdx}-960.webp` : mainImgUrl;
+      const additionalImageUrls = [...new Set([mainImgUrl, ...gallery, ...allColorUrls])].filter((u) => u !== variantImg).slice(0, 6);
+      let measurementsCm = null;
+      let measurementsCmText = null;
+      if (m) {
+        const hit = v.size ? m.rows.find(([z]) => z === String(v.size)) : null;
+        if (hit) {
+          measurementsCm = hit[1];
+          measurementsCmText = Object.entries(hit[1])
+            .filter(([, val]) => typeof val === "string" || typeof val === "number")
+            .map(([k, val]) => `${k}: ${val} سانتی‌متر`)
+            .join("، ");
+        } else {
+          measurementsCm = Object.fromEntries(m.rows);
+          measurementsCmText = m.rows
+            .map(([sz, vals]) => `${sz}: ${Object.entries(vals).map(([k, val]) => `${k} ${val}`).join("، ")}`)
+            .join(" | ");
+        }
+      } else if (shoeInfo) {
+        measurementsCm = {
+          "طول پا": String(shoeInfo.footLengthCm),
+          ...(shoeInfo.footWidthCm ? { "عرض پا": String(shoeInfo.footWidthCm) } : {}),
+        };
+        measurementsCmText = Object.entries(measurementsCm)
+          .map(([k, val]) => `${k}: ${val} سانتی‌متر`)
+          .join("، ");
+      } else if (kidsLen) {
+        measurementsCm = { "قد لباس یا شلوار": String(kidsLen) };
+        measurementsCmText = `قد لباس یا شلوار: ${kidsLen} سانتی‌متر`;
+      } else if (cleanRawDim) {
+        measurementsCm = { "ابعاد": cleanRawDim };
+        measurementsCmText = cleanRawDim;
+      }
       const row = {
         item_id: hasVariants ? `${p.id}-${idx + 1}` : String(p.id),
         group_id: String(p.id),
@@ -4733,13 +4932,14 @@ function openaiProductsJsonl(ctx) {
         wholesale_url: `${ctx.SITE_URL}/wholesale/`,
         brand: `${STORE.name} (${STORE.latin})`,
         seller_name: STORE.full,
-        image_url: `${ctx.SITE_URL}/assets/p/${mainBase(p)}-960.webp`,
-        additional_image_urls: gallery,
+        image_url: variantImg,
+        additional_image_urls: additionalImageUrls,
         availability: vStock > 0 ? "in_stock" : "out_of_stock",
         price: `${listPrice * 10} IRR`,
         ...(p.oldPrice && p.oldPrice > vPrice ? { sale_price: `${vPrice * 10} IRR`, discount_percent: Math.round((1 - vPrice / p.oldPrice) * 100) } : {}),
         ...(p.video && p.video.url ? { video_url: p.video.url, ...(p.video.duration ? { video_duration_sec: Math.round(p.video.duration) } : {}) } : {}),
         price_toman: vPrice,
+        ...(measurementsCm ? { measurements_cm: measurementsCm } : {}),
         age_group: ageGroup,
         gender,
         season,
@@ -4750,6 +4950,7 @@ function openaiProductsJsonl(ctx) {
           ...(v.color ? { color: v.color } : {}),
           ...(v.size ? { size: v.size } : {}),
           ...(p.material ? { material: p.material } : {}),
+          ...(measurementsCmText ? { measurements_cm: measurementsCmText } : {}),
           ...(shoeInfo ? {
             foot_length_cm: shoeInfo.footLengthCm,
             ...(shoeInfo.footWidthCm ? { foot_width_cm: shoeInfo.footWidthCm } : {}),

@@ -369,10 +369,10 @@ ${list.length ? `<section class="sec-sm" id="weight-products" style="padding-top
 <section class="sec-sm" id="tabriz-big-table"><div class="wrap prose" style="max-width:760px">
 <h2>مقایسه دسته‌های سایز بزرگ موجود در تبریز</h2>
 <div class="tbl-scroll"><table><thead><tr><th>دسته سایز بزرگ</th><th>تعداد مدل</th><th>بازه سایز</th><th>تطبیق اندازه (سانت)</th><th>شروع قیمت روز</th></tr></thead><tbody>${catTableRows}</tbody></table></div>
-<h2>خرید حضوری در بازار تبریز</h2><p>نشانی غرفه: ${esc(STORE.address)}. اگر در تبریز هستید، در ساعات کاری بازار بیایید و سایز را امتحان کنید؛ برای سفارش داخل شهر پیک موتوری هم داریم. تماس: ${STORE.phones.map((p) => `<a href="tel:${p}" class="num">${fa0(p)}</a>`).join(" · ")}</p>
+<h2>خرید حضوری در بازار تبریز</h2><p>نشانی غرفه: ${esc(STORE.address)}. اگر در تبریز هستید، در ساعات کاری بازار بیایید و سایز را امتحان کنید؛ برای سفارش داخل شهر پیک موتوری هم داریم. تماس: ${STORE.phones.map((p) => `<a href="tel:${p}" class="num">${fa0(p)}</a>`).join(" · ")}. جزئیات کامل در <a href="${BASE}/tabriz-bazaar/">راهنمای حجره بازار سرپوشیده تبریز، جدول ساعات پاسخ‌گویی و شرایط پیک موتوری و پست</a>، <a href="${BASE}/contact/">صفحه تماس و مسیریابی</a> و <a href="${BASE}/wholesale/">پخش عمده بازار تبریز</a> آمده است.</p>
 <h2>سایز بزرگ در هر دسته</h2><p>${cats.map(([k, c]) => `<a href="${BASE}/c/${c.slug}/">${c.name}</a> (${fa(list.filter((p) => p.cat === k).length)} مدل)`).join(" · ")}</p>
 <h2>سوالات</h2><div class="faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
-<p>بیشتر: <a href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a> · <a href="${BASE}/size/weight/">سایز لباس بر اساس وزن</a> · <a href="${BASE}/tabriz-bazaar/">فروشگاه لباس مردانه در تبریز</a></p>
+<p>بیشتر: <a href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a> · <a href="${BASE}/size/weight/">سایز لباس بر اساس وزن</a> · <a href="${BASE}/tabriz-bazaar/">فروشگاه لباس مردانه در تبریز</a> · <a href="${BASE}/contact/">مسیریابی و تماس با حجره</a></p>
 </div></section>`,
     });
   }
