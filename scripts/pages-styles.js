@@ -142,18 +142,27 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const sizeTxt = sizes.length > 1 ? `از ${sizes[0]} تا ${sizes[sizes.length - 1]}` : sizes[0] || "";
     const sizeSpan = sizes.length > 1 ? `${sizes[0]} تا ${sizes[sizes.length - 1]}` : sizes[0] || "";
     const isCollar = cat === "polo" && pg.slug === "collar";
+    const isEnglishCollar = cat === "polo" && pg.slug === "english-collar";
     const isBaggy = cat === "pants" && pg.slug === "baggy";
     const isDrawstring = cat === "pants" && pg.slug === "drawstring";
     const isCargo = cat === "pants" && pg.slug === "cargo";
     const isKatan = cat === "pants" && pg.slug === "katan";
     const isSideStripe = cat === "pants" && pg.slug === "side-stripe";
     const isStraight = cat === "pants" && pg.slug === "straight";
+    const isCottonPants = cat === "pants" && pg.slug === "cotton";
+    const isSpanPants = cat === "pants" && pg.slug === "span";
+    const isZipPocket = cat === "pants" && pg.slug === "zip-pocket";
     const isLycra = cat === "sweat" && pg.slug === "lycra";
     const isHoodie = cat === "sweat" && pg.slug === "hoodie";
     const isDorce = cat === "sweat" && pg.slug === "dorce";
     const isFleece = cat === "sweat" && pg.slug === "fleece";
     const isZip = cat === "sweat" && pg.slug === "zip";
+    const isLongSleeve = cat === "sweat" && pg.slug === "long-sleeve";
+    const isTwoThread = cat === "sweat" && pg.slug === "two-thread";
+    const isSet = cat === "sweat" && pg.slug === "set";
     const isBoxy = cat === "tshirt" && pg.slug === "boxy";
+    const isCottonTshirt = cat === "tshirt" && pg.slug === "cotton";
+    const isKidsSlash = cat === "kids" && pg.slug === "slash";
     const isTopCat = ["sweat", "tshirt", "polo", "shirt"].includes(cat);
     const hasFreeSize = isDrawstring && live.some((p) => !liveSizes(p).length && /فری/.test((p.attrs.find(([k]) => k === "سایز") || [])[1] || p.title));
     const drawSizeSpan = [sizeSpan, hasFreeSize ? "فری‌سایز" : ""].filter(Boolean).join(" و ");
@@ -196,31 +205,40 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       });
       return nums.length >= 2 ? `${fa0(Math.min(...nums))} تا ${fa0(Math.max(...nums))}` : "";
     };
-    const waistSpan = (isDrawstring || isKatan || isSideStripe) ? pantsMeasureSpan("دور کمر", /(?:عرض|دور)\s*کمر[^0-9]{0,28}(\d{2,3}(?:\.\d+)?)/g) : "";
-    const thighSpan = (isCargo || isKatan || isSideStripe) ? pantsMeasureSpan("عرض ران") : "";
+    const waistSpan = cat === "pants" ? pantsMeasureSpan("دور کمر", /(?:عرض|دور)\s*کمر[^0-9]{0,28}(\d{2,3}(?:\.\d+)?)/g) : "";
+    const thighSpan = cat === "pants" ? pantsMeasureSpan("عرض ران") : "";
     const first = list[0];
     const others = stylePages(ctx).filter((x) => x.cat === cat && x.slug !== pg.slug);
     const gLinks = guideLinksFor ? guideLinksFor(ctx, STYLE_GUIDES[`${cat}/${pg.slug}`] || []) : "";
     const qa = [
       ...(isCollar ? [["فرق تی‌شرت یقه‌دار مردانه و پولوشرت چیست؟", "پولوشرت نام رایج تی‌شرت یقه‌دار است. برای انتخاب بین مدل‌ها، نوع بسته‌شدن یقه، بلندی آستین، جنس پارچه و اندازه‌های هر محصول را مقایسه کنید؛ یقه‌دار بودن به‌تنهایی جنس یا ضخامت لباس را مشخص نمی‌کند."]] : []),
+      ...(isEnglishCollar ? [["تفاوت تیشرت یقه انگلیسی با پولوشرت دکمه‌دار کلاسیک چیست؟", "تیشرت یقه انگلیسی یقه‌ای بازتر و بدون دکمه یا با برش V شکل راحت‌تر دارد و به لطف پارچه خارجی خنک و کشسان، برای گرمای تابستان و استایل کژوال آزادتر از پولوشرت دکمه‌دار می‌ایستد."]] : []),
       ...(isBaggy ? [["تفاوت شلوار بگ و نیم‌بگ با اسلش معمولی و کارگو در چیست؟", "شلوار بگ و نیم‌بگ از ران تا مچ برش آزاد دارد و روی کفش اسپرت راحت می‌افتد؛ برخلاف کارگو جیب‌های برجسته روی ساق ندارد و برخلاف اسلش جذب به پا نمی‌چسبد. برای استایل خیابانی با تیشرت باکسی، دورس و هودی توکرک بهترین هماهنگی را دارد."]] : []),
       ...(isCargo ? [["فرق شلوار کارگو شش‌جیب و اسلش جاگر ۵ جیب چیست؟", "هر دو مدل جیب‌های کاربردی برای گوشی، کلید و کیف پول دارند؛ مدل شش‌جیب دمپای کش‌دار اسپرت در سایزهای XL تا 3XL دارد و اسلش جاگر ۵ جیب با دو جیب جلوی زانو و کتان اعلا در سایز بزرگ 3XL و 4XL عرضه می‌شود."]] : []),
       ...(isKatan ? [["چرا شلوار کتان کشی برای بیرون رفتن و استفاده روزمره از اسپان بهتر است؟", "پارچه کتان کشی ایستایی محکم‌تری روی پا دارد، دیرتر زانو می‌اندازد و از اسپان رسمی‌تر دیده می‌شود؛ به لطف کشسانی بافت و کمرکش در مدل‌های المارت از L تا {MAX:pants} هنگام نشستن و رانندگی هم فشار نمی‌آورد."]] : []),
       ...(isSideStripe ? [["شلوار بغل‌نوار مردانه را با چه لباس و کفشی ست کنیم؟", "نوار کناری خط عمودی می‌سازد و قد پا را کشیده‌تر نشان می‌دهد؛ بهترین ترکیب با تیشرت ساده یا باکسی، هودی تک‌رنگ و کتانی اسپرت سفید یا مشکی است."]] : []),
       ...(isStraight ? [["شلوار راسته دمپا ساده برای چه کسانی مناسب‌تر از اسلش مچی است؟", "دمپای ساده بدون کش روی کفش اسپرت صاف می‌ایستد و ساق را جمع نمی‌کند؛ برای محیط کار نیمه‌رسمی، سفر، رانندگی و آقایانی که ظاهر کلاسیک‌تر می‌پسندند انتخاب راحت‌تری است."]] : []),
+      ...(isCottonPants ? [["برای پیاده‌روی، سفر و خانه شلوار تمام‌نخ و نخ‌پنبه بهتر است یا اسپان نخی؟", "مدل‌های تمام‌نخ و نخ‌پنبه تنفس‌پذیری بالا و سبکی زیادی در هوای گرم و پیاده‌روی دارند؛ اسپان نخی کمی گرم‌تر و کم‌چروک‌تر است و برای استفاده روزمره، ورزش و سفرهای خنک کاربردی‌تر می‌شود."]] : []),
+      ...(isSpanPants ? [["شلوار اسپان مردانه چه مدل‌ها و سایزهایی (از جمله سایز بزرگ) دارد؟", "در این صفحه هم شلوار اسپان دمپا ساده و هم مدل‌های مچی یا اسپان نخی سایز بزرگ از L تا {MAX:pants} (تا 5XL) موجود است که بعد از شست‌وشو سریع خشک می‌شوند و چروک نمی‌شوند."]] : []),
+      ...(isZipPocket ? [["تفاوت مدل‌های جیب زیپ‌دار کتان کشی و نخ‌پنبه المارت در چیست؟", "اسلش کتان کشی با جیب پشت زیپ‌دار برای بیرون رفتن و ظاهر مرتب‌تر مناسب است، در حالی که شلوار راحتی نخ‌پنبه سه‌جیب زیپ‌دار و اسلش پنبه جیب‌زیپ‌دار برای باشگاه، رانندگی و موتور امنیت کامل گوشی و کلید را فراهم می‌کنند."]] : []),
       ...(isDrawstring ? [
         ["چرا شلوار کمرکش و بنددار مردانه برای رانندگی، سفر، آقایان شکم‌دار و کادوی روز پدر مناسب‌تر است؟", "کش پهن به همراه بند تنظیم باعث می‌شود دور کمر هنگام نشستن پشت فرمان، سفر طولانی یا تغییر وزن چند سانتی‌متر جا باز کند و روی شکم فشار نیاورد؛ به همین دلیل هنگام خرید هدیه روز مرد و پدر که دور کمر دقیق را نمی‌دانید هم انتخاب کم‌خطاتری نسبت به شلوار کمربندی رسمی است."],
         ["اعداد کمر کشسانی در جدول شلوار کمرکش چه معنایی دارند و برای سایز 4XL به بالا چه مدلی بگیریم؟", "عدد اول پهنای کمر در حالت عادی (بدون کشش) و عدد دوم بیشترین باز شدن کش روی میز است؛ برای دور کامل کمر هر عدد را دو برابر حساب کنید. در این صفحه مدل‌های کمرکش تا سایز 3XL و فری‌سایز گردآوری شده‌اند و برای سایزهای 4XL تا {MAX:pants} می‌توانید مجموعه تخصصی شلوار سایز بزرگ مردانه را ببینید."],
       ] : []),
       ...(isLycra ? [
-        ["مزیت دورس و هودی لاکرادار مردانه نسبت به دورس معمولی چیست؟", "وجود الیاف کشسان لاکرا باعث می‌شود پارچه همراه حرکت سرشانه و آرنج کش بیاید و پس از شست‌وشو یقه، سرآستین و لبه پایین شل نشود. در المارت هم مدل‌های دورس دو نخ ۱۰۰٪ پنبه لاکرادار (مناسب پاییز و زیر کاپشن) و هم هودی توکرک لاکرادار برای سرمای زمستان موجود است."],
+        ["مزیت دورس و هودی لاکرادار مردانه نسبت به دورس معمولی چیست؟", "وجود الیاف کشسان لاکرا باعث می‌شود پارچه همراه حرکت سرشانه و آرنج کش بیاید و پس از شست‌وشو یقه، سرآستین و لبه پایین شل نمی‌شود. در المارت هم مدل‌های دورس دو نخ ۱۰۰٪ پنبه لاکرادار (مناسب پاییز و زیر کاپشن) و هم هودی توکرک لاکرادار برای سرمای زمستان موجود است."],
         ["عرض سینه دورس و هودی لاکرادار المارت از XL تا 5XL چند سانتی‌متر است؟", "در مدل‌های دارای جدول اندازه، عرض سینه از ۴۹ تا ۵۷ سانتی‌متر در سایزهای XL تا 3XL (دورس چاپی و هودی توکرک) و از ۶۱ تا ۶۵ سانتی‌متر با قد ۸۰ تا ۸۵ سانتی‌متر در بلوز دورس سایز بزرگ 4XL و 5XL متغیر است."],
       ] : []),
       ...(isHoodie ? [["بین هودی توکرک و دورس کلاه‌دار دو نخ، کدام برای هوای سرد و زیر کاپشن مناسب‌تر است؟", "هودی سه‌نخ توکرک یا پنبه فوتر هوا را در پرزهای داخلی نگه می‌دارد و برای بیرون بدون کاپشن یا سرمای شدید زمستان گرم‌تر است؛ در حالی که دورس دو نخ ضخیم ایستایی سبک‌تری دارد و زیر کاپشن یا پالتو بدون پف اضافه می‌نشیند."]] : []),
       ...(isDorce ? [["تفاوت دورس دو نخ لاکرا، چاپی و دورس توکرک در عرض سینه و ضخامت چیست؟", "دورس دو نخ لاکرا (از XL تا 5XL) ضخامت متعادلی برای پاییز و زیر کاپشن دارد و در یقه و مچ کشسانی خود را حفظ می‌کند؛ مدل‌های توکرک ضخیم‌تر و گرم‌ترند. حتماً عرض سینه ثبت‌شده در جدول مقایسه همین صفحه را با لباس خوش‌اندازه خودتان چک کنید."]] : []),
       ...(isFleece ? [["چطور اندازه هودی و دورس توکرک را طوری بگیریم که زیرش تیشرت هم راحت بنشیند؟", "به خاطر ضخامت کرک داخلی، اگر زیر هودی توکرک تیشرت یا بلوز آستین‌بلند می‌پوشید ۲ تا ۳ سانتی‌متر آزادی بیشتر در عرض سینه در نظر بگیرید و عدد ستون «اندازه ثبت‌شده» مدل‌ها را با لباس روی میز مقایسه کنید."]] : []),
       ...(isZip ? [["سویشرت کلاه‌دار تمام‌زیپ بهتر است یا ست نیم‌زیپ غواصی؟", "سویشرت تمام‌زیپ پنبه فوتر داخل کرکی برای تغییر دمای محیط باز و بسته (مثلاً مترو، محل کار و بیرون) بسیار کاربردی است و راحت باز و بسته می‌شود؛ ست نیم‌زیپ غواصی هم برای استایل اسپرت یکدست و پیاده‌روی سریع دو تکه هماهنگ آماده می‌دهد."]] : []),
+      ...(isLongSleeve ? [["بین بلوز پنبه ۲۸ و دورس دو نخ لاکرا آستین‌بلند کدام برای زیر کاپشن مناسب‌تر است؟", "بلوز پنبه ۲۸ سبک‌تر و نرم‌تر است و برای لایه‌پوشی زیر کاپشن، پیراهن باز یا پوشیدن در خانه و محل کار بسیار راحت است؛ دورس دو نخ لاکرا کمی ضخامت و ایستایی بیشتری دارد و بدون کاپشن هم در پاییز گرم می‌ماند."]] : []),
+      ...(isTwoThread ? [["دورس دو نخ مردانه تا چه سایزی موجود است و برای چه فصلی مناسب است؟", "دورس دو نخ المارت در مدل‌های ۱۰۰٪ پنبه لاکرادار (ساده، چاپی و هودی ضخیم) از XL تا {MAX:sweat} (تا 5XL سایز بزرگ) عرضه می‌شود و به لطف تعادل بین گرما و ضخامت، هم برای پاییز و هم زیر کاپشن زمستانی ایده‌آل است."]] : []),
+      ...(isSet ? [["ست بلوز و شلوار کبریتی بهتر است یا ست ورزشی غواصی نیم‌زیپ؟", "ست یقه‌دار کبریتی دو دکمه ظاهر مرتب‌تر و نیمه‌رسمی برای دورهمی، مهمانی و کادوی روز پدر دارد، در حالی که ست غواصی نیم‌زیپ با برش آزاد لش و خط‌دوزی اسپرت برای پیاده‌روی، باشگاه و استایل خیابانی روزمره ساخته شده است."]] : []),
       ...(isBoxy ? [["قواره تیشرت باکسی با تیشرت معمولی چه فرقی دارد و چطور ست می‌شود؟", "تیشرت باکسی عرض سینه و سرشانه افتاده بزرگ‌تری نسبت به قد دارد و پایین لباس روی کمر شلوار می‌ایستد؛ در این صفحه مدل‌های نخ پنبه ۳۰ و دورس اعلا را برای ست با شلوار بگ، نیم‌بگ و کارگو تا 4XL می‌بینید."]] : []),
+      ...(isCottonTshirt ? [["تفاوت تیشرت پنبه ۲۸ و نخ ۳۰ در مدل‌های نخ پنبه المارت چیست؟", "نخ ۲۸ و نخ ۳۰ هر دو از الیاف پنبه نرم و تنفس‌پذیر بافته می‌شوند؛ نخ ۳۰ ظریف‌تر و مناسب قواره‌های آزادتر (از جمله تیشرت سایز بزرگ 4XL و 5XL با قد بلند) است و پنبه ۲۸ ایستایی متراکمی برای استفاده روزمره دارد."]] : []),
+      ...(isKidsSlash ? [["سایزهای عددی ۷۵ تا ۹۵ در شلوار اسلش پسرانه بر اساس قد کودک است یا قد شلوار؟", "این اعداد مستقیماً قد شلوار از بالای کش کمر تا دمپا روی میز به سانتی‌متر هستند؛ بنابراین یک شلوار اندازه پسرانه‌تان را روی میز متر کنید و دقیق‌ترین عدد را انتخاب نمایید (برای نوجوانان قدبلند با قد شلوار حدود ۱۰۰ سانت، سایز L بزرگسال مناسب‌تر است)."]] : []),
       [`قیمت ${h1} چقدر است؟`, nIn ? `${fa(nIn)} مدل موجود از ${fa(min)} تا ${fa(max)} تومان است. قیمت نهایی را در باسلام بررسی کنید.` : `این مدل‌ها فعلاً ناموجودند. موجودی به‌روز را در صفحه محصول بررسی کنید.`],
       [`${h1} چه سایزهایی دارد؟`, sizes.length ? `سایزهای ${sizes.join("، ")}${hasFreeSize ? " و فری‌سایز" : ""}. جدول اندازه هر مدل در صفحه همان محصول، زیر انتخاب سایز آمده است.` : `سایز هر مدل در صفحه همان محصول آمده است.`],
       [`${h1} را از کجا بخرم؟`, `المارت ${fa(STORE.years)} سال سابقه در ${STORE.bazaar} دارد. مدل را باز کنید، رنگ و سایز را انتخاب کنید و از غرفه رسمی المارت در باسلام یا با «سفارش مستقیم» (تلفن و پیامک) خرید کنید.`],
@@ -364,19 +382,80 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
         dimNote: ' (الگوی آزاد؛ سینه استاندارد سایزیاب <b class="num">~۵۰ تا ۶۲</b> سانتی‌متر)',
         pills: `${hasBaggy ? `<a class="qans-pill" href="${BASE}/c/pants/baggy/">ست با شلوار بگ و نیم‌بگ</a>` : ""}<a class="qans-pill" href="${BASE}/c/pants/cargo/">شلوار کارگو</a><a class="qans-pill" href="${BASE}/guide/tshirt-fit/">تفاوت قواره باکسی و معمولی ←</a><a class="qans-pill" href="${BASE}/size/tshirt/">جدول سایز تیشرت</a><a class="qans-pill" href="${BASE}/big-size/tshirt/">تیشرت سایز بزرگ</a>`,
       },
+      "tshirt/cotton": {
+        id: "cotton-tshirt-compare",
+        sub: "تیشرت نخ پنبه (نخ ۳۰ سایز بزرگ و پنبه ۲۸ خوش‌فرم، تنفس‌پذیر و ضدحساسیت)",
+        dimNote: chestSpan ? ` (عرض سینه ثبت‌شده <b class="num">${chestSpan}</b> سانتی‌متر)` : "",
+        pills: `<a class="qans-pill" href="${BASE}/c/tshirt/black/">تیشرت مشکی</a><a class="qans-pill" href="${BASE}/c/tshirt/jade/">تیشرت سبز یشمی</a><a class="qans-pill" href="${BASE}/big-size/tshirt/">تیشرت سایز بزرگ تا {MAX:tshirt}</a><a class="qans-pill" href="${BASE}/guide/fabric-guide/">راهنمای پارچه ←</a><a class="qans-pill" href="${BASE}/size/tshirt/">جدول سایز تیشرت</a>`,
+      },
+      "polo/english-collar": {
+        id: "english-collar-compare",
+        sub: "تیشرت یقه باز انگلیسی با پارچه خارجی خنک، کشسان و خوش‌فرم",
+        dimNote: chestSpan ? ` (عرض سینه ثبت‌شده <b class="num">${chestSpan}</b> سانتی‌متر)` : "",
+        pills: `<a class="qans-pill" href="${BASE}/c/polo/collar/">تی‌شرت یقه‌دار</a><a class="qans-pill" href="${BASE}/c/polo/cream/">پولوشرت کرمی</a><a class="qans-pill" href="${BASE}/guide/polo-shirt/">راهنمای خرید پولوشرت ←</a><a class="qans-pill" href="${BASE}/guide/tshirt-vs-polo/">تیشرت یا پولوشرت</a><a class="qans-pill" href="${BASE}/size/tshirt/">جدول سایز تیشرت</a>`,
+      },
+      "pants/cotton": {
+        id: "cotton-pants-compare",
+        sub: "تمام‌نخ، نخ و پنبه جیب زیپ‌دار و اسپان نخی سبک برای خانه، پیاده‌روی و سفر",
+        dimNote: waistSpan ? ` (کمر کشسانی <b class="num">${waistSpan}</b> سانتی‌متر)` : ' (قد <b class="num">۱۰۰ تا ۱۱۰</b> سانتی‌متر)',
+        pills: `<a class="qans-pill" href="${BASE}/c/pants/under-1m/">شلوار زیر ۱ میلیون</a><a class="qans-pill" href="${BASE}/c/pants/gray/">شلوار طوسی</a><a class="qans-pill" href="${BASE}/guide/slash-pants/">راهنمای خرید شلوار اسلش ←</a><a class="qans-pill" href="${BASE}/big-size/pants/">شلوار سایز بزرگ تا {MAX:pants}</a><a class="qans-pill" href="${BASE}/size/pants/">جدول سایز شلوار</a>`,
+      },
+      "pants/span": {
+        id: "span-pants-compare",
+        sub: "اسپان نخی نرم، سبک و کم‌چروک در مدل‌های دمپا ساده و سایز بزرگ تا 5XL",
+        dimNote: ' (قد <b class="num">۱۰۰ تا ۱۱۰</b> سانتی‌متر؛ خشک‌شدن سریع)',
+        pills: `<a class="qans-pill" href="${BASE}/c/pants/under-1m/">شلوار زیر ۱ میلیون</a><a class="qans-pill" href="${BASE}/c/pants/under-1500k/">شلوار زیر ۱٫۵ میلیون</a><a class="qans-pill" href="${BASE}/guide/mazrati-vs-katan-slash-pants/">مقایسه اسپان، کتان و مازراتی ←</a><a class="qans-pill" href="${BASE}/big-size/pants/">شلوار سایز بزرگ تا {MAX:pants}</a><a class="qans-pill" href="${BASE}/size/pants/">جدول سایز شلوار</a>`,
+      },
+      "pants/zip-pocket": {
+        id: "zip-pocket-compare",
+        sub: "کتان کشی جیب پشت زیپ‌دار، پنبه درجه یک و راحتی نخ‌پنبه سه‌جیب زیپ‌دار امن",
+        dimNote: ' (مناسب پیاده‌روی، باشگاه و موتور)',
+        pills: `<a class="qans-pill" href="${BASE}/guide/gym-and-walking-outfit-men/">ست باشگاه و پیاده‌روی ←</a><a class="qans-pill" href="${BASE}/c/pants/under-1500k/">شلوار زیر ۱٫۵ میلیون</a><a class="qans-pill" href="${BASE}/c/pants/under-2m/">شلوار زیر ۲ میلیون</a><a class="qans-pill" href="${BASE}/c/pants/stem-green/">شلوار سبز ساقه‌ای</a><a class="qans-pill" href="${BASE}/size/pants/">جدول سایز شلوار</a>`,
+      },
+      "sweat/long-sleeve": {
+        id: "long-sleeve-compare",
+        sub: "بلوز پنبه ۲۸ ساده و نواری و دورس دو نخ لانگ‌اسلیو ۱۰۰٪ پنبه",
+        dimNote: chestSpan ? ` (عرض سینه ثبت‌شده <b class="num">${chestSpan}</b> سانتی‌متر)` : "",
+        pills: `<a class="qans-pill" href="${BASE}/c/sweatshirt/under-2m/">هودی و دورس زیر ۲ میلیون</a><a class="qans-pill" href="${BASE}/c/sweatshirt/two-thread/">دورس دو نخ</a><a class="qans-pill" href="${BASE}/guide/turtleneck-selanik-vs-dorce-men/">مقایسه بافت، سلانیک و دورس ←</a><a class="qans-pill" href="${BASE}/size/hoodie/">جدول سایز هودی و دورس</a>`,
+      },
+      "sweat/two-thread": {
+        id: "two-thread-compare",
+        sub: "دورس دو نخ ۱۰۰٪ پنبه لاکرادار ساده، چاپی، هودی ضخیم و سایز بزرگ تا 5XL",
+        dimNote: chestSpan ? ` (عرض سینه <b class="num">${chestSpan}</b> سانتی‌متر)` : "",
+        pills: `<a class="qans-pill" href="${BASE}/c/sweatshirt/lycra/">دورس لاکرادار</a><a class="qans-pill" href="${BASE}/c/sweatshirt/under-2m/">زیر ۲ میلیون</a><a class="qans-pill" href="${BASE}/big-size/sweatshirt/">سایز بزرگ تا {MAX:sweat}</a><a class="qans-pill" href="${BASE}/guide/turtleneck-selanik-vs-dorce-men/">راهنمای مقایسه دورس ←</a><a class="qans-pill" href="${BASE}/size/hoodie/">جدول سایز</a>`,
+      },
+      "sweat/set": {
+        id: "set-compare",
+        sub: "ست بلوز و شلوار یقه‌دار دو دکمه کبریتی و ست ورزشی غواصی نیم‌زیپ دو نواری",
+        dimNote: chestSpan ? ` (عرض سینه بلوز <b class="num">${chestSpan}</b> سانتی‌متر)` : "",
+        pills: `<a class="qans-pill" href="${BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر ←</a><a class="qans-pill" href="${BASE}/guide/yalda-outfit-men/">استایل شب یلدا</a>${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${BASE}/size/hoodie/">جدول سایز بالاتنه</a>`,
+      },
+      "kids/slash": {
+        id: "kids-slash-compare",
+        sub: "اسلش کتان کشی بغل‌نوار مدرسه و نیم‌بگ تمام پنبه نوجوان",
+        dimNote: ' (قد شلوار <b class="num">۷۵ تا ۹۵</b> سانتی‌متر روی میز)',
+        pills: `<a class="qans-pill" href="${BASE}/c/kids/under-1m/">پسرانه زیر ۱ میلیون</a><a class="qans-pill" href="${BASE}/guide/boys-pants-guide/">راهنمای سایز شلوار پسرانه ←</a><a class="qans-pill" href="${BASE}/c/kids/">همه مدل‌های پسرانه</a><a class="qans-pill" href="${BASE}/size-guide/">سایزیاب بزرگسال</a>`,
+      },
     };
-    const pq = styleQansMeta[`${cat}/${pg.slug}`] || null;
+    const pq = styleQansMeta[`${cat}/${pg.slug}`] || {
+      id: "style-compare",
+      sub: note,
+      dimNote: chestSpan ? ` (عرض سینه <b class="num">${chestSpan}</b> سانتی‌متر)` : waistSpan ? ` (کمر کشسانی <b class="num">${waistSpan}</b> سانتی‌متر)` : "",
+      pills: `<a class="qans-pill" href="${BASE}/c/${c.slug}/">همه ${c.plural}</a><a class="qans-pill" href="${BASE}/size-guide/">سایزیاب با قد و وزن</a>`,
+    };
+    const fmtStySize = (s) => (/^\d+$/.test(String(s)) ? fa0(s) : String(s));
+    const pqSizeSpan = sizes.length > 1 ? `${fmtStySize(sizes[0])} تا ${fmtStySize(sizes[sizes.length - 1])}` : (sizes[0] ? fmtStySize(sizes[0]) : "");
+    const pqSizeHtml = pqSizeSpan ? (/[\u0600-\u06FF]/.test(pqSizeSpan) ? `<b>${pqSizeSpan}</b>` : `<bdi dir="ltr"><b>${pqSizeSpan}</b></bdi>`) : "";
+    const pqSizePill = pqSizeSpan ? (/[\u0600-\u06FF]/.test(pqSizeSpan) ? `<span class="qans-pill">سایز موجود: ${pqSizeSpan}</span>` : `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${pqSizeSpan}</bdi></span>`) : "";
     const headBlock = isCollar
-      ? `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه موجودی تی‌شرت یقه‌دار مردانه و پولوشرت</span></div><p>${nIn ? `الان <b>${fa(nIn)} مدل</b> تی‌شرت یقه‌دار مردانه و پولوشرت (آستین کوتاه و آستین‌بلند؛ نخ سوزنی، پنبه لاکرا، کبریتی و یقه انگلیسی) در سایز <b>${sizeSpan}</b>${chestSpan ? ` (عرض سینه <b>${chestSpan}</b> سانتی‌متر)` : ""} و بازه قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان آماده ارسال روز اول کاری از ${STORE.bazaar} است.` : `مدل‌های تی‌شرت یقه‌دار مردانه فعلاً تمام شده‌اند؛ موجودی هر چند ساعت از غرفه باسلام به‌روز می‌شود.`}</p><div class="qans-pills">${sizeSpan ? `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${sizeSpan}</bdi></span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}<a class="qans-pill" href="${BASE}/size-guide/">سایزیاب با قد و وزن ←</a><a class="qans-pill" href="${BASE}/c/polo/">همه پولوشرت‌ها</a></div></div></header>`
+      ? `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه موجودی تی‌شرت یقه‌دار مردانه و پولوشرت</span></div><p>${nIn ? `الان <b>${fa(nIn)} مدل</b> تی‌شرت یقه‌دار مردانه و پولوشرت (آستین کوتاه و آستین‌بلند؛ نخ سوزنی، پنبه لاکرا، کبریتی و یقه انگلیسی) در سایز <b>${sizeSpan}</b>${chestSpan ? ` (عرض سینه <b>${chestSpan}</b> سانتی‌متر)` : ""} و بازه قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان آماده ارسال روز اول کاری از ${STORE.bazaar} است.` : `مدل‌های تی‌شرت یقه‌دار مردانه فعلاً تمام شده‌اند؛ موجودی هر چند ساعت از غرفه باسلام به‌روز می‌شود.`}</p><div class="qans-pills">${sizeSpan ? `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${sizeSpan}</bdi></span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}${nIn ? `<a class="qans-pill" href="#collar-compare">جدول مقایسه سایز و قیمت ↓</a>` : ""}<a class="qans-pill" href="${BASE}/size-guide/">سایزیاب با قد و وزن ←</a><a class="qans-pill" href="${BASE}/c/polo/">همه پولوشرت‌ها</a><a class="qans-pill" href="${BASE}/c/polo/cream/">پولوشرت کرمی</a><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>`
       : isBaggy
         ? `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه موجودی شلوار بگ و نیم‌بگ مردانه</span></div><p>${nIn ? `هم‌اکنون <b>${fa(nIn)} مدل</b> شلوار بگ و نیم‌بگ مردانه (کتان کشی بغل‌نوار سه‌خط و بافت کشسان کبریتی بیسکویتی) در سایزهای <bdi dir="ltr"><b>${sizeSpan}</b></bdi> با قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b> از تن‌خور و بافت پارچه` : ""} آماده ارسال روز اول کاری از ${STORE.bazaar} است.` : `مدل‌های شلوار بگ فعلاً ناموجودند.`}</p><div class="qans-pills">${sizeSpan ? `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${sizeSpan}</bdi></span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}<a class="qans-pill" href="#baggy-compare">جدول مقایسه سایز و قیمت ↓</a><a class="qans-pill" href="${BASE}/guide/cargo-and-baggy-pants-men/">راهنمای ست شلوار کارگو و بگ ←</a><a class="qans-pill" href="${BASE}/c/tshirt/boxy/">ست با تیشرت باکسی</a><a class="qans-pill" href="${BASE}/size-guide/">سایزیاب با قد و وزن</a><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>`
         : isDrawstring
           ? `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه موجودی شلوار کمرکش و بنددار مردانه</span></div><p>${nIn ? `هم‌اکنون <b>${fa(nIn)} مدل</b> شلوار کمرکش و بنددار مردانه (مازراتی دبل، کتان کشی اسپرت، بگ بیسکویتی و داخل کرکی فوتر) در سایزهای <b>${drawSizeSpan}</b>${waistSpan ? ` (پهنای کمر کشسانی <b>${waistSpan}</b> سانتی‌متر روی میز)` : ""} با قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی حجره</b>` : ""} آماده ارسال روز اول کاری از ${STORE.bazaar} است.` : `مدل‌های شلوار کمرکش فعلاً ناموجودند.`}</p><div class="qans-pills">${drawSizeSpan ? `<span class="qans-pill">سایز موجود: ${drawSizeSpan}</span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}<a class="qans-pill" href="#drawstring-compare">جدول مقایسه کمرکش و سایز ↓</a><a class="qans-pill" href="${BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر ←</a><a class="qans-pill" href="${BASE}/guide/best-mens-pants-for-big-thighs-and-belly/">راهنمای آقایان شکم‌دار و ران درشت</a><a class="qans-pill" href="${BASE}/big-size/pants/">شلوار سایز بزرگ 3XL تا {MAX:pants}</a><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>`
           : isLycra
             ? `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه موجودی دورس و هودی لاکرادار مردانه</span></div><p>${nIn ? `هم‌اکنون <b>${fa(nIn)} مدل</b> دورس دو نخ ۱۰۰٪ پنبه و هودی توکرک لاکرادار (بدون شل‌شدن یقه و آرنج پس از شست‌وشو) در سایزهای <bdi dir="ltr"><b>${sizeSpan}</b></bdi>${chestSpan ? ` (عرض سینه <b class="num">${chestSpan}</b> سانتی‌متر)` : ""} با قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی حجره</b>` : ""} آماده ارسال روز اول کاری از ${STORE.bazaar} است.` : `مدل‌های دورس و هودی لاکرادار فعلاً ناموجودند.`}</p><div class="qans-pills">${sizeSpan ? `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${sizeSpan}</bdi></span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}<a class="qans-pill" href="#lycra-compare">جدول مقایسه عرض سینه و قیمت ↓</a><a class="qans-pill" href="${BASE}/guide/fabric-guide/">راهنمای پارچه دورس و لاکرا ←</a><a class="qans-pill" href="${BASE}/size/hoodie/">سایز هودی و دورس</a><a class="qans-pill" href="${BASE}/big-size/sweatshirt/">سایز بزرگ تا {MAX:sweat}</a>${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>`
-            : pq
-              ? `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه موجودی ${h1}</span></div><p>${nIn ? `هم‌اکنون <b>${fa(nIn)} مدل</b> ${h1} (${pq.sub}) در سایزهای <bdi dir="ltr"><b>${sizeSpan}</b></bdi>${pq.dimNote} با قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی حجره</b>` : ""} آماده ارسال روز اول کاری از ${STORE.bazaar} است.` : `مدل‌های ${h1} فعلاً ناموجودند.`}</p><div class="qans-pills">${sizeSpan ? `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${sizeSpan}</bdi></span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}<a class="qans-pill" href="#${pq.id}">جدول مقایسه مدل و قیمت ↓</a>${pq.pills}<a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>`
-              : `<header class="wrap phead"><h1>${h1}</h1><p>${pg.slug === "collar" ? "تی‌شرت یقه‌دار مردانه؛ " : ""}${fa(list.length)} مدل${sizeTxt ? ` در سایز ${sizeTxt}` : ""}؛ قیمت از <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان، ارسال روز اول کاری. پرفروش‌ترین‌ها اول آمده‌اند.</p></header>`;
+            : `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه موجودی ${h1}</span></div><p>${nIn ? `هم‌اکنون <b>${fa(nIn)} مدل</b> ${h1} (${pq.sub})${pqSizeHtml ? ` در سایزهای ${pqSizeHtml}` : ""}${pq.dimNote} با قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی حجره</b>` : ""} آماده ارسال روز اول کاری از ${STORE.bazaar} است.` : `مدل‌های ${h1} فعلاً ناموجودند.`}</p><div class="qans-pills">${pqSizePill}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}${nIn ? `<a class="qans-pill" href="#${pq.id}">جدول مقایسه مدل و قیمت ↓</a>` : ""}${pq.pills}<a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>`;
     const colSpan = (rows, col) => {
       const nums = rows.flatMap(([, v]) => String(v[col] || "").match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(Number.isFinite);
       if (!nums.length) return "";
@@ -410,6 +489,14 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
         const lo = Math.min(...vals), hi = Math.max(...vals);
         return `<span class="tbl-dim-ref num">طبق سایزیاب (قد ~${lo === hi ? fa0(lo) : `${fa0(lo)} تا ${fa0(hi)}`} سانت)</span>`;
       }
+      if (lz.length && lz.every((z) => /^\d+$/.test(String(z)))) {
+        return `<span class="num">قد شلوار ${lz.length > 2 ? `${fa0(lz[0])} تا ${fa0(lz[lz.length - 1])}` : lz.map(fa0).join(" و ")} سانت</span>`;
+      }
+      const rawSzDim = String((p.attrs.find(([k]) => k === "سایز") || [])[1] || "").replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+      if (/قد/.test(rawSzDim) && /\d{2,3}/.test(rawSzDim)) {
+        const nums = rawSzDim.match(/\d{2,3}/g);
+        if (nums && nums.length) return `<span class="num">قد ${nums.map(fa0).join(" و ")} سانت</span>`;
+      }
       return "—";
     };
     const topDimCell = (p) => {
@@ -430,24 +517,35 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       "sweat/dorce": ["dorce-compare", "جدول مقایسه عرض سینه و قیمت دورس مردانه", "جنس پارچه و بافت"],
       "sweat/fleece": ["fleece-compare", "جدول مقایسه عرض سینه و قیمت هودی و دورس توکرک مردانه", "جنس پارچه و کرک داخلی"],
       "sweat/zip": ["zip-compare", "جدول مقایسه عرض سینه و قیمت سویشرت و دورس زیپ‌دار مردانه", "جنس پارچه و نوع زیپ"],
+      "sweat/long-sleeve": ["long-sleeve-compare", "جدول مقایسه عرض سینه، پارچه و قیمت بلوز و تیشرت آستین‌بلند مردانه", "جنس پارچه و یقه"],
+      "sweat/two-thread": ["two-thread-compare", "جدول مقایسه عرض سینه، سایز و قیمت دورس دو نخ مردانه", "جنس پارچه و مدل"],
+      "sweat/set": ["set-compare", "جدول مقایسه سایز، پارچه و قیمت ست بلوز و شلوار مردانه", "جنس پارچه و اجزای ست"],
       "tshirt/boxy": ["boxy-compare", "جدول مقایسه سایز، عرض سینه و قیمت تیشرت باکسی و اورسایز مردانه", "جنس پارچه و برش"],
+      "tshirt/cotton": ["cotton-tshirt-compare", "جدول مقایسه سایز، عرض سینه و قیمت تیشرت نخ پنبه مردانه", "جنس نخ و طرح"],
+      "polo/collar": ["collar-compare", "جدول مقایسه سایز، عرض سینه و قیمت تی‌شرت یقه‌دار و پولوشرت مردانه", "جنس پارچه و نوع یقه"],
+      "polo/english-collar": ["english-collar-compare", "جدول مقایسه سایز، عرض سینه و قیمت تیشرت یقه انگلیسی مردانه", "جنس پارچه و یقه"],
       "pants/drawstring": ["drawstring-compare", "جدول مقایسه مدل‌های موجود شلوار کمرکش و بنددار مردانه", "جنس پارچه و کمر"],
       "pants/baggy": ["baggy-compare", "جدول مقایسه مدل‌های موجود شلوار بگ و نیم‌بگ مردانه", "جنس پارچه و کمر"],
       "pants/cargo": ["cargo-compare", "جدول مقایسه مدل‌های موجود شلوار کارگو و جیب‌دار مردانه", "جنس پارچه و کمر"],
       "pants/katan": ["katan-compare", "جدول مقایسه مدل‌های موجود شلوار کتان مردانه", "جنس پارچه و کمر"],
       "pants/side-stripe": ["side-stripe-compare", "جدول مقایسه مدل‌های موجود شلوار بغل‌نوار مردانه", "جنس پارچه و کمر"],
       "pants/straight": ["straight-compare", "جدول مقایسه مدل‌های موجود شلوار راسته و دمپا ساده مردانه", "جنس پارچه و کمر"],
-    }[`${cat}/${pg.slug}`];
-    const compareDimCell = (p) => (cat === "pants" ? pantsDimCell(p) : topDimCell(p));
+      "pants/cotton": ["cotton-pants-compare", "جدول مقایسه سایز، قد و قیمت شلوار راحتی نخی مردانه", "جنس پارچه و دمپا"],
+      "pants/span": ["span-pants-compare", "جدول مقایسه سایز، قد و قیمت شلوار اسپان مردانه", "جنس پارچه و فرم دمپا"],
+      "pants/zip-pocket": ["zip-pocket-compare", "جدول مقایسه سایز، پارچه و قیمت شلوار جیب زیپ‌دار مردانه", "جنس پارچه و جیب"],
+      "kids/slash": ["kids-slash-compare", "جدول مقایسه قد، دور کمر و قیمت شلوار اسلش پسرانه", "جنس پارچه و مدل"],
+    }[`${cat}/${pg.slug}`] || ["style-compare", `جدول مقایسه مدل‌های موجود ${h1}`, "جنس پارچه"];
+    const compareDimCell = (p) => (cat === "pants" || cat === "kids" ? pantsDimCell(p) : topDimCell(p));
     const compareSec = compareMeta && live.length
       ? `<section class="sec-sm" id="${compareMeta[0]}"><div class="wrap prose pillar-compare">
 <h2>${compareMeta[1]}</h2>
 <div class="tbl-scroll"><table><thead><tr><th>مدل</th><th>${compareMeta[2]}</th><th>سایزهای موجود</th><th>اندازه ثبت‌شده (سانت)</th><th>درصد تخفیف</th><th>قیمت روز</th></tr></thead><tbody>${live.map((p) => {
         const dp = discPctOf(p);
         const zs = liveSizes(p).map((s) => (/^\d+$/.test(String(s)) ? fa0(s) : String(s)));
-        const rawSz = !zs.length ? ((p.attrs.find(([k]) => k === "سایز") || [])[1] || "") : "";
-        const szCell = zs.length > 2 ? `${zs[0]} تا ${zs[zs.length - 1]}` : zs.length === 2 ? `${zs[0]} و ${zs[1]}` : (zs[0] || rawSz || "تک‌سایز");
-        const szDirStyle = zs.length ? "direction:ltr;font-weight:700" : "font-weight:700";
+        const rawSz = !zs.length ? String((p.attrs.find(([k]) => k === "سایز") || [])[1] || "").replace(/(\d)(و\s)/g, "$1 $2").replace(/\s+/g, " ").trim() : "";
+        const szCell = zs.length > 2 ? `${zs[0]} تا ${zs[zs.length - 1]}` : zs.length === 2 ? `${zs[0]} و ${zs[1]}` : (zs[0] || (rawSz ? fa0(rawSz) : "تک‌سایز"));
+        const isRtlSz = /[\u0600-\u06FF]/.test(szCell) || szCell === "تک‌سایز";
+        const szDirStyle = isRtlSz ? "font-weight:700" : "direction:ltr;font-weight:700";
         const subTags = [p.salesWeek > 0 ? "پرفروش هفته" : "", p.video && p.video.url ? "ویدیوی واقعی" : ""].filter(Boolean).join(" · ");
         const vdur = p.video && p.video.url && p.video.duration ? Math.max(1, Math.round(p.video.duration)) : 0;
         const vidBtn = p.video && p.video.url
@@ -473,7 +571,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       title: pageTitle,
       desc: pageDesc,
       image: `${ctx.SITE_URL}/assets/og/${first.id}.jpg`,
-      schema: [crumbSchema(ctx, items), itemList(ctx, list), faqSchema(qa)],
+      schema: [crumbSchema(ctx, items), itemList(ctx, live.length ? live : list, { name: h1, path }), faqSchema(qa)],
       body: `${crumbs(ctx, items)}
 ${headBlock}
 <section class="sec-sm" style="padding-top:8px"><div class="wrap"><div class="grid">${list.map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>

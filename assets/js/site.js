@@ -531,7 +531,14 @@
           const ths = $$(".msr thead th", pdp).slice(1).map((x) => x.textContent.trim());
           const tds = $$("td", row).map((x) => x.textContent.trim());
           const pairs = ths.map((k, idx) => (tds[idx] && tds[idx] !== "—" ? `${k} ${tds[idx]}` : null)).filter(Boolean);
-          if (pairs.length) { msrLive.innerHTML = `اندازه سایز <b dir="ltr">${sel.size}</b>: ${pairs.join(" · ")} سانتی‌متر`; msrLive.hidden = false; }
+          if (pairs.length) {
+            const msrKind = row.closest(".msr")?.dataset.msrKind || "cm";
+            const szLbl = fmtSize(sel.size);
+            msrLive.innerHTML = msrKind === "fit"
+              ? `راهنمای سایز <b dir="ltr">${szLbl}</b>: ${pairs.join(" · ")}`
+              : `اندازه سایز <b dir="ltr">${szLbl}</b>: ${pairs.join(" · ")} سانتی‌متر`;
+            msrLive.hidden = false;
+          }
           else { msrLive.hidden = true; }
         } else { msrLive.hidden = true; }
       }

@@ -262,15 +262,43 @@ const reviewCard = (ctx, r, withProduct) => {
   const prodInfo = p ? ` · <a href="${pUrl(ctx, p)}">${esc(short(p))}</a>` : (withProduct && r.product ? ` · ${esc(String(r.product).trim())}` : "");
   return `<figure class="rv-card rv"><div class="rv-top">${stars(r.star)}<span class="rv-date">${faDate(r.date)}</span></div><blockquote>${esc(r.text)}</blockquote><figcaption><b>${esc(r.name || "خریدار باسلام")}</b><span>خرید تأییدشده در باسلام${prodInfo}</span></figcaption></figure>`;
 };
-// products without their own reviews: show the store's best written reviews (same category first).
+const reviewCatMatches = (rCat, rName, pCat) => {
+  if (rCat === pCat) return true;
+  const name = String(rName || "");
+  if (pCat === "sweat") return /سویشرت|هودی|دورس|بلوز|بافت|نیم\s*زیپ/.test(name);
+  if (pCat === "pants") return /شلوار|اسلش/.test(name) && !/شلوارک/.test(name);
+  if (pCat === "polo") return /یقه\s*دار|پولوشرت|یقه\s*انگلیسی|نیم\s*زیپ/.test(name);
+  if (pCat === "tshirt") return /تیشرت|تی\s*شرت/.test(name) && !/شلوارک/.test(name);
+  if (pCat === "shorts") return /شلوارک/.test(name);
+  if (pCat === "shoes") return /کفش|کتانی/.test(name);
+  if (pCat === "kids") return /پسرانه|نوجوان|بچگانه/.test(name);
+  if (pCat === "shirt") return /پیراهن/.test(name);
+  return false;
+};
+const pickCategoryReviews = (ctx, p) => {
+  const RV = ctx.storeReviews;
+  if (!RV || !RV.count) return [];
+  const catById = new Map(ctx.products.map((x) => [x.id, x.cat]));
+  return (RV.reviews || [])
+    .filter((r) => r.text && r.text.trim().length >= 8 && r.star >= 4 && r.productId !== p.id)
+    .sort((a, b) => {
+      const ma = reviewCatMatches(catById.get(a.productId), a.product, p.cat) ? 1 : 0;
+      const mb = reviewCatMatches(catById.get(b.productId), b.product, p.cat) ? 1 : 0;
+      return mb - ma || b.star - a.star || Number(b.text.trim().length >= 18) - Number(a.text.trim().length >= 18) || String(b.date || "").localeCompare(String(a.date || ""));
+    })
+    .slice(0, 3);
+};
+// products without their own reviews: show same-category verified reviews first (then store reviews).
 // No aggregateRating here: store-level reviews must not be marked up as this product's rating.
 const storeReviewsBlock = (ctx, p) => {
-  const RV = ctx.storeReviews; if (!RV || !RV.count) return "";
-  const catOf = (r) => (ctx.products.find((x) => x.id === r.productId) || {}).cat;
-  const picks = RV.reviews.filter((r) => r.text && r.text.length >= 15 && r.star >= 4 && r.productId !== p.id)
-    .sort((a, b) => (catOf(b) === p.cat) - (catOf(a) === p.cat) || b.star - a.star || b.text.length - a.text.length).slice(0, 3);
+  const RV = ctx.storeReviews;
+  const picks = pickCategoryReviews(ctx, p);
   if (!picks.length) return "";
-  return `<section class="sec-sm" id="reviews"><div class="wrap"><div class="sec-head"><div><span class="kicker">نظر خریداران غرفه</span><h2>${fa(RV.average)} از ۵ <small class="h-sub">از ${fa(RV.count)} امتیاز خریداران المارت در باسلام</small></h2></div><a class="link" href="${STORE.basalam}" target="_blank" rel="noopener">همه نظرها در باسلام</a></div><div class="rv-grid">${picks.map((r) => reviewCard(ctx, r, true)).join("")}</div></div></section>`;
+  const catById = new Map(ctx.products.map((x) => [x.id, x.cat]));
+  const hasSameCat = picks.some((r) => reviewCatMatches(catById.get(r.productId), r.product, p.cat));
+  const cName = (catOf(ctx, p) || {}).name || "محصولات";
+  const kicker = hasSameCat ? `بازخورد خریداران ${cName} المارت` : "نظر خریداران غرفه المارت";
+  return `<section class="sec-sm" id="reviews"><div class="wrap"><div class="sec-head"><div><span class="kicker">${kicker}</span><h2>${fa(RV.average)} از ۵ <small class="h-sub">از ${fa(RV.count)} امتیاز خریداران المارت در باسلام</small></h2></div><a class="link" href="${STORE.basalam}" target="_blank" rel="noopener">همه نظرها در باسلام</a></div><div class="rv-grid">${picks.map((r) => reviewCard(ctx, r, true)).join("")}</div></div></section>`;
 };
 // the booth rating exactly as Basalam reports it; empty when the sync has no reviews
 const storeRating = (ctx, href) => { const RV = ctx.storeReviews; return RV && RV.count ? `<a class="srating" href="${href}">${stars(RV.average)}<b class="num">${fa(RV.average)}</b><span>از ${fa(RV.count)} امتیاز خریداران در باسلام</span></a>` : ""; };
@@ -829,8 +857,22 @@ function offers(ctx) {
   });
 }
 
-function itemList(ctx, list) {
-  return { "@context": "https://schema.org", "@type": "ItemList", numberOfItems: list.length, itemListElement: list.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${ctx.SITE_URL}/p/${p.id}/`, name: p.title })) };
+function itemList(ctx, list, opts = {}) {
+  const out = { "@context": "https://schema.org", "@type": "ItemList" };
+  if (opts.path) {
+    out["@id"] = `${ctx.SITE_URL}${opts.path}#itemlist`;
+    out.url = `${ctx.SITE_URL}${opts.path}`;
+  }
+  if (opts.name) out.name = opts.name;
+  out.numberOfItems = list.length;
+  out.itemListElement = list.map((p, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    url: `${ctx.SITE_URL}/p/${p.id}/`,
+    name: p.title,
+    image: `${ctx.SITE_URL}/assets/p/${mainBase(p)}-960.webp`,
+  }));
+  return out;
 }
 
 /* CTR titles/descriptions: first candidate that fits the SERP limits (title <= 70 chars incl. brand suffix, desc <= 160) */
@@ -1276,6 +1318,77 @@ function videoMeta(ctx, p) {
   };
 }
 
+const PANTS_FIT_STD = {
+  L: ["۶۵ تا ۷۵", "۱۰۰"],
+  XL: ["۷۵ تا ۸۵", "۱۰۰"],
+  "2XL": ["۸۵ تا ۹۵", "۱۰۵"],
+  "3XL": ["۹۵ تا ۱۰۵", "۱۱۰"],
+  "4XL": ["۱۰۵ تا ۱۲۰", "۱۱۰"],
+  "5XL": ["۱۲۰ تا ۱۳۲", "۱۱۰"],
+  "6XL": ["۱۳۰ به بالا", "۱۱۰"],
+};
+
+function pdpFallbackSizeGuide(ctx, p) {
+  const { BASE } = ctx;
+  const sz = p.sizes || [];
+  const rawSz = String((p.attrs.find(([k]) => k === "سایز") || [])[1] || "").trim();
+  const rawDim = String((p.attrs.find(([k]) => k === "ابعاد") || [])[1] || "").trim();
+  const dimNote = rawDim && !/توضیح|جدول|اندازه\s*گیری/.test(rawDim) ? ` ابعاد ثبت‌شده غرفه: ${esc(fa0(rawDim))}.` : "";
+
+  if (!sz.length) {
+    if (!rawSz && !dimNote) return "";
+    let note = "";
+    if (/فری/.test(rawSz)) {
+      note = `این مدل فری‌سایز است.${dimNote} برای تطبیق دقیق‌تر با قد و وزنتان، <a href="${BASE}/size-guide/">سایزیاب آنلاین المارت</a>${p.cat === "pants" ? ` و <a href="${BASE}/size/pants/">راهنمای سایز شلوار</a>` : ""} را ببینید.`;
+    } else if (/قد/.test(rawSz)) {
+      const cleanSz = fa0(rawSz).replace(/(\d)(و\s)/g, "$1 $2");
+      note = `سایز این مدل بر اساس قد شلوار (${esc(cleanSz)}) عرضه می‌شود.${dimNote} در جدول المارت قد ۱۰۰ سانت با سایزهای L و XL (وزن حدود ۶۵ تا ۸۵ کیلو) و قد ۱۱۰ سانت با قواره‌های 3XL به بالا (وزن ۹۰ کیلو به بالا) مطابقت دارد؛ از <a href="${BASE}/size-guide/">سایزیاب المارت</a> هم کمک بگیرید.`;
+    } else {
+      note = `${rawSz ? `سایزبندی ثبت‌شده: ${esc(fa0(rawSz))}.` : ""}${dimNote} برای انتخاب سایز متناسب قد و وزنتان از <a href="${BASE}/size-guide/">سایزیاب آنلاین المارت</a> استفاده کنید.`;
+    }
+    return `<div class="opt"><details class="msr" data-msr-kind="fit"><summary>راهنمای انتخاب سایز این مدل با قد و وزن</summary><p>${note}</p></details></div>`;
+  }
+
+  if (p.cat === "kids") {
+    const boysMap = new Map(shoeAndBoysRef(ctx).boys.map((b) => [String(b.size), b]));
+    const rows = sz.map((s) => ({ s: String(s), b: boysMap.get(String(s)) })).filter((x) => x.b);
+    if (!rows.length) return "";
+    return `<details class="msr" data-msr-kind="fit"><summary>راهنمای انتخاب سایز این مدل با قد و وزن</summary><div class="msr-t"><table><thead><tr><th>سایز</th><th>نوع لباس</th><th>قد ثبت‌شده (سانت)</th></tr></thead><tbody>${rows.map(({ s, b }) => `<tr data-msr="${s}"><th>${fa0(s)}</th><td>${esc(b.type)}</td><td class="num">${b.garmentLengthCm}</td></tr>`).join("")}</tbody></table></div><p>سایزهای عددی پسرانه قد لباس یا شلوار روی میز به سانتی‌متر هستند (نه سن کودک). برای قدبلندها <a href="${BASE}/size-guide/">سایزیاب بزرگسال</a> و <a href="${BASE}/c/kids/">همه مدل‌های پسرانه</a> را ببینید.</p></details>`;
+  }
+
+  if (p.cat === "shoes") {
+    const shoesMap = new Map(shoeAndBoysRef(ctx).shoes.map((r) => [String(r.size), r]));
+    const rows = sz.map((s) => ({ s: String(s), r: shoesMap.get(String(s)) })).filter((x) => x.r);
+    if (!rows.length) return "";
+    return `<details class="msr" data-msr-kind="fit"><summary>راهنمای انتخاب سایز این مدل (طول پا به سانتی‌متر)</summary><div class="msr-t"><table><thead><tr><th>شماره</th><th>طول پای پیشنهادی (سانت)</th><th>میلی‌متر</th></tr></thead><tbody>${rows.map(({ s, r }) => `<tr data-msr="${s}"><th>${fa0(s)}</th><td class="num">${fa0(r.footLengthCm)}</td><td class="num">${fa0(r.footLengthMm)}</td></tr>`).join("")}</tbody></table></div><p>${esc(shoeAndBoysRef(ctx).shoeNote)} جدول کامل را در <a href="${BASE}/size/shoes/">سایز کفش مردانه</a> ببینید.</p></details>`;
+  }
+
+  if (p.cat === "sweat" && sz.every((s) => /^\d+$/.test(String(s)))) {
+    const knitLabels = { "65": "کوچک‌ترین سایز این مدل (بافت کشی)", "70": "سایز میانی این مدل (بافت کشی)", "75": "بزرگ‌ترین سایز این مدل (بافت کشی)" };
+    return `<details class="msr" data-msr-kind="fit"><summary>راهنمای انتخاب سایز این مدل با قد و اندازه روی میز</summary><div class="msr-t"><table><thead><tr><th>سایز</th><th>قد بلوز روی میز (سانت)</th><th>تناسب بافت کشی</th></tr></thead><tbody>${sz.map((s) => `<tr data-msr="${s}"><th>${fa0(s)}</th><td class="num">${fa0(s)}</td><td>${knitLabels[s] || "بافت کشی روی تن"}</td></tr>`).join("")}</tbody></table></div><p>اعداد ۶۵، ۷۰ و ۷۵ نشان‌دهنده قد بلوز بافت به سانتی‌متر هستند و به لطف ریزبافت کشی روی تن فرم می‌گیرند. برای انتخاب دقیق‌تر <a href="${BASE}/size-guide/">سایزیاب المارت</a> را امتحان کنید.</p></details>`;
+  }
+
+  if (p.cat === "pants" && sz.some((s) => PANTS_FIT_STD[s])) {
+    const rows = sz.filter((s) => PANTS_FIT_STD[s]);
+    return `<details class="msr" data-msr-kind="fit"><summary>راهنمای انتخاب سایز این مدل با قد و وزن</summary><div class="msr-t"><table><thead><tr><th>سایز</th><th>وزن پیشنهادی (کیلو)</th><th>قد استاندارد شلوار (سانت)</th></tr></thead><tbody>${rows.map((s) => `<tr data-msr="${s}"><th>${s}</th><td class="num">${PANTS_FIT_STD[s][0]}</td><td class="num">${PANTS_FIT_STD[s][1]}</td></tr>`).join("")}</tbody></table></div><p>طبق <a href="${BASE}/size-guide/">جدول سایز المارت</a>.${dimNote} برای محاسبه دقیق‌تر <a href="${BASE}/size/pants/">راهنمای سایز شلوار</a> را ببینید.</p></details>`;
+  }
+
+  if (p.cat === "shorts" && sz.some((s) => SIZE_ROWS.some((r) => r[0] === s))) {
+    const rows = SIZE_ROWS.filter((r) => sz.includes(r[0]));
+    return `<details class="msr" data-msr-kind="fit"><summary>راهنمای انتخاب سایز این مدل با قد و وزن</summary><div class="msr-t"><table><thead><tr><th>سایز</th><th>قد پیشنهادی (سانت)</th><th>وزن پیشنهادی (کیلو)</th></tr></thead><tbody>${rows.map((r) => `<tr data-msr="${r[0]}"><th>${r[0]}</th><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join("")}</tbody></table></div><p>بر اساس <a href="${BASE}/size-guide/">جدول استاندارد المارت</a>؛ اگر بین دو سایز هستید، برای راحتی بیشتر یک سایز بالاتر را در <a href="${BASE}/size/weight/">انتخاب سایز با وزن</a> بسنجید.</p></details>`;
+  }
+
+  const topRows = SIZE_ROWS.filter((r) => sz.includes(r[0]));
+  if (topRows.length) {
+    const isBoxy = p.cat === "tshirt" && /باکسی|اورسایز/.test(p.title);
+    const kindHref = p.cat === "sweat" ? "/size/hoodie/" : "/size/tshirt/";
+    const kindLbl = p.cat === "sweat" ? "راهنمای سایز هودی و دورس" : "راهنمای سایز تیشرت";
+    const boxyHint = isBoxy ? " این مدل برش باکسی و آزاد دارد و در سایز همیشگی خوش‌فرم می‌ایستد." : "";
+    return `<details class="msr" data-msr-kind="fit"><summary>راهنمای انتخاب سایز این مدل با قد و وزن</summary><div class="msr-t"><table><thead><tr><th>سایز</th><th>قد (سانت)</th><th>وزن (کیلو)</th><th>عرض سینه تقریبی (سانت)</th></tr></thead><tbody>${topRows.map((r) => `<tr data-msr="${r[0]}"><th>${r[0]}</th><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td></tr>`).join("")}</tbody></table></div><p>بر پایه <a href="${BASE}/size-guide/">جدول سایز المارت</a>.${boxyHint} همچنین می‌توانید <a href="${BASE}${kindHref}">${kindLbl}</a> را ببینید.</p></details>`;
+  }
+  return "";
+}
+
 function product(ctx, p) {
   const { BASE, SITE_URL, products: P } = ctx;
   const c = catOf(ctx, p);
@@ -1400,8 +1513,16 @@ function product(ctx, p) {
   const pct = discountPct(p);
   const data = { id: p.id, hero: true, oldPrice: pct ? p.oldPrice : null, variants: p.variants.map(({ color, size, stock, price }) => ({ color, size, stock, price })) };
   const priceBlock = `<div class="pprice" aria-live="polite"><div class="pprice-main"><span id="price-from"${new Set(p.variants.filter((v) => v.stock > 0).map((v) => v.price)).size > 1 ? "" : " hidden"}>از</span><b class="num" id="product-price">${fa(p.price)}</b><small>تومان</small>${pct ? `<span class="disc-badge num" id="product-disc">${fa(pct)}٪ تخفیف</span><s class="old-price num" id="product-old-price">${fa(p.oldPrice)} تومان</s>` : ""}</div><span id="stock" class="stock${p.inStock ? (low ? " low" : "") : " no"}">${p.inStock ? (low ? `فقط ${fa(p.stock)} عدد باقی‌مانده` : "موجود در انبار") : "ناموجود"}</span></div>`;
+  const msrBlock = msr
+    ? `<details class="msr"><summary>اندازه‌های هر سایز (سانتی‌متر)</summary><div class="msr-t"><table><thead><tr><th>سایز</th>${msr.cols.map((k) => `<th>${k}</th>`).join("")}</tr></thead><tbody>${msr.rows.map(([s, v]) => `<tr data-msr="${s}"><th>${s}</th>${msr.cols.map((k) => `<td class="num">${v[k] ? fa0(v[k]) : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p>از توضیحات همین مدل در غرفه باسلام. لباس خوش‌اندازه‌تان را صاف روی میز بگذارید و با این اعداد مقایسه کنید.</p></details>`
+    : pdpFallbackSizeGuide(ctx, p);
   const pfaq = p.inStock ? [
     ...(pz.length ? [[`${short(p)} در چه سایزهایی موجود است؟`, `الان سایز ${pz.join("، ")} موجود است. اگر قد و وزنتان را می‌دانید، سایزیاب المارت سایز مناسب را پیشنهاد می‌دهد؛ موجودی هر چند ساعت از غرفه باسلام به‌روز می‌شود.`]] : []),
+    [`چطور سایز مناسب ${short(p)} را بر اساس قد و وزن انتخاب کنم؟`, msr
+      ? `برای ${short(p)} جدول اندازه‌گیری سانتی‌متری هر سایز دقیقاً زیر دکمه‌های انتخاب سایز قرار دارد؛ کافی است یک لباس خوش‌اندازه خودتان را صاف روی میز متر کنید و با این جدول و سایزیاب قد و وزن المارت بسنجید.`
+      : sizes.length
+        ? `زیر دکمه‌های انتخاب سایز، جدول تطبیق این مدل با قد، وزن یا اندازه استاندارد المارت آمده است؛ همچنین با وارد کردن قد و وزن در سایزیاب آنلاین المارت، سایز پیشنهادی مستقیم روی همین صفحه مشخص می‌شود.`
+        : `مشخصات ابعاد این مدل در بخش راهنمای انتخاب سایز و جدول مشخصات کالا درج شده است و می‌توانید قبل از خرید از سایزیاب المارت برای تطبیق کمک بگیرید.`],
     ...(pcol.length ? [[`${short(p)} چه رنگ‌هایی دارد؟`, pcol.length > 1 ? `رنگ‌های موجود: ${pcol.join("، ")}. برای رنگ‌هایی که عکس جداگانه دارند، با انتخاب رنگ تصویر آن نمایش داده می‌شود.` : `رنگ موجود این مدل ${pcol[0]} است.`]] : []),
     [`${short(p)} را چطور بخرم؟`, `سایز و رنگ را انتخاب کنید و روی «خرید امن از غرفه المارت در باسلام» بزنید. در باسلام دوباره سایز و رنگ را انتخاب و قیمت و موجودی نهایی را بررسی کنید. برای سفارش تلفنی یا پیامکی هم می‌توانید از دکمه مربوط استفاده کنید.`],
   ].filter(([, a]) => a) : [];
@@ -1421,7 +1542,7 @@ function product(ctx, p) {
     ${priceBlock}
     ${promoOn() ? `<div class="promo"><b>کد تخفیف ${esc(SITE.promo.code)}</b><span>${esc(SITE.promo.text || "هنگام پرداخت در باسلام وارد کنید")}</span><button type="button" data-copy="${esc(SITE.promo.code)}">کپی کد</button></div>` : ""}
     ${colors.length > 1 ? `<div class="opt"><div class="opt-h"><span class="opt-t"><i class="step num">${fa(1)}</i>رنگ: <span id="sel-color">انتخاب کنید</span></span></div><div class="opts">${colors.map((x, i) => `<button data-color="${esc(x)}"${colorImg(i) ? ` data-img="${colorImg(i)}" class="sw"` : ""}>${colorImg(i) ? `<img src="${BASE}/assets/p/${p.id}-k${i}-480.webp" alt="" width="28" height="35" loading="lazy" decoding="async">` : ""}${esc(x)}</button>`).join("")}</div></div>` : colors.length === 1 ? `<p><b>رنگ:</b> ${esc(colors[0])}</p>` : ""}
-    ${sizes.length ? `<div class="opt"><div class="opt-h"><span class="opt-t">${colors.length > 1 ? `<i class="step num">${fa(2)}</i>` : ""}سایز: <span id="sel-size">انتخاب کنید</span></span> <a class="link" href="${BASE}/size-guide/" style="font-size:13px">سایزم را نمی‌دانم</a></div><div class="opts">${sizes.map((s) => `<button class="sz" data-size="${s}">${s}</button>`).join("")}</div><p class="msr-live" id="msr-live" hidden aria-live="polite"></p>${msr ? `<details class="msr"><summary>اندازه‌های هر سایز (سانتی‌متر)</summary><div class="msr-t"><table><thead><tr><th>سایز</th>${msr.cols.map((k) => `<th>${k}</th>`).join("")}</tr></thead><tbody>${msr.rows.map(([s, v]) => `<tr data-msr="${s}"><th>${s}</th>${msr.cols.map((k) => `<td class="num">${v[k] ? fa0(v[k]) : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p>از توضیحات همین مدل در غرفه باسلام. لباس خوش‌اندازه‌تان را صاف روی میز بگذارید و با این اعداد مقایسه کنید.</p></details>` : ""}</div>` : ""}
+    ${sizes.length ? `<div class="opt"><div class="opt-h"><span class="opt-t">${colors.length > 1 ? `<i class="step num">${fa(2)}</i>` : ""}سایز: <span id="sel-size">انتخاب کنید</span></span> <a class="link" href="${BASE}/size-guide/" style="font-size:13px">سایزم را نمی‌دانم</a></div><div class="opts">${sizes.map((s) => `<button class="sz" data-size="${s}">${s}</button>`).join("")}</div><p class="msr-live" id="msr-live" hidden aria-live="polite"></p>${msrBlock}</div>` : msrBlock}
     <div class="buy">
       ${p.inStock ? `<a class="btn btn-ink btn-block buy-go" href="${p.buyUrl}" target="_blank" rel="noopener">${I.bag} خرید امن از غرفه المارت در باسلام</a>` : `<div class="oos"><b>این مدل فعلاً ناموجود است</b><span>موجودی هر ۶ ساعت از باسلام به‌روز می‌شود. برای خبر شدن از شارژ مجدد پیام بدهید.</span></div><a class="btn btn-ink btn-block" href="${STORE.rubikaOrder}" target="_blank" rel="noopener">خبرم کن وقتی موجود شد</a>`}
       ${p.inStock ? "" : "<!--"}<button class="btn btn-ghost btn-block" id="direct-order" data-direct-order>${I.phone} یا سفارش تلفنی / پیامکی</button>${p.inStock ? "" : "-->"}
@@ -1450,7 +1571,15 @@ ${(() => {
 ${real.length ? `<section class="sec-sm real"><div class="wrap"><div class="sec-head"><div><span class="kicker">بدون روتوش</span><h2>عکس‌های واقعی از غرفه</h2><p>همین کالا، عکاسی‌شده در حجره المارت در بازار تبریز؛ برای دیدن رنگ‌ها و جزئیات بزنید.</p></div></div>
 <div class="real-g">${real.map((src, i) => `<button class="real-i" data-real="${i}" aria-label="عکس واقعی ${fa(i + 1)}"><img src="${src}" alt="${esc(imgAlt(ctx, p, { color: "", suffix: `عکس واقعی ${fa(i + 1)}` }))}" loading="lazy" width="${p.images.gallery[i].w}" height="${p.images.gallery[i].h}" decoding="async"></button>`).join("")}</div></div></section>` : ""}
 ${p.inStock ? `<div class="mbar"><div class="mbar-p"><b class="num" id="mobile-price">${fa(p.price)} تومان</b>${pct ? `<span class="mbar-was"><s class="old-price num" id="mobile-old-price">${fa(p.oldPrice)}</s><span class="disc-badge num" id="mobile-disc">${fa(pct)}٪</span></span>` : ""}</div><a class="btn btn-ink buy-go" href="${p.buyUrl}" target="_blank" rel="noopener">خرید از باسلام</a><button class="btn btn-ghost mbar-call" type="button" data-direct-order aria-label="سفارش تلفنی یا پیامکی">${I.phone}</button></div>` : ""}
-${p.reviews.length ? `<section class="sec-sm" id="reviews"><div class="wrap"><div class="sec-head"><div><span class="kicker">نظر خریداران</span><h2>${fa(p.rating.avg)} از ۵ <small class="h-sub">از ${fa(p.reviews.length)} امتیاز در باسلام</small></h2></div></div><div class="rv-grid">${p.reviews.filter((r) => r.text).map((r) => reviewCard(ctx, r, false)).join("") || `<p class="note-sm">${fa(p.reviews.length)} خریدار به این محصول امتیاز داده‌اند (بدون متن).</p>`}</div></div></section>` : storeReviewsBlock(ctx, p)}
+${(() => {
+  if (!p.reviews.length) return storeReviewsBlock(ctx, p);
+  const txtRevs = p.reviews.filter((r) => r.text && r.text.trim());
+  if (txtRevs.length) {
+    return `<section class="sec-sm" id="reviews"><div class="wrap"><div class="sec-head"><div><span class="kicker">نظر خریداران</span><h2>${fa(p.rating.avg)} از ۵ <small class="h-sub">از ${fa(p.reviews.length)} امتیاز در باسلام</small></h2></div></div><div class="rv-grid">${txtRevs.map((r) => reviewCard(ctx, r, false)).join("")}</div></div></section>`;
+  }
+  const catPicks = pickCategoryReviews(ctx, p);
+  return `<section class="sec-sm" id="reviews"><div class="wrap"><div class="sec-head"><div><span class="kicker">نظر خریداران</span><h2>${fa(p.rating.avg)} از ۵ <small class="h-sub">از ${fa(p.reviews.length)} امتیاز بدون متن در باسلام</small></h2></div><a class="link" href="${STORE.basalam}" target="_blank" rel="noopener">همه نظرها در باسلام</a></div><p class="note-sm" style="margin:0 0 12px">${fa(p.reviews.length)} خریدار به این مدل امتیاز داده‌اند (بدون متن)؛ در ادامه گزیده نظرات متنی خریداران مدل‌های هم‌دسته در باسلام را می‌بینید:</p>${catPicks.length ? `<div class="rv-grid">${catPicks.map((r) => reviewCard(ctx, r, true)).join("")}</div>` : ""}</div></section>`;
+})()}
 ${pair.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">ست کامل</span><h2>با این ست کنید</h2><p>${pair.some((x) => fit(x)) && sizes.length ? "اول مدل‌هایی که در سایزهای همین محصول موجودند." : "انتخاب‌های پرفروش برای کامل کردن استایل."}</p></div></div><div class="grid">${pair.map((x) => card(ctx, x)).join("")}</div></div></section>` : ""}
 ${pfaq.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">پرسش و پاسخ</span><h2>سوالات خریداران درباره این مدل</h2></div></div><div class="faq">${pfaq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></div></section>` : ""}
 <section class="sec-sm bg-cream"><div class="wrap"><div class="sec-head"><div><span class="kicker">پیشنهاد ما</span><h2>محصولات مشابه</h2></div><a class="link" href="${BASE}/c/${c.slug}/">همه ${c.plural}</a></div><div class="grid">${[...related, ...more].map((x) => card(ctx, x)).join("")}</div></div></section>
@@ -3964,28 +4093,60 @@ function aiCatalog(ctx) {
   };
 }
 
+function productFeedMeta(ctx, p) {
+  const mainImg = `${ctx.SITE_URL}/assets/p/${mainBase(p)}-960.webp`;
+  const inStockColors = p.colors.filter((_, i) => p.colorInStock.includes(i));
+  const activeColors = p.inStock && inStockColors.length ? inStockColors : p.colors;
+  const colorImgs = (p.colorImages || [])
+    .filter((i) => !p.inStock || p.colorInStock.includes(i))
+    .map((i) => `${ctx.SITE_URL}/assets/p/${p.id}-k${i}-960.webp`);
+  const galImgs = (p.images && p.images.gallery ? p.images.gallery : []).map((g) => `${ctx.SITE_URL}/assets/p/${g.file}`);
+  const extraImageUrls = [...new Set([...colorImgs, ...galImgs])].filter((u) => u !== mainImg).slice(0, 6);
+  let seasonCode = "all_season";
+  let seasonFa = "چهارفصل";
+  if (p.cat === "sweat" || [69808106, 64346408, 60467399, 60192679].includes(p.id)) {
+    seasonCode = "fall_winter";
+    seasonFa = "پاییز و زمستان";
+  } else if (["tshirt", "shorts", "shirt"].includes(p.cat) || [43994736, 54116388, 53614296, 53762920, 53765502].includes(p.id)) {
+    seasonCode = "spring_summer";
+    seasonFa = "بهار و تابستان";
+  }
+  return {
+    mainImg,
+    inStockColors,
+    activeColors,
+    extraImageUrls,
+    ageGroup: p.cat === "kids" ? "kids" : "adult",
+    ageGroupFa: p.cat === "kids" ? "نوجوان و پسرانه" : "بزرگسال",
+    gender: p.id === 58203280 ? "unisex" : "male",
+    seasonCode,
+    seasonFa,
+    sizeSegment: isBig(p) || has3XLPlus(p) ? "big_size" : (p.cat === "kids" ? "kids" : "regular"),
+  };
+}
+
 function productsFeed(ctx) {
   const xmlEsc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const items = ctx.products.map((p) => {
     const sizes = liveSizes(p);
-    const cols = p.colors.filter((_, i) => p.colorInStock.includes(i));
-    const mainImg = `${ctx.SITE_URL}/assets/p/${mainBase(p)}-960.webp`;
-    const extraImgs = [...new Set((p.images && p.images.gallery ? p.images.gallery : []).map((g) => `${ctx.SITE_URL}/assets/p/${g.file}`))]
-      .filter((u) => u !== mainImg)
-      .slice(0, 3);
+    const meta = productFeedMeta(ctx, p);
     return `<item>
 <g:id>${p.id}</g:id>
 <title>${xmlEsc(p.title)}</title>
 <description>${xmlEsc(p.copy.plain.slice(0, 1000))}</description>
 <link>${ctx.SITE_URL}/p/${p.id}/</link>
-<g:image_link>${mainImg}</g:image_link>${extraImgs.map((u) => `\n<g:additional_image_link>${xmlEsc(u)}</g:additional_image_link>`).join("")}
+<g:image_link>${meta.mainImg}</g:image_link>${meta.extraImageUrls.map((u) => `\n<g:additional_image_link>${xmlEsc(u)}</g:additional_image_link>`).join("")}
 <g:availability>${p.inStock ? "in_stock" : "out_of_stock"}</g:availability>
 ${p.oldPrice && p.oldPrice > p.price ? `<g:price>${p.oldPrice * 10} IRR</g:price>\n<g:sale_price>${p.price * 10} IRR</g:sale_price>` : `<g:price>${p.price * 10} IRR</g:price>`}
 <g:condition>new</g:condition>
-<g:gender>male</g:gender>
-<g:age_group>${p.cat === "kids" ? "kids" : "adult"}</g:age_group>
+<g:gender>${meta.gender}</g:gender>
+<g:age_group>${meta.ageGroup}</g:age_group>
 <g:brand>${xmlEsc(`${STORE.name} (${STORE.latin})`)}</g:brand>
-<g:product_type>${xmlEsc(catOf(ctx, p).name)}</g:product_type>${sizes.length ? `\n<g:size>${xmlEsc(sizes.join(", "))}</g:size>` : ""}${cols.length ? `\n<g:color>${xmlEsc(cols.join(" / "))}</g:color>` : ""}${p.material ? `\n<g:material>${xmlEsc(p.material)}</g:material>` : ""}
+<g:google_product_category>${xmlEsc(GOOGLE_CAT[p.cat] || "Apparel & Accessories > Clothing")}</g:google_product_category>
+<g:product_type>${xmlEsc(catOf(ctx, p).name)}</g:product_type>${sizes.length ? `\n<g:size>${xmlEsc(sizes.join(", "))}</g:size>` : ""}${meta.activeColors.length ? `\n<g:color>${xmlEsc(meta.activeColors.join(" / "))}</g:color>` : ""}${p.material ? `\n<g:material>${xmlEsc(p.material)}</g:material>` : ""}
+<g:custom_label_0>${meta.seasonCode}</g:custom_label_0>
+<g:custom_label_1>${xmlEsc(meta.seasonFa)}</g:custom_label_1>
+<g:custom_label_2>${meta.sizeSegment}</g:custom_label_2>
 </item>`;
   }).join("\n");
   return fillSizes(ctx, `<?xml version="1.0" encoding="UTF-8"?>
@@ -4004,25 +4165,36 @@ function torobFeed(ctx) {
   return {
     generatedAt: ctx.syncedAt || new Date().toISOString(),
     count: ctx.products.length,
-    products: ctx.products.map((p) => ({
-      product_id: String(p.id),
-      page_url: `${ctx.SITE_URL}/p/${p.id}/`,
-      title: p.title,
-      subtitle: p.keyword || catOf(ctx, p).name,
-      current_price: p.price,
-      old_price: p.oldPrice || null,
-      discount_percent: discountPct(p),
-      price_irr: p.price * 10,
-      availability: p.inStock ? "instock" : "outofstock",
-      image_url: `${ctx.SITE_URL}/assets/p/${mainBase(p)}-960.webp`,
-      video_url: p.video && p.video.url ? p.video.url : null,
-      category_name: catOf(ctx, p).name,
-      material: p.material || null,
-      size_summary: sizeSpanText(liveSizes(p)) || null,
-      sizes: liveSizes(p),
-      colors: p.colors.filter((_, i) => p.colorInStock.includes(i)),
-      guarantee: "ضمانت سلامت و اصالت المارت بازار تبریز و خرید امن باسلام",
-    })),
+    products: ctx.products.map((p) => {
+      const meta = productFeedMeta(ctx, p);
+      return {
+        product_id: String(p.id),
+        page_url: `${ctx.SITE_URL}/p/${p.id}/`,
+        title: p.title,
+        subtitle: p.keyword || catOf(ctx, p).name,
+        current_price: p.price,
+        old_price: p.oldPrice || null,
+        discount_percent: discountPct(p),
+        price_irr: p.price * 10,
+        availability: p.inStock ? "instock" : "outofstock",
+        image_url: meta.mainImg,
+        additional_images: meta.extraImageUrls,
+        video_url: p.video && p.video.url ? p.video.url : null,
+        category_name: catOf(ctx, p).name,
+        age_group: meta.ageGroup,
+        age_group_fa: meta.ageGroupFa,
+        gender: meta.gender,
+        season: meta.seasonFa,
+        season_code: meta.seasonCode,
+        material: p.material || null,
+        size_summary: sizeSpanText(liveSizes(p)) || null,
+        sizes: liveSizes(p),
+        colors: meta.inStockColors,
+        in_stock_colors: meta.inStockColors,
+        all_colors: p.colors,
+        guarantee: "ضمانت سلامت و اصالت المارت بازار تبریز و خرید امن باسلام",
+      };
+    }),
   };
 }
 

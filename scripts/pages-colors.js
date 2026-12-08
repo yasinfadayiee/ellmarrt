@@ -339,7 +339,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       title: pageTitle,
       desc: pageDesc,
       image: `${ctx.SITE_URL}/assets/og/${first.id}.jpg`,
-      schema: [crumbSchema(ctx, items), itemList(ctx, list), faqSchema(qa)],
+      schema: [crumbSchema(ctx, items), itemList(ctx, (live.length ? live : list).map((p) => asColor(p, g)), { name: h1, path }), faqSchema(qa)],
       body: `${crumbs(ctx, items)}
 ${headBlock}
 <section class="sec-sm" style="padding-top:8px"><div class="wrap"><div class="grid">${list.map((p, k) => card(ctx, asColor(p, g), k < 2)).join("")}</div></div></section>
