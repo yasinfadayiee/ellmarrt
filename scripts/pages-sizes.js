@@ -56,22 +56,22 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareTxt)}`;
     const waUrl = `https://wa.me/?text=${encodeURIComponent(`${shareTxt} ${pageUrl}`)}`;
     const HUB_BY_SIZE = {
-      L: [["/c/tshirt/jade/", "تیشرت سبز یشمی"], ["/c/kids/slash/", "اسلش نوجوان ریزنقش"]],
-      XL: [["/c/polo/english-collar/", "تیشرت یقه انگلیسی"], ["/c/tshirt/jade/", "تیشرت سبز یشمی"]],
-      "2XL": [["/c/polo/english-collar/", "تیشرت یقه انگلیسی"], ["/c/tshirt/jade/", "تیشرت سبز یشمی"]],
-      "3XL": [["/big-size/tabriz/", "سایز بزرگ در تبریز"], ["/wholesale/", "پخش عمده المارت"]],
-      "4XL": [["/c/tshirt/white/", "تیشرت سفید 4XL"], ["/wholesale/", "پخش عمده المارت"]],
-      "5XL": [["/c/tshirt/white/", "تیشرت سفید سایز بزرگ"], ["/wholesale/", "پخش عمده المارت"]],
-      "6XL": [["/big-size/pants/", "شلوار سایز بزرگ تا {MAX:pants}"], ["/wholesale/", "پخش عمده المارت"]],
+      L: [["/c/tshirt/jade/", "تیشرت سبز یشمی"], ["/c/kids/slash/", "اسلش نوجوان ریزنقش"], ["/c/kids/under-1m/", "پسرانه زیر ۱ میلیون"]],
+      XL: [["/c/polo/english-collar/", "تیشرت یقه انگلیسی"], ["/c/tshirt/black/", "تیشرت مشکی"], ["/c/pants/gray/", "شلوار طوسی"]],
+      "2XL": [["/c/polo/english-collar/", "تیشرت یقه انگلیسی"], ["/c/polo/cream/", "پولوشرت کرمی"], ["/c/pants/under-2m/", "شلوار زیر ۲ میلیون"]],
+      "3XL": [["/big-size/tabriz/", "سایز بزرگ در تبریز"], ["/c/pants/jade/", "شلوار یشمی"], ["/c/pants/under-2m/", "شلوار زیر ۲ میلیون"], ["/wholesale/", "پخش عمده المارت"]],
+      "4XL": [["/c/tshirt/white/", "تیشرت سفید 4XL"], ["/c/pants/stem-green/", "شلوار سبز ساقه‌ای"], ["/c/tshirt/black/", "تیشرت مشکی"], ["/wholesale/", "پخش عمده المارت"]],
+      "5XL": [["/c/tshirt/white/", "تیشرت سفید سایز بزرگ"], ["/c/pants/gray/", "شلوار طوسی"], ["/wholesale/", "پخش عمده المارت"]],
+      "6XL": [["/big-size/pants/", "شلوار سایز بزرگ تا {MAX:pants}"], ["/tabriz-bazaar/", "حجره بازار تبریز"], ["/wholesale/", "پخش عمده المارت"]],
     };
     const extraHubPills = (HUB_BY_SIZE[s] || [])
       .map(([href, lbl]) => `<a class="qans-pill" href="${BASE}${href}">${lbl}</a>`)
       .join("");
     const EXTRA_PRODS_BY_SIZE = {
-      L: [[69808106, "شلوار گرم داخل کرکی (فری‌سایز تا ۵۲ سانت)"], [68137613, "بلوز بافت یقه اسکی (قد ۶۵ تا ۷۵ سانت)"], [42719795, "اسلش پنبه جیب زیپ‌دار (قد ۱۰۰)"], [58203944, "شلوار راحتی نخی نوجوان (زیر ۶۵ کیلو)"], [64346408, "دورس حوله‌ای داخل کرکی نوجوان"]],
-      XL: [[69808106, "شلوار گرم داخل کرکی (فری‌سایز)"], [68137613, "بلوز بافت یقه اسکی (قد ۷۵ سانت)"], [65850316, "پیژامه تترون چهارخانه (کمر ۴۴ تا ۵۶)"], [42719795, "اسلش پنبه جیب زیپ‌دار (قد ۱۰۰)"]],
-      "2XL": [[69808106, "شلوار گرم داخل کرکی (فری‌سایز)"], [68137613, "بلوز بافت یقه اسکی (قد ۷۵ سانت)"], [65850316, "پیژامه تترون چهارخانه (کمر ۴۴ تا ۵۶)"]],
-      "3XL": [[65850316, "پیژامه تترون چهارخانه (کمر تا ۵۶ سانت)"], [42719795, "اسلش پنبه جیب زیپ‌دار (قد ۱۱۰)"]],
+      L: [[69808106, "شلوار گرم داخل کرکی (فری‌سایز تا ۵۲ سانت)"], [68137613, "بلوز بافت یقه اسکی (قد ۶۵ تا ۷۵ سانت)"], [65848769, "اسلش کتان کشی جیب‌پشت زیپ‌دار"], [42719795, "اسلش پنبه جیب زیپ‌دار (قد ۱۰۰)"], [58203944, "شلوار راحتی نخی نوجوان (زیر ۶۵ کیلو)"], [58203280, "اسلش نیم‌بگ پنبه‌ای نوجوان (قد ۹۵)"], [50020130, "اسلش کتان کشی بغل‌نوار نوجوان (قد ۹۵)"], [36616537, "اسلش کتان پسرانه (قد ۹۰)"], [64346408, "دورس حوله‌ای داخل کرکی نوجوان"]],
+      XL: [[69808106, "شلوار گرم داخل کرکی (فری‌سایز)"], [68137613, "بلوز بافت یقه اسکی (قد ۷۵ سانت)"], [65850316, "پیژامه تترون چهارخانه (کمر ۴۴ تا ۵۶)"], [65848769, "اسلش کتان کشی جیب‌پشت زیپ‌دار"], [65848172, "اسلش کتان کشی راسته نایک"], [42719795, "اسلش پنبه جیب زیپ‌دار (قد ۱۰۰)"]],
+      "2XL": [[69808106, "شلوار گرم داخل کرکی (فری‌سایز)"], [68137613, "بلوز بافت یقه اسکی (قد ۷۵ سانت)"], [65850316, "پیژامه تترون چهارخانه (کمر ۴۴ تا ۵۶)"], [65848769, "اسلش کتان کشی جیب‌پشت زیپ‌دار"], [65848172, "اسلش کتان کشی راسته نایک"]],
+      "3XL": [[65850316, "پیژامه تترون چهارخانه (کمر تا ۵۶ سانت)"], [65848172, "اسلش کتان کشی راسته نایک (3XL)"], [42719795, "اسلش پنبه جیب زیپ‌دار (قد ۱۱۰)"]],
       "4XL": [[42719795, "اسلش پنبه جیب زیپ‌دار (قد ۱۱۰)"]],
     };
     const extraProdLinks = (EXTRA_PRODS_BY_SIZE[s] || [])
@@ -104,7 +104,7 @@ ${extraProdLinks.length ? `<p class="note-sm"><b>مدل‌های تک‌قدی �
 </div></section>
 <section class="sec-sm" id="size-calc"><div class="wrap" style="max-width:640px">${sizer()}</div></section>
 <section class="sec-sm bg-cream"><div class="wrap faq"><h2>سوالات سایز ${s}</h2>${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>
-<section class="sec-sm"><div class="wrap"><p class="note-sm">سایزهای دیگر: ${sizePages.filter((z) => z !== s).map((z) => `<a class="link" href="${BASE}/size/${slug(z)}/">${z}</a>`).join(" · ")} · <a class="link" href="${BASE}/size-guide/">جدول کامل سایز</a> · <a class="link" href="${BASE}/size-guide/#gift-finder">پیشنهادگر کادو</a>${["2XL", "3XL", "4XL", "5XL", "6XL"].includes(s) ? ` · <a class="link" href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a> · <a class="link" href="${BASE}/big-size/tabriz/">لباس سایز بزرگ در تبریز</a>` : ""} · <a class="link" href="${BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی یلدا و روز پدر</a></p>${wLinks ? `<p class="note-sm">سایز بر اساس وزن و دسته: ${wLinks} · <a class="link" href="${BASE}/size/tshirt/">جدول سایز تیشرت</a> · <a class="link" href="${BASE}/size/hoodie/">جدول سایز هودی و دورس</a> · <a class="link" href="${BASE}/size/pants/">جدول سایز شلوار</a></p>` : ""}</div></section>`,
+<section class="sec-sm"><div class="wrap"><p class="note-sm">سایزهای دیگر: ${sizePages.filter((z) => z !== s).map((z) => `<a class="link" href="${BASE}/size/${slug(z)}/">${z}</a>`).join(" · ")} · <a class="link" href="${BASE}/size-guide/">جدول کامل سایز</a> · <a class="link" href="${BASE}/size-guide/#gift-finder">پیشنهادگر کادو</a>${["2XL", "3XL", "4XL", "5XL", "6XL"].includes(s) ? ` · <a class="link" href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a> · <a class="link" href="${BASE}/big-size/tabriz/">لباس سایز بزرگ در تبریز</a>` : ""} · <a class="link" href="${BASE}/tabriz-bazaar/">حجره بازار سرپوشیده تبریز</a> · <a class="link" href="${BASE}/wholesale/">خرید عمده</a> · <a class="link" href="${BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی یلدا و روز پدر</a></p>${wLinks ? `<p class="note-sm">سایز بر اساس وزن و دسته: ${wLinks} · <a class="link" href="${BASE}/size/tshirt/">جدول سایز تیشرت</a> · <a class="link" href="${BASE}/size/hoodie/">جدول سایز هودی و دورس</a> · <a class="link" href="${BASE}/size/pants/">جدول سایز شلوار</a></p>` : ""}</div></section>`,
     });
   }
 
@@ -183,7 +183,7 @@ ${extraProdLinks.length ? `<p class="note-sm"><b>مدل‌های تک‌قدی �
 ${real.length ? `<section class="sec-sm" id="bigcat-real-cm"><div class="wrap prose"><h2>اندازه واقعی سایزهای بزرگ</h2><p>عددها از جدول سایز خود هر مدل است (سانتی‌متر). سایز هر ردیف کنار نام مدل آمده است.</p>${realTable(ctx, real.map((r) => ({ ...r, p: { ...r.p, title: `${r.p.title} — ${r.z}` } })), cols)}</div></section>` : ""}
 <section class="sec-sm" id="bigcat-weight"><div class="wrap prose"><h2>کدام سایز؟</h2><table><thead><tr><th>سایز</th><th>وزن (کیلوگرم)</th><th>قد (سانتی‌متر)</th></tr></thead><tbody>${sizes.map((z) => { const r = SIZE_ROWS[ORDER.indexOf(z)]; return `<tr><td style="direction:ltr;font-weight:800"><a href="${BASE}/size/${slug(z)}/">${z}</a></td><td>${r[2]}</td><td>${r[1]}</td></tr>`; }).join("")}</tbody></table></div></section>
 <section class="sec-sm bg-cream"><div class="wrap faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>
-<section class="sec-sm"><div class="wrap"><p class="note-sm">${bigCats(ctx).filter((k) => k !== cat).map((k) => `<a class="link" href="${BASE}/big-size/${CATEGORIES[k].slug}/">${BIG_CATS[k].h1}</a>`).join(" · ")} · <a class="link" href="${BASE}/big-size/">همه لباس‌های سایز بزرگ</a> · <a class="link" href="${BASE}/big-size/tabriz/">لباس سایز بزرگ در تبریز</a> · <a class="link" href="${BASE}/c/${c.slug}/">همه ${c.plural}</a></p>${gLinks ? `<p class="note-sm">راهنماهای مرتبط: ${gLinks}</p>` : ""}</div></section>`,
+<section class="sec-sm"><div class="wrap"><p class="note-sm">${bigCats(ctx).filter((k) => k !== cat).map((k) => `<a class="link" href="${BASE}/big-size/${CATEGORIES[k].slug}/">${BIG_CATS[k].h1}</a>`).join(" · ")} · <a class="link" href="${BASE}/big-size/">همه لباس‌های سایز بزرگ</a> · <a class="link" href="${BASE}/big-size/tabriz/">لباس سایز بزرگ در تبریز</a> · <a class="link" href="${BASE}/tabriz-bazaar/">حجره بازار تبریز</a> · <a class="link" href="${BASE}/wholesale/">پخش عمده</a> · <a class="link" href="${BASE}/c/${c.slug}/">همه ${c.plural}</a></p>${gLinks ? `<p class="note-sm">راهنماهای مرتبط: ${gLinks}</p>` : ""}</div></section>`,
     });
   }
 
@@ -354,7 +354,7 @@ ${shownShoes.length ? `<section class="sec-sm" id="shoe-size-models"><div class=
       schema: [crumbSchema(ctx, items), faqSchema(qa)],
       body: `${crumbs(ctx, items)}
 <header class="wrap phead"><h1>تولیدی و پخش عمده پوشاک مردانه در تبریز</h1><p>المارت ${STORE.full} در ${STORE.bazaar} است و به مغازه‌ها، فروشندگان آنلاین و خریداران تعداد بالا هم می‌فروشد. قیمت عمده هر مدل را بپرسید: ${tel}.</p>
-<div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه موجودی و استعلام فوری خرید عمده از حجره بازار تبریز</span></div><p>هم‌اکنون <b>${fa(live.length)} مدل</b> آماده ارسال در <b>${fa(cats.length)} دسته</b> پوشاک مردانه و پسرانه (تیشرت، پولوشرت، پیراهن، هودی و دورس، شلوار اسلش و سایز بزرگ تا <b>{MAX}</b>) در حجره بازار سرپوشیده تبریز برای سفارش عمده و تعداد بالا موجود است. کد مدل و تعداد را برای ما بفرستید تا قیمت همکاری روز اعلام شود.</p><div class="qans-pills"><button type="button" class="qans-pill" data-copy-tpl="copy-list-wholesale">کپی لیست موجودی عمده برای روبیکا و تلگرام</button><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a><a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a><a class="qans-pill" href="${BASE}/big-size/tabriz/">سایز بزرگ تبریز</a></div></div>
+<div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه موجودی و استعلام فوری خرید عمده از حجره بازار تبریز</span></div><p>هم‌اکنون <b>${fa(live.length)} مدل</b> آماده ارسال در <b>${fa(cats.length)} دسته</b> پوشاک مردانه و پسرانه (تیشرت، پولوشرت، پیراهن، هودی و دورس، شلوار اسلش و سایز بزرگ تا <b>{MAX}</b>) در حجره بازار سرپوشیده تبریز برای سفارش عمده و تعداد بالا موجود است. کد مدل و تعداد را برای ما بفرستید تا قیمت همکاری روز اعلام شود.</p><div class="qans-pills"><button type="button" class="qans-pill" data-copy-tpl="copy-list-wholesale">کپی لیست موجودی عمده برای روبیکا و تلگرام</button><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a><a class="qans-pill" href="${BASE}/tabriz-bazaar/">نشانی حجره بازار تبریز</a><a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a><a class="qans-pill" href="${BASE}/big-size/tabriz/">سایز بزرگ تبریز</a></div></div>
 <template id="copy-list-wholesale">${esc(copyWsText)}</template>
 </header>
 <section class="sec-sm" style="padding-top:8px"><div class="wrap prose" style="max-width:760px">
@@ -364,6 +364,29 @@ ${shownShoes.length ? `<section class="sec-sm" id="shoe-size-models"><div class=
 <h2>مدل‌های موجود برای عمده</h2>
 <table><thead><tr><th>دسته</th><th>مدل موجود</th><th>قیمت تکی</th></tr></thead><tbody>${cats.map(([k, l]) => { const pr = l.map((p) => p.price); return `<tr><td><a href="${BASE}/c/${CATEGORIES[k].slug}/">${CATEGORIES[k].name}</a></td><td>${fa(l.length)}</td><td>${Math.min(...pr) === Math.max(...pr) ? fa(pr[0]) : `${fa(Math.min(...pr))} تا ${fa(Math.max(...pr))}`} تومان</td></tr>`; }).join("")}</tbody></table>
 <p>قیمت‌های جدول قیمت تکی است؛ قیمت عمده جداگانه اعلام می‌شود.</p>
+${(() => {
+  const wsHubs = [
+    ["/c/kids/under-1m/", "پوشاک پسرانه زیر ۱ میلیون"],
+    ["/c/pants/under-2m/", "شلوار زیر ۲ میلیون"],
+    ["/c/tshirt/black/", "تیشرت مشکی مردانه"],
+    ["/c/polo/cream/", "پولوشرت کرمی"],
+    ["/c/pants/gray/", "شلوار طوسی"],
+  ].map(([h, lbl]) => `<a href="${BASE}${h}">${lbl}</a>`).join(" · ");
+  const wsProds = [
+    [65850316, "پیژامه تترون چهارخانه تولید المارت"],
+    [58203944, "شلوار راحتی نخی پسرانه"],
+    [58203280, "اسلش نیم‌بگ پنبه‌ای نوجوان"],
+    [50020130, "اسلش کتان کشی پسرانه"],
+    [36616537, "اسلش کتان پسرانه ۸۰ و ۹۰"],
+    [64346408, "دورس حوله‌ای پسرانه"],
+    [65848769, "اسلش کتان کشی جیب‌پشت زیپ‌دار"],
+    [65848172, "اسلش کتان کشی راسته نایک"],
+  ].map(([id, lbl]) => {
+    const pr = live.find((x) => x.id === id);
+    return pr ? `<a href="${BASE}/p/${pr.id}/">${lbl}</a>` : null;
+  }).filter(Boolean).join(" · ");
+  return `<p class="note-sm"><b>دسته‌های پرتقاضا برای همکاری و بوتیک‌ها:</b> ${wsHubs}${wsProds ? `.<br><b>مدل‌های پایه و اقتصادی آماده استعلام تعداد:</b> ${wsProds}` : ""}.</p>`;
+})()}
 <h2>سوالات خرید عمده</h2><div class="faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
 </div></section>
 <section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">پرفروش‌ها</span><h2>مدل‌های پرفروش</h2></div><a class="link" href="${BASE}/shop/">همه مدل‌ها</a></div><div class="grid">${live.slice().sort(rank).slice(0, 8).map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>`,

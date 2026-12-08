@@ -130,8 +130,8 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       || (cat === "sweat" && g === "نارنجی");
     const isGeoColorTarget = (cat === "pants" && ["مشکی", "طوسی", "سرمه‌ای", "یشمی", "سبز ساقه‌ای"].includes(g))
       || (cat === "polo" && ["مشکی", "سرمه‌ای", "کرمی", "طوسی", "نسکافه‌ای", "سفید"].includes(g))
-      || (cat === "sweat" && ["طوسی", "زرشکی", "یشمی", "کرمی"].includes(g))
-      || (cat === "tshirt" && ["مشکی", "سفید"].includes(g))
+      || (cat === "sweat" && ["طوسی", "زرشکی", "یشمی", "کرمی", "قهوه‌ای", "سبز", "سرمه‌ای", "نارنجی", "هوایی"].includes(g))
+      || (cat === "tshirt" && ["مشکی", "سفید", "کرمی", "یشمی"].includes(g))
       || (cat === "shoes" && ["مشکی", "سفید"].includes(g));
     const letterSizes = sizes.filter((s) => SIZE_ORDER.includes(s));
     const numSizes = sizes.filter((s) => !SIZE_ORDER.includes(s));
@@ -317,6 +317,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
           ["سرمه‌ای", "navy", "پولوشرت سرمه‌ای"],
         ].filter(([cg]) => cg !== g).slice(0, 2).map(([, slug, lbl]) => `<a class="qans-pill" href="${BASE}/c/polo/${slug}/">${lbl}</a>`).join("")
       : "";
+    const hasKnit = cat === "sweat" && ctx.products.filter((p) => p.inStock && p.cat === "sweat" && /بافت|یقه ?اسکی|کبریتی/.test(`${p.title} ${p.keyword || ""} ${p.basalamTitle || ""}`.replace(/‌/g, " "))).length >= 2;
     const geoExtraPills = cat === "pants"
       ? `<a class="qans-pill" href="${BASE}/size/pants/">جدول سایز شلوار</a>${(g === "یشمی" || g === "سبز ساقه‌ای") ? `<a class="qans-pill" href="${BASE}/c/pants/cargo/">شلوار کارگو و جیب‌دار</a>` : ""}<a class="qans-pill" href="${BASE}/c/pants/drawstring/">شلوار کمرکش و بنددار</a><a class="qans-pill" href="${BASE}/big-size/pants/">سایز بزرگ تا {MAX:pants}</a>`
       : cat === "polo"
@@ -324,8 +325,8 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
         : cat === "shoes"
           ? `<a class="qans-pill" href="${BASE}/size/shoes/">جدول سایز کفش (۴۱ تا ۴۵) ←</a><a class="qans-pill" href="${BASE}/guide/mens-shoe-size-guide/">راهنمای سایز و خرید کفش</a><a class="qans-pill" href="${BASE}/c/shoes/${g === "مشکی" ? "white" : "black"}/">کفش اسپرت ${g === "مشکی" ? "سفید" : "مشکی"}</a>`
           : cat === "sweat"
-            ? `<a class="qans-pill" href="${BASE}/size/hoodie/">راهنمای سایز هودی و دورس ←</a>${(g === "زرشکی" || g === "یشمی") ? `<a class="qans-pill" href="${BASE}/guide/yalda-outfit-men/">راهنمای ست شب یلدا</a><a class="qans-pill" href="${BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر</a>` : `<a class="qans-pill" href="${BASE}/c/sweatshirt/lycra/">دورس و هودی لاکرادار</a><a class="qans-pill" href="${BASE}/big-size/sweatshirt/">سایز بزرگ هودی و دورس</a>`}`
-            : `<a class="qans-pill" href="${BASE}/size/tshirt/">راهنمای سایز تیشرت ←</a><a class="qans-pill" href="${BASE}/c/tshirt/cotton/">تیشرت نخ پنبه</a><a class="qans-pill" href="${BASE}/c/tshirt/boxy/">تیشرت باکسی</a>`;
+            ? `<a class="qans-pill" href="${BASE}/size/hoodie/">راهنمای سایز هودی و دورس ←</a>${["زرشکی", "یشمی", "سبز"].includes(g) ? `<a class="qans-pill" href="${BASE}/guide/yalda-outfit-men/">راهنمای ست شب یلدا</a><a class="qans-pill" href="${BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر</a>` : ["سرمه‌ای", "قهوه‌ای"].includes(g) ? `${hasKnit ? `<a class="qans-pill" href="${BASE}/c/sweatshirt/knit/">بلوز بافت و یقه اسکی</a>` : ""}<a class="qans-pill" href="${BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر</a><a class="qans-pill" href="${BASE}/c/sweatshirt/under-2m/">هودی و دورس زیر ۲ میلیون</a>` : `<a class="qans-pill" href="${BASE}/c/sweatshirt/lycra/">دورس و هودی لاکرادار</a><a class="qans-pill" href="${BASE}/c/sweatshirt/under-2m/">هودی و دورس زیر ۲ میلیون</a><a class="qans-pill" href="${BASE}/big-size/sweatshirt/">سایز بزرگ هودی و دورس</a>`}`
+            : `<a class="qans-pill" href="${BASE}/size/tshirt/">راهنمای سایز تیشرت ←</a><a class="qans-pill" href="${BASE}/c/tshirt/cotton/">تیشرت نخ پنبه</a><a class="qans-pill" href="${BASE}/c/tshirt/boxy/">تیشرت باکسی</a>${g !== "مشکی" ? `<a class="qans-pill" href="${BASE}/c/tshirt/black/">تیشرت مشکی</a>` : ""}${g === "یشمی" ? `<a class="qans-pill" href="${BASE}/guide/yalda-outfit-men/">ست شب یلدا</a>` : ""}`;
     const headBlock = isTargetCtr
       ? (g === "سفید"
           ? `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>راهنمای خرید و موجودی دورس سفید و هودی سفید مردانه</span></div><p>${nIn ? `الان <b>${fa(nIn)} مدل</b> <b>دورس سفید مردانه</b>، هودی سفید توکرک و بلوز پنبه سفید در سایز <b>${letterSpan}</b>${chestSpan ? ` (عرض سینه <b>${chestSpan}</b> سانتی‌متر)` : ""} و قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان موجود است؛ پرفروش‌ترین مدل‌ها بالای فهرست آمده‌اند.` : `مدل‌های دورس سفید و هودی سفید مردانه فعلاً تمام شده‌اند؛ موجودی هر چند ساعت از باسلام به‌روز می‌شود.`}</p><div class="qans-pills">${letterSpan ? `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${letterSpan}</bdi></span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}${nIn ? `<a class="qans-pill" href="#color-compare">جدول مقایسه مدل‌ها ↓</a>` : ""}<a class="qans-pill" href="${BASE}/size/hoodie/">جدول سایز هودی و دورس ←</a><a class="qans-pill" href="${BASE}/c/sweatshirt/dorce/">همه مدل‌های دورس</a>${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>`

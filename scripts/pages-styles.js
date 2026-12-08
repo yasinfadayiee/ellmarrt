@@ -46,6 +46,8 @@ const STYLES = [
     "پارچه دورس دو نخ و توکرک لاکرادار به لطف الیاف کشسان لاکرا همراه حرکت بدن کش می‌آید و پس از شست‌وشو در یقه، سرآستین و آرنج شل نمی‌شود و زانو نمی‌اندازد؛ انتخابی خوش‌فرم برای پاییز و زمستان در سایزهای معمولی و سایز بزرگ تا {MAX:sweat}."],
   ["sweat", "set", "ست بلوز و شلوار مردانه", /^ست |ست بلوز|ست ورزشی/,
     "ست بلوز و شلوار مردانه بالاتنه و پایین‌تنه هماهنگ را از یک پارچه و رنگ کنار هم قرار می‌دهد؛ گزینه‌ای سریع و مرتب برای دورهمی، سفر و استفاده روزمره در فصل خنک."],
+  ["sweat", "knit", "بلوز بافت، یقه اسکی و لباس کبریتی مردانه", /بافت|یقه ?اسکی|کبریتی/,
+    "بلوز بافت ریز متراکم (یقه اسکی ۵ سانتی مقاوم در برابر پرزدهی) و ست بلوز و شلوار یقه‌دار کبریتی، ظاهر نیمه‌رسمی‌تر و آراسته‌تری نسبت به هودی و دورس اسپرت می‌سازند؛ برای پوشیدن زیر کت و کاپشن، محل کار، مهمانی شب یلدا و کادوی روز مرد و پدر انتخابی گرم، کشسان و خوش‌فرم هستند."],
   ["pants", "straight", "شلوار راسته و دمپا ساده مردانه", /راسته|دمپا ?ساده/,
     "شلوار راسته و دمپا ساده روی کفش اسپرت صاف می‌ایستد و کش مچ ندارد؛ برای محیط کار نیمه‌رسمی، مهمانی و آقایانی که ظاهر کلاسیک و بدون جمع‌شدن دمپا را ترجیح می‌دهند انتخاب بهتری است."],
   ["pants", "baggy", "شلوار بگ و نیم‌بگ مردانه", /(?:^|\s)بگ(?:\s|$)|نیم ?بگ|بیسکویتی/,
@@ -75,6 +77,7 @@ const ALT = {
   "english-collar": "پولوشرت یقه انگلیسی",
   "zip-pocket": "اسلش جیب‌دار",
   lycra: "کشسان و خوش‌فرم",
+  knit: "بافت و یقه اسکی",
 };
 
 const STYLE_GUIDES = {
@@ -103,6 +106,7 @@ const STYLE_GUIDES = {
   "sweat/zip": ["sweatshirt-buying-guide", "hoodie-sweatshirt"],
   "sweat/long-sleeve": ["winter-outfit-men", "winter-hoodie-dorce-size-guide", "turtleneck-selanik-vs-dorce-men"],
   "sweat/set": ["winter-outfit-men", "yalda-outfit-men"],
+  "sweat/knit": ["turtleneck-selanik-vs-dorce-men", "yalda-fathers-day-gift-men", "yalda-outfit-men"],
   "kids/slash": ["boys-pants-guide"],
 };
 
@@ -165,10 +169,16 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const isLongSleeve = cat === "sweat" && pg.slug === "long-sleeve";
     const isTwoThread = cat === "sweat" && pg.slug === "two-thread";
     const isSet = cat === "sweat" && pg.slug === "set";
+    const isKnit = cat === "sweat" && pg.slug === "knit";
     const isBoxy = cat === "tshirt" && pg.slug === "boxy";
     const isCottonTshirt = cat === "tshirt" && pg.slug === "cotton";
     const isKidsSlash = cat === "kids" && pg.slug === "slash";
     const isTopCat = ["sweat", "tshirt", "polo", "shirt"].includes(cat);
+    const letterSizes = sizes.filter((s) => ORD.includes(s));
+    const numSizes = sizes.filter((s) => !ORD.includes(s));
+    const letterSpan = letterSizes.length > 2 ? `${letterSizes[0]} تا ${letterSizes[letterSizes.length - 1]}` : letterSizes.join(" و ");
+    const numSpanFa = numSizes.length > 2 ? `${fa0(numSizes[0])} تا ${fa0(numSizes[numSizes.length - 1])}` : numSizes.map(fa0).join(" و ");
+    const knitSizeSpan = [letterSpan, numSpanFa ? `قد ${numSpanFa}` : ""].filter(Boolean).join(" و ");
     const hasFreeSize = isDrawstring && live.some((p) => !liveSizes(p).length && /فری/.test((p.attrs.find(([k]) => k === "سایز") || [])[1] || p.title));
     const drawSizeSpan = [sizeSpan, hasFreeSize ? "فری‌سایز" : ""].filter(Boolean).join(" و ");
     const discPctOf = (p) => (p.inStock && p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0);
@@ -245,11 +255,15 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       ...(isLongSleeve ? [["بین بلوز پنبه ۲۸ و دورس دو نخ لاکرا آستین‌بلند کدام برای زیر کاپشن مناسب‌تر است؟", "بلوز پنبه ۲۸ سبک‌تر و نرم‌تر است و برای لایه‌پوشی زیر کاپشن، پیراهن باز یا پوشیدن در خانه و محل کار بسیار راحت است؛ دورس دو نخ لاکرا کمی ضخامت و ایستایی بیشتری دارد و بدون کاپشن هم در پاییز گرم می‌ماند."]] : []),
       ...(isTwoThread ? [["دورس دو نخ مردانه تا چه سایزی عرضه می‌شود و برای چه فصلی مناسب است؟", "دورس دو نخ المارت در مدل‌های ۱۰۰٪ پنبه لاکرادار (ساده، چاپی و هودی ضخیم) تا سایز بزرگ {MAX:sweat} عرضه می‌شود و به لطف تعادل بین گرما و ضخامت، هم برای پاییز و هم زیر کاپشن زمستانی ایده‌آل است."]] : []),
       ...(isSet ? [["ست بلوز و شلوار کبریتی بهتر است یا ست ورزشی غواصی نیم‌زیپ؟", "ست یقه‌دار کبریتی دو دکمه ظاهر مرتب‌تر و نیمه‌رسمی برای دورهمی، مهمانی و کادوی روز پدر دارد، در حالی که ست غواصی نیم‌زیپ با برش آزاد لش و خط‌دوزی اسپرت برای پیاده‌روی، باشگاه و استایل خیابانی روزمره ساخته شده است."]] : []),
+      ...(isKnit ? [
+        ["بلوز بافت یقه اسکی ۵ رنگ و ست کبریتی یقه‌دار المارت برای چه موقعیت‌هایی مناسب‌اند؟", "بلوز بافت یقه اسکی با ریزبافت متراکم، کشسانی مناسب، یقه ۵ سانتی و مقاومت در برابر پرزدهی برای پوشیدن زیر کت و کاپشن در سرمای بیرون، محل کار و مهمانی طراحی شده است؛ ست بلوز و شلوار دو دکمه کبریتی هم ظاهری آماده و نیمه‌رسمی برای دورهمی، مهمانی شب یلدا و کادوی روز پدر می‌سازد."],
+        ["سایزهای ۶۵، ۷۰ و ۷۵ در بلوز بافت یقه اسکی و سایزبندی ست کبریتی چطور انتخاب می‌شوند؟", "اعداد ۶۵، ۷۰ و ۷۵ نشان‌دهنده قد بلوز بافت روی میز به سانتی‌متر هستند و به لطف کشسانی بافت ریز، روی تن فرم می‌گیرند. ست بلوز و شلوار کبریتی در سایزهای حرفی XL تا 3XL عرضه می‌شود که عرض سینه بلوز در XL برابر ۵۲ و در 3XL برابر ۶۰ سانتی‌متر روی میز است."],
+      ] : []),
       ...(isBoxy ? [["قواره تیشرت باکسی با تیشرت معمولی چه فرقی دارد و چطور ست می‌شود؟", `تیشرت باکسی عرض سینه و سرشانه افتاده بزرگ‌تری نسبت به قد دارد و پایین لباس روی کمر شلوار می‌ایستد؛ در این صفحه مدل‌های نخ پنبه ۳۰ و دورس اعلا را برای ست با شلوار بگ، نیم‌بگ و کارگو${sizeSpan ? ` در سایز ${sizeSpan}` : ""} می‌بینید.`]] : []),
       ...(isCottonTshirt ? [["تفاوت تیشرت پنبه ۲۸ و نخ ۳۰ در مدل‌های نخ پنبه المارت چیست؟", "نخ ۲۸ و نخ ۳۰ هر دو از الیاف پنبه نرم و تنفس‌پذیر بافته می‌شوند؛ نخ ۳۰ ظریف‌تر و مناسب قواره‌های آزادتر (از جمله تیشرت سایز بزرگ 4XL و 5XL با قد بلند) است و پنبه ۲۸ ایستایی متراکمی برای استفاده روزمره دارد."]] : []),
       ...(isKidsSlash ? [["سایزهای عددی ۷۵ تا ۹۵ در شلوار اسلش پسرانه بر اساس قد کودک است یا قد شلوار؟", "این اعداد مستقیماً قد شلوار از بالای کش کمر تا دمپا روی میز به سانتی‌متر هستند؛ بنابراین یک شلوار اندازه پسرانه‌تان را روی میز متر کنید و دقیق‌ترین عدد را انتخاب نمایید (برای نوجوانان قدبلند با قد شلوار حدود ۱۰۰ سانت، سایز L بزرگسال مناسب‌تر است)."]] : []),
       [`قیمت ${h1} چقدر است؟`, nIn ? `${fa(nIn)} مدل موجود از ${fa(min)} تا ${fa(max)} تومان است. قیمت نهایی را در باسلام بررسی کنید.` : `این مدل‌ها فعلاً ناموجودند. موجودی به‌روز را در صفحه محصول بررسی کنید.`],
-      [`${h1} چه سایزهایی دارد؟`, sizes.length ? `سایزهای ${sizes.join("، ")}${hasFreeSize ? " و فری‌سایز" : ""}. جدول اندازه هر مدل در صفحه همان محصول، زیر انتخاب سایز آمده است.` : `سایز هر مدل در صفحه همان محصول آمده است.`],
+      [`${h1} چه سایزهایی دارد؟`, sizes.length ? `سایزهای ${isKnit ? knitSizeSpan : sizes.join("، ")}${hasFreeSize ? " و فری‌سایز" : ""}. جدول اندازه هر مدل در صفحه همان محصول، زیر انتخاب سایز آمده است.` : `سایز هر مدل در صفحه همان محصول آمده است.`],
       [`${h1} را از کجا بخرم؟`, `المارت ${fa(STORE.years)} سال سابقه در ${STORE.bazaar} دارد. مدل را باز کنید، رنگ و سایز را انتخاب کنید و از غرفه رسمی المارت در باسلام یا با «سفارش مستقیم» (تلفن و پیامک) خرید کنید.`],
     ];
     const altTxt = ALT[pg.slug] ? ` (${ALT[pg.slug]})` : "";
@@ -292,16 +306,23 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
                       `خرید شلوار اسلش مچ‌دار و جاگر مردانه`,
                     ]
                   : [`شلوار اسلش مچ‌دار و جاگر مردانه | مدل‌ها و موجودی`])
-              : (nIn
-                  ? [
-                      `خرید ${h1}${altTxt} | ${fa(nIn)} مدل از ${fa(min)} تومان`,
-                      `خرید ${h1} | ${fa(nIn)} مدل از ${fa(min)} تومان`,
-                      `خرید ${h1}${altTxt} | از ${fa(min)} تومان`,
-                      `خرید ${h1} | از ${fa(min)} تومان`,
-                      `خرید ${h1}`,
-                    ]
-                  : [`${h1} | مدل‌ها و موجودی`]);
-    const pageTitle = titleOptions.find((t) => t.length + 9 <= ((isCargo || isCuffed) ? 62 : (isCollar || isDrawstring || isLycra ? 65 : 68))) || titleOptions[titleOptions.length - 1];
+              : isKnit
+                ? (nIn
+                    ? [
+                        `بلوز بافت و یقه اسکی مردانه | از ${fa(min)} تومان`,
+                        `خرید بلوز بافت، یقه اسکی و لباس کبریتی مردانه`,
+                      ]
+                    : [`بلوز بافت، یقه اسکی و لباس کبریتی مردانه | موجودی`])
+                : (nIn
+                    ? [
+                        `خرید ${h1}${altTxt} | ${fa(nIn)} مدل از ${fa(min)} تومان`,
+                        `خرید ${h1} | ${fa(nIn)} مدل از ${fa(min)} تومان`,
+                        `خرید ${h1}${altTxt} | از ${fa(min)} تومان`,
+                        `خرید ${h1} | از ${fa(min)} تومان`,
+                        `خرید ${h1}`,
+                      ]
+                    : [`${h1} | مدل‌ها و موجودی`]);
+    const pageTitle = titleOptions.find((t) => t.length + 9 <= ((isCargo || isCuffed || isKnit) ? 62 : (isCollar || isDrawstring || isLycra ? 65 : 68))) || titleOptions[titleOptions.length - 1];
     const collarLead = isCollar ? "تی‌شرت یقه‌دار و پولوشرت مردانه" : `${h1}${ALT[pg.slug] ? ` یا ${ALT[pg.slug]}` : ""}`;
     const rawDesc = isCollar
       ? (nIn
@@ -323,9 +344,13 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
               ? (nIn
                   ? `خرید شلوار اسلش مچ‌دار، دمپاکش و جاگر کتان مردانه (${fa(nIn)} مدل موجود${sizeSpan ? `، سایز ${sizeSpan}` : ""}) از ${fa(min)} تومان${vidCount ? " با ویدیوی واقعی حجره" : ""}؛ ارسال فوری از بازار تبریز.`
                   : `مدل‌های شلوار اسلش مچ‌دار و جاگر مردانه المارت از بازار تبریز؛ موجودی و قیمت روز هر چند ساعت از باسلام به‌روز می‌شود.`)
-              : (nIn
-                  ? `${fa(nIn)} مدل ${collarLead}${sizeTxt ? `، سایز ${sizeTxt}` : ""} از بازار تبریز؛ قیمت از ${fa(min)} تومان، ارسال روز اول کاری و خرید از باسلام.`
-                  : `مدل‌های ${h1} المارت فعلاً ناموجودند. جزئیات مدل‌ها و موجودی به‌روز را بررسی کنید.`);
+              : isKnit
+                ? (nIn
+                    ? `خرید بلوز بافت یقه اسکی ۵ رنگ و ست کبریتی مردانه (${fa(nIn)} مدل${knitSizeSpan ? `، ${knitSizeSpan}` : ""}) از ${fa(min)} تومان؛ مناسب زیر کت، مهمانی و کادوی روز پدر از تبریز.`
+                    : `مدل‌های بلوز بافت، یقه اسکی و لباس کبریتی مردانه المارت از بازار تبریز؛ موجودی و قیمت روز هر چند ساعت از باسلام به‌روز می‌شود.`)
+                : (nIn
+                    ? `${fa(nIn)} مدل ${collarLead}${sizeTxt ? `، سایز ${sizeTxt}` : ""} از بازار تبریز؛ قیمت از ${fa(min)} تومان، ارسال روز اول کاری و خرید از باسلام.`
+                    : `مدل‌های ${h1} المارت فعلاً ناموجودند. جزئیات مدل‌ها و موجودی به‌روز را بررسی کنید.`);
     const pageDesc = rawDesc.length > 162 && nIn
       ? (isCollar
           ? `${fa(nIn)} مدل تی‌شرت یقه‌دار مردانه و پولوشرت${sizeSpan ? ` (${sizeSpan})` : ""} از ${fa(min)} تومان؛ جدول سایز و ارسال فوری از بازار تبریز.`
@@ -337,10 +362,12 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
                 ? `${fa(nIn)} مدل دورس و هودی لاکرادار مردانه${sizeSpan ? ` (${sizeSpan})` : ""} از ${fa(min)} تومان${maxDisc ? ` با تا ${fa(maxDisc)}٪ تخفیف` : ""}؛ ارسال فوری از بازار تبریز.`
                 : isCuffed
                   ? `${fa(nIn)} مدل شلوار اسلش مچ‌دار و جاگر کتان مردانه${sizeSpan ? ` (سایز ${sizeSpan})` : ""} از ${fa(min)} تومان؛ ارسال فوری از بازار تبریز.`
-                  : `${fa(nIn)} مدل ${isCollar ? "تی‌شرت یقه‌دار مردانه" : h1}${sizeTxt ? `، سایز ${sizeTxt}` : ""}؛ قیمت از ${fa(min)} تومان، ارسال از بازار تبریز.`)
+                  : isKnit
+                    ? `${fa(nIn)} مدل بلوز بافت یقه اسکی و ست کبریتی مردانه${knitSizeSpan ? ` (${knitSizeSpan})` : ""} از ${fa(min)} تومان؛ ارسال فوری از بازار تبریز.`
+                    : `${fa(nIn)} مدل ${isCollar ? "تی‌شرت یقه‌دار مردانه" : h1}${sizeTxt ? `، سایز ${sizeTxt}` : ""}؛ قیمت از ${fa(min)} تومان، ارسال از بازار تبریز.`)
       : rawDesc;
     const shareUrl = `${ctx.SITE_URL}${path}`;
-    const shareSizeTxt = isDrawstring ? drawSizeSpan : sizeSpan;
+    const shareSizeTxt = isDrawstring ? drawSizeSpan : (isKnit ? knitSizeSpan : sizeSpan);
     const shareLabel = `${h1} المارت (${fa(nIn)} مدل آماده ارسال${shareSizeTxt ? ` سایز ${shareSizeTxt}` : ""} از ${fa(min)} تومان${maxDisc ? ` با تا ${fa(maxDisc)}٪ تخفیف` : ""}):`;
     const tgShare = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareLabel)}`;
     const waShare = `https://wa.me/?text=${encodeURIComponent(`${shareLabel} ${shareUrl}`)}`;
@@ -459,6 +486,12 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
         dimNote: chestSpan ? ` (عرض سینه بلوز <b class="num">${chestSpan}</b> سانتی‌متر)` : "",
         pills: `<a class="qans-pill" href="${BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر ←</a><a class="qans-pill" href="${BASE}/guide/yalda-outfit-men/">استایل شب یلدا</a>${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${BASE}/size/hoodie/">جدول سایز بالاتنه</a>`,
       },
+      "sweat/knit": {
+        id: "knit-compare",
+        sub: "بلوز بافت یقه اسکی ریزبافت ۵ رنگ (یقه ۵ سانتی، مقاوم در برابر پرزدهی) و ست بلوز و شلوار یقه‌دار دو دکمه کبریتی",
+        dimNote: chestSpan ? ` (عرض سینه ست کبریتی <b class="num">${chestSpan}</b> و قد بافت یقه اسکی <b class="num">۶۵ تا ۷۵</b> سانتی‌متر)` : ' (قد بافت یقه اسکی <b class="num">۶۵ تا ۷۵</b> سانتی‌متر)',
+        pills: `<a class="qans-pill" href="${BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر ←</a><a class="qans-pill" href="${BASE}/guide/turtleneck-selanik-vs-dorce-men/">مقایسه بافت، سلانیک و دورس</a><a class="qans-pill" href="${BASE}/c/sweatshirt/set/">ست بلوز و شلوار</a><a class="qans-pill" href="${BASE}/c/polo/collar/">پولوشرت کبریتی و یقه‌دار</a><a class="qans-pill" href="${BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند کادو</a>`,
+      },
       "kids/slash": {
         id: "kids-slash-compare",
         sub: "اسلش کتان کشی بغل‌نوار مدرسه و نیم‌بگ تمام پنبه نوجوان",
@@ -473,9 +506,13 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       pills: `<a class="qans-pill" href="${BASE}/c/${c.slug}/">همه ${c.plural}</a><a class="qans-pill" href="${BASE}/size-guide/">سایزیاب با قد و وزن</a>`,
     };
     const fmtStySize = (s) => (/^\d+$/.test(String(s)) ? fa0(s) : String(s));
-    const pqSizeSpan = sizes.length > 1 ? `${fmtStySize(sizes[0])} تا ${fmtStySize(sizes[sizes.length - 1])}` : (sizes[0] ? fmtStySize(sizes[0]) : "");
-    const pqSizeHtml = pqSizeSpan ? (/[\u0600-\u06FF]/.test(pqSizeSpan) ? `<b>${pqSizeSpan}</b>` : `<bdi dir="ltr"><b>${pqSizeSpan}</b></bdi>`) : "";
-    const pqSizePill = pqSizeSpan ? (/[\u0600-\u06FF]/.test(pqSizeSpan) ? `<span class="qans-pill">سایز موجود: ${pqSizeSpan}</span>` : `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${pqSizeSpan}</bdi></span>`) : "";
+    const pqSizeSpan = isKnit ? knitSizeSpan : (sizes.length > 1 ? `${fmtStySize(sizes[0])} تا ${fmtStySize(sizes[sizes.length - 1])}` : (sizes[0] ? fmtStySize(sizes[0]) : ""));
+    const pqSizeHtml = isKnit && letterSpan && numSpanFa
+      ? `<bdi dir="ltr"><b>${letterSpan}</b></bdi> و قد <b>${numSpanFa}</b>`
+      : (pqSizeSpan ? (/[\u0600-\u06FF]/.test(pqSizeSpan) ? `<b>${pqSizeSpan}</b>` : `<bdi dir="ltr"><b>${pqSizeSpan}</b></bdi>`) : "");
+    const pqSizePill = isKnit && letterSpan && numSpanFa
+      ? `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${letterSpan}</bdi> · قد ${numSpanFa}</span>`
+      : (pqSizeSpan ? (/[\u0600-\u06FF]/.test(pqSizeSpan) ? `<span class="qans-pill">سایز موجود: ${pqSizeSpan}</span>` : `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${pqSizeSpan}</bdi></span>`) : "");
     const headBlock = isCollar
       ? `<header class="wrap phead"><h1>${h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه موجودی تی‌شرت یقه‌دار مردانه و پولوشرت</span></div><p>${nIn ? `الان <b>${fa(nIn)} مدل</b> تی‌شرت یقه‌دار مردانه و پولوشرت (آستین کوتاه و آستین‌بلند؛ نخ سوزنی، پنبه لاکرا، کبریتی و یقه انگلیسی) در سایز <b>${sizeSpan}</b>${chestSpan ? ` (عرض سینه <b>${chestSpan}</b> سانتی‌متر)` : ""} و بازه قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان آماده ارسال روز اول کاری از ${STORE.bazaar} است.` : `مدل‌های تی‌شرت یقه‌دار مردانه فعلاً تمام شده‌اند؛ موجودی هر چند ساعت از غرفه باسلام به‌روز می‌شود.`}</p><div class="qans-pills">${sizeSpan ? `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${sizeSpan}</bdi></span>` : ""}${nIn ? `<span class="qans-pill">شروع قیمت: <b class="num">${fa(min)}</b> تومان</span>` : ""}${nIn ? `<a class="qans-pill" href="#collar-compare">جدول مقایسه سایز و قیمت ↓</a>` : ""}<a class="qans-pill" href="${BASE}/size-guide/">سایزیاب با قد و وزن ←</a><a class="qans-pill" href="${BASE}/c/polo/">همه پولوشرت‌ها</a><a class="qans-pill" href="${BASE}/c/polo/cream/">پولوشرت کرمی</a><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>`
       : isBaggy
@@ -549,6 +586,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       "sweat/long-sleeve": ["long-sleeve-compare", "جدول مقایسه عرض سینه، پارچه و قیمت بلوز و تیشرت آستین‌بلند مردانه", "جنس پارچه و یقه"],
       "sweat/two-thread": ["two-thread-compare", "جدول مقایسه عرض سینه، سایز و قیمت دورس دو نخ مردانه", "جنس پارچه و مدل"],
       "sweat/set": ["set-compare", "جدول مقایسه سایز، پارچه و قیمت ست بلوز و شلوار مردانه", "جنس پارچه و اجزای ست"],
+      "sweat/knit": ["knit-compare", "جدول مقایسه سایز، بافت و قیمت بلوز بافت، یقه اسکی و ست کبریتی مردانه", "جنس بافت و طراحی یقه"],
       "tshirt/boxy": ["boxy-compare", "جدول مقایسه سایز، عرض سینه و قیمت تیشرت باکسی و اورسایز مردانه", "جنس پارچه و برش"],
       "tshirt/cotton": ["cotton-tshirt-compare", "جدول مقایسه سایز، عرض سینه و قیمت تیشرت نخ پنبه مردانه", "جنس نخ و طرح"],
       "polo/collar": ["collar-compare", "جدول مقایسه سایز، عرض سینه و قیمت تی‌شرت یقه‌دار و پولوشرت مردانه", "جنس پارچه و نوع یقه"],

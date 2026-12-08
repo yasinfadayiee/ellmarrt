@@ -106,10 +106,10 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE
     const others = garmentKinds(ctx).filter((x) => x !== k).map((x) => ` · <a href="${BASE}/size/${x}/">${GARMENTS[x].h1}</a>`).join("");
 
     const hubLinksHtml = k === "tshirt"
-      ? `<p>رنگ‌های پرمراجعه یقه‌دار و بالاتنه: <a href="${BASE}/c/polo/white/">پولوشرت سفید</a> · <a href="${BASE}/c/polo/navy/">پولوشرت سرمه‌ای</a> · <a href="${BASE}/c/polo/nescafe/">پولوشرت نسکافه‌ای</a> · <a href="${BASE}/c/polo/gray/">پولوشرت طوسی</a>.</p>`
+      ? `<p>رنگ‌های پرمراجعه یقه‌دار و بالاتنه: <a href="${BASE}/c/tshirt/black/">تیشرت مشکی</a> · <a href="${BASE}/c/polo/white/">پولوشرت سفید</a> · <a href="${BASE}/c/polo/cream/">پولوشرت کرمی</a> · <a href="${BASE}/c/polo/navy/">پولوشرت سرمه‌ای</a> · <a href="${BASE}/c/polo/nescafe/">پولوشرت نسکافه‌ای</a> · <a href="${BASE}/c/polo/gray/">پولوشرت طوسی</a>.</p>`
       : k === "hoodie"
-        ? `<p>برای لایه‌پوشی زیر هودی و سویشرت زیپ‌دار: <a href="${BASE}/c/tshirt/white/">تیشرت سفید</a> · <a href="${BASE}/c/tshirt/cream/">تیشرت کرمی</a> · <a href="${BASE}/c/polo/white/">پولوشرت سفید</a> · <a href="${BASE}/c/polo/navy/">پولوشرت سرمه‌ای</a> · <a href="${BASE}/c/polo/nescafe/">پولوشرت نسکافه‌ای</a>.</p>`
-        : `<p>تطبیق هم‌زمان شماره کفش اسپرت با قد شلوار: <a href="${BASE}/size/shoes/41/">کفش سایز ۴۱</a> · <a href="${BASE}/size/shoes/42/">کفش سایز ۴۲</a> · <a href="${BASE}/size/shoes/43/">کفش سایز ۴۳</a> · <a href="${BASE}/size/shoes/44/">کفش سایز ۴۴</a> · <a href="${BASE}/size/shoes/45/">کفش سایز ۴۵</a>.</p>`;
+        ? `<p>برای لایه‌پوشی زیر هودی و سویشرت زیپ‌دار: <a href="${BASE}/c/tshirt/black/">تیشرت مشکی</a> · <a href="${BASE}/c/tshirt/white/">تیشرت سفید</a> · <a href="${BASE}/c/tshirt/cream/">تیشرت کرمی</a> · <a href="${BASE}/c/polo/white/">پولوشرت سفید</a> · <a href="${BASE}/c/polo/cream/">پولوشرت کرمی</a> · <a href="${BASE}/c/polo/navy/">پولوشرت سرمه‌ای</a> · <a href="${BASE}/c/polo/nescafe/">پولوشرت نسکافه‌ای</a>.</p>`
+        : `<p>رنگ و بودجه شلوار و تطبیق شماره کفش: <a href="${BASE}/c/pants/gray/">شلوار طوسی</a> · <a href="${BASE}/c/pants/jade/">شلوار یشمی</a> · <a href="${BASE}/c/pants/stem-green/">شلوار سبز ساقه‌ای</a> · <a href="${BASE}/c/pants/under-2m/">شلوار زیر ۲ میلیون</a> · <a href="${BASE}/size/shoes/41/">کفش سایز ۴۱</a> · <a href="${BASE}/size/shoes/42/">کفش سایز ۴۲</a> · <a href="${BASE}/size/shoes/43/">کفش سایز ۴۳</a> · <a href="${BASE}/size/shoes/44/">کفش سایز ۴۴</a> · <a href="${BASE}/size/shoes/45/">کفش سایز ۴۵</a>.</p>`;
 
     return layout(ctx, {
       path,
@@ -122,7 +122,14 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE
       body: `${crumbs(ctx, items)}
 <header class="wrap phead"><h1>${G.h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>تطبیق فوری ${k === "pants" ? "دور کمر و قد شلوار" : "عرض سینه و قد لباس"} به سانتی‌متر</span></div><p>${qansSummary}</p><div class="qans-pills"><a class="qans-pill" href="#garment-general">جدول قد و وزن ↓</a><a class="qans-pill" href="#garment-compare">جدول مقایسه قیمت و ویدیو ↓</a><a class="qans-pill" href="#garment-models">مدل‌های موجود (${fa(list.length)}) ↓</a>${charts.length ? `<a class="qans-pill" href="#garment-real-cm">اندازه واقعی ${fa(charts.length)} مدل ↓</a>` : ""}${extraHubPills}${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>
 <section class="sec-sm" id="garment-general" style="padding-top:8px"><div class="wrap prose" style="max-width:820px">
-<h2>سایز ${G.noun} بر اساس قد و وزن</h2>${general}${k === "pants" ? `<p class="note-sm">برای نوجوانان و وزن زیر ۶۵ کیلوگرم (قد شلوار ۶۰ تا ۹۵ سانتی‌متر): <a href="${BASE}/c/kids/slash/">شلوار اسلش پسرانه</a> را ببینید.</p>` : ""}
+<h2>سایز ${G.noun} بر اساس قد و وزن</h2>${general}${k === "pants" ? `<p class="note-sm">برای نوجوانان و وزن زیر ۶۵ کیلوگرم (قد شلوار ۶۰ تا ۹۵ سانتی‌متر): <a href="${BASE}/c/kids/slash/">شلوار اسلش پسرانه</a> و <a href="${BASE}/c/kids/under-1m/">پوشاک پسرانه زیر ۱ میلیون</a>${(() => {
+  const kidsLinks = [[50020130, "اسلش کتان بغل‌نوار"], [58203280, "اسلش نیم‌بگ پنبه‌ای"], [58203944, "راحتی نخی سبک"], [36616537, "اسلش کتان ۸۰ و ۹۰"]]
+    .map(([id, lbl]) => {
+      const pr = ctx.products.find((x) => x.id === id && x.inStock);
+      return pr ? `<a href="${BASE}/p/${pr.id}/">${lbl}</a>` : null;
+    }).filter(Boolean);
+  return kidsLinks.length ? ` (${kidsLinks.join(" · ")})` : "";
+})()} را ببینید.</p>` : ""}
 </div></section>
 ${compareSec}
 <section class="sec-sm" id="garment-models"><div class="wrap"><div class="sec-head"><div><span class="kicker">موجود الان</span><h2>${G.noun} مردانه در همه سایزها</h2></div></div><div class="grid">${list.slice(0, 12).map((p, i) => card(ctx, p, i < 2)).join("")}</div></div></section>
@@ -130,7 +137,7 @@ ${compareSec}
 ${charts.length ? `<h2>اندازه واقعی هر مدل (سانتی‌متر)</h2><p>این اعداد را فروشنده برای هر مدل با لباس صاف روی میز نوشته است؛ دو مدل با یک اسم سایز می‌توانند چند سانت فرق داشته باشند.</p>${charts.map(modelTable).join("")}` : ""}
 <h2>سوالات سایز ${G.noun}</h2><div class="faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
 ${hubLinksHtml}
-<p>بیشتر: <a href="${BASE}/size-guide/">سایزیاب با قد و وزن</a> · <a href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a>${others}${["tshirt", "pants"].includes(k) ? ` · <a href="${BASE}/guide/big-size-shirt-pants-size-guide/">راهنمای سایز پیراهن و شلوار سایز بزرگ</a>` : ""}</p>
+<p>بیشتر: <a href="${BASE}/size-guide/">سایزیاب با قد و وزن</a> · <a href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a>${others}${["tshirt", "pants"].includes(k) ? ` · <a href="${BASE}/guide/big-size-shirt-pants-size-guide/">راهنمای سایز پیراهن و شلوار سایز بزرگ</a>` : ""} · <a href="${BASE}/tabriz-bazaar/">حجره بازار تبریز</a> · <a href="${BASE}/wholesale/">پخش عمده</a></p>
 </div></section>`,
     });
   }

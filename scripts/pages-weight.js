@@ -138,14 +138,21 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
   const wpMaxDisc = wp.list.length ? Math.max(0, ...wp.list.map((p) => (discountPct ? discountPct(p) : discPct(p)))) : 0;
   return `<tr><td style="font-weight:800">${wLink(ctx, w)}</td><td style="direction:ltr;font-weight:700">${topFor(w).join(" / ")}</td><td style="direction:ltr;font-weight:700">${pantsFor(w).join(" / ") || "—"}</td><td>${wp.list.length ? `<a href="${ctx.BASE}/size/weight/${w}/"><span class="num">${fa(wp.list.length)}</span> مدل (از <span class="num">${fa(wpMin)}</span> تومان)</a>${wpMaxDisc ? ` <span class="disc-badge num">تا ${fa(wpMaxDisc)}٪ تخفیف</span>` : ""}` : "—"}</td></tr>`;
 }).join("")}</tbody></table></div>
-<p class="note-sm">برای نوجوانان و وزن زیر ۶۵ کیلوگرم (سایز عددی ۶۰ تا ۹۵): <a href="${ctx.BASE}/c/kids/slash/">شلوار اسلش پسرانه</a> را ببینید.</p>
+<p class="note-sm">برای نوجوانان و وزن زیر ۶۵ کیلوگرم (سایز عددی ۶۰ تا ۹۵): <a href="${ctx.BASE}/c/kids/slash/">شلوار اسلش پسرانه</a> و <a href="${ctx.BASE}/c/kids/under-1m/">پوشاک پسرانه زیر ۱ میلیون</a>${(() => {
+  const teenIds = [[50020130, "اسلش بغل‌نوار ۸۰ تا ۹۵"], [58203280, "اسلش نیم‌بگ تمام‌پنبه ۷۵ تا ۹۵"], [58203944, "راحتی نخی سبک"], [36616537, "اسلش کتان ۸۰ و ۹۰"], [64346408, "دورس حوله‌ای پسرانه"]]
+    .map(([id, lbl]) => {
+      const pr = ctx.products.find((x) => x.id === id && x.inStock);
+      return pr ? `<a href="${ctx.BASE}/p/${pr.id}/">${lbl}</a>` : null;
+    }).filter(Boolean);
+  return teenIds.length ? ` (${teenIds.join(" · ")})` : "";
+})()} را ببینید.</p>
 </div></section>
 ${picks.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">پرفروش‌ترین‌ها</span><h2>نمونه مدل‌های موجود (معمولی و سایز بزرگ)</h2></div><a class="link" href="${ctx.BASE}/shop/">همه مدل‌ها</a></div><div class="grid">${picks.map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>` : ""}
 ${compareRows ? `<section class="sec-sm" id="weight-compare"><div class="wrap prose pillar-compare"><h2>جدول مقایسه سایز، تخفیف و ویدیو در مدل‌های منتخب</h2><div class="tbl-scroll"><table><thead><tr><th>مدل</th><th>جنس پارچه</th><th>سایزهای موجود</th><th>ابعاد ثبت‌شده / الگو</th><th>درصد تخفیف</th><th>قیمت روز</th></tr></thead><tbody>${compareRows}</tbody></table></div></div></section>` : ""}
 <section class="sec-sm"><div class="wrap prose" style="max-width:760px">
 <h2>سوالات</h2><div class="faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
-<p>تکمیل ست بر اساس رنگ و شماره کفش: <a href="${ctx.BASE}/c/tshirt/white/">تیشرت سفید</a> · <a href="${ctx.BASE}/c/tshirt/cream/">تیشرت کرمی</a> · <a href="${ctx.BASE}/c/polo/white/">پولوشرت سفید</a> · <a href="${ctx.BASE}/c/polo/navy/">پولوشرت سرمه‌ای</a> · <a href="${ctx.BASE}/c/polo/nescafe/">پولوشرت نسکافه‌ای</a> · <a href="${ctx.BASE}/c/polo/gray/">پولوشرت طوسی</a> · کفش اسپرت سایز <a href="${ctx.BASE}/size/shoes/41/">۴۱</a>، <a href="${ctx.BASE}/size/shoes/42/">۴۲</a>، <a href="${ctx.BASE}/size/shoes/43/">۴۳</a>، <a href="${ctx.BASE}/size/shoes/44/">۴۴</a> و <a href="${ctx.BASE}/size/shoes/45/">۴۵</a>.</p>
-<p>بیشتر: <a href="${ctx.BASE}/size-guide/">سایزیاب با قد و وزن</a> · <a href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند کادو</a> · <a href="${ctx.BASE}/size/tshirt/">جدول سایز تیشرت مردانه</a> · <a href="${ctx.BASE}/size/pants/">جدول سایز شلوار اسلش مردانه</a> · <a href="${ctx.BASE}/big-size/">لباس سایز بزرگ مردانه</a> · <a href="${ctx.BASE}/big-size/tabriz/">لباس سایز بزرگ در تبریز</a> · <a href="${ctx.BASE}/c/polo/collar/">تی‌شرت یقه‌دار مردانه</a> · <a href="${ctx.BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی یلدا و روز پدر</a></p>
+<p>تکمیل ست بر اساس رنگ، بودجه و شماره کفش: <a href="${ctx.BASE}/c/tshirt/black/">تیشرت مشکی</a> · <a href="${ctx.BASE}/c/tshirt/white/">تیشرت سفید</a> · <a href="${ctx.BASE}/c/tshirt/cream/">تیشرت کرمی</a> · <a href="${ctx.BASE}/c/polo/white/">پولوشرت سفید</a> · <a href="${ctx.BASE}/c/polo/cream/">پولوشرت کرمی</a> · <a href="${ctx.BASE}/c/polo/navy/">پولوشرت سرمه‌ای</a> · <a href="${ctx.BASE}/c/polo/nescafe/">پولوشرت نسکافه‌ای</a> · <a href="${ctx.BASE}/c/polo/gray/">پولوشرت طوسی</a> · <a href="${ctx.BASE}/c/pants/gray/">شلوار طوسی</a> · <a href="${ctx.BASE}/c/pants/jade/">شلوار یشمی</a> · <a href="${ctx.BASE}/c/pants/stem-green/">شلوار سبز ساقه‌ای</a> · <a href="${ctx.BASE}/c/pants/under-2m/">شلوار زیر ۲ میلیون</a> · کفش اسپرت سایز <a href="${ctx.BASE}/size/shoes/41/">۴۱</a>، <a href="${ctx.BASE}/size/shoes/42/">۴۲</a>، <a href="${ctx.BASE}/size/shoes/43/">۴۳</a>، <a href="${ctx.BASE}/size/shoes/44/">۴۴</a> و <a href="${ctx.BASE}/size/shoes/45/">۴۵</a>.</p>
+<p>بیشتر: <a href="${ctx.BASE}/size-guide/">سایزیاب با قد و وزن</a> · <a href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند کادو</a> · <a href="${ctx.BASE}/size/tshirt/">جدول سایز تیشرت مردانه</a> · <a href="${ctx.BASE}/size/pants/">جدول سایز شلوار اسلش مردانه</a> · <a href="${ctx.BASE}/big-size/">لباس سایز بزرگ مردانه</a> · <a href="${ctx.BASE}/big-size/tabriz/">لباس سایز بزرگ در تبریز</a> · <a href="${ctx.BASE}/tabriz-bazaar/">حجره بازار تبریز</a> · <a href="${ctx.BASE}/wholesale/">پخش عمده</a> · <a href="${ctx.BASE}/c/polo/collar/">تی‌شرت یقه‌دار مردانه</a> · <a href="${ctx.BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی یلدا و روز پدر</a></p>
 </div></section>`,
     });
   }
@@ -200,40 +207,74 @@ ${compareRows ? `<section class="sec-sm" id="weight-compare"><div class="wrap pr
       ...(pants.length ? [`<tr><td style="text-align:start;font-weight:700">شلوار اسلش، کتان و شلوارک</td><td style="direction:ltr;font-weight:800"><a href="${BASE}/size/pants/">${pantLabel}</a></td><td>${bellyTipPant}</td><td class="num">قد شلوار ~${pantLenText} سانت${waistText ? `<small class="tbl-sub">کشسانی کمر: ${waistText} سانت</small>` : ""}</td><td>${lowMatches.length ? `<a href="${BASE}/${isBigWeight ? "big-size/pants" : "c/pants"}/">${fa(lowMatches.length)} مدل از <span class="num">${fa(lowMin)}</span> تومان</a>` : `<a href="${BASE}/c/pants/">همه شلوارها</a>`}</td></tr>`] : []),
     ].join("");
 
+    const pLink = (id, lbl) => {
+      const pr = ctx.products.find((x) => x.id === id && x.inStock);
+      return pr ? `<a href="${BASE}/p/${pr.id}/">${lbl}</a>` : null;
+    };
     const extraPantLinks = [
-      ...(pants.some((z) => ["L", "XL", "2XL"].includes(z)) ? [`<a href="${BASE}/p/65848769/">شلوار اسلش کتان کشی جیب‌پشت زیپ‌دار</a>`] : []),
-      ...(pants.some((z) => ["2XL", "3XL"].includes(z)) ? [`<a href="${BASE}/p/65848172/">شلوار اسلش کتان کشی راسته نایک</a>`] : []),
-      ...(pants.some((z) => ["4XL", "5XL", "6XL"].includes(z)) ? [`<a href="${BASE}/p/54125344/">شلوار اسلش کتان کشی سایز بزرگ تا {MAX:pants}</a>`] : []),
-    ];
+      ...(pants.some((z) => ["L", "XL", "2XL"].includes(z)) ? [pLink(65848769, "شلوار اسلش کتان کشی جیب‌پشت زیپ‌دار")] : []),
+      ...(pants.some((z) => ["2XL", "3XL"].includes(z)) ? [pLink(65848172, "شلوار اسلش کتان کشی راسته نایک")] : []),
+      ...(pants.some((z) => ["4XL", "5XL", "6XL"].includes(z)) ? [pLink(54125344, "شلوار اسلش کتان کشی سایز بزرگ تا {MAX:pants}")] : []),
+      ...(w >= 70 && w <= 105 ? [pLink(65850316, "پیژامه تترون چهارخانه تولید المارت")] : []),
+      ...(w <= 75 ? [
+        pLink(58203944, "شلوار راحتی نخی نوجوان (زیر ۶۵ کیلو)"),
+        pLink(58203280, "اسلش نیم‌بگ تمام‌پنبه نوجوان"),
+        pLink(50020130, "اسلش کتان کشی پسرانه"),
+        pLink(36616537, "اسلش کتان پسرانه ۸۰ و ۹۰"),
+        pLink(64346408, "دورس حوله‌ای پسرانه داخل کرکی"),
+      ] : []),
+    ].filter(Boolean);
     const hubMap = new Map();
     const addHub = (href, lbl) => { if (!hubMap.has(href)) hubMap.set(href, `<a href="${BASE}${href}">${lbl}</a>`); };
     if (w <= 75) {
       addHub("/c/kids/slash/", "شلوار اسلش پسرانه زیر ۶۵ کیلو");
+      addHub("/c/kids/under-1m/", "پوشاک پسرانه زیر ۱ میلیون");
+      addHub("/c/tshirt/black/", "تیشرت مشکی");
+      addHub("/c/pants/gray/", "شلوار طوسی");
       addHub("/size/shoes/41/", "کفش سایز ۴۱");
       addHub("/size/shoes/42/", "کفش سایز ۴۲");
     }
     if (w >= 75 && w <= 95) {
       addHub("/c/polo/white/", "پولوشرت سفید");
+      addHub("/c/polo/cream/", "پولوشرت کرمی");
       addHub("/c/polo/gray/", "پولوشرت طوسی");
       addHub("/c/polo/navy/", "پولوشرت سرمه‌ای");
       addHub("/c/polo/nescafe/", "پولوشرت نسکافه‌ای");
+      addHub("/c/tshirt/black/", "تیشرت مشکی");
+      addHub("/c/pants/gray/", "شلوار طوسی");
+      addHub("/c/pants/jade/", "شلوار یشمی");
+      addHub("/c/pants/under-2m/", "شلوار زیر ۲ میلیون");
       addHub("/size/shoes/42/", "کفش سایز ۴۲");
       addHub("/size/shoes/43/", "کفش سایز ۴۳");
     }
-    if (w >= 95 && w <= 105) {
+    if (w >= 95 && w <= 115) {
       addHub("/c/polo/white/", "پولوشرت سفید");
+      addHub("/c/polo/cream/", "پولوشرت کرمی");
       addHub("/c/polo/navy/", "پولوشرت سرمه‌ای");
       addHub("/c/polo/nescafe/", "پولوشرت نسکافه‌ای");
       addHub("/c/tshirt/cream/", "تیشرت کرمی");
+      addHub("/c/pants/jade/", "شلوار یشمی");
+      addHub("/c/pants/stem-green/", "شلوار سبز ساقه‌ای");
+      addHub("/c/pants/under-2m/", "شلوار زیر ۲ میلیون");
+      addHub("/tabriz-bazaar/", "حجره بازار تبریز");
       addHub("/size/shoes/44/", "کفش سایز ۴۴");
     }
     if (w >= 105 && w <= 130) {
       addHub("/c/tshirt/white/", "تیشرت سفید سایز بزرگ");
+      addHub("/c/tshirt/black/", "تیشرت مشکی");
       addHub("/c/tshirt/cream/", "تیشرت کرمی");
+      addHub("/c/pants/gray/", "شلوار طوسی");
+      addHub("/tabriz-bazaar/", "حجره بازار تبریز");
+      addHub("/wholesale/", "پخش عمده");
       addHub("/size/shoes/44/", "کفش سایز ۴۴");
       addHub("/size/shoes/45/", "کفش سایز ۴۵");
     }
-    if (w >= 140) addHub("/size/shoes/45/", "کفش سایز ۴۵");
+    if (w >= 140) {
+      addHub("/c/tshirt/black/", "تیشرت مشکی");
+      addHub("/tabriz-bazaar/", "حجره بازار تبریز");
+      addHub("/wholesale/", "پخش عمده");
+      addHub("/size/shoes/45/", "کفش سایز ۴۵");
+    }
     const extraHubLinks = [...hubMap.values()];
 
     const summaryLead = topMatches.length
