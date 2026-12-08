@@ -50,14 +50,15 @@ function scanClusters(inStock) {
   const sitemapPath = path.join(DOCS, "sitemap.xml");
   const sitemap = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, "utf8") : "";
   const candidates = [
-    { name: "بافت و یقه اسکی", cat: "sweat", slug: "/c/sweatshirt/knit/", re: /بافت|یقه\s*اسکی/ },
+    { name: "بلوز بافت، یقه اسکی و لباس کبریتی مردانه", cat: "sweat", slug: "/c/sweatshirt/knit/", re: /بافت|یقه\s*اسکی|کبریتی/ },
     { name: "شلوار بگ", cat: "pants", slug: "/c/pants/baggy/", re: /(?:^|\s)بگ(?:\s|$)|نیم\s*بگ|بیسکویتی/ },
     { name: "شلوار مازراتی", cat: "pants", slug: "/c/pants/mazrati/", re: /مازراتی/ },
     { name: "لباس و ست غواصی", cat: "sweat", slug: "/c/sweatshirt/scuba/", re: /غواصی/ },
     { name: "دورس و تیشرت لاکرا", cat: "sweat", slug: "/c/sweatshirt/lycra/", re: /لاکرا/ },
     { name: "شلوار کمرکش", cat: "pants", slug: "/c/pants/drawstring/", re: /کمر\s*کش/ },
     { name: "دورس و پولوشرت نیم‌زیپ مردانه", cat: "sweat", slug: "/c/sweatshirt/half-zip/", re: /نیم\s*زیپ/ },
-    { name: "شلوار اسلش مچ‌دار و دمپا کش", cat: "pants", slug: "/c/pants/cuffed/", re: /مچ\s*دار|دمپا\s*کش|مچی/ },
+    { name: "شلوار اسلش مچ‌دار و جاگر مردانه", cat: "pants", slug: "/c/pants/cuffed/", re: /مچ\s*دار|دمپا\s*کش|مچی|جاگر/ },
+    { name: "شلوار راحتی خانگی و پیژامه مردانه", cat: "pants", slug: "/c/pants/home/", re: /پیژامه|راحتی|داخل\s*کرکی/ },
     { name: "پیراهن و ست مراکشی مردانه", cat: "tshirt", slug: "/c/tshirt/moroccan/", re: /مراکشی/ },
   ];
   const out = [];

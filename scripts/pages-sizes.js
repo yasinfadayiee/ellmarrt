@@ -5,7 +5,7 @@
 // measurements from measures() (the seller's own chart), products and prices from the live catalogue.
 const { measures } = require("./measures");
 
-module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor, discountPct, esc, hasOffers, I, short }) => {
+module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor, discountPct, esc, hasOffers, I, short, fillSizes }) => {
   const SHOE_WIDTH_CM = { "41": "9.75", "42": "10.10", "43": "10.25", "44": "10.45", "45": "10.65" };
   const ORDER = SIZE_ROWS.map((r) => r[0]);
   const ALIAS = { L: ["لارج"], XL: ["ایکس لارج"], "2XL": ["XXL", "دو ایکس لارج"], "3XL": ["XXXL", "سه ایکس لارج"], "4XL": ["XXXXL", "چهار ایکس لارج"], "5XL": ["XXXXXL", "پنج ایکس لارج"], "6XL": ["XXXXXXL", "شش ایکس لارج"] };
@@ -86,10 +86,10 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       desc: `سایز ${s} مردانه برای وزن حدود ${range(w)} کیلو و قد ${range(h)} سانتی‌متر است.${ch ? ` عرض سینه ${s} در مدل‌های ما ${ch[0] === ch[1] ? fa0(ch[0]) : `${fa0(ch[0])} تا ${fa0(ch[1])}`} سانت.` : ""}${list.length ? ` ${fa(list.length)} مدل موجود در سایز ${s}.` : ""}`,
       schema: [crumbSchema(ctx, items), faqSchema(qa), ...(list.length ? [itemList(ctx, list)] : [])],
       body: `${crumbs(ctx, items)}
-<header class="wrap phead"><h1>سایز ${s} مردانه چند کیلو است؟</h1><p>سایز <b>${s}</b>${alias.length ? ` (${alias.join("، ")})` : ""} در جدول المارت برای وزن <b>${range(w)} کیلوگرم</b> و قد <b>${range(h)} سانتی‌متر</b> است. عرض سینه تیشرت در این سایز حدود ${chest} و قد لباس حدود ${len} سانتی‌متر است.</p></header>
-<section class="qans-sec"><div class="wrap"><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>تطبیق وزن، قد و مدل‌های آماده ارسال در سایز ${s}</span></div>
-<p>سایز <bdi dir="ltr"><b>${s}</b></bdi> برای وزن <b>${range(w)} کیلوگرم</b> و قد <b>${range(h)} سانتی‌متر</b> مناسب است؛ عرض سینه مدل‌های بالاتنه <b class="num">${chTxt}</b> سانتی‌متر و قد شلوار <b class="num">${PANTS[s][1]}</b> سانتی‌متر است. هم‌اکنون <b>${fa(list.length)} مدل</b> آماده ارسال در سایز <bdi dir="ltr"><b>${s}</b></bdi>${minP ? ` از قیمت <b class="num">${fa(minP)}</b> تومان` : ""}${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف</b>)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b>` : ""} در المارت موجود است.</p>
-<div class="qans-pills">${list.length ? `<a class="qans-pill" href="#size-products">مشاهده ${fa(list.length)} مدل موجود ↓</a>` : ""}${real.length ? `<a class="qans-pill" href="#size-real-cm">جدول سانتی‌متری مدل‌ها ↓</a>` : ""}<a class="qans-pill" href="#size-calc">محاسبه دقیق قد و وزن ↓</a>${extraHubPills}${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></div></section>
+<header class="wrap phead"><h1>سایز ${s} مردانه چند کیلو است؟</h1>
+<div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>تطبیق وزن، قد و مدل‌های آماده ارسال در سایز ${s}</span></div>
+<p>سایز <bdi dir="ltr"><b>${s}</b></bdi>${alias.length ? ` (${alias.join("، ")})` : ""} در جدول المارت برای وزن <b>${range(w)} کیلوگرم</b> و قد <b>${range(h)} سانتی‌متر</b> مناسب است؛ عرض سینه مدل‌های بالاتنه <b class="num">${chTxt}</b> سانتی‌متر، قد لباس حدود <b class="num">${len}</b> و قد شلوار <b class="num">${PANTS[s][1]}</b> سانتی‌متر است. هم‌اکنون <b>${fa(list.length)} مدل</b> آماده ارسال در سایز <bdi dir="ltr"><b>${s}</b></bdi>${minP ? ` از قیمت <b class="num">${fa(minP)}</b> تومان` : ""}${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف</b>)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b>` : ""} در المارت آماده سفارش است.</p>
+<div class="qans-pills">${list.length ? `<a class="qans-pill" href="#size-products">مشاهده ${fa(list.length)} مدل موجود ↓</a>` : ""}${real.length ? `<a class="qans-pill" href="#size-real-cm">جدول سانتی‌متری مدل‌ها ↓</a>` : ""}<a class="qans-pill" href="#size-calc">محاسبه دقیق قد و وزن ↓</a>${extraHubPills}${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>
 <div class="wrap"><nav class="wt-strip" aria-label="پرش سریع بین سایزها">${ORDER.map((z) => `<a class="wt-pill" href="${BASE}/size/${slug(z)}/"${z === s ? ' aria-current="page"' : ""}>سایز ${z}</a>`).join("")}<a class="wt-pill" href="${BASE}/size/weight/">بر اساس وزن</a></nav></div>
 ${list.length ? `<div class="wrap"><p class="note-sm">برای خرید در سایز ${s}: ${Object.entries(ctx.CATEGORIES).filter(([k]) => list.some((p) => p.cat === k)).map(([k, c]) => `<a class="link" href="${BASE}/c/${c.slug}/?size=${encodeURIComponent(s)}&amp;stock=1">${c.name}</a>`).join(" · ")}</p></div>` : ""}
 <section class="sec-sm" style="padding-top:8px"><div class="wrap prose">
@@ -342,7 +342,10 @@ ${shownShoes.length ? `<section class="sec-sm" id="shoe-size-models"><div class=
       return `${fa(idx + 1)}) ${CATEGORIES[k].name}: ${fa(l.length)} مدل آماده ارسال (قیمت تکی ${span})`;
     }).join("\n");
     const copyWsText = `📦 فهرست موجودی آماده فروش عمده المارت (بازار سرپوشیده تبریز):\n${wsLines}\n\nسایزبندی تا {MAX}\nنشانی حجره: ${STORE.address}\nتلفن و پیامک استعلام قیمت عمده: ${STORE.phones.map(fa0).join(" / ")}\nمشاهده آنلاین: ${wsUrl}`;
-    const tgShare = `https://t.me/share/url?url=${encodeURIComponent(wsUrl)}&text=${encodeURIComponent(`پخش عمده پوشاک مردانه المارت در بازار تبریز (${fa(live.length)} مدل آماده، سایز تا {MAX})`)}`;
+    const wsShareTxt = fillSizes
+      ? fillSizes(ctx, `پخش عمده پوشاک مردانه المارت در بازار تبریز (${fa(live.length)} مدل آماده، سایز تا {MAX})`)
+      : `پخش عمده پوشاک مردانه المارت در بازار تبریز (${fa(live.length)} مدل آماده)`;
+    const tgShare = `https://t.me/share/url?url=${encodeURIComponent(wsUrl)}&text=${encodeURIComponent(wsShareTxt)}`;
     const waShare = `https://wa.me/?text=${encodeURIComponent(`پخش عمده پوشاک مردانه المارت از بازار سرپوشیده تبریز: ${wsUrl}`)}`;
     return layout(ctx, {
       path,

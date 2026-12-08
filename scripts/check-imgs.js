@@ -35,7 +35,10 @@ const localFile = (url) => {
       if (img.decoding !== "async") fail("decoding", label);
       if (img.srcset && !img.sizes) fail("sizes", label);
       const sources = [img.src, ...(img.srcset || "").split(",").map((s) => s.trim().split(/\s+/)[0])].filter(Boolean);
-      for (const url of sources) if (!fs.existsSync(localFile(url))) fail("files", url);
+      for (const url of sources) {
+        if (/^https?:\/\/trustseal\.enamad\.ir\//i.test(url)) continue;
+        if (!fs.existsSync(localFile(url))) fail("files", url);
+      }
       if (img.src && /\.webp$/.test(img.src) && fs.existsSync(localFile(img.src))) {
         const meta = await sharp(localFile(img.src)).metadata();
         if (Math.abs(Number(img.width) / Number(img.height) - meta.width / meta.height) > 0.01) fail("ratio", label);
