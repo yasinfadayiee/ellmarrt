@@ -733,19 +733,61 @@
     const close = () => { modal.classList.remove("on"); document.body.style.overflow = ""; };
     $(".modal-x", modal).addEventListener("click", close);
     modal.addEventListener("click", (e) => e.target === modal && close());
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("on")) close(); });
+    let lastOrderBody = "", lastOrderCode = "";
+    $("#om-copy", modal)?.addEventListener("click", () => {
+      if (!lastOrderBody) return;
+      navigator.clipboard?.writeText(lastOrderBody).then(() => toast(`متن سفارش با کد ${lastOrderCode} کپی شد — آماده ارسال در پیامک و روبیکا`)).catch(() => {});
+    });
+    $("#om-rubika", modal)?.addEventListener("click", () => {
+      if (!lastOrderBody) return;
+      navigator.clipboard?.writeText(lastOrderBody).then(() => toast(`متن سفارش با کد ${lastOrderCode} کپی شد؛ در روبیکا پیست کنید`)).catch(() => {});
+    });
     const openDirectOrder = () => {
-      const color = $("[data-color][aria-pressed=true]")?.dataset.color || ($$("[data-color]").length ? null : "");
-      const size = $("[data-size][aria-pressed=true]")?.dataset.size || ($$("[data-size]").length ? null : "");
-      if (size === null) { toast("اول سایز را انتخاب کنید"); $(".opt")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-      if (color === null) { toast("اول رنگ را انتخاب کنید"); return; }
+      const liveVars = (P.variants || []).filter((v) => (v.stock || 0) > 0);
+      const singleColor = (() => {
+        const cs = [...new Set(liveVars.map((v) => v.color).filter(Boolean))];
+        return cs.length === 1 ? cs[0] : "";
+      })();
+      const hasColorBtns = $$("[data-color]", pdp).length > 0;
+      const hasSizeBtns = $$("[data-size]", pdp).length > 0;
+      const color = hasColorBtns ? ($("[data-color][aria-pressed=true]", pdp)?.dataset.color || null) : singleColor;
+      const size = hasSizeBtns ? ($("[data-size][aria-pressed=true]", pdp)?.dataset.size || null) : "";
+      if (size === null) { toast("اول سایز را انتخاب کنید"); $("#sel-size")?.closest(".opt")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+      if (color === null) { toast("اول رنگ را انتخاب کنید"); $("#sel-color")?.closest(".opt")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+      const matched = liveVars.filter((v) => (!color || v.color === color) && (!size || v.size === size) && v.price > 0);
+      const finalPrice = matched.length ? Math.min(...matched.map((v) => v.price)) : (P.price || 0);
+      const oldPrice = P.oldPrice && P.oldPrice > finalPrice ? P.oldPrice : 0;
+      const discPct = oldPrice ? Math.round((1 - finalPrice / oldPrice) * 100) : 0;
+      const saveAmt = oldPrice ? oldPrice - finalPrice : 0;
       const code = "EL-" + (Date.now() % 1679616).toString(36).toUpperCase().padStart(4, "0");
-      const log = store.get("elm-orders", []); log.unshift({ code, id: P.id, size, color, t: Date.now() }); store.set("elm-orders", log.slice(0, 20));
+      const log = store.get("elm-orders", []); log.unshift({ code, id: P.id, size, color, price: finalPrice, t: Date.now() }); store.set("elm-orders", log.slice(0, 20));
       $("#om-code").textContent = code;
-      $(".om-p", modal).textContent = `${title}${size ? " — سایز " + size : ""}${color ? " — " + color : ""}`;
-      const body = `سلام، سفارش از سایت المارت\nکد پیگیری: ${code}\nمحصول: ${title} (کد ${P.id})${size ? "\nسایز: " + size : ""}${color ? "\nرنگ: " + color : ""}\nلینک: ${location.href.split("?")[0]}`;
-      $("#om-sms").href = `sms:${(window.__STORE__ || {}).phones?.[0] || ""}?&body=${encodeURIComponent(body)}`;
+      $(".om-p", modal).textContent = title;
+      const omMeta = $("#om-meta", modal);
+      if (omMeta) {
+        const chips = [
+          color ? `<span class="om-chip">رنگ: <b>${escA(color)}</b></span>` : "",
+          size ? `<span class="om-chip">سایز: <b dir="ltr">${escA(fmtSize(size))}</b></span>` : "",
+        ].filter(Boolean).join("");
+        const priceHtml = finalPrice > 0
+          ? `<div class="om-price"><span>مبلغ نهایی:</span><strong class="num">${fa(finalPrice)} تومان</strong>${discPct ? `<s class="old-price num">${fa(oldPrice)}</s><span class="disc-badge num">${fa(discPct)}٪ تخفیف (${fa(saveAmt)} تومان سود)</span>` : ""}</div>`
+          : "";
+        omMeta.innerHTML = `${chips ? `<div class="om-chips">${chips}</div>` : ""}${priceHtml}`;
+        omMeta.hidden = !(chips || priceHtml);
+      }
+      const priceLine = finalPrice > 0
+        ? `\nمبلغ نهایی: ${fa(finalPrice)} تومان${discPct ? ` (با ${fa(discPct)}٪ تخفیف از ${fa(oldPrice)} تومان)` : ""}`
+        : "";
+      lastOrderCode = code;
+      lastOrderBody = `سلام، سفارش از سایت المارت\nکد پیگیری: ${code}\nمحصول: ${title} (کد ${P.id})${size ? "\nسایز: " + fmtSize(size) : ""}${color ? "\nرنگ: " + color : ""}${priceLine}\nلینک: ${location.href.split("?")[0]}`;
+      const copyBtn = $("#om-copy", modal);
+      if (copyBtn) copyBtn.textContent = `کپی متن آماده سفارش با کد ${code} (پیامک و روبیکا)`;
+      const phone = (window.__STORE__ || {}).phones?.[0] || "";
+      const sep = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "&" : "?";
+      $("#om-sms").href = `sms:${phone}${sep}body=${encodeURIComponent(lastOrderBody)}`;
       modal.classList.add("on"); document.body.style.overflow = "hidden";
-      navigator.clipboard?.writeText(body).catch(() => {});
+      navigator.clipboard?.writeText(lastOrderBody).catch(() => {});
     };
     $$("[data-direct-order]").forEach((b) => b.addEventListener("click", openDirectOrder));
   }

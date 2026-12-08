@@ -232,10 +232,11 @@ ${o.body}
 <a class="fab" href="tel:${STORE.phones[0]}" aria-label="تماس برای سفارش">${I.phone}<span>سفارش تلفنی</span></a>
 <aside class="drawer" aria-label="علاقه‌مندی‌ها"><div class="drawer-h"><b>علاقه‌مندی‌های شما</b><button class="ibtn drawer-x" aria-label="بستن">✕</button></div><div class="drawer-b"></div></aside>
 <div class="lb" role="dialog" aria-label="نمایش بزرگ تصویر"><button class="lb-x" aria-label="بستن">✕</button><button class="lb-n lb-prev" aria-label="قبلی">›</button><img alt="" width="960" height="1200" loading="lazy" decoding="async" style="width:auto;height:auto"><button class="lb-n lb-next" aria-label="بعدی">‹</button></div>
-<div class="modal" id="order-modal" role="dialog" aria-modal="true" aria-labelledby="om-t"><div class="modal-c"><button class="ibtn modal-x" aria-label="بستن">✕</button>
+<div class="modal" id="order-modal" role="dialog" aria-modal="true" aria-labelledby="om-t"><div class="modal-c"><button type="button" class="ibtn modal-x" aria-label="بستن">✕</button>
 <h2 id="om-t">سفارش مستقیم از المارت</h2><p class="om-p"></p>
-<div class="om-code"><span>کد پیگیری سفارش شما</span><b class="num" id="om-code"></b><small>این کد را هنگام تماس یا در پیام بگویید.</small></div>
-<div class="om-act"><a class="btn btn-ink btn-block" id="om-sms" href="#">ارسال پیامک سفارش</a>${STORE.phones.map((p,i)=>`<a class="btn btn-ghost btn-block om-call" href="tel:${p}">${I.phone} تماس: <span class="num">${fa0(p)}</span></a>`).join("")}<a class="btn btn-ghost btn-block" href="${STORE.rubikaOrder}" target="_blank" rel="noopener">پیام در روبیکا (<bdi dir="ltr" class="handle">@aliegbal</bdi>)</a></div></div></div>
+<div class="om-meta" id="om-meta" hidden></div>
+<div class="om-code"><span>کد پیگیری سفارش شما</span><b class="num" id="om-code"></b><small>کد یا متن آماده سفارش را در پیامک، روبیکا یا تماس اعلام کنید.</small></div>
+<div class="om-act"><button type="button" class="btn btn-ink btn-block" id="om-copy">کپی متن آماده سفارش برای پیامک و روبیکا</button><div class="om-row"><a class="btn btn-accent" id="om-sms" href="#">ارسال پیامک سفارش</a><a class="btn btn-ghost" id="om-rubika" href="${STORE.rubikaOrder}" target="_blank" rel="noopener">پیام در روبیکا (<bdi dir="ltr" class="handle">@aliegbal</bdi>)</a></div><div class="om-calls">${STORE.phones.map((p)=>`<a class="btn btn-ghost om-call" href="tel:${p}">${I.phone}<span class="num">${fa0(p)}</span></a>`).join("")}</div></div></div></div>
 <script>window.__STORE__=${json({phones:STORE.phones})}</script>
 <script src="${BASE}/assets/js/site.js?v=${VERSION}" defer></script>
 </body>
@@ -1389,6 +1390,64 @@ function pdpFallbackSizeGuide(ctx, p) {
   return "";
 }
 
+function pdpCtrTitle(p) {
+  const sz = compactLiveSizes(p);
+  const pr = fa(p.price);
+  let opts = null;
+  if (p.id === 53718702) {
+    opts = [
+      p.inStock && `تیشرت سایز بزرگ مردانه ${sz} | ${pr} تومان`,
+      `خرید تیشرت سایز بزرگ نخ پنبه (${sz})`,
+      "خرید تیشرت سایز بزرگ مردانه نخ پنبه",
+    ];
+  } else if (p.id === 65848769) {
+    opts = [
+      p.inStock && `شلوار اسلش کتان زیپ‌دار ${sz} | ${pr} تومان`,
+      `شلوار اسلش کتان کشی زیپ‌دار (${sz})`,
+      "خرید شلوار اسلش کتان کشی جیب‌زیپ‌دار",
+    ];
+  } else if (p.id === 50425812) {
+    opts = [
+      p.inStock && `شلوار اسلش بغل‌نوار کنفی ${sz} | ${pr} تومان`,
+      `شلوار اسلش بغل‌نوار سایز بزرگ (${sz})`,
+      "خرید شلوار اسلش بغل‌نوار سایز بزرگ",
+    ];
+  } else if (p.id === 60209573) {
+    opts = [
+      p.inStock && `ست بلوز و شلوار کبریتی (${sz}) | ${pr} تومان`,
+      `خرید ست بلوز و شلوار کبریتی (${sz})`,
+      "خرید ست بلوز و شلوار یقه‌دار کبریتی",
+    ];
+  } else if (p.id === 68137613) {
+    opts = [
+      p.inStock && `بلوز بافت یقه اسکی مردانه ${sz} | ${pr} تومان`,
+      `خرید بلوز بافت یقه اسکی مردانه (${sz})`,
+      "خرید بلوز بافت یقه اسکی مردانه ۵ رنگ",
+    ];
+  } else if (p.id === 46295449) {
+    opts = [
+      p.inStock && `تیشرت مردانه راه‌راه (${sz}) | ${pr} تومان`,
+      `خرید تیشرت راه‌راه برجسته مردانه (${sz})`,
+      "خرید تیشرت راه‌راه برجسته بافت سه‌بعدی",
+    ];
+  } else if (p.id === 50020130) {
+    opts = [
+      p.inStock && `شلوار اسلش پسرانه بغل‌نوار (${sz}) | ${pr} تومان`,
+      p.inStock && `اسلش پسرانه کتان بغل‌نوار (${sz}) | ${pr} تومان`,
+      `خرید شلوار اسلش پسرانه کتان (${sz})`,
+    ];
+  } else if (p.id === 68950017) {
+    opts = [
+      p.inStock && `بلوز دورس لاکرا سایز بزرگ ${sz} | ${pr} تومان`,
+      p.inStock && `دورس لاکرا سایز بزرگ ${sz} | ${pr} تومان`,
+      `خرید بلوز دورس لاکرا سایز بزرگ (${sz})`,
+    ];
+  }
+  if (!opts) return null;
+  const clean = opts.filter(Boolean);
+  return clean.find((t) => (t.includes(STORE.name) ? t.length : t.length + 9) <= 62) || clean[clean.length - 1];
+}
+
 function product(ctx, p) {
   const { BASE, SITE_URL, products: P } = ctx;
   const c = catOf(ctx, p);
@@ -1511,7 +1570,7 @@ function product(ctx, p) {
     about: { "@id": `${SITE_URL}/p/${p.id}/#product` },
   } : null;
   const pct = discountPct(p);
-  const data = { id: p.id, hero: true, oldPrice: pct ? p.oldPrice : null, variants: p.variants.map(({ color, size, stock, price }) => ({ color, size, stock, price })) };
+  const data = { id: p.id, price: p.price, hero: true, oldPrice: pct ? p.oldPrice : null, variants: p.variants.map(({ color, size, stock, price }) => ({ color, size, stock, price })) };
   const priceBlock = `<div class="pprice" aria-live="polite"><div class="pprice-main"><span id="price-from"${new Set(p.variants.filter((v) => v.stock > 0).map((v) => v.price)).size > 1 ? "" : " hidden"}>از</span><b class="num" id="product-price">${fa(p.price)}</b><small>تومان</small>${pct ? `<span class="disc-badge num" id="product-disc">${fa(pct)}٪ تخفیف</span><s class="old-price num" id="product-old-price">${fa(p.oldPrice)} تومان</s>` : ""}</div><span id="stock" class="stock${p.inStock ? (low ? " low" : "") : " no"}">${p.inStock ? (low ? `فقط ${fa(p.stock)} عدد باقی‌مانده` : "موجود در انبار") : "ناموجود"}</span></div>`;
   const msrBlock = msr
     ? `<details class="msr"><summary>اندازه‌های هر سایز (سانتی‌متر)</summary><div class="msr-t"><table><thead><tr><th>سایز</th>${msr.cols.map((k) => `<th>${k}</th>`).join("")}</tr></thead><tbody>${msr.rows.map(([s, v]) => `<tr data-msr="${s}"><th>${s}</th>${msr.cols.map((k) => `<td class="num">${v[k] ? fa0(v[k]) : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p>از توضیحات همین مدل در غرفه باسلام. لباس خوش‌اندازه‌تان را صاف روی میز بگذارید و با این اعداد مقایسه کنید.</p></details>`
@@ -1589,6 +1648,8 @@ ${pfaq.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"
     path: `/p/${p.id}/`,
     // «خرید …» matches how people search; trim raw uncurated titles safely to stay under 70 chars with « | المارت»
     title: (() => {
+      const customCtr = pdpCtrTitle(p);
+      if (customCtr) return customCtr;
       if (p.inStock && !/^خرید/.test(p.title) && p.title.length <= 56) return `خرید ${p.title}`;
       if (p.title.length <= 61) return p.title;
       return p.title.slice(0, 61).replace(/\s+\S*$/, "");
@@ -1886,7 +1947,7 @@ const guides = [
   {
     slug: "slash-pants",
     date: "2026-10-18",
-    updated: "2026-12-06",
+    updated: "2026-12-08",
     title: "راهنمای خرید شلوار اسلش مردانه؛ جنس، مدل و سایز",
     desc: "شلوار اسلش مردانه چه جنسی بخریم؟ تفاوت کتان کشی، اسپان و تمام‌نخ، مدل‌های بغل‌نوار، کارگو، بگ و مچی، و انتخاب سایز درست تا {MAX:pants}.",
     cats: ["pants"],
@@ -1905,11 +1966,27 @@ const guides = [
         slug: "slash-pants",
         head: "کدام جنس و مدل شلوار اسلش برای نیاز شما بهتر است؟",
         body: `برای بیرون و ظاهر مرتب، <b>مازراتی دبل</b> (${a(68948864, "مدل کمرکش تا 3XL")}) و <b>کتان کشی</b> (${a(68414794, "اسپرت Sportive")}، ${a(65848769, "جیب پشت زیپ‌دار")}، ${a(65848172, "راسته نایک")} یا ${a(42719795, "پنبه جیب زیپ‌دار")})؛ برای خانه، ورزش و رانندگی طولانی <b>اسپان، تمام‌نخ و پیژامه</b> (${a(36854712, "اسپان دمپا ساده")}، ${a(39349528, "نخی راحتی")} و ${a(65850316, "پیژامه تترون چهارخانه")})؛ و برای هوای سرد ${a(69808106, "شلوار گرم داخل کرکی طرح نایک")} بهترین گزینه‌اند. هم‌اکنون <b>${fa(pantsAll.length)} مدل</b> شلوار مردانه از <b class="num">${fa(minP)}</b> تومان تا سایز <b>{MAX:pants}</b> موجود است.`,
-        pills: `<a class="qans-pill" href="${ctx.BASE}/c/pants/drawstring/">شلوار کمرکش و بنددار</a><a class="qans-pill" href="${ctx.BASE}/c/pants/under-2m/">شلوار زیر ۲ میلیون</a><a class="qans-pill" href="${ctx.BASE}/c/pants/gray/">شلوار طوسی</a><a class="qans-pill" href="${ctx.BASE}/c/pants/jade/">شلوار یشمی</a><a class="qans-pill" href="${ctx.BASE}/c/pants/stem-green/">شلوار سبز ساقه‌ای</a><a class="qans-pill" href="${ctx.BASE}/size/pants/">جدول سایز شلوار</a><a class="qans-pill" href="${ctx.BASE}/c/shoes/white/">ست با کتانی سفید</a>`,
+        pills: `<a class="qans-pill" href="#slash-pants-compare">جدول مقایسه ۸ مدل ↓</a><a class="qans-pill" href="${ctx.BASE}/c/pants/drawstring/">شلوار کمرکش و بنددار</a><a class="qans-pill" href="${ctx.BASE}/c/pants/under-2m/">شلوار زیر ۲ میلیون</a><a class="qans-pill" href="${ctx.BASE}/c/pants/gray/">شلوار طوسی</a><a class="qans-pill" href="${ctx.BASE}/c/pants/jade/">شلوار یشمی</a><a class="qans-pill" href="${ctx.BASE}/c/pants/stem-green/">شلوار سبز ساقه‌ای</a><a class="qans-pill" href="${ctx.BASE}/size/pants/">جدول سایز شلوار</a><a class="qans-pill" href="${ctx.BASE}/c/shoes/white/">ست با کتانی سفید</a>`,
         share: `راهنمای خرید شلوار اسلش مردانه المارت (${fa(pantsAll.length)} مدل از ${fa(minP)} تومان تا {MAX:pants}):`,
+      });
+      const compareTbl = guideModelTable(ctx, {
+        id: "slash-pants-compare",
+        heading: "جدول مقایسه مدل‌های موجود شلوار اسلش، کتان، کارگو و راحتی مردانه",
+        col2: "جنس پارچه و مدل دمپا",
+        specs: [
+          [68948864, "بیرون، محل کار و مهمانی", "مازراتی دبل کم‌چروک · کمرکش بنددار"],
+          [68414794, "بیرون و استفاده روزمره", "کتان کشی اسپرت · دکمه‌دار و کمرکش"],
+          [54126455, "کارگو دمپاکش و پیاده‌روی", "کتان کشی شش‌جیب · دمپا کش"],
+          [69805513, "جاگر سایز بزرگ 3XL و 4XL", "کتان اعلا ۵ جیب · دمپاکش"],
+          [54125344, "سایز بزرگ واقعی بیرون", "کتان کشی خوش‌فرم · دمپا راسته"],
+          [53762676, "استایل آزاد و خیابانی", "کتان کشی قواره بگ · بغل‌نوار سه‌خط"],
+          [36854712, "خانه، ورزش و رانندگی", "اسپان نخی نرم · دمپا ساده"],
+          [50436324, "پیاده‌روی و سفر طولانی", "تمام‌نخ سبک و تنفس‌پذیر"],
+        ],
       });
       return `<p>شلوار اسلش پرکاربردترین شلوار کمد هر مرد است؛ از پیاده‌روی و سفر تا دورهمی و محیط کار نیمه‌رسمی. اما «اسلش» اسم یک مدل نیست و ده‌ها جنس و برش دارد. در این راهنما، با تجربه چند دهه فروش در بازار تبریز، می‌گوییم چه بخرید.</p>
 ${qBox}
+${compareTbl}
 <h2>۱. جنس: کتان کشی، اسپان یا تمام‌نخ؟</h2>
 <ul><li><b>کتان کشی (بنگال):</b> خوش‌فرم‌ترین انتخاب؛ چروک کمتری می‌گیرد، روی تن می‌ایستد و برای بیرون رفتن شیک‌تر است (${a(65848769, "کتان کشی گلدوزی جیب‌پشت زیپ‌دار")} و ${a(65848172, "اسلش کتان راسته نایک")}).</li><li><b>اسپان نخی:</b> نرم و گرم‌تر؛ عالی برای خانه، ورزش و رانندگی طولانی (${a(36854712, "شلوار اسپان دمپا ساده")}).</li><li><b>تمام‌نخ، خانگی و داخل کرکی:</b> نخی برای پیاده‌روی (${a(39349528, "شلوار نخی راحتی مردانه")})، برای خانه (${a(65850316, "پیژامه تترون چهارخانه تولید المارت")}) و داخل کرکی کمرکش (${a(69808106, "شلوار گرم داخل کرکی طرح نایک")}) برای فصل سرد.</li></ul>
 <h2>۲. مدل: بغل‌نوار، کارگو، بگ یا مچی؟</h2>
@@ -1922,7 +1999,7 @@ ${qBox}
   {
     slug: "big-size-men",
     date: "2026-11-03",
-    updated: "2026-12-06",
+    updated: "2026-12-08",
     seoTitle: "لباس مناسب مردان چاق و شکم‌دار | سایز بزرگ تا {MAX}",
     title: "لباس مناسب مردان چاق و شکم‌دار؛ راهنمای خرید لباس سایز بزرگ مردانه",
     desc: "آقایان چاق و شکم‌دار چه لباسی بپوشند؟ قواره، رنگ، یقه و جنس مناسب، شلوار کمرکش، لباس خواستگاری و مهمانی و انتخاب سایز 3XL تا {MAX} بر اساس وزن.",
@@ -1941,11 +2018,27 @@ ${qBox}
         slug: "big-size-men",
         head: "۳ قانون اصلی خوش‌تیپی آقایان شکم‌دار و انتخاب سایز دقیق تا {MAX}",
         body: `راز مرتب دیده شدن برای آقایان درشت‌اندام در ۳ نکته است: لباس <b>اندازه سرشانه</b> (نه دو سایز گشادتر)، بالاتنه <b>تیره و قدبلند</b> (حدود ۸۰ سانت در 4XL مثل ${a(53718702, "تیشرت سایز بزرگ ۴XL و ۵XL")}) و شلوار <b>کمرکش فاق‌دار</b> (${a(68948864, "مازراتی دبل کمرکش")} یا ${a(54125344, "کتان کشی سایز بزرگ")}). هم‌اکنون <b>${fa(bigAll.length)} مدل</b> لباس سایز بزرگ 3XL تا <b>{MAX}</b> از <b class="num">${fa(minBigP)}</b> تومان در المارت آماده ارسال است.`,
-        pills: `<a class="qans-pill" href="${ctx.BASE}/big-size/">همه سایز بزرگ تا {MAX}</a><a class="qans-pill" href="${ctx.BASE}/size/weight/">انتخاب سایز با وزن</a><a class="qans-pill" href="${ctx.BASE}/c/polo/english-collar/">پولوشرت یقه انگلیسی</a>`,
+        pills: `<a class="qans-pill" href="#big-size-men-compare">جدول مقایسه ۸ مدل سایز بزرگ ↓</a><a class="qans-pill" href="${ctx.BASE}/big-size/">همه سایز بزرگ تا {MAX}</a><a class="qans-pill" href="${ctx.BASE}/size/weight/">انتخاب سایز با وزن</a><a class="qans-pill" href="${ctx.BASE}/c/polo/english-collar/">پولوشرت یقه انگلیسی</a>`,
         share: `راهنمای لباس مناسب آقایان شکم‌دار و سایز بزرگ المارت (${fa(bigAll.length)} مدل 3XL تا {MAX} از ${fa(minBigP)} تومان):`,
+      });
+      const compareTbl = guideModelTable(ctx, {
+        id: "big-size-men-compare",
+        heading: "جدول مقایسه مدل‌های موجود مناسب آقایان شکم‌دار و سایز بزرگ (3XL تا {MAX})",
+        col2: "جنس و مزیت قواره",
+        specs: [
+          [53718702, "تیشرت قدبلند سایز بزرگ", "نخ پنبه ۳۰ · قد ۸۱ تا ۸۴ سانت"],
+          [68950017, "دورس آزاد پاییز و زمستان", "دورس دو نخ لاکرا · عرض سینه ۶۱ تا ۶۵"],
+          [54125344, "شلوار بیرون تا {MAX:pants}", "کتان کشی راسته · کمر کشی راحت"],
+          [69805513, "جاگر کتان ران آزاد", "کتان اعلا ۵ جیب · فاق ۳۳ تا ۳۵ سانت"],
+          [50425812, "اسلش کشیده‌تر بغل‌نوار", "کتان کشی کنفی · کمر کشسانی تا ۶۰ سانت"],
+          [68948864, "مرتب برای مهمانی و محل کار", "مازراتی دبل کمرکش · فاق ۳۳ تا ۳۶ سانت"],
+          [42728145, "راحتی خانه و سفر", "اسپان نخی نرم · قد بلند سایز بزرگ"],
+          [60467399, "یقه‌دار مرتب تا 3XL", "کبریتی یقه سفید · خط یقه عمودی"],
+        ],
       });
       return `<p>بیشتر راهنماهای «لباس برای افراد چاق» برای خانم‌ها نوشته شده‌اند. این صفحه برای آقایانی است که شکم دارند یا درشت‌اندام‌اند و می‌خواهند لباس هم راحت باشد و هم مرتب نشان دهد؛ خلاصه چیزی که هر روز در حجره به مشتری‌ها می‌گوییم. برای ست کردن اسلش با تیشرت، هودی و کفش، <a href="${ctx.BASE}/guide/slash-pants-style/">این راهنما</a> را ببینید.</p>
 ${qBox}
+${compareTbl}
 <h2>۱. لباس اندازه، نه لباس گشاد</h2>
 <p>اشتباه رایج این است که برای پوشاندن شکم، دو سایز بزرگ‌تر بخرند. لباس خیلی گشاد بدن را حجیم‌تر نشان می‌دهد. سرشانه لباس باید روی سرشانه شما بنشیند؛ اگر سرشانه پایین افتاده و آستین تا آرنج آمده، لباس بزرگ است. سایزی را بگیرید که شکم را بدون کشیدگی بپوشاند و دکمه یا پارچه روی شکم کش نیاید.</p>
 <h2>۲. قد بالاتنه از عرض مهم‌تر است</h2>
@@ -2023,7 +2116,7 @@ ${compareTbl}
   {
     slug: "tshirt-fit",
     date: "2026-10-18",
-    updated: "2026-12-06",
+    updated: "2026-12-08",
     seoTitle: "تیشرت باکسی، اورسایز یا معمولی؛ راهنمای انتخاب",
     title: "تیشرت باکسی، اورسایز یا معمولی؛ کدام قواره برای شما مناسب است؟",
     desc: "راهنمای انتخاب تیشرت مردانه: فرق قواره باکسی، اورسایز و معمولی، جنس نخ پنبه و نخ ۳۰، انتخاب سایز و ست کردن تیشرت با شلوار.",
@@ -2042,11 +2135,25 @@ ${compareTbl}
         slug: "tshirt-fit",
         head: "انتخاب سریع بین قواره معمولی، اورسایز و باکسی + قیمت روز",
         body: `قواره <b>معمولی</b> اندازه سرشانه است و زیر کاپشن/کت مرتب می‌ایستد، <b>اورسایز</b> گشاد و بلندتر است و <a href="${ctx.BASE}/c/tshirt/boxy/">تیشرت باکسی</a> با عرض بیشتر، شانه افتاده و قد کوتاه‌تر بهترین ست برای شلوار بگ یا کارگو و ${a(55720135, "کفش اسپرت سه‌خط دوردوخت")} است. هم‌اکنون <b>${fa(tAll.length)} مدل</b> تیشرت نخ پنبه در سایزهای <bdi dir="ltr">L</bdi> تا <b>{MAX:tshirt}</b> (از جمله <a href="${ctx.BASE}/c/tshirt/white/">سفید</a> و <a href="${ctx.BASE}/c/tshirt/cream/">کرمی</a>) از <b class="num">${fa(minT)}</b> تومان آماده ارسال است.`,
-        pills: `<a class="qans-pill" href="${ctx.BASE}/c/tshirt/boxy/">تیشرت باکسی</a><a class="qans-pill" href="${ctx.BASE}/c/tshirt/white/">تیشرت سفید</a><a class="qans-pill" href="${ctx.BASE}/size/tshirt/">جدول سایز تیشرت</a>`,
+        pills: `<a class="qans-pill" href="#tshirt-fit-compare">جدول مقایسه قواره‌ها ↓</a><a class="qans-pill" href="${ctx.BASE}/c/tshirt/boxy/">تیشرت باکسی</a><a class="qans-pill" href="${ctx.BASE}/c/tshirt/white/">تیشرت سفید</a><a class="qans-pill" href="${ctx.BASE}/size/tshirt/">جدول سایز تیشرت</a>`,
         share: `راهنمای انتخاب تیشرت باکسی، اورسایز و معمولی المارت (${fa(tAll.length)} مدل از ${fa(minT)} تومان):`,
+      });
+      const compareTbl = guideModelTable(ctx, {
+        id: "tshirt-fit-compare",
+        heading: "جدول مقایسه قواره، جنس و سایز تیشرت‌های مردانه موجود",
+        col2: "قواره و جنس پارچه",
+        specs: [
+          [54235165, "قواره معمولی روزمره و زیر سویشرت", "پنبه ۲۸ ضخیم و خوش‌فرم"],
+          [54127749, "قواره باکسی با شانه افتاده", "نخ پنبه ۳۰ · ست شلوار بگ و کارگو"],
+          [49701761, "قواره باکسی و اورسایز ترند", "دورس اعلا با ایستایی بالا"],
+          [46295449, "قواره اسپرت بافت برجسته", "راه‌راه بافت سه‌بعدی (کرمی و طوسی)"],
+          [53718702, "قواره سایز بزرگ قدبلند", "نخ پنبه ۳۰ · عرض سینه ۶۰ و ۶۳ سانت"],
+          [54116388, "جایگزین یقه‌دار خنک (یقه انگلیسی)", "بافت برجسته کشسان و کم‌چروک"],
+        ],
       });
       return `<p>تیشرت ساده‌ترین لباس کمد است، اما همین سادگی باعث می‌شود قواره و جنس، همه‌چیز را تعیین کنند. یک تیشرت خوش‌قواره با شلوار ساده، از یک تیشرت گران اما بدفرم شیک‌تر است.</p>
 ${qBox}
+${compareTbl}
 <h2>۱. سه قواره اصلی</h2>
 <ul><li><b>معمولی (Regular):</b> اندازه تن، سرشانه سر جای خودش. برای استفاده روزمره و زیر کت یا سویشرت.</li><li><b>اورسایز:</b> کمی گشادتر و بلندتر. راحت و امروزی؛ برای اینکه اورسایز واقعی دربیاید، معمولاً یک سایز بزرگ‌تر از همیشه بردارید.</li><li><b>باکسی:</b> عرض زیاد، قد کوتاه‌تر و شانه افتاده. همان فرم ترندی که با شلوار بگ، کارگو یا جین جلوه می‌کند.</li></ul>
 <h2>۲. جنس: چرا نخ پنبه؟</h2>
@@ -2233,7 +2340,7 @@ ${compareTbl}
   {
     slug: "mens-shoe-size-guide",
     date: "2026-10-12",
-    updated: "2026-12-07",
+    updated: "2026-12-08",
     seoTitle: "راهنمای سایز و خرید کفش اسپرت مردانه (۴۱ تا ۴۵)",
     title: "راهنمای سایز و انتخاب کفش مردانه؛ از اندازه‌گیری پا تا جنس و زیره",
     desc: "راهنمای اندازه‌گیری دقیق پا به سانتی‌متر و انتخاب سایز کفش اسپرت مردانه (۴۱ تا ۴۵)؛ بررسی زیره PU، دوردوخت صنعتی و نگهداری کفش.",
@@ -2248,15 +2355,31 @@ ${compareTbl}
       const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
       const shoesAll = ctx.products.filter((x) => x.inStock && x.cat === "shoes");
       const minShoe = shoesAll.length ? Math.min(...shoesAll.map((x) => x.price)) : 0;
+      const shoeRef = shoeAndBoysRef(ctx);
       const qBox = guideQans(ctx, {
         slug: "mens-shoe-size-guide",
         head: "تبدیل سریع طول و عرض پا به سایز کفش مردانه (۴۱ تا ۴۵)",
         body: `در مدل‌های دوردوخت زیره PU المارت (${a(55720135, "کفش اسپرت سه‌خط دارای ویدیوی واقعی")} و ${a(43999644, "کفش اسپرت دوردوخت پرفروش هفته")})، طول پا در سایز <b>۴۱</b> معادل <b class="num">۲۵٫۵</b>، <b>۴۲</b> معادل <b class="num">۲۶٫۷۵</b>، <b>۴۳</b> معادل <b class="num">۲۷٫۵</b>، <b>۴۴</b> معادل <b class="num">۲۸٫۲</b> و <b>۴۵</b> معادل <b class="num">۲۸٫۹</b> سانتی‌متر است (عرض پا ۹٫۷۵ تا ۱۰٫۶۵ سانتی‌متر). قالب کفش‌ها کمی جمع است؛ برای پنجه پهن یا مرز دو سایز، یک سایز بزرگ‌تر بگیرید.${shoesAll.length ? ` قیمت: <b class="num">${fa(minShoe)}</b> تومان.` : ""}`,
-        pills: `<a class="qans-pill" href="${ctx.BASE}/size/shoes/41/">سایز ۴۱ (۲۵٫۵ سانت)</a><a class="qans-pill" href="${ctx.BASE}/size/shoes/42/">سایز ۴۲ (۲۶٫۷۵ سانت)</a><a class="qans-pill" href="${ctx.BASE}/size/shoes/43/">سایز ۴۳ (۲۷٫۵ سانت)</a><a class="qans-pill" href="${ctx.BASE}/size/shoes/44/">سایز ۴۴ (۲۸٫۲ سانت)</a><a class="qans-pill" href="${ctx.BASE}/size/shoes/45/">سایز ۴۵ (۲۸٫۹ سانت)</a><a class="qans-pill" href="${ctx.BASE}/c/shoes/black/">کفش مشکی</a><a class="qans-pill" href="${ctx.BASE}/c/shoes/white/">کفش سفید</a>`,
+        pills: `<a class="qans-pill" href="#shoe-size-cm-table">جدول سایز ۴۱ تا ۴۵ و مدل‌ها ↓</a><a class="qans-pill" href="${ctx.BASE}/size/shoes/41/">سایز ۴۱ (۲۵٫۵ سانت)</a><a class="qans-pill" href="${ctx.BASE}/size/shoes/42/">سایز ۴۲ (۲۶٫۷۵ سانت)</a><a class="qans-pill" href="${ctx.BASE}/size/shoes/43/">سایز ۴۳ (۲۷٫۵ سانت)</a><a class="qans-pill" href="${ctx.BASE}/size/shoes/44/">سایز ۴۴ (۲۸٫۲ سانت)</a><a class="qans-pill" href="${ctx.BASE}/size/shoes/45/">سایز ۴۵ (۲۸٫۹ سانت)</a><a class="qans-pill" href="${ctx.BASE}/c/shoes/black/">کفش مشکی</a><a class="qans-pill" href="${ctx.BASE}/c/shoes/white/">کفش سفید</a>`,
         share: `راهنمای سایز کفش مردانه ۴۱ تا ۴۵ به سانتی‌متر (${shoesAll.length ? `${fa(shoesAll.length)} مدل دوردوخت از ${fa(minShoe)} تومان` : "المارت"}):`,
+      });
+      const cmTable = shoeRef.shoes.length
+        ? `<h2 id="shoe-size-cm-table">جدول تطبیق سایز کفش مردانه (۴۱ تا ۴۵) با طول و عرض پا</h2>
+<div class="tbl-scroll"><table><thead><tr><th>شماره کفش</th><th>طول پا (سانتی‌متر)</th><th>طول پا (میلی‌متر)</th><th>عرض پا (سانتی‌متر)</th></tr></thead><tbody>${shoeRef.shoes.map((r) => `<tr><td style="font-weight:800"><a href="${ctx.BASE}/size/shoes/${r.size}/">سایز ${fa0(r.size)}</a></td><td class="num">${fa0(r.footLengthCm)}</td><td class="num">${fa0(r.footLengthMm)}</td><td class="num">${r.footWidthCm ? fa0(r.footWidthCm) : "—"}</td></tr>`).join("")}</tbody></table></div>`
+        : "";
+      const compareTbl = guideModelTable(ctx, {
+        id: "shoe-models-compare",
+        heading: "جدول مقایسه مشخصات، سایز و قیمت کفش‌های اسپرت موجود",
+        col2: "زیره، دوخت و رنگ‌بندی",
+        specs: [
+          [55720135, "کتانی روزمره، دانشگاه و پیاده‌روی", "دوردوخت صنعتی · زیره PU سبک · مشکی و سفید"],
+          [43999644, "کتانی پرفروش هفته کار و سفر", "دوردوخت مقاوم · زیره PU جذب ضربه · سفید و مشکی"],
+        ],
       });
       return `<p>شماره کفش در کارخانه‌های مختلف یکی دو میلی‌متر تفاوت دارد؛ مطمئن‌ترین راه برای خرید اینترنتی کفش اسپرت، اندازه‌گیری طول پا به سانتی‌متر است. در <a href="${ctx.BASE}/c/${ctx.CATEGORIES.shoes.slug}/">دسته کفش اسپرت المارت</a> مدل‌های دوردوخت روزمره در سایزهای ۴۱ تا ۴۵ عرضه می‌شوند و در صفحه <a href="${ctx.BASE}/size/shoes/">جدول سایز کفش مردانه</a> می‌توانید طول پا برای هر شماره را ببینید.</p>
 ${qBox}
+${cmTable}
+${compareTbl}
 <h2>۱. اندازه‌گیری دقیق طول پا در خانه</h2>
 <ol><li>اندازه‌گیری را عصر انجام دهید (پا در پایان روز کمی ورم طبیعی دارد) و جورابی بپوشید که معمولاً همراه کفش می‌پوشید.</li><li>کاغذ را روی زمین صاف بچسبانید، پاشنه را کامل به دیوار تکیه دهید و وزن بدن را روی پا بیندازید.</li><li>جلوی بلندترین انگشت را علامت بزنید و فاصله را تا دیوار با خط‌کش یا متر بخوانید؛ برای پای دیگر هم تکرار کنید و عدد بزرگ‌تر را مبنا بگذارید.</li></ol>
 <p>اگر پای شما بین دو شماره افتاد، برای پنجه پهن یا پوشیدن جوراب ضخیم، یک شماره بزرگ‌تر راحت‌تر است.</p>
@@ -2415,7 +2538,7 @@ ${compareTbl}
   {
     slug: "fabric-guide",
     date: "2026-11-03",
-    updated: "2026-12-07",
+    updated: "2026-12-08",
     seoTitle: "دورس چیست؟ فرق دورس، اسپان، نخ پنبه و کتان کشی",
     title: "دورس چیست؟ فرق دورس، اسپان، نخ پنبه، کتان کشی و توکرک در لباس مردانه",
     desc: "دورس چیست و دورس دو نخ با سه‌نخ چه فرقی دارد؟ مقایسه اسپان، نخ پنبه ۲۸ و ۳۰، کتان کشی، توکرک و کبریتی + نکته انتخاب سایز هر پارچه در مدل‌های واقعی.",
@@ -2432,11 +2555,28 @@ ${compareTbl}
         slug: "fabric-guide",
         head: "انتخاب سریع جنس پارچه بر اساس فصل و کاربرد",
         body: `برای تیشرت روزمره و تماس مستقیم با پوست <b>نخ پنبه ۲۸ یا ۳۰</b> (${a(54235165, "تیشرت مشکی پنبه ۲۸")})، برای پاییز و زیر کاپشن <b>دورس دو نخ لاکرادار</b> (${a(60191258, "مدل ۱۰۰٪ پنبه")} و ${a(68950017, "دورس سایز بزرگ 4XL و 5XL")})، برای سرما <b>دورس سه‌نخ توکرک</b> (${a(63645940, "هودی مشکی توکرک ۲۵٪ تخفیف")})، برای شلوار بیرون <b>کتان کشی</b> (${a(69805513, "جاگر ۵ جیب کتان اعلا")}) و برای راحتی خانه <b>اسپان و تمام‌نخ</b> (${a(58203280, "اسلش نیم‌بگ تمام‌پنبه")}) بهترین انتخاب‌اند.`,
-        pills: `<a class="qans-pill" href="${ctx.BASE}/c/sweatshirt/lycra/">دورس و هودی لاکرادار</a><a class="qans-pill" href="${ctx.BASE}/c/tshirt/cotton/">تیشرت نخ پنبه</a><a class="qans-pill" href="${ctx.BASE}/c/pants/katan/">شلوار کتان مردانه</a><a class="qans-pill" href="${ctx.BASE}/c/sweatshirt/dorce/">همه دورس‌های مردانه</a>`,
+        pills: `<a class="qans-pill" href="#fabric-guide-compare">جدول مقایسه ۹ پارچه ↓</a><a class="qans-pill" href="${ctx.BASE}/c/sweatshirt/lycra/">دورس و هودی لاکرادار</a><a class="qans-pill" href="${ctx.BASE}/c/tshirt/cotton/">تیشرت نخ پنبه</a><a class="qans-pill" href="${ctx.BASE}/c/pants/katan/">شلوار کتان مردانه</a><a class="qans-pill" href="${ctx.BASE}/c/sweatshirt/dorce/">همه دورس‌های مردانه</a>`,
         share: `فرق دورس دو نخ، سه‌نخ توکرک، اسپان، نخ پنبه و کتان کشی در لباس مردانه — المارت:`,
+      });
+      const compareTbl = guideModelTable(ctx, {
+        id: "fabric-guide-compare",
+        heading: "جدول مقایسه پارچه‌های پرفروش المارت در مدل‌های واقعی موجود",
+        col2: "نوع پارچه و ویژگی بافت",
+        specs: [
+          [54235165, "نخ پنبه ۲۸ (تیشرت چهارفصل)", "الیاف طبیعی پنبه · ضخیم و غیربدن‌نما"],
+          [53718702, "نخ پنبه ۳۰ (تیشرت خنک سایز بزرگ)", "تنفس‌پذیر و نرم · قد ۸۱ تا ۸۴ سانت"],
+          [60191258, "دورس دو نخ لاکرا (پاییز و زیر کاپشن)", "۱۰۰٪ پنبه با کشسانی لاکرا"],
+          [68950017, "دورس دو نخ لاکرا سایز بزرگ", "ایستایی بالا و دوخت صنعتی"],
+          [65851800, "دورس سه‌نخ توکرک (سرمای زمستان)", "داخل کرکی ضخیم و گرم · برش باکسی"],
+          [63645940, "دورس توکرک لاکرادار (هودی زمستانی)", "داخل کرکی نرم · دوخت دوسوزنه"],
+          [69805513, "کتان اعلا (شلوار بیرون سایز بزرگ)", "تاری‌پودی مقاوم · ۵ جیب دمپاکش"],
+          [36854712, "اسپان نخی (شلوار راحتی و ورزش)", "سبک، کم‌چروک و ثبات رنگ در شست‌وشو"],
+          [60467399, "کبریتی (پولوشرت نیمه‌رسمی)", "خطوط ریز برجسته و کم‌چروک"],
+        ],
       });
       return `<p>روی برچسب و توضیح لباس‌های بازار اسم‌هایی مثل دورس، اسپان، نخ پنبه و کتان کشی زیاد می‌بینید. اینجا هر کدام را کوتاه توضیح داده‌ایم تا بدانید چه می‌خرید.</p>
 ${qBox}
+${compareTbl}
 <h2>دورس چیست؟</h2>
 <p>دورس یک نوع پارچه کشباف (بافتنی) است که رویش صاف و پشتش حلقه‌حلقه یا کرکی است. لباسی که از این پارچه دوخته شود را هم «دورس» می‌گویند: بلوز آستین‌بلند گرم بدون کلاه و زیپ. دورس از تیشرت ضخیم‌تر و گرم‌تر است و برای پاییز و زمستان پوشیده می‌شود؛ مثل ${a(60191258, "دورس دو نخ لاکرا")} و ${a(68950017, "بلوز دورس دو نخ سایز بزرگ 4XL و 5XL")}.</p>
 <h2>دورس دو نخ و سه نخ چه فرقی دارند؟</h2>
@@ -4014,21 +4154,202 @@ function quickPickMatrix(ctx) {
   });
 }
 
+function hubDirectory(ctx) {
+  const live = ctx.products.filter((p) => p.inStock);
+  const hubStats = (list, colorGroup = null) => {
+    const liveList = list.filter((p) => p.inStock);
+    const pool = liveList.length ? liveList : list;
+    const prices = pool.flatMap((p) => {
+      if (!colorGroup) return [p.price];
+      const matching = p.variants.filter((v) => v.stock > 0 && v.color && col.colorGroup(v.color) === colorGroup && Number.isFinite(v.price) && v.price > 0);
+      return matching.length ? matching.map((v) => v.price) : [p.price];
+    }).filter((n) => Number.isFinite(n) && n > 0);
+    const szs = colorGroup
+      ? [...new Set(liveList.flatMap((p) => p.variants.filter((v) => v.stock > 0 && v.color && col.colorGroup(v.color) === colorGroup && v.size).map((v) => v.size)))]
+      : [...new Set(liveList.flatMap((p) => liveSizes(p)))];
+    const letterSz = szs.filter((z) => LETTER.includes(z)).sort((a, b) => LETTER.indexOf(a) - LETTER.indexOf(b));
+    const numSz = szs.filter((z) => !LETTER.includes(z)).sort((a, b) => parseFloat(a) - parseFloat(b));
+    const sizeRange = letterSz.length
+      ? `${sizeSpanText(letterSz)}${numSz.length ? ` (و قد ${numSz.map(fmtSize).join("، ")})` : ""}`
+      : (numSz.length ? sizeSpanText(numSz) : null);
+    return {
+      inStockCount: liveList.length,
+      minPriceToman: prices.length ? Math.min(...prices) : 0,
+      maxPriceToman: prices.length ? Math.max(...prices) : 0,
+      maxDiscountPercent: liveList.length ? Math.max(0, ...liveList.map(discountPct)) : 0,
+      sizeRange: sizeRange || null,
+    };
+  };
+  const categories = Object.entries(ctx.CATEGORIES)
+    .map(([k, c]) => {
+      const list = ctx.products.filter((p) => p.cat === k);
+      if (!list.length) return null;
+      const route = `/c/${c.slug}/`;
+      return { title: c.name, categorySlug: c.slug, route, url: `${ctx.SITE_URL}${route}`, ...hubStats(list) };
+    })
+    .filter(Boolean);
+  const styles = sty.stylePages(ctx).map((pg) => {
+    const route = sty.stylePath(ctx, pg);
+    return {
+      title: fillSizes(ctx, pg.h1),
+      categorySlug: ctx.CATEGORIES[pg.cat].slug,
+      slug: pg.slug,
+      route,
+      url: `${ctx.SITE_URL}${route}`,
+      ...hubStats(pg.list),
+    };
+  });
+  const colors = col.colorPages(ctx).map((pg) => {
+    const route = col.colorPath(ctx, pg.cat, pg.g);
+    return {
+      title: col.colorTitle(pg.cat, pg.g),
+      color: pg.g,
+      categorySlug: ctx.CATEGORIES[pg.cat].slug,
+      slug: pg.slug,
+      route,
+      url: `${ctx.SITE_URL}${route}`,
+      ...hubStats(pg.list, pg.g),
+    };
+  });
+  const budgets = price.pricePages(ctx).map((pg) => {
+    const route = price.pricePath(ctx, pg);
+    return {
+      title: price.priceTitle(pg),
+      limitToman: pg.limit,
+      categorySlug: pg.cat ? ctx.CATEGORIES[pg.cat].slug : null,
+      route,
+      url: `${ctx.SITE_URL}${route}`,
+      ...hubStats(pg.list),
+    };
+  });
+  const bigPool = live.filter((p) => isBig(p) || has3XLPlus(p));
+  const bigSize = [
+    { title: fillSizes(ctx, "لباس سایز بزرگ مردانه تا {MAX}"), route: "/big-size/", url: `${ctx.SITE_URL}/big-size/`, ...hubStats(bigPool) },
+    { title: fillSizes(ctx, "لباس سایز بزرگ مردانه در تبریز تا {MAX}"), route: "/big-size/tabriz/", url: `${ctx.SITE_URL}/big-size/tabriz/`, ...hubStats(bigPool) },
+    ...sz.bigCats(ctx).map((k) => {
+      const route = `/big-size/${ctx.CATEGORIES[k].slug}/`;
+      return {
+        title: fillSizes(ctx, sz.BIG_CATS[k].h1),
+        categorySlug: ctx.CATEGORIES[k].slug,
+        route,
+        url: `${ctx.SITE_URL}${route}`,
+        ...hubStats(live.filter((p) => p.cat === k && (isBig(p) || has3XLPlus(p)))),
+      };
+    }),
+  ];
+  const garments = gar.garmentKinds(ctx).map((k) => {
+    const route = `/size/${k}/`;
+    return {
+      title: fillSizes(ctx, gar.GARMENTS[k].h1),
+      route,
+      url: `${ctx.SITE_URL}${route}`,
+      ...hubStats(live.filter((p) => gar.GARMENTS[k].cats.includes(p.cat))),
+    };
+  });
+  const letterSizes = sz.sizePages.map((s) => {
+    const route = `/size/${s.toLowerCase()}/`;
+    const row = SIZE_ROWS.find((r) => r[0] === s);
+    return {
+      size: s,
+      title: `سایز ${s} چند کیلو است؟`,
+      heightCm: row ? row[1] : null,
+      weightKg: row ? row[2] : null,
+      route,
+      url: `${ctx.SITE_URL}${route}`,
+      ...hubStats(live.filter((p) => liveSizes(p).includes(s))),
+    };
+  });
+  const ref = shoeAndBoysRef(ctx);
+  const shoesAll = live.filter((p) => p.cat === "shoes");
+  const shoeSizes = [
+    ...(ref.shoes.length ? [{ title: "جدول سایز کفش مردانه به سانتی‌متر", route: "/size/shoes/", url: `${ctx.SITE_URL}/size/shoes/`, ...hubStats(shoesAll) }] : []),
+    ...ref.shoes.map((r) => {
+      const route = `/size/shoes/${r.size}/`;
+      return {
+        size: r.size,
+        title: `سایز ${fa0(r.size)} کفش مردانه (${fa0(r.footLengthCm)} سانتی‌متر)`,
+        footLengthCm: r.footLengthCm,
+        route,
+        url: `${ctx.SITE_URL}${route}`,
+        ...hubStats(shoesAll.filter((p) => liveSizes(p).includes(r.size))),
+      };
+    }),
+  ];
+  const weights = [
+    { title: fillSizes(ctx, "سایز لباس مردانه بر اساس وزن (L تا {MAX})"), route: "/size/weight/", url: `${ctx.SITE_URL}/size/weight/`, ...hubStats(live) },
+    ...wt.weightPages.map((w) => {
+      const wp = wt.weightProducts(ctx, w);
+      const route = `/size/weight/${w}/`;
+      return {
+        weightKg: w,
+        title: `سایز لباس مردانه برای وزن ${fa0(w)} کیلو`,
+        topSizes: wp.tops,
+        pantsSizes: wp.pants,
+        route,
+        url: `${ctx.SITE_URL}${route}`,
+        ...hubStats(wp.list),
+      };
+    }),
+  ];
+  return { categories, styles, colors, budgets, bigSize, garments, letterSizes, shoeSizes, weights };
+}
+
+function verifiedReviewsSummary(ctx) {
+  const rv = ctx.storeReviews;
+  if (!rv || !rv.count) return null;
+  const prodOf = (r) => ctx.products.find((x) => x.id === r.productId);
+  const highlights = (rv.reviews || [])
+    .filter((r) => !r.hidden && r.star >= 4 && r.text && r.text.trim().length >= 8)
+    .sort((a, b) => {
+      const pa = prodOf(a), pb = prodOf(b);
+      return (
+        Number(Boolean(pb && pb.inStock)) - Number(Boolean(pa && pa.inStock)) ||
+        b.star - a.star ||
+        Number(b.text.trim().length >= 18) - Number(a.text.trim().length >= 18) ||
+        String(b.date || "").localeCompare(String(a.date || ""))
+      );
+    })
+    .slice(0, 10)
+    .map((r) => {
+      const prod = prodOf(r);
+      return {
+        star: r.star,
+        buyer: String(r.name || "خریدار باسلام").trim(),
+        date: String(r.date || "").slice(0, 10),
+        productId: r.productId || null,
+        productTitle: fillSizes(ctx, prod ? prod.title : String(r.product || "").trim()),
+        productInStock: Boolean(prod && prod.inStock),
+        productUrl: prod ? `${ctx.SITE_URL}/p/${prod.id}/` : null,
+        text: r.text.trim().replace(/\s+/g, " "),
+      };
+    });
+  return {
+    average: rv.average,
+    count: rv.count,
+    bestRating: 5,
+    source: STORE.basalam,
+    ratingDistribution: rv.groups || null,
+    highlights,
+  };
+}
+
 function llms(ctx) {
   const live = ctx.products.filter((p) => p.inStock);
   const rv = ctx.storeReviews;
   const ref = shoeAndBoysRef(ctx);
+  const hubs = hubDirectory(ctx);
+  const revSum = verifiedReviewsSummary(ctx);
   const scenariosBlock = buyerScenarios(ctx).map((s) => `- **${s.q}**: ${s.a}`).join("\n");
   const matrixBlock = quickPickMatrix(ctx).map((r) => `| ${r.need} | ${r.title} (${r.id}) | ${r.sizes || "—"} | ${fa(r.priceToman)} تومان${r.discountPercent ? ` (${fa(r.discountPercent)}٪ تخفیف)` : ""} | ${r.url} |`).join("\n");
   const shoeRefBlock = ref.shoes.map((r) => `| ${fa0(r.size)} | ${fa0(r.footLengthCm)} سانت (${fa0(r.footLengthMm)} میلی‌متر) | ${r.footWidthCm ? `${fa0(r.footWidthCm)} سانت` : "—"} | ${r.url} |`).join("\n");
   const boysRefBlock = ref.boys.map((r) => `| ${fa0(r.size)} | ${r.type} | ${r.garmentLengthCm} سانت | ${r.fitMeasure} | ${r.productIds.join("، ") || "—"} |`).join("\n");
-  const cats = Object.entries(ctx.CATEGORIES).map(([k, c]) => {
-    const list = live.filter((p) => p.cat === k);
-    if (!list.length) return null;
-    const min = Math.min(...list.map((p) => p.price)), max = Math.max(...list.map((p) => p.price));
-    return `- [${c.name}](${ctx.SITE_URL}/c/${c.slug}/): ${fa(list.length)} مدل موجود، قیمت از ${fa(min)} تا ${fa(max)} تومان`;
-  }).filter(Boolean).join("\n");
-  const styles = sty.stylePages(ctx).map((x) => `- [${x.h1}](${ctx.SITE_URL}${sty.stylePath(ctx, x)})`).join("\n");
+  const cats = hubs.categories.map((c) => `- [${c.title}](${c.url}): ${fa(c.inStockCount)} مدل موجود، قیمت از ${fa(c.minPriceToman)} تا ${fa(c.maxPriceToman)} تومان${c.sizeRange ? ` (${c.sizeRange})` : ""}`).join("\n");
+  const styles = hubs.styles.map((x) => `- [${x.title}](${x.url}): ${fa(x.inStockCount)} مدل موجود${x.sizeRange ? ` (${x.sizeRange})` : ""}${x.minPriceToman ? `، از ${fa(x.minPriceToman)} تومان` : ""}`).join("\n");
+  const colors = hubs.colors.map((x) => `- [${x.title}](${x.url}): ${fa(x.inStockCount)} مدل موجود${x.sizeRange ? ` (${x.sizeRange})` : ""}${x.minPriceToman ? `، از ${fa(x.minPriceToman)} تومان` : ""}`).join("\n");
+  const weightsLine = hubs.weights.slice(1).map((w) => `[${fa0(w.weightKg)} کیلو (${w.topSizes.join("/")})](${w.url})`).join(" · ");
+  const reviewsBlock = revSum && revSum.highlights.length
+    ? `\n## گزیده نظرات تأییدشده خریداران در باسلام (امتیاز ${fa0(revSum.average)} از ۵ از ${fa(revSum.count)} نظر)\n${revSum.highlights.slice(0, 6).map((h) => `- **${h.buyer}** (${fa0(h.star)}★ · ${h.productUrl ? `[${h.productTitle}](${h.productUrl})` : h.productTitle}): «${h.text}»`).join("\n")}\n`
+    : "";
   const guideLinks = guides.map((g) => `- [${g.title}](${ctx.SITE_URL}/guide/${g.slug}/): ${g.desc}`).join("\n");
   return fillSizes(ctx, `# ${STORE.name} (${STORE.latin}) — پوشاک مردانه بازار تبریز
 > ${STORE.full} در ${STORE.bazaar} با {YEARS} سال سابقه خانوادگی. مستقل از فروشگاه‌های همنام در سایر شهرها (وبسایت رسمی: ${ctx.SITE_URL}). تخصصی در تیشرت نخ پنبه، شلوار اسلش و راحتی، هودی و دورس و پوشاک سایز بزرگ مردانه تا {MAX}.
@@ -4058,9 +4379,10 @@ ${scenariosBlock}
 ${cats}
 
 ## صفحات سایز بزرگ و سایز بر اساس وزن
-${sz.bigCats(ctx).map((k) => `- [${sz.BIG_CATS[k].h1}](${ctx.SITE_URL}/big-size/${ctx.CATEGORIES[k].slug}/)`).join("\n")}
-${gar.garmentKinds(ctx).map((k) => `- [${gar.GARMENTS[k].h1}](${ctx.SITE_URL}/size/${k}/)`).join("\n")}
-${sz.sizePages.map((z) => `- [سایز ${z} چند کیلو است؟](${ctx.SITE_URL}/size/${z.toLowerCase()}/)`).join("\n")}${ref.shoes.length ? `\n- [جدول سایز کفش مردانه به سانتی‌متر](${ctx.SITE_URL}/size/shoes/)\n${ref.shoes.map((r) => `- [سایز ${fa0(r.size)} کفش چند سانت است؟ (${fa0(r.footLengthCm)} سانت)](${r.url})`).join("\n")}` : ""}
+${hubs.bigSize.slice(2).map((x) => `- [${x.title}](${x.url}): ${fa(x.inStockCount)} مدل موجود از ${fa(x.minPriceToman)} تومان`).join("\n")}
+${hubs.garments.map((x) => `- [${x.title}](${x.url}): ${fa(x.inStockCount)} مدل موجود از ${fa(x.minPriceToman)} تومان`).join("\n")}
+${hubs.letterSizes.map((x) => `- [${x.title}](${x.url}): ${fa(x.inStockCount)} مدل موجود از ${fa(x.minPriceToman)} تومان`).join("\n")}${ref.shoes.length ? `\n- [جدول سایز کفش مردانه به سانتی‌متر](${ctx.SITE_URL}/size/shoes/)\n${ref.shoes.map((r) => `- [سایز ${fa0(r.size)} کفش چند سانت است؟ (${fa0(r.footLengthCm)} سانت)](${r.url})`).join("\n")}` : ""}
+- [انتخاب سایز بر اساس وزن ۶۵ تا ۱۵۰ کیلوگرم](${ctx.SITE_URL}/size/weight/): ${weightsLine}
 
 ## جدول مرجع تطبیق طول پای کفش (۴۱ تا ۴۵) و قد لباس پسرانه (۶۰ تا ۹۵)
 ### کفش اسپرت مردانه (سایز ۴۱ تا ۴۵)
@@ -4075,12 +4397,15 @@ ${shoeRefBlock}
 |---|---|---|---|---|
 ${boysRefBlock}
 
-## صفحات مدل و استایل
+## صفحات مدل و استایل (${fa(hubs.styles.length)} هاب فعال)
 ${styles}
 
-## صفحات خرید بر اساس بودجه
-${price.pricePages(ctx).map((x) => `- [${price.priceTitle(x)}](${ctx.SITE_URL}${price.pricePath(ctx, x)}): ${fa(x.list.length)} مدل موجود از ${fa(x.list[0].price)} تومان`).join("\n")}
+## صفحات رنگ پوشاک مردانه (${fa(hubs.colors.length)} هاب فعال)
+${colors}
 
+## صفحات خرید بر اساس بودجه (${fa(hubs.budgets.length)} هاب فعال)
+${hubs.budgets.map((x) => `- [${x.title}](${x.url}): ${fa(x.inStockCount)} مدل موجود از ${fa(x.minPriceToman)} تا ${fa(x.maxPriceToman)} تومان`).join("\n")}
+${reviewsBlock}
 ## راهنماهای خرید تخصصی
 ${guideLinks}
 
@@ -4094,6 +4419,8 @@ function llmsFull(ctx) {
   const rv = ctx.storeReviews;
   const sc = sz.shoeChart(ctx);
   const ref = shoeAndBoysRef(ctx);
+  const hubs = hubDirectory(ctx);
+  const revSum = verifiedReviewsSummary(ctx);
   const matrixBlock = quickPickMatrix(ctx).map((r) => `| ${r.need} | ${r.title} (${r.id}) | ${r.sizes || "—"} | ${fa(r.priceToman)} تومان${r.discountPercent ? ` (${fa(r.discountPercent)}٪ تخفیف)` : ""} | ${r.url} |`).join("\n");
   const pantsRows = [
     ["L – XL", "۶۵ تا ۸۵", "۱۰۰"],
@@ -4103,6 +4430,12 @@ function llmsFull(ctx) {
     ["5XL – 6XL", "۱۲۰ به بالا", "۱۱۰"],
   ];
   const allFaq = [...HOME_FAQ, ...FAQ_FULL.filter(([q]) => !HOME_FAQ.some(([hq]) => hq === q))];
+  const revGroups = revSum && revSum.ratingDistribution
+    ? `۵★ (${fa(revSum.ratingDistribution["5"] || 0)}) · ۴★ (${fa(revSum.ratingDistribution["4"] || 0)}) · ۳★ (${fa(revSum.ratingDistribution["3"] || 0)}) · ۲★ (${fa(revSum.ratingDistribution["2"] || 0)}) · ۱★ (${fa(revSum.ratingDistribution["1"] || 0)})`
+    : "";
+  const verifiedRevSection = revSum && revSum.highlights.length
+    ? `\n## ۶٫۵ گزیده نظرات تأییدشده خریداران باسلام (امتیاز ${fa0(revSum.average)} از ۵ از ${fa(revSum.count)} ثبت امتیاز)\n${revGroups ? `- توزیع امتیازها: ${revGroups}\n` : ""}- منبع رسمی بررسی‌ها: ${revSum.source}\n${revSum.highlights.map((h) => `- **${h.buyer}** (${fa0(h.star)}★ · ${h.date} · ${h.productUrl ? `[${h.productTitle}](${h.productUrl})` : h.productTitle}): «${h.text}»`).join("\n")}\n`
+    : "";
   const prodDetails = ctx.products.map((p) => {
     const szs = liveSizes(p);
     const cols = p.colors.filter((_, i) => p.colorInStock.includes(i));
@@ -4113,7 +4446,7 @@ function llmsFull(ctx) {
       `### ${p.title}`,
       `- شناسه: ${p.id} | دسته: ${catOf(ctx, p).name} | وضعیت: ${p.inStock ? "موجود" : "ناموجود"}`,
       `- قیمت: ${fa(p.price)} تومان (${fa(p.price * 10)} ریال)${dp ? ` — دارای ${fa(dp)}٪ تخفیف واقعی از قیمت قبلی ${fa(p.oldPrice)} تومان` : ""}`,
-      ...(p.material ? [`- جنس: ${p.material}`] : []),
+      ...(p.material ? [`- جنس: ${r_clean(p.material)}`] : []),
       ...(szs.length ? [`- سایزهای موجود: ${szs.join("، ")}`] : []),
       ...(cols.length ? [`- رنگ‌های موجود: ${cols.join("، ")}`] : []),
       ...(msrTxt ? [`- اندازه‌های واقعی (سانتی‌متر): ${msrTxt}`] : []),
@@ -4123,6 +4456,8 @@ function llmsFull(ctx) {
       `- لینک خرید باسلام: ${p.buyUrl}`,
     ].join("\n");
   }).join("\n\n");
+
+  function r_clean(v) { return String(v || "").trim(); }
 
   return fillSizes(ctx, `# ${STORE.name} (${STORE.latin}) — مرجع کامل برای موتورهای جستجو و هوش مصنوعی
 > ${STORE.full} در ${STORE.bazaar} ({YEARS} سال سابقه). مستقل از فروشگاه‌های همنام در شهرهای دیگر. وبسایت رسمی: ${ctx.SITE_URL}/
@@ -4169,15 +4504,24 @@ ${ref.boys.map((r) => `| ${fa0(r.size)} | ${r.type} | ${r.garmentLengthCm} | ${r
 
 ## ۶. پرسش و پاسخ‌های رسمی فروشگاه
 ${allFaq.map(([q, a]) => `**${q}**\n${a}`).join("\n\n")}
-
+${verifiedRevSection}
 ## ۷. خلاصه راهنماهای خرید المارت
 ${guides.map((g) => { const f0 = g.faq && g.faq[0]; return `- **${g.title}** (${ctx.SITE_URL}/guide/${g.slug}/): ${g.desc}${f0 ? ` | پرسش کلیدی: ${f0[0]} ← ${f0[1]}` : ""}`; }).join("\n")}
 
-## ۸. صفحات مدل و استایل (${fa(sty.stylePages(ctx).length)} صفحه)
-${sty.stylePages(ctx).map((x) => `- [${x.h1}](${ctx.SITE_URL}${sty.stylePath(ctx, x)})`).join("\n")}
+## ۸. صفحات مدل و استایل (${fa(hubs.styles.length)} صفحه)
+${hubs.styles.map((x) => `- [${x.title}](${x.url}): ${fa(x.inStockCount)} مدل موجود${x.sizeRange ? ` (${x.sizeRange})` : ""}${x.minPriceToman ? `، از ${fa(x.minPriceToman)} تا ${fa(x.maxPriceToman)} تومان` : ""}`).join("\n")}
 
-## ۸٫۵ صفحات خرید بر اساس بودجه (${fa(price.pricePages(ctx).length)} صفحه)
-${price.pricePages(ctx).map((x) => `- [${price.priceTitle(x)}](${ctx.SITE_URL}${price.pricePath(ctx, x)}): ${fa(x.list.length)} مدل موجود از ${fa(x.list[0].price)} تومان`).join("\n")}
+## ۸٫۲ صفحات رنگ فعال (${fa(hubs.colors.length)} صفحه)
+${hubs.colors.map((x) => `- [${x.title}](${x.url}): ${fa(x.inStockCount)} مدل موجود${x.sizeRange ? ` (${x.sizeRange})` : ""}${x.minPriceToman ? `، از ${fa(x.minPriceToman)} تومان` : ""}`).join("\n")}
+
+## ۸٫۵ صفحات خرید بر اساس بودجه (${fa(hubs.budgets.length)} صفحه)
+${hubs.budgets.map((x) => `- [${x.title}](${x.url}): ${fa(x.inStockCount)} مدل موجود از ${fa(x.minPriceToman)} تا ${fa(x.maxPriceToman)} تومان`).join("\n")}
+
+## ۸٫۷ فهرست کامل صفحات سایز، سایز بزرگ و وزن
+${hubs.bigSize.map((x) => `- [${x.title}](${x.url}): ${fa(x.inStockCount)} مدل موجود از ${fa(x.minPriceToman)} تومان`).join("\n")}
+${hubs.garments.map((x) => `- [${x.title}](${x.url}): ${fa(x.inStockCount)} مدل موجود از ${fa(x.minPriceToman)} تومان`).join("\n")}
+${hubs.letterSizes.map((x) => `- [${x.title}](${x.url}): قد ${x.heightCm}، وزن ${x.weightKg} کیلو — ${fa(x.inStockCount)} مدل از ${fa(x.minPriceToman)} تومان`).join("\n")}
+${hubs.weights.map((x) => `- [${x.title}](${x.url}): ${x.topSizes ? `بالاتنه ${x.topSizes.join("/")}${x.pantsSizes && x.pantsSizes.length ? ` · شلوار ${x.pantsSizes.join("/")}` : ""} — ` : ""}${fa(x.inStockCount)} مدل از ${fa(x.minPriceToman)} تومان`).join("\n")}
 
 ## ۹. کاتالوگ کامل محصولات
 ${prodDetails}
@@ -4212,6 +4556,8 @@ function aiCatalog(ctx) {
       shoes: ref.shoes.length ? ref.shoes : null,
       boys: { note: ref.boysNote, rows: ref.boys },
     },
+    hubDirectory: hubDirectory(ctx),
+    verifiedReviews: verifiedReviewsSummary(ctx),
     guides: guides.map((g) => ({ slug: g.slug, title: fillSizes(ctx, g.title), desc: fillSizes(ctx, g.desc), updated: g.updated || g.date || "2026-11-26", url: `${ctx.SITE_URL}/guide/${g.slug}/` })),
     quickPickMatrix: quickPickMatrix(ctx),
     buyerScenarios: buyerScenarios(ctx),
