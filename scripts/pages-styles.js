@@ -94,7 +94,7 @@ const STYLE_GUIDES = {
   "pants/straight": ["cargo-and-baggy-pants-men", "best-mens-pants-for-big-thighs-and-belly"],
   "pants/zip-pocket": ["gym-and-walking-outfit-men", "slash-pants"],
   "pants/span": ["fabric-guide", "slash-pants"],
-  "pants/home": ["fabric-guide", "slash-pants", "best-mens-pants-for-big-thighs-and-belly"],
+  "pants/home": ["mens-home-lounge-pants-pajama-guide", "fabric-guide", "slash-pants", "best-mens-pants-for-big-thighs-and-belly"],
   "tshirt/boxy": ["tshirt-fit", "cargo-and-baggy-pants-men"],
   "tshirt/printed": ["tshirt-fit", "how-to-wash-hoodie-dorce-tshirt"],
   "tshirt/cotton": ["fabric-guide", "tshirt-fit"],
@@ -483,7 +483,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
         id: "home-pants-compare",
         sub: "پیژامه تترون چهارخانه تولید المارت، شلوار نخی راحتی، نخ‌پنبه سه‌جیب زیپ‌دار و داخل کرکی فوتر زمستانی",
         dimNote: ' (قد <b class="num">۱۰۵ تا ۱۱۰</b> سانتی‌متر با کمر کشی راحت)',
-        pills: `<a class="qans-pill" href="${BASE}/c/pants/cotton/">شلوار راحتی نخی</a><a class="qans-pill" href="${BASE}/c/pants/drawstring/">شلوار کمرکش و بنددار</a><a class="qans-pill" href="${BASE}/c/pants/under-1m/">شلوار زیر ۱ میلیون</a><a class="qans-pill" href="${BASE}/big-size/pants/">شلوار سایز بزرگ تا {MAX:pants}</a><a class="qans-pill" href="${BASE}/size/pants/">جدول سایز شلوار</a>`,
+        pills: `<a class="qans-pill" href="${BASE}/guide/mens-home-lounge-pants-pajama-guide/">راهنمای شلوار خانگی و پیژامه ←</a><a class="qans-pill" href="${BASE}/c/pants/cotton/">شلوار راحتی نخی</a><a class="qans-pill" href="${BASE}/c/pants/drawstring/">شلوار کمرکش و بنددار</a><a class="qans-pill" href="${BASE}/c/pants/under-1m/">شلوار زیر ۱ میلیون</a><a class="qans-pill" href="${BASE}/big-size/pants/">شلوار سایز بزرگ تا {MAX:pants}</a><a class="qans-pill" href="${BASE}/size/pants/">جدول سایز شلوار</a>`,
       },
       "pants/span": {
         id: "span-pants-compare",

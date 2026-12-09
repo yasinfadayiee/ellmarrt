@@ -322,24 +322,51 @@ ${real.length ? `<section class="sec-sm" id="bigcat-real-cm"><div class="wrap pr
     const shoeHubDesc = rawShoeDesc.length > 162
       ? `جدول دقیق سایز کفش مردانه ${fa0(first)} تا ${fa0(last)} بر اساس طول پا (${fa0(firstCm)} تا ${fa0(lastCm)} سانتی‌متر) به همراه روش دقیق اندازه‌گیری پا در خانه.`
       : rawShoeDesc;
+    const pageUrl = `${ctx.SITE_URL}${path}`;
+    const shareTxt = `جدول سایز کفش مردانه ${fa0(first)} تا ${fa0(last)} بر اساس طول پا (${fa0(firstCm)} تا ${fa0(lastCm)} سانتی‌متر)${shoes.length ? ` + ${fa(shoes.length)} مدل کفش اسپرت موجود از ${fa(shoeMin)} تومان` : ""} در المارت:`;
+    const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareTxt)}`;
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(`${shareTxt} ${pageUrl}`)}`;
+    const shoeCompareRows = shoes.map((p) => {
+      const dp = discountPct ? discountPct(p) : 0;
+      const pTitle = short ? short(p) : p.title.split(" | ")[0];
+      const liveCols = p.colors.filter((_, idx) => p.colorInStock.includes(idx));
+      const colTxt = liveCols.length ? liveCols.join("، ") : (p.colors.join("، ") || "مشکی و سفید");
+      const szCell = compactLiveSizes ? compactLiveSizes(p) : liveSizes(p).map(fa0).join("، ");
+      const m = measures(p);
+      const hasFoot = m && m.cols.includes("طول پا");
+      const dimTxt = hasFoot
+        ? `طول پا ${fa0(firstCm)} تا ${fa0(lastCm)} سانت · جدول اختصاصی`
+        : `کفی استاندارد (~${fa0(firstCm)} تا ${fa0(lastCm)} سانت)`;
+      const vdur = p.video && p.video.url && p.video.duration ? Math.max(1, Math.round(p.video.duration)) : 0;
+      const vidBtn = p.video && p.video.url && I
+        ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${p.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${pTitle}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>پخش سریع ویدیو${vdur ? ` · ${fa(vdur)} ثانیه` : ""}</span></button></div>`
+        : "";
+      const subTags = [p.salesWeek > 0 ? "پرفروش هفته" : "", p.video && p.video.url ? "ویدیوی واقعی" : ""].filter(Boolean).join(" · ");
+      const discCell = dp
+        ? `<span class="disc-badge num">${fa(dp)}٪ تخفیف</span><small class="tbl-sub num">${fa(p.oldPrice - p.price)} تومان سود</small>`
+        : `<span class="tbl-nodisc">قیمت مستقیم</span>`;
+      const priceCell = `<b class="num">${fa(p.price)}</b> تومان${dp ? `<small class="tbl-sub"><s class="old-price num">${fa(p.oldPrice)}</s></small>` : ""}`;
+      return `<tr><td style="text-align:start;white-space:normal"><a href="${BASE}/p/${p.id}/">${esc(pTitle)}</a>${subTags ? `<small class="tbl-sub">${subTags}</small>` : ""}${vidBtn}</td><td style="text-align:start;white-space:normal">${esc(p.material || "رویه خارجی، زیره PU دوردوخت")}<small class="tbl-sub">رنگ موجود: ${esc(colTxt)}</small></td><td style="font-weight:700">${esc(szCell)}</td><td class="num">${dimTxt}</td><td>${discCell}</td><td>${priceCell}</td></tr>`;
+    }).join("");
     return layout(ctx, {
       path,
       title: shoeHubTitle,
       desc: shoeHubDesc,
       schema: [crumbSchema(ctx, items), faqSchema(qa), ...(shoes.length ? [itemList(ctx, shoes, { name: "کفش اسپرت مردانه المارت (سایز ۴۱ تا ۴۵)", path })] : [])],
       body: `${crumbs(ctx, items)}
-<header class="wrap phead"><h1>جدول سایز کفش مردانه (طول پا به سانتی‌متر)</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>تبدیل فوری طول پا به شماره کفش مردانه</span></div><p>برای انتخاب شماره درست، فاصله پاشنه تا نوک بلندترین انگشت را به سانتی‌متر اندازه بگیرید و با جدول زیر از <a href="${BASE}/p/${ch.p.id}/">${modelTitle}</a> مقایسه کنید (بین دو سایز، سایز بزرگ‌تر را انتخاب کنید).${shoes.length ? ` الان <b>${fa(shoes.length)} مدل</b> کفش اسپرت دوردوخت در سایز <b>${fa0(first)} تا ${fa0(last)}</b> از <b class="num">${fa(shoeMin)}</b> تومان موجود است.` : ""}</p><div class="qans-pills">${ch.rows.map(([z, v]) => `<a class="qans-pill num" href="${BASE}/size/shoes/${z}/">سایز ${fa0(z)} = ${fa0(v["طول پا"])} سانت</a>`).join("")}${shoes.length ? `<a class="qans-pill" href="#shoe-products">دیدن مدل‌های موجود ↓</a>` : ""}</div></div></header>
+<header class="wrap phead"><h1>جدول سایز کفش مردانه (طول پا به سانتی‌متر)</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>تبدیل فوری طول پا به شماره کفش مردانه</span></div><p>برای انتخاب شماره درست، فاصله پاشنه تا نوک بلندترین انگشت را به سانتی‌متر اندازه بگیرید و با جدول زیر از <a href="${BASE}/p/${ch.p.id}/">${modelTitle}</a> مقایسه کنید (بین دو سایز، سایز بزرگ‌تر را انتخاب کنید).${shoes.length ? ` الان <b>${fa(shoes.length)} مدل</b> کفش اسپرت دوردوخت در سایز <b>${fa0(first)} تا ${fa0(last)}</b> از <b class="num">${fa(shoeMin)}</b> تومان موجود است.` : ""}</p><div class="qans-pills">${ch.rows.map(([z, v]) => `<a class="qans-pill num" href="${BASE}/size/shoes/${z}/">سایز ${fa0(z)} = ${fa0(v["طول پا"])} سانت</a>`).join("")}${shoes.length ? `<a class="qans-pill" href="#shoe-products">دیدن مدل‌های موجود ↓</a><a class="qans-pill" href="#shoe-compare">جدول مقایسه و ویدیو (${fa(shoes.length)} مدل) ↓</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>
 <div class="wrap"><nav class="wt-strip" aria-label="پرش سریع بین سایزهای کفش">${ch.rows.map(([z]) => `<a class="wt-pill" href="${BASE}/size/shoes/${z}/">سایز ${fa0(z)}</a>`).join("")}<a class="wt-pill" href="${BASE}/c/shoes/black/">کفش مشکی</a><a class="wt-pill" href="${BASE}/c/shoes/white/">کفش سفید</a></nav></div>
 <section class="sec-sm" style="padding-top:8px"><div class="wrap prose" style="max-width:720px">
 <table><thead><tr><th>سایز</th><th>طول پا (سانتی‌متر)</th><th>عرض پا (سانتی‌متر)</th></tr></thead><tbody>${ch.rows.map(([z, v]) => `<tr><td style="font-weight:800"><a href="${BASE}/size/shoes/${z}/">${fa0(z)}</a></td><td class="num">${fa0(v["طول پا"])}</td><td class="num">${SHOE_WIDTH_CM[z] ? fa0(SHOE_WIDTH_CM[z]) : "—"}</td></tr>`).join("")}</tbody></table>
 </div></section>
 <section class="sec-sm" id="shoe-products"><div class="wrap"><div class="sec-head"><div><span class="kicker">موجود الان</span><h2>کفش اسپرت مردانه</h2></div></div><div class="grid">${shoes.map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>
+${shoes.length ? `<section class="sec-sm" id="shoe-compare"><div class="wrap prose pillar-compare"><h2>جدول مقایسه سایز موجود، طول پا، قیمت روز و ویدیوی کفش‌های اسپرت مردانه</h2><div class="tbl-scroll"><table><thead><tr><th>مدل کفش اسپرت</th><th>رویه، زیره و رنگ موجود</th><th>سایز موجود</th><th>طول پا (سانتی‌متر)</th><th>تخفیف</th><th>قیمت روز</th></tr></thead><tbody>${shoeCompareRows}</tbody></table></div><p class="note-sm">قالب کتانی‌های دوردوخت اسپرت کمی جمع است؛ اگر طول پایتان روی مرز دو شماره است یا پنجه پهنی دارید، یک سایز بزرگ‌تر انتخاب کنید.</p></div></section>` : ""}
 <section class="sec-sm"><div class="wrap prose" style="max-width:720px">
 <h2>اندازه‌گیری پا در خانه</h2>
 <ol><li>یک کاغذ روی زمین بگذارید و با جورابی که معمولاً می‌پوشید، پاشنه را کامل به دیوار بچسبانید.</li><li>جلوی بلندترین انگشت را علامت بزنید.</li><li>فاصله دیوار تا علامت را با متر یا خط‌کش اندازه بگیرید و با جدول مقایسه کنید.</li><li>اگر دو پا فرق دارند، پای بزرگ‌تر ملاک است.</li></ol>
 <div class="note">اندازه‌گیری دستی چند میلی‌متر خطا دارد. اگر نزدیک مرز دو سایز هستید، قبل از سفارش با <a href="tel:${STORE.phones[0]}">${fa0(STORE.phones[0])}</a> تماس بگیرید.</div>
 <h2>سوالات سایز کفش</h2><div class="faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
-<p>بیشتر بخوانید: <a href="${BASE}/guide/mens-shoe-size-guide/">راهنمای انتخاب کفش مردانه</a> · <a href="${BASE}/c/${CATEGORIES.shoes.slug}/">همه کفش‌ها</a></p>
+<p>بیشتر بخوانید: <a href="${BASE}/guide/mens-shoe-size-guide/">راهنمای انتخاب کفش مردانه</a> · <a href="${BASE}/guide/gym-and-walking-outfit-men/">راهنمای لباس باشگاه و پیاده‌روی</a> · <a href="${BASE}/c/${CATEGORIES.shoes.slug}/">همه کفش‌ها</a> · <a href="${BASE}/c/shoes/black/">کفش مشکی</a> · <a href="${BASE}/c/shoes/white/">کفش سفید</a> · <a href="${BASE}/size/shoes/41/">سایز ۴۱</a></p>
 </div></section>`,
     });
   }

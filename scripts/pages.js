@@ -366,6 +366,7 @@ function guidesFor(p, limit = 3) {
   if (p.cat === "shirt") addSlug("shirt-fabric-guide");
   if (p.cat === "polo") addSlug("polo-shirt");
   if (p.cat === "shorts") addSlug("mens-shorts-buying-guide");
+  if (p.cat === "pants" && /پیژامه|داخل ?کرکی|شلوار (?:نخی )?راحتی|سه ?جیب/.test(hay)) addSlug("mens-home-lounge-pants-pajama-guide");
   if (p.cat === "pants" && /کارگو|شش ?جیب|چهار ?جیب|بگ|راسته|دمپا ?ساده/.test(hay)) addSlug("cargo-and-baggy-pants-men");
   if (p.cat === "pants" && /زیپ/.test(hay)) addSlug("gym-and-walking-outfit-men");
   if (p.cat === "pants" && /بغل ?نوار|سه ?خط/.test(hay)) addSlug("slash-pants-style");
@@ -2013,7 +2014,7 @@ const guides = [
 ${qBox}
 ${compareTbl}
 <h2>۱. جنس: کتان کشی، اسپان یا تمام‌نخ؟</h2>
-<ul><li><b>کتان کشی (بنگال):</b> خوش‌فرم‌ترین انتخاب؛ چروک کمتری می‌گیرد، روی تن می‌ایستد و برای بیرون رفتن شیک‌تر است (${a(65848769, "کتان کشی گلدوزی جیب‌پشت زیپ‌دار")} و ${a(65848172, "اسلش کتان راسته نایک")}).</li><li><b>اسپان نخی:</b> نرم و گرم‌تر؛ عالی برای خانه، ورزش و رانندگی طولانی (${a(36854712, "شلوار اسپان دمپا ساده")}).</li><li><b>تمام‌نخ، خانگی و داخل کرکی:</b> نخی برای پیاده‌روی (${a(39349528, "شلوار نخی راحتی مردانه")})، برای خانه (${a(65850316, "پیژامه تترون چهارخانه تولید المارت")}) و داخل کرکی کمرکش (${a(69808106, "شلوار گرم داخل کرکی طرح نایک")}) برای فصل سرد.</li></ul>
+<ul><li><b>کتان کشی (بنگال):</b> خوش‌فرم‌ترین انتخاب؛ چروک کمتری می‌گیرد، روی تن می‌ایستد و برای بیرون رفتن شیک‌تر است (${a(65848769, "کتان کشی گلدوزی جیب‌پشت زیپ‌دار")} و ${a(65848172, "اسلش کتان راسته نایک")}).</li><li><b>اسپان نخی:</b> نرم و گرم‌تر؛ عالی برای خانه، ورزش و رانندگی طولانی (${a(36854712, "شلوار اسپان دمپا ساده")}).</li><li><b>تمام‌نخ، خانگی و داخل کرکی:</b> نخی برای پیاده‌روی (${a(39349528, "شلوار نخی راحتی مردانه")})، برای خانه (${a(65850316, "پیژامه تترون چهارخانه تولید المارت")}) و داخل کرکی کمرکش (${a(69808106, "شلوار گرم داخل کرکی طرح نایک")}) برای فصل سرد — جزئیات بیشتر در <a href="${ctx.BASE}/guide/mens-home-lounge-pants-pajama-guide/">راهنمای شلوار راحتی خانگی و پیژامه مردانه</a>.</li></ul>
 <h2>۲. مدل: بغل‌نوار، کارگو، بگ یا مچی؟</h2>
 <p><b>بغل‌نوار</b> ظاهر اسپرت و قد بلندتر می‌دهد. <b>کارگو شش جیب</b> کاربردی و ترند است. <b>بگ</b> (گشاد) برای استایل خیابانی است و <b>${hasCuffed ? `<a href="${ctx.BASE}/c/pants/cuffed/">مچی (دمپاکش و جاگر)</a>` : "مچی (دمپا کش)"}</b> با کتانی جلوه بهتری دارد؛ در بخش <a href="${ctx.BASE}/c/kids/slash/">شلوار اسلش پسرانه</a> و <a href="${ctx.BASE}/c/kids/under-1m/">پسرانه زیر ۱ میلیون</a> هم مدل‌هایی مانند ${a(50020130, "اسلش پسرانه بغل‌نوار")}، ${a(58203280, "اسلش نیم‌بگ تمام‌پنبه")}، ${a(58203944, "شلوار راحتی نخی")} و ${a(36616537, "شلوار اسلش کتان پسرانه")} موجود است.</p>
 <h2>۳. سایز و قد</h2>
@@ -3280,7 +3281,7 @@ ${qBox}
 <tr><td>کفش اسپرت زیره PU (${a(55720135, "کفش سه‌خط دوردوخت")})</td><td>دستمال مرطوب و برس نرم (<a href="${ctx.BASE}/size/shoes/42/">جدول سایز</a>)</td><td>شستشو در ماشین لباسشویی ممنوع؛ دور از بخاری</td></tr>
 </tbody></table>
 <h2>۲. نکات مهم برای جلوگیری از پرزدهی و تغییر رنگ</h2>
-<ul><li>لباس‌های تیره (مشکی، سرمه‌ای، زغالی) را از لباس‌های سفید و کرمی جدا بشویید.</li><li>پیش از شستن سویشرت زیپ‌دار یا شلوار جیب‌زیپ‌دار، زیپ‌ها را ببندید تا به بافت بقیه لباس‌ها گیر نکند.</li><li>برای شناخت دقیق‌تر تفاوت دورس، اسپان، نخ پنبه و کتان کشی پیش از خرید، <a href="${ctx.BASE}/guide/fabric-guide/">راهنمای جامع جنس پارچه‌ها</a> را بخوانید.</li></ul>`;
+<ul><li>لباس‌های تیره (مشکی، سرمه‌ای، زغالی) را از لباس‌های سفید و کرمی جدا بشویید.</li><li>پیش از شستن سویشرت زیپ‌دار یا شلوار جیب‌زیپ‌دار، زیپ‌ها را ببندید تا به بافت بقیه لباس‌ها گیر نکند.</li><li>برای شناخت دقیق‌تر تفاوت دورس، اسپان، نخ پنبه و کتان کشی پیش از خرید، <a href="${ctx.BASE}/guide/fabric-guide/">راهنمای جامع جنس پارچه‌ها</a> و برای نگهداری و شست‌وشوی تترون، نخی و داخل کرکی <a href="${ctx.BASE}/guide/mens-home-lounge-pants-pajama-guide/">راهنمای شلوار راحتی خانگی و پیژامه مردانه</a> را بخوانید.</li></ul>`;
     },
   },
   {
@@ -3752,6 +3753,65 @@ ${pantsCards.length ? `<section class="sec-sm bg-cream" id="big-pants"><div clas
 <p>یک بلوز یا دورس اندازه خودتان را صاف روی میز بگذارید و فاصله زیر دو بغل (عرض سینه) و سرشانه تا پایین لباس (قد) را متر بزنید: در مدل‌های یقه‌دار و دورس ساده XL معمولاً عرض سینه ۵۲ تا ۵۴ سانت و 2XL/3XL عرض سینه ۵۵ تا ۵۷ سانت دارند، و در قواره‌های 4XL و 5XL این عدد به ۶۱ و ۶۵ سانت می‌رسد. در بافت یقه اسکی کشی هم اعداد ۶۵، ۷۰ و ۷۵ نشان‌دهنده قد لباس به سانتی‌متر هستند. جزئیات هر پارچه را در <a href="${ctx.BASE}/guide/fabric-guide/">راهنمای کامل شناخت پارچه‌ها</a>، اندازه‌های دقیق‌تر را در <a href="${ctx.BASE}/guide/winter-hoodie-dorce-size-guide/">راهنمای سایز هودی و دورس زمستانی</a> و جدول بودجه هدایا را در <a href="${ctx.BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی شب یلدا و روز پدر</a> ببینید یا از <a href="${ctx.BASE}/size-guide/">سایزیاب آنلاین المارت</a> کمک بگیرید.</p>`;
     },
   },
+  {
+    slug: "mens-home-lounge-pants-pajama-guide",
+    date: "2026-12-09",
+    updated: "2026-12-09",
+    seoTitle: "شلوار راحتی خانگی و پیژامه مردانه؛ راهنمای انتخاب",
+    title: "شلوار راحتی خانگی و پیژامه مردانه؛ تترون خنک، نخی، اسپان یا داخل کرکی فوتر؟",
+    desc: "راهنمای خرید شلوار راحتی خانگی و پیژامه مردانه: مقایسه تترون خنک، نخی، اسپان و داخل کرکی فوتر با جدول سانتی‌متر، سایز تا {MAX:pants} و قیمت روز تومان.",
+    cats: ["pants"],
+    faq: [
+      ["تفاوت پیژامه تترون چهارخانه با شلوار نخی، اسپان و داخل کرکی فوتر برای خواب و خانه چیست؟", "پیژامه تترون چهارخانه تولید اختصاصی المارت سبک‌ترین و خنک‌ترین گزینه با خشتک آزاد برای خواب و زیرشلواری است؛ شلوار نخی اعلا تنفس‌پذیر و نرم برای استفاده طولانی در منزل است؛ اسپان نخی کمتر چروک می‌شود و شلوار ضخیم داخل کرکی فوتر برای روزهای سرد زمستان در خانه گرم‌ترین انتخاب است."],
+      ["سایز فری‌سایز پیژامه تترون و شلوار داخل کرکی برای چه اندامی مناسب است و سایز بزرگ تا {MAX:pants} چطور؟", "پیژامه تترون فری‌سایز المارت با کمر کشی مناسب دور کمر ۴۴ تا ۵۶ و قد ۱۰۵ سانتی‌متر دوخته شده و شلوار گرم داخل کرکی فری‌سایز دارای پهنای کمر ۳۸ تا ۵۲ سانتی‌متر، عرض ران ۲۷ و قد ۱۰۸ سانتی‌متر (با تن‌خور کمی تنگ) است. برای قواره‌های بزرگ‌تر تا {MAX:pants} مدل‌های سایز بزرگ کتان کشی، تمام‌نخ و اسپان نخی در همین راهنما و صفحه شلوار سایز بزرگ قرار دارند."],
+      ["کدام شلوار راحتی خانگی المارت جیب زیپ‌دار دارد و بیرون از خانه یا سفر هم قابل استفاده است؟", "شلوار راحتی نخ و پنبه سه‌جیب زیپ‌دار (سایز L تا 2XL با قد ۱۰۵ تا ۱۱۵ سانت)، شلوار اسلش تمام‌نخ مخصوص پیاده‌روی (سایز 2XL تا 4XL با جیب زیپ‌دار و قد ۱۰۵ و ۱۱۰ سانت) و اسلش اسپان دمپا ساده جیب زیپ مخفی هم برای استراحت منزل و هم برای خرید کوتاه، پیاده‌روی و سفر کاربرد دارند."],
+      ["شلوار تترون، نخی و داخل کرکی فوتر را چطور بشوییم تا آب نرود و کرک داخلش آسیب نبیند؟", "شلوار داخل کرکی را پشت‌ورو با آب سرد یا حداکثر ۳۰ درجه و شوینده ملایم بشویید، از سفیدکننده و خشک‌کن داغ استفاده نکنید و در سایه خشک کنید؛ پیژامه تترون و شلوارهای نخی را هم با آب سرد و دور ملایم لباسشویی بشویید."],
+    ],
+    html: (ctx) => {
+      const p = (id) => ctx.products.find((x) => x.id === id && x.inStock);
+      const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
+      const homePg = sty.stylePages(ctx).find((x) => x.cat === "pants" && x.slug === "home");
+      const homePool = homePg ? homePg.list.filter((x) => x.inStock) : [];
+      const minHomeP = homePool.length ? Math.min(...homePool.map((x) => x.price)) : 0;
+      const maxHomeP = homePool.length ? Math.max(...homePool.map((x) => x.price)) : 0;
+      const qBox = guideQans(ctx, {
+        slug: "mens-home-lounge-pants-pajama-guide",
+        head: "انتخاب سریع شلوار راحتی خانگی و پیژامه مردانه بر اساس دما و کاربرد",
+        body: `برای خواب و استفاده چهارفصل در منزل <b>پیژامه تترون چهارخانه</b> (${a(65850316, "تولید اختصاصی المارت با خشتک آزاد")})، برای خانه گرم و استراحت روزمره <b>شلوار نخی دمپا ساده</b> (${a(39349528, "دو رنگ طوسی، L تا 5XL")})، برای بیرون کوتاه و سفر <b>شلوار سه‌جیب زیپ‌دار نخ‌پنبه</b> (${a(44438413, "L تا 2XL")}) یا <b>اسلش تمام‌نخ</b> (${a(50436324, "تا 4XL")})، و برای سرمای زمستان <b>شلوار ضخیم داخل کرکی فوتر</b> (${a(69808106, "طرح نایک فری‌سایز")}) بهترین انتخاب‌اند. همه مدل‌های منتخب بخش <a href="${ctx.BASE}/c/pants/home/">شلوار راحتی خانگی و پیژامه مردانه</a>${minHomeP ? ` از <b class="num">${fa(minHomeP)}</b> تا <b class="num">${fa(maxHomeP)}</b> تومان` : ""} تا سایز <b>{MAX:pants}</b> آماده ارسال‌اند.`,
+        pills: `<a class="qans-pill" href="#home-pants-guide-compare">جدول مقایسه ۸ مدل ↓</a><a class="qans-pill" href="${ctx.BASE}/c/pants/home/">شلوار راحتی خانگی و پیژامه</a><a class="qans-pill" href="${ctx.BASE}/c/pants/cotton/">شلوار راحتی نخی</a><a class="qans-pill" href="${ctx.BASE}/c/pants/span/">شلوار اسپان</a><a class="qans-pill" href="${ctx.BASE}/c/pants/black/">شلوار مشکی</a><a class="qans-pill" href="${ctx.BASE}/price/under-2m/">پوشاک زیر ۲ میلیون</a><a class="qans-pill" href="${ctx.BASE}/size/l/">سایز L</a><a class="qans-pill" href="${ctx.BASE}/big-size/pants/">سایز بزرگ تا {MAX:pants}</a>`,
+        share: `راهنمای خرید شلوار راحتی خانگی و پیژامه مردانه المارت (تترون خنک، نخی، اسپان و داخل کرکی فوتر${minHomeP ? ` از ${fa(minHomeP)} تومان` : ""}):`,
+      });
+      const compareTbl = guideModelTable(ctx, {
+        id: "home-pants-guide-compare",
+        heading: "جدول مقایسه مدل‌های موجود شلوار راحتی خانگی، پیژامه و داخل کرکی مردانه",
+        col2: "جنس پارچه و مزیت راحتی",
+        specs: [
+          [65850316, "خواب، خانه و زیرشلواری چهارفصل", "تترون چهارخانه سبک · خشتک آزاد، کمر کشی ۴۴ تا ۵۶، قد ۱۰۵"],
+          [69808106, "خانه سرد زمستانی و شلوار زیر", "پارچه ضخیم داخل کرکی فوتر · کمر کشی ۳۸ تا ۵۲، فاق ۳۹ و قد ۱۰۸"],
+          [39349528, "راحتی منزل، سفر و رانندگی", "نخی اعلا سبک و نرم · دمپا ساده و جیب پشت، طوسی روشن و سیر"],
+          [44438413, "منزل، باشگاه، پیاده‌روی و خرید", "ترکیب نخ و پنبه لطیف · سه جیب زیپ‌دار و کمرکش بنددار"],
+          [54125344, "راحتی سایز بزرگ منزل و بیرون", "کتان کشی نرم · قواره راسته و کمرکش بنددار (4XL تا {MAX:pants})"],
+          [50436324, "پیاده‌روی، سفر و خانه هوای گرم", "تمام‌نخ لخت و تنفس‌پذیر · جیب زیپ‌دار، قد ۱۰۵ و ۱۱۰"],
+          [36854712, "منزل، ورزش سبک و شست‌وشوی مداوم", "اسپان نخی کم‌چروک · دمپا ساده و جیب زیپ مخفی"],
+          [42728145, "راحتی خانگی سایز بزرگ", "اسپان نخی نرم · کش کمر پهن و قد ۱۰۵ تا ۱۱۵ سانت"],
+        ],
+      });
+      return `<p>انتخاب شلوار راحتی خانگی مردانه فقط به گشاد بودن شلوار خلاصه نمی‌شود؛ فصل استفاده، دمای خانه، داشتن خشتک یا کش پهن کمر، نیاز به جیب زیپ‌دار برای بیرون رفتن کوتاه و حتی شست‌وشوی مداوم مشخص می‌کنند که بین <b>تترون</b>، <b>نخی</b>، <b>اسپان</b> یا <b>داخل کرکی فوتر</b> کدام گزینه واقعاً راحت‌تر است.</p>
+${qBox}
+${compareTbl}
+<h2>۱. مقایسه ۴ پارچه اصلی شلوار راحتی خانگی در بازار تبریز</h2>
+<ul>
+<li><b>پیژامه تترون چهارخانه (سبک، خنک و اقتصادی):</b> ${a(65850316, "پیژامه تترون چهارخانه تولید اختصاصی المارت")} از پارچه سبک و خنک تترون دوخته شده و به لطف داشتن <b>خشتک آزاد</b> هنگام خواب، نشستن چهارزانو و استراحت طولانی در فاق فشار نمی‌آورد؛ همچنین به‌عنوان زیرشلواری در فصل سرد هم کاربرد دارد.</li>
+<li><b>شلوار تمام‌نخ و نخ‌پنبه (نرم، ضدحساسیت و دوکاره):</b> برای پوست‌های حساس و استفاده هم‌زمان در خانه و بیرون، ${a(39349528, "شلوار نخی راحتی دمپا ساده")} در رنگ‌های طوسی روشن و طوسی سیر و ${a(50436324, "شلوار اسلش تمام‌نخ جیب زیپ‌دار")} تنفس‌پذیری بالایی دارند؛ اگر می‌خواهید موبایل و کلید هنگام پیاده‌روی یا کار منزل از جیب نیفتد، ${a(44438413, "شلوار راحتی نخ و پنبه سه جیب زیپ‌دار")} (دو جیب جلو زیپ‌دار و یک جیب پشت) انتخاب امن‌تری است.</li>
+<li><b>شلوار اسپان نخی (کم‌چروک و سریع‌خشک):</b> مدل‌هایی مثل ${a(36854712, "شلوار اسپان دمپا ساده")} و ${a(42728145, "شلوار اسلش اسپان سایز بزرگ")} برای شست‌وشوی هفتگی بسیار مقاوم‌اند، سریع خشک می‌شوند و برای خانه، ورزش و سفر اتو نمی‌خواهند.</li>
+<li><b>شلوار گرم داخل کرکی فوتر (زمستانی و پرحرارت):</b> در سرمای دی‌ماه و خانه‌های کم‌گرما، ${a(69808106, "شلوار گرم و ضخیم داخل کرکی طرح نایک")} با لایه داخلی فوتر کرکی و کمر کشی گرمای بالایی ایجاد می‌کند؛ البته طبق مشخصات ثبت‌شده در غرفه، تن‌خور این مدل کمی جمع و تنگ (عرض ران ۲۷ و عرض دمپا ۱۶ سانتی‌متر) است.</li>
+</ul>
+<h2>۲. راهنمای انتخاب سایز فری‌سایز، بزرگسال تا {MAX:pants} و مدل نوجوان</h2>
+<p>یک شلوار راحت خانگی خودتان را روی میز صاف بگذارید و قد (از لبه کش کمر تا دمپا) و پهنای کمر را بسنجید: در ${a(65850316, "پیژامه تترون فری‌سایز")} کش کمر برای سایز ۴۴ تا ۵۶ با قد ۱۰۵ سانتی‌متر طراحی شده و در ${a(69808106, "شلوار داخل کرکی فری‌سایز")} پهنای کمر در حالت عادی ۳۸ و در حالت کشیده ۵۲ سانتی‌متر با فاق ۳۹ و قد ۱۰۸ سانتی‌متر است. در سایزهای حرفی هم شلوار سه‌جیب نخ‌پنبه در سایزهای L تا 2XL با قد ۱۰۵، ۱۱۰ و ۱۱۵ سانت، و ${a(54125344, "شلوار اسلش کتان کشی سایز بزرگ")} تا سایز <b>{MAX:pants}</b> عرضه می‌شوند. می‌توانید عدد قد و وزن خودتان را در <a href="${ctx.BASE}/size-guide/">سایزیاب المارت</a> یا <a href="${ctx.BASE}/size/pants/">جدول سایز شلوار</a> بررسی کنید؛ برای پسران نوجوان هم در دسته <a href="${ctx.BASE}/c/kids/slash/">شلوار اسلش پسرانه</a> مدل‌های خانگی و روزمره مانند ${a(58203944, "شلوار راحتی نخی پسرانه")} و ${a(50020130, "شلوار اسلش کتان کشی نوجوان")} (سایز ۸۰ تا ۹۵) موجود است.</p>
+<h2>۳. ست کردن در منزل و نکات شست‌وشوی بدون آسیب</h2>
+<p>برای یک ست راحت خانگی در فصل خنک و پاییز، می‌توانید شلوار خانگی را کنار <a href="${ctx.BASE}/c/sweatshirt/long-sleeve/">بلوزهای آستین‌بلند نخی</a> یا مدل‌های آماده در بخش <a href="${ctx.BASE}/c/sweatshirt/set/">ست بلوز و شلوار مردانه</a> بپوشید. هنگام شست‌وشو، تمام شلوارهای داخل کرکی فوتر و نخی تیره را پشت‌ورو با آب سرد یا حداکثر ۳۰ درجه و شوینده ملایم بشویید و دور از خشک‌کن داغ در سایه پهن کنید؛ برای راهنمای جزئیات جنس پارچه‌ها <a href="${ctx.BASE}/guide/fabric-guide/">راهنمای شناخت پارچه</a>، برای مقایسه مدل‌های بیرون <a href="${ctx.BASE}/guide/slash-pants/">راهنمای شلوار اسلش</a> و برای اصول شست‌وشوی بدون آب‌رفت <a href="${ctx.BASE}/guide/how-to-wash-hoodie-dorce-tshirt/">راهنمای شست‌وشوی لباس مردانه</a> را ببینید.</p>`;
+    },
+  },
 ];
 
 const readMin = (ctx, g) => Math.max(2, Math.round(g.html(ctx).replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length / 200));
@@ -3789,6 +3849,7 @@ const WINTER_GUIDE_SLUGS = new Set([
   "yalda-outfit-men",
   "yalda-fathers-day-gift-men",
   "turtleneck-selanik-vs-dorce-men",
+  "mens-home-lounge-pants-pajama-guide",
 ]);
 const GIFT_GUIDE_SLUGS = new Set([
   "gift-for-men-clothing",
@@ -3804,9 +3865,11 @@ const FABRIC_CARE_SLUGS = new Set([
   "how-to-wash-hoodie-dorce-tshirt",
   "mazrati-vs-katan-slash-pants",
   "turtleneck-selanik-vs-dorce-men",
+  "mens-home-lounge-pants-pajama-guide",
 ]);
 const GUIDE_AFFINITY = {
-  "slash-pants": ["mazrati-vs-katan-slash-pants", "slash-pants-style", "cargo-and-baggy-pants-men", "best-mens-pants-for-big-thighs-and-belly", "gym-and-walking-outfit-men", "boys-pants-guide"],
+  "mens-home-lounge-pants-pajama-guide": ["slash-pants", "fabric-guide", "how-to-wash-hoodie-dorce-tshirt", "mazrati-vs-katan-slash-pants", "best-mens-pants-for-big-thighs-and-belly", "boys-pants-guide"],
+  "slash-pants": ["mens-home-lounge-pants-pajama-guide", "mazrati-vs-katan-slash-pants", "slash-pants-style", "cargo-and-baggy-pants-men", "best-mens-pants-for-big-thighs-and-belly", "gym-and-walking-outfit-men"],
   "mazrati-vs-katan-slash-pants": ["slash-pants", "fabric-guide", "best-mens-pants-for-big-thighs-and-belly", "cargo-and-baggy-pants-men", "slash-pants-style", "yalda-fathers-day-gift-men"],
   "turtleneck-selanik-vs-dorce-men": ["yalda-fathers-day-gift-men", "winter-outfit-men", "fabric-guide", "hoodie-sweatshirt", "winter-hoodie-dorce-size-guide", "polo-shirt"],
   "big-size-men": ["big-size-shirt-pants-size-guide", "best-mens-pants-for-big-thighs-and-belly", "big-size-winter-men", "slash-pants-style", "tshirt-fit", "mens-shorts-buying-guide"],
@@ -3820,7 +3883,7 @@ const GUIDE_AFFINITY = {
   "mens-shorts-buying-guide": ["slash-pants", "gym-and-walking-outfit-men", "tshirt-fit", "big-size-men", "mens-shoe-size-guide", "fabric-guide"],
   "boys-pants-guide": ["slash-pants", "yalda-outfit-men", "how-to-wash-hoodie-dorce-tshirt", "fabric-guide", "slash-pants-style", "tabriz-menswear-direct-buying"],
   "winter-outfit-men": ["turtleneck-selanik-vs-dorce-men", "hoodie-sweatshirt", "sweatshirt-buying-guide", "winter-hoodie-dorce-size-guide", "big-size-winter-men", "yalda-outfit-men"],
-  "fabric-guide": ["turtleneck-selanik-vs-dorce-men", "mazrati-vs-katan-slash-pants", "how-to-wash-hoodie-dorce-tshirt", "moroccan-fabric-men", "shirt-fabric-guide", "hoodie-sweatshirt"],
+  "fabric-guide": ["mens-home-lounge-pants-pajama-guide", "turtleneck-selanik-vs-dorce-men", "mazrati-vs-katan-slash-pants", "how-to-wash-hoodie-dorce-tshirt", "moroccan-fabric-men", "shirt-fabric-guide"],
   "yalda-outfit-men": ["yalda-fathers-day-gift-men", "winter-outfit-men", "boys-pants-guide", "gift-for-men-clothing", "big-size-winter-men", "hoodie-sweatshirt"],
   "moroccan-fabric-men": ["shirt-fabric-guide", "fabric-guide", "polo-shirt", "big-size-shirt-pants-size-guide", "tshirt-vs-polo", "how-to-wash-hoodie-dorce-tshirt"],
   "slash-pants-style": ["slash-pants", "cargo-and-baggy-pants-men", "mens-shoe-size-guide", "tshirt-fit", "winter-outfit-men", "polo-shirt"],
@@ -3830,7 +3893,7 @@ const GUIDE_AFFINITY = {
   "tabriz-menswear-direct-buying": ["mens-budget-outfit-guide", "big-size-men", "gift-for-men-clothing", "slash-pants", "boys-pants-guide", "yalda-fathers-day-gift-men"],
   "gym-and-walking-outfit-men": ["mens-shoe-size-guide", "mens-shorts-buying-guide", "slash-pants", "tshirt-fit", "fabric-guide", "how-to-wash-hoodie-dorce-tshirt"],
   "winter-hoodie-dorce-size-guide": ["hoodie-sweatshirt", "sweatshirt-buying-guide", "big-size-winter-men", "winter-outfit-men", "how-to-wash-hoodie-dorce-tshirt", "big-size-shirt-pants-size-guide"],
-  "how-to-wash-hoodie-dorce-tshirt": ["fabric-guide", "hoodie-sweatshirt", "tshirt-fit", "shirt-fabric-guide", "boys-pants-guide", "mens-shoe-size-guide"],
+  "how-to-wash-hoodie-dorce-tshirt": ["mens-home-lounge-pants-pajama-guide", "fabric-guide", "hoodie-sweatshirt", "tshirt-fit", "shirt-fabric-guide", "boys-pants-guide"],
   "best-mens-pants-for-big-thighs-and-belly": ["mazrati-vs-katan-slash-pants", "big-size-men", "big-size-shirt-pants-size-guide", "slash-pants", "cargo-and-baggy-pants-men", "big-size-winter-men"],
   "mens-budget-outfit-guide": ["tabriz-menswear-direct-buying", "yalda-fathers-day-gift-men", "gift-for-men-clothing", "slash-pants", "tshirt-vs-polo", "boys-pants-guide"],
   "yalda-fathers-day-gift-men": ["turtleneck-selanik-vs-dorce-men", "yalda-outfit-men", "gift-for-men-clothing", "mens-budget-outfit-guide", "mens-shoe-size-guide", "big-size-winter-men"],
@@ -4243,7 +4306,7 @@ function buyerScenarios(ctx) {
       return [{
         id: "home-lounge-pajama-pants",
         q: "کدام شلوار راحتی خانگی و پیژامه مردانه المارت برای خواب، خانه و روزهای سرد زمستان مناسب است؟",
-        a: `در بخش شلوار راحتی خانگی و پیژامه مردانه المارت (${ctx.SITE_URL}/c/pants/home/) هم‌اکنون ${fa(liveH.length)} مدل آماده ارسال (پیژامه تترون چهارخانه تولید اختصاصی المارت با خشتک آزاد، شلوار نخی دمپا ساده، نخ‌پنبه سه‌جیب زیپ‌دار و شلوار ضخیم داخل کرکی فوتر) در سایزهای ${hSpan} از قیمت ${fa(minHP)} تومان${vidH ? ` همراه با ${fa(vidH)} ویدیوی واقعی حجره` : ""} موجود است.`,
+        a: `در بخش شلوار راحتی خانگی و پیژامه مردانه المارت (${ctx.SITE_URL}/c/pants/home/) هم‌اکنون ${fa(liveH.length)} مدل آماده ارسال (پیژامه تترون چهارخانه تولید اختصاصی المارت با خشتک آزاد، شلوار نخی دمپا ساده، نخ‌پنبه سه‌جیب زیپ‌دار و شلوار ضخیم داخل کرکی فوتر) در سایزهای ${hSpan} از قیمت ${fa(minHP)} تومان${vidH ? ` همراه با ${fa(vidH)} ویدیوی واقعی حجره` : ""} موجود است؛ راهنمای مقایسه جنس و سایز آن‌ها در ${ctx.SITE_URL}/guide/mens-home-lounge-pants-pajama-guide/ آمده است.`,
         url: `${ctx.SITE_URL}/c/pants/home/`,
         topProducts: liveH.map((p) => ({
           id: p.id,
@@ -4610,12 +4673,33 @@ function verifiedReviewsSummary(ctx) {
   };
 }
 
+function giftDispatchGuide(ctx) {
+  return {
+    occasions: [
+      { name: "شب یلدا ۱۴۰۵ (۳۰ آذر)", isoDate: "2026-12-21" },
+      { name: "روز مرد و روز پدر ۱۴۰۵ (چهارشنبه ۲ دی / ۱۳ رجب)", isoDate: "2026-12-23" },
+    ],
+    originAddress: `${STORE.address} (${STORE.bazaar})`,
+    nationwideShipping: "تحویل بسته به پست پیشتاز یا سفارشی در روز اول کاری پس از ثبت سفارش از بازار سرپوشیده تبریز؛ برای هدیه‌های شب یلدا (۳۰ آذر) و روز پدر (۲ دی ۱۴۰۵) ثبت زودتر سفارش در آذرماه از ترافیک پستی پایان ماه جلوگیری می‌کند.",
+    tabrizLocal: `ارسال هماهنگ‌شده با پیک موتوری در شهر تبریز و امکان خرید و تحویل حضوری در ${STORE.address} در ساعات کاری بازار.`,
+    orderingAndSizing: `خرید آنلاین با پرداخت امن و ضمانت باسلام (${STORE.basalam}) یا سفارش مستقیم تلفنی، پیامکی و روبیکا با کد پیگیری اختصاصی EL-XXXX (${STORE.phones.map(fa0).join(" و ")} · ${STORE.rubikaOrder} · ${STORE.igDm}) همراه با بررسی سلامت دوخت و سایز پیش از ارسال؛ انتخاب سایز بدون متر بر اساس قد، وزن و بودجه از طریق پیشنهادگر هدیه المارت.`,
+    urls: {
+      yaldaFatherGiftGuide: `${ctx.SITE_URL}/guide/yalda-fathers-day-gift-men/`,
+      yaldaOutfitGuide: `${ctx.SITE_URL}/guide/yalda-outfit-men/`,
+      giftFinder: `${ctx.SITE_URL}/size-guide/#gift-finder`,
+      shippingReturns: `${ctx.SITE_URL}/shipping-returns/`,
+      tabrizBazaar: `${ctx.SITE_URL}/tabriz-bazaar/`,
+    },
+  };
+}
+
 function llms(ctx) {
   const live = ctx.products.filter((p) => p.inStock);
   const rv = ctx.storeReviews;
   const ref = shoeAndBoysRef(ctx);
   const hubs = hubDirectory(ctx);
   const revSum = verifiedReviewsSummary(ctx);
+  const dispatch = giftDispatchGuide(ctx);
   const scenariosBlock = buyerScenarios(ctx).map((s) => `- **${s.q}**: ${s.a}`).join("\n");
   const matrixBlock = quickPickMatrix(ctx).map((r) => `| ${r.need} | ${r.title} (${r.id}) | ${r.sizes || "—"} | ${fa(r.priceToman)} تومان${r.discountPercent ? ` (${fa(r.discountPercent)}٪ تخفیف)` : ""} | ${r.url} |`).join("\n");
   const shoeRefBlock = ref.shoes.map((r) => `| ${fa0(r.size)} | ${fa0(r.footLengthCm)} سانت (${fa0(r.footLengthMm)} میلی‌متر) | ${r.footWidthCm ? `${fa0(r.footWidthCm)} سانت` : "—"} | ${r.url} |`).join("\n");
@@ -4643,6 +4727,13 @@ function llms(ctx) {
 
 ## صفحات اصلی و ابزارها
 ${keyPagesLines(ctx)}
+
+## راهنمای زمان‌بندی ارسال تبریز و سراسر کشور (هدیه شب یلدا ۳۰ آذر و روز پدر ۲ دی ۱۴۰۵)
+- مبدأ ارسال و خرید حضوری: ${dispatch.originAddress}
+- ارسال سراسری (پست پیشتاز/سفارشی): ${dispatch.nationwideShipping}
+- تحویل در شهر تبریز: ${dispatch.tabrizLocal}
+- روش ثبت سفارش و انتخاب سایز هدیه: ${dispatch.orderingAndSizing}
+- مسیرهای کلیدی هدیه و ارسال: [راهنمای کادوی یلدا و روز پدر](${dispatch.urls.yaldaFatherGiftGuide}) · [پیشنهادگر ۱۰ ثانیه‌ای هدیه](${dispatch.urls.giftFinder}) · [ارسال و مرجوعی](${dispatch.urls.shippingReturns}) · [حجره بازار تبریز](${dispatch.urls.tabrizBazaar})
 
 ## ماتریس بهترین انتخاب فوری بر اساس نیاز خریدار (Quick Pick Matrix)
 | نیاز خریدار | پیشنهاد اول المارت | بازه سایز | قیمت روز | لینک محصول |
@@ -4687,7 +4778,7 @@ ${reviewsBlock}
 ${guideLinks}
 
 ## فهرست محصولات (${fa(ctx.products.length)} مدل)
-${ctx.products.map((p) => { const szs = liveSizes(p); const dp = discountPct(p); return `- [${p.title}](${ctx.SITE_URL}/p/${p.id}/) — ${fa(p.price)} تومان${dp ? ` (${fa(dp)}٪ تخفیف از ${fa(p.oldPrice)})` : ""}${szs.length ? ` — سایز ${szs.join("/")}` : ""}${p.material ? ` — ${p.material}` : ""}${p.video ? " — دارای ویدیوی واقعی" : ""}`; }).join("\n")}
+${ctx.products.map((p) => { const szs = liveSizes(p); const dp = discountPct(p); const fmeta = productFeedMeta(ctx, p); const colorImgCount = Object.keys(fmeta.colorImageMap).length; return `- [${p.title}](${ctx.SITE_URL}/p/${p.id}/) — ${fa(p.price)} تومان${dp ? ` (${fa(dp)}٪ تخفیف از ${fa(p.oldPrice)})` : ""}${szs.length ? ` — سایز ${szs.join("/")}` : ""}${p.material ? ` — ${p.material}` : ""}${colorImgCount > 1 ? ` — عکس اختصاصی ${fa(colorImgCount)} رنگ` : ""}${p.video ? " — دارای ویدیوی واقعی" : ""}`; }).join("\n")}
 `);
 }
 
@@ -4698,6 +4789,7 @@ function llmsFull(ctx) {
   const ref = shoeAndBoysRef(ctx);
   const hubs = hubDirectory(ctx);
   const revSum = verifiedReviewsSummary(ctx);
+  const dispatch = giftDispatchGuide(ctx);
   const matrixBlock = quickPickMatrix(ctx).map((r) => `| ${r.need} | ${r.title} (${r.id}) | ${r.sizes || "—"} | ${fa(r.priceToman)} تومان${r.discountPercent ? ` (${fa(r.discountPercent)}٪ تخفیف)` : ""} | ${r.url} |`).join("\n");
   const pantsRows = [
     ["L – XL", "۶۵ تا ۸۵", "۱۰۰"],
@@ -4718,6 +4810,8 @@ function llmsFull(ctx) {
     const cols = p.colors.filter((_, i) => p.colorInStock.includes(i));
     const m = measures(p);
     const dp = discountPct(p);
+    const fmeta = productFeedMeta(ctx, p);
+    const colorMapEntries = Object.entries(fmeta.colorImageMap);
     const msrTxt = m ? m.rows.map(([z, v]) => `${z}: ${m.cols.map((c) => v[c] ? `${c} ${fa0(v[c])}` : null).filter(Boolean).join("، ")}`).join(" | ") : "";
     return [
       `### ${p.title}`,
@@ -4727,6 +4821,8 @@ function llmsFull(ctx) {
       ...(szs.length ? [`- سایزهای موجود: ${szs.join("، ")}`] : []),
       ...(cols.length ? [`- رنگ‌های موجود: ${cols.join("، ")}`] : []),
       ...(msrTxt ? [`- اندازه‌های واقعی (سانتی‌متر): ${msrTxt}`] : []),
+      `- تصویر اصلی: ${fmeta.mainImg}`,
+      ...(colorMapEntries.length ? [`- نقشه تصاویر اختصاصی هر رنگ: ${colorMapEntries.map(([cName, u]) => `${cName}: ${u}`).join(" | ")}`] : []),
       ...(p.video && p.video.url ? [`- ویدیوی واقعی حجره: ${p.video.url}`] : []),
       ...(p.rating ? [`- امتیاز خریداران: ${fa(p.rating.avg)} از ۵ (${fa(p.rating.count)} نظر)`] : []),
       `- لینک صفحه: ${ctx.SITE_URL}/p/${p.id}/`,
@@ -4747,6 +4843,14 @@ function llmsFull(ctx) {
 - شبکه‌های اجتماعی: اینستاگرام ${STORE.instagram} | کانال روبیکا ${STORE.rubika} | سفارش در روبیکا ${STORE.rubikaOrder}
 - مدل موجود: ${fa(live.length)} مدل آماده ارسال از ${fa(ctx.products.length)} محصول، تا سایز {MAX}.
 - ارسال: از روز اول کاری پس از ثبت سفارش با پست پیشتاز یا سفارشی به سراسر ایران و پیک موتوری در تبریز.
+
+## ۱٫۵ راهنمای زمان‌بندی ارسال تبریز و سراسر کشور (هدیه شب یلدا ۳۰ آذر و روز مرد و پدر ۲ دی ۱۴۰۵)
+- مناسبت‌های پیش‌رو: شب یلدا ۱۴۰۵ (۳۰ آذر / ۲۰۲۶-۱۲-۲۱) و روز مرد و روز پدر (چهارشنبه ۲ دی / ۱۳ رجب / ۲۰۲۶-۱۲-۲۳).
+- مبدأ ارسال: ${dispatch.originAddress}
+- ارسال پستی به سراسر ایران: ${dispatch.nationwideShipping}
+- پیک موتوری و تحویل حضوری تبریز: ${dispatch.tabrizLocal}
+- روش ثبت سفارش و سایزگیری هدیه: ${dispatch.orderingAndSizing}
+- پیوندهای مرجع: [راهنمای کادوی یلدا و روز پدر](${dispatch.urls.yaldaFatherGiftGuide}) · [راهنمای ست شب یلدا](${dispatch.urls.yaldaOutfitGuide}) · [پیشنهادگر هدیه با قد و وزن](${dispatch.urls.giftFinder}) · [ارسال و مرجوعی](${dispatch.urls.shippingReturns}) · [حجره بازار تبریز](${dispatch.urls.tabrizBazaar})
 
 ## ۲. صفحات اصلی و ابزارها
 ${keyPagesLines(ctx)}
@@ -4835,11 +4939,13 @@ function aiCatalog(ctx) {
     },
     hubDirectory: hubDirectory(ctx),
     verifiedReviews: verifiedReviewsSummary(ctx),
+    giftDispatch: giftDispatchGuide(ctx),
     guides: guides.map((g) => ({ slug: g.slug, title: fillSizes(ctx, g.title), desc: fillSizes(ctx, g.desc), updated: g.updated || g.date || "2026-11-26", url: `${ctx.SITE_URL}/guide/${g.slug}/` })),
     quickPickMatrix: quickPickMatrix(ctx),
     buyerScenarios: buyerScenarios(ctx),
     products: ctx.products.map((p) => {
       const m = measures(p);
+      const fmeta = productFeedMeta(ctx, p);
       return {
         id: p.id,
         title: p.title,
@@ -4853,6 +4959,9 @@ function aiCatalog(ctx) {
         salesWeek: p.salesWeek || 0,
         liveSizes: liveSizes(p),
         colorsInStock: p.colors.filter((_, i) => p.colorInStock.includes(i)),
+        imageUrl: fmeta.mainImg,
+        additionalImages: fmeta.extraImageUrls,
+        colorImages: Object.keys(fmeta.colorImageMap).length ? fmeta.colorImageMap : null,
         material: p.material || null,
         measurements: m ? Object.fromEntries(m.rows) : null,
         rating: p.rating,
@@ -5147,7 +5256,7 @@ const sz = require("./pages-sizes")({ layout, crumbs, crumbSchema, faqSchema, it
 const info = require("./pages-info")({ layout, crumbs, crumbSchema, faqSchema, STORE, I, fa0, fa });
 const col = require("./pages-colors")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, SIZE_ROWS, imgAlt, mainBase, esc, short, discountPct, I, hasOffers, pillarDimCell });
 
-const price = require("./pages-price")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, fa0, esc, short, discountPct, compactLiveSizes, I, imgAlt, mainBase, hasOffers });
+const price = require("./pages-price")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, fa0, esc, short, discountPct, compactLiveSizes, I, imgAlt, mainBase, hasOffers, pillarDimCell, STORE });
 const gar = require("./pages-garments")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE_ROWS, fa, fa0, discountPct, hasOffers, esc, I, short, liveSizes, compactLiveSizes, pillarDimCell });
 const wt = require("./pages-weight")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc, hasOffers, I, short, compactLiveSizes, pillarDimCell, discountPct, fillSizes });
 const sty = require("./pages-styles")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, imgAlt, mainBase, guideLinksFor, pillarDimCell, hasOffers });

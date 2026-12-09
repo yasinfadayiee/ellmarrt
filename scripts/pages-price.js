@@ -6,7 +6,7 @@ const MIN = 3;
 const LIMITS = [[1000000, "1m", "۱ میلیون"], [1500000, "1500k", "۱٫۵ میلیون"], [2000000, "2m", "۲ میلیون"]];
 const NOUN = { tshirt: "تیشرت", polo: "پولوشرت", shirt: "پیراهن", sweat: "هودی و دورس", pants: "شلوار", shorts: "شلوارک", shoes: "کفش اسپرت", kids: "لباس پسرانه" };
 
-module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, fa0, esc, short, discountPct, compactLiveSizes, I, imgAlt, mainBase, hasOffers }) => {
+module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, fa0, esc, short, discountPct, compactLiveSizes, I, imgAlt, mainBase, hasOffers, pillarDimCell, STORE }) => {
   const LETTER_ORDER = ["S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "6XL"];
   const cheap = (a, b) => a.price - b.price || (b.sales || 0) - (a.sales || 0);
   const under = (ctx, limit, cat) => ctx.products.filter((p) => p.inStock && p.price <= limit && (cat ? p.cat === cat : p.cat !== "kids")).sort(cheap);
@@ -86,6 +86,12 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const shareTxt = `${h1} در المارت تبریز (${fa(list.length)} مدل آماده ارسال از ${fa(min)} تا ${fa(max)} تومان):`;
     const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareTxt)}`;
     const waUrl = `https://wa.me/?text=${encodeURIComponent(`${shareTxt} ${pageUrl}`)}`;
+    const copyTplId = `copy-list-price-${cat || "all"}-${pg.slug}`;
+    const copyPriceLines = list.map((p, idx) => {
+      const dp = discountPct(p);
+      return `${fa(idx + 1)}) ${short(p)} — سایز ${compactLiveSizes(p)} — ${fa(p.price)} تومان${dp ? ` (${fa(dp)}٪ تخفیف از ${fa(p.oldPrice)})` : ""}\n${ctx.SITE_URL}/p/${p.id}/`;
+    }).join("\n");
+    const copyPriceText = `🏷️ فهرست قیمت و موجودی ${h1} — المارت (${STORE ? STORE.bazaar : "بازار سرپوشیده تبریز"}):\n\n${copyPriceLines}\n\nارسال از روز اول کاری به سراسر ایران و پیک تبریز\nمشاهده آنلاین: ${pageUrl}`;
     const compareRows = list.map((p) => {
       const dp = discountPct(p);
       const save = dp ? p.oldPrice - p.price : 0;
@@ -96,7 +102,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       const vidBtn = p.video && p.video.url
         ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${p.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${short(p)}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>پخش سریع ویدیو${vdur ? ` · ${fa(vdur)} ثانیه` : ""}</span></button></div>`
         : "";
-      return `<tr><td style="text-align:start;white-space:normal"><a href="${BASE}/p/${p.id}/">${esc(short(p))}</a>${p.salesWeek > 0 ? '<small class="tbl-sub">پرفروش هفته</small>' : ""}${vidBtn}</td><td style="text-align:start;white-space:normal">${esc(catMat)}</td><td${isRtlSize ? ' style="font-weight:700"' : ' style="direction:ltr;font-weight:700"'}>${esc(szCell)}</td><td>${dp ? `<span class="disc-badge num">${fa(dp)}٪ تخفیف</span><small class="tbl-sub num">${fa(save)} تومان سود</small>` : `<span class="tbl-nodisc">قیمت مستقیم</span>`}</td><td><b class="num">${fa(p.price)}</b> تومان${dp ? `<small class="tbl-sub"><s class="old-price num">${fa(p.oldPrice)}</s></small>` : ""}</td></tr>`;
+      return `<tr><td style="text-align:start;white-space:normal"><a href="${BASE}/p/${p.id}/">${esc(short(p))}</a>${p.salesWeek > 0 ? '<small class="tbl-sub">پرفروش هفته</small>' : ""}${vidBtn}</td><td style="text-align:start;white-space:normal">${esc(catMat)}</td><td${isRtlSize ? ' style="font-weight:700"' : ' style="direction:ltr;font-weight:700"'}>${esc(szCell)}</td><td style="white-space:normal">${pillarDimCell ? pillarDimCell(p) : "—"}</td><td>${dp ? `<span class="disc-badge num">${fa(dp)}٪ تخفیف</span><small class="tbl-sub num">${fa(save)} تومان سود</small>` : `<span class="tbl-nodisc">قیمت مستقیم</span>`}</td><td><b class="num">${fa(p.price)}</b> تومان${dp ? `<small class="tbl-sub"><s class="old-price num">${fa(p.oldPrice)}</s></small>` : ""}</td></tr>`;
     }).join("");
     return layout(ctx, {
       path,
@@ -108,12 +114,14 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
 <header class="wrap phead"><h1>${h1}</h1>
 <div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خرید اقتصادی از بازار سرپوشیده تبریز — ${h1}</span></div>
 <p>هم‌اکنون <b>${fa(list.length)} مدل</b> ${cat ? NOUN[cat] : "لباس مردانه"} آماده ارسال در بازه قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان و سایزهای <bdi dir="ltr"><b>${szTxt}</b></bdi> (مرتب‌شده از ارزان‌ترین مدل) آماده سفارش است${discItems.length ? `؛ شامل <b>${fa(discItems.length)} مدل تخفیف‌دار</b> تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b> (صرفه‌جویی تا <b class="num">${fa(maxSave)}</b> تومان)` : ""}${vidCount ? ` و <b>${fa(vidCount)} مدل</b> دارای ویدیوی واقعی حجره` : ""}.</p>
-<div class="qans-pills"><a class="qans-pill" href="#price-compare">جدول مقایسه (${fa(list.length)} مدل) ↓</a>${offOn ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه المارت</a>` : ""}<a class="qans-pill" href="${BASE}/size-guide/">سایزیاب با قد و وزن</a>${cat === "kids" ? `<a class="qans-pill" href="${BASE}/c/kids/slash/">شلوار اسلش پسرانه</a>` : `<a class="qans-pill" href="${BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر</a>`}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>
+<div class="qans-pills"><a class="qans-pill" href="#price-compare">جدول مقایسه (${fa(list.length)} مدل) ↓</a>${offOn ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه المارت</a>` : ""}<a class="qans-pill" href="${BASE}/size-guide/">سایزیاب با قد و وزن</a>${cat === "kids" ? `<a class="qans-pill" href="${BASE}/c/kids/slash/">شلوار اسلش پسرانه</a>` : `<a class="qans-pill" href="${BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر</a>`}<button type="button" class="qans-pill" data-copy-tpl="${copyTplId}">کپی لیست قیمت برای روبیکا و تلگرام</button><a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div>
+<template id="${copyTplId}">${esc(copyPriceText)}</template>
+</header>
 <div class="wrap"><nav class="wt-strip" aria-label="سایر سقف‌های بودجه">${allPages.map((x) => { const xp = pathOf(ctx, x); return `<a class="wt-pill" href="${BASE}${xp}"${xp === path ? ' aria-current="page"' : ""}>${h1Of(x)} (${fa(x.list.length)})</a>`; }).join("")}</nav></div>
 <section class="sec-sm" style="padding-top:8px"><div class="wrap"><div class="grid">${list.map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>
 <section class="sec-sm" id="price-compare"><div class="wrap prose pillar-compare">
-<h2>جدول مقایسه مدل، سایز و سود تخفیف — ${h1}</h2>
-<div class="tbl-scroll"><table><thead><tr><th>مدل</th><th>دسته و جنس</th><th>سایزهای موجود</th><th>تخفیف و سود شما</th><th>قیمت روز</th></tr></thead><tbody>${compareRows}</tbody></table></div>
+<h2>جدول مقایسه مدل، سایز، اندازه سانتی‌متری و سود تخفیف — ${h1}</h2>
+<div class="tbl-scroll"><table><thead><tr><th>مدل</th><th>دسته و جنس</th><th>سایزهای موجود</th><th>اندازه ثبت‌شده / الگو</th><th>تخفیف و سود شما</th><th>قیمت روز</th></tr></thead><tbody>${compareRows}</tbody></table></div>
 <p class="note-sm">تمامی قیمت‌ها هر چند ساعت مستقیم با غرفه باسلام المارت همگام می‌شود.${offOn ? ` برای دیدن همه اجناس حراجی در هر بازه قیمتی، <a href="${BASE}/offers/">صفحه تخفیف‌های ویژه</a> را هم ببینید.` : ""}</p>
 </div></section>
 <section class="sec-sm"><div class="wrap prose"><h2>نکات خرید اقتصادی در این بازه قیمتی</h2><p>همه قیمت‌های این صفحه مستقیماً با غرفه رسمی المارت در باسلام همگام‌سازی می‌شوند و بازتاب قیمت واقعی بازار سرپوشیده تبریز بدون واسطه هستند. در هر کارت می‌توانید سایزهای آماده ارسال و تصویر واقعی کالا را پیش از باز کردن صفحه محصول ببینید.</p><p>برای انتخاب دقیق‌تر، روی محصول موردنظر بزنید تا جدول اندازه‌گیری سانتی‌متری (در مدل‌های دارای جدول) و جنس پارچه را با لباس اندازه خودتان مقایسه کنید. اگر قد و وزن را می‌دانید <a href="${BASE}/size-guide/">سایزیاب المارت</a> در چند ثانیه سایز پیشنهادی را نشان می‌دهد و برای قواره‌های آزادتر می‌توانید بخش <a href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a> را هم ببینید.</p></div></section>
