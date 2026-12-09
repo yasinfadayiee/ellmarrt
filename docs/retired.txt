@@ -1,6 +1,6 @@
 /big-size/polo/
 /big-size/tshirt/
-/c/kids/under-1500k/
+/c/kids/under-1m/
 /c/kids/under-2m/
 /c/polo/half-zip/
 /c/polo/under-1500k/

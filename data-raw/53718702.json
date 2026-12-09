@@ -1,7 +1,7 @@
 {
  "id": 53718702,
  "title": "تیشرت سایز خیلی بزرگ مردانه (4XL و 5XL)",
- "price": 11500000,
+ "price": 17500000,
  "photo": {
   "id": 377543673,
   "original": "https://statics.basalam.com/public-230/users/X6zxOW/08-03/jFOy0Zw3f5HEuxLYmamz1tRcK1748jYvoUMDvJREtadYuMmrlL.png",
@@ -178,7 +178,7 @@
  "is_saleable": true,
  "is_showable": true,
  "is_available": true,
- "primary_price": 11500000,
+ "primary_price": 17500000,
  "shipping_area": null,
  "packaged_weight": 900,
  "preparation_day": 0,
@@ -307,8 +307,8 @@
  "variants": [
   {
    "id": 61072818,
-   "price": 11500000,
-   "primary_price": 11500000,
+   "price": 17500000,
+   "primary_price": 17500000,
    "stock": 1,
    "order": null,
    "properties": [
@@ -331,8 +331,8 @@
   },
   {
    "id": 61072820,
-   "price": 11500000,
-   "primary_price": 11500000,
+   "price": 17500000,
+   "primary_price": 17500000,
    "stock": 2,
    "order": null,
    "properties": [
@@ -355,8 +355,8 @@
   },
   {
    "id": 61072822,
-   "price": 11500000,
-   "primary_price": 11500000,
+   "price": 17500000,
+   "primary_price": 17500000,
    "stock": 2,
    "order": null,
    "properties": [
@@ -379,8 +379,8 @@
   },
   {
    "id": 61072823,
-   "price": 11500000,
-   "primary_price": 11500000,
+   "price": 17500000,
+   "primary_price": 17500000,
    "stock": 2,
    "order": null,
    "properties": [
@@ -403,8 +403,8 @@
   },
   {
    "id": 61072824,
-   "price": 11500000,
-   "primary_price": 11500000,
+   "price": 17500000,
+   "primary_price": 17500000,
    "stock": 2,
    "order": null,
    "properties": [
@@ -427,8 +427,8 @@
   },
   {
    "id": 61072819,
-   "price": 11500000,
-   "primary_price": 11500000,
+   "price": 17500000,
+   "primary_price": 17500000,
    "stock": 0,
    "order": null,
    "properties": [
@@ -451,8 +451,8 @@
   },
   {
    "id": 61072821,
-   "price": 11500000,
-   "primary_price": 11500000,
+   "price": 17500000,
+   "primary_price": 17500000,
    "stock": 0,
    "order": null,
    "properties": [
@@ -475,8 +475,8 @@
   },
   {
    "id": 61072825,
-   "price": 11500000,
-   "primary_price": 11500000,
+   "price": 17500000,
+   "primary_price": 17500000,
    "stock": 0,
    "order": null,
    "properties": [

@@ -17,7 +17,7 @@
  {
   "id": 53718702,
   "name": "تیشرت سایز خیلی بزرگ مردانه (4XL و 5XL)",
-  "price": 11500000,
+  "price": 17500000,
   "stock": 9,
   "sales_count": 0,
   "sales_count_week": 0,
@@ -34,7 +34,7 @@
  {
   "id": 54127749,
   "name": "تیشرت باکسی مشکی مردانه ترند، راحت و خوش استایل",
-  "price": 10560000,
+  "price": 16560000,
   "stock": 8,
   "sales_count": 0,
   "sales_count_week": 0,
@@ -147,7 +147,7 @@
  {
   "id": 54235165,
   "name": "تیشرت مشکی مردانه نخ 28، راحت و خوش فرم",
-  "price": 10200000,
+  "price": 16200000,
   "stock": 6,
   "sales_count": 0,
   "sales_count_week": 0,
@@ -164,7 +164,7 @@
  {
   "id": 69808106,
   "name": "شلوار گرم و ضخیم داخل کرکی طرح نایک",
-  "price": 18000000,
+  "price": 9900000,
   "stock": 6,
   "sales_count": 0,
   "sales_count_week": 0,
@@ -324,7 +324,7 @@
  {
   "id": 65848769,
   "name": "شلوار اسلش کتان کشی مردانه گلدوزی پشت زیپ ",
-  "price": 15500000,
+  "price": 17500000,
   "stock": 24,
   "sales_count": 0,
   "sales_count_week": 0,
@@ -339,8 +339,8 @@
  {
   "id": 65848172,
   "name": "شلوار اسلش نایک کتان کشی",
-  "price": 15500000,
-  "stock": 2,
+  "price": 17500000,
+  "stock": 14,
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
@@ -400,9 +400,9 @@
   "id": 60937967,
   "name": "سویشرت تمام زیپ کلاهدار داخل کرکی",
   "price": 26500000,
-  "stock": 196,
+  "stock": 195,
   "sales_count": 11,
-  "sales_count_week": 4,
+  "sales_count_week": 3,
   "rating": {
    "average": 4.2,
    "count": 4,
@@ -464,13 +464,13 @@
   "id": 60209573,
   "name": "ست دو دکمه یقه دار مردانه",
   "price": 29000000,
-  "stock": 4,
-  "sales_count": 1,
-  "sales_count_week": 0,
+  "stock": 3,
+  "sales_count": 3,
+  "sales_count_week": 2,
   "rating": {
-   "average": 0,
-   "count": 0,
-   "signals": 0
+   "average": 5,
+   "count": 1,
+   "signals": 1
   },
   "categoryTitle": "تیشرت و پولوشرت مردانه",
   "video": null
@@ -542,7 +542,7 @@
  {
   "id": 58203944,
   "name": "شلوار راحتی پسرانه",
-  "price": 8500000,
+  "price": 10500000,
   "stock": 2,
   "sales_count": 0,
   "sales_count_week": 0,
@@ -642,7 +642,7 @@
  {
   "id": 53762676,
   "name": "شلوار بک کتان کشی بغل نوار سه خط ",
-  "price": 14500000,
+  "price": 16500000,
   "stock": 16,
   "sales_count": 1,
   "sales_count_week": 0,
@@ -676,7 +676,7 @@
  {
   "id": 50425812,
   "name": "شلوار اسلش کتان بغل نوار کنفی مردانه سایز بزرگ",
-  "price": 14500000,
+  "price": 16500000,
   "stock": 11,
   "sales_count": 3,
   "sales_count_week": 0,

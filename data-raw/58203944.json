@@ -1,7 +1,7 @@
 {
  "id": 58203944,
  "title": "شلوار راحتی پسرانه",
- "price": 8500000,
+ "price": 10500000,
  "photo": {
   "id": 410119460,
   "original": "https://statics.basalam.com/public-247/users/X6zxOW/09-08/hT2BGvEeplBkWlbfsuVehRdzGKoKaeE8HcK6X0zwBvxNVDnHHB.jpg",
@@ -88,7 +88,7 @@
  "is_saleable": true,
  "is_showable": true,
  "is_available": true,
- "primary_price": 8500000,
+ "primary_price": 10500000,
  "shipping_area": null,
  "packaged_weight": 900,
  "preparation_day": 0,
@@ -204,8 +204,8 @@
  "variants": [
   {
    "id": 69778467,
-   "price": 8500000,
-   "primary_price": 8500000,
+   "price": 10500000,
+   "primary_price": 10500000,
    "stock": 2,
    "order": null,
    "properties": [
