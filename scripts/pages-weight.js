@@ -281,6 +281,54 @@ ${compareRows ? `<section class="sec-sm" id="weight-compare"><div class="wrap pr
       ? `برای وزن <b>${fa0(w)} کیلوگرم</b> سایز تیشرت، پولوشرت و هودی <bdi dir="ltr"><b>${topLabel}</b></bdi> (عرض سینه حدود <b class="num">${chText}</b> سانتی‌متر)${pants.length ? ` و سایز شلوار <bdi dir="ltr"><b>${pantLabel}</b></bdi> (قد حدود <b class="num">${pantLenText}</b> سانت)` : ""} مناسب است`
       : `برای وزن <b>${fa0(w)} کیلوگرم</b> الگوی جدول المارت سایز <bdi dir="ltr"><b>${topLabel}</b></bdi> (سینه <b class="num">${r[3]}</b> سانت) و برای پایین‌تنه <bdi dir="ltr"><b>${pantLabel}</b></bdi> است؛ در پایین‌تنه مدل‌های سایز بزرگ تا <bdi dir="ltr"><b>{MAX:pants}</b></bdi> و در بالاتنه تا <bdi dir="ltr"><b>{MAX:sweat}</b></bdi> عرضه می‌شوند`;
 
+    const weightDimCell = (p) => {
+      const targetSet = new Set(LOW_CATS.includes(p.cat) ? pants : tops);
+      const m = measures(p);
+      if (m) {
+        const lz = liveSizes(p);
+        const hit = m.rows.filter(([z]) => targetSet.has(z) && (!lz.length || lz.includes(z)));
+        if (hit.length) {
+          const cols = ["عرض سینه", "عرض شانه", "دور کمر", "عرض ران", "فاق", "قد"];
+          const parts = cols
+            .map((col) => {
+              const nums = hit
+                .flatMap(([, v]) => String(v[col] || "").match(/\d+(?:\.\d+)?/g) || [])
+                .map(Number)
+                .filter(Number.isFinite);
+              if (!nums.length) return "";
+              const lo = Math.min(...nums), hi = Math.max(...nums);
+              return `${col} ${lo === hi ? fa0(lo) : `${fa0(lo)} تا ${fa0(hi)}`}`;
+            })
+            .filter(Boolean)
+            .slice(0, 3);
+          if (parts.length) return `<span class="num">${parts.join(" · ")} سانت</span>`;
+        }
+      }
+      return pillarDimCell ? pillarDimCell(p) : "—";
+    };
+
+    const compareModelsRows = list.map((p) => {
+      const dp = discountPct ? discountPct(p) : discPct(p);
+      const lbl = short ? short(p) : p.title.split(" | ")[0];
+      const vdur = p.video && p.video.url && p.video.duration ? Math.max(1, Math.round(p.video.duration)) : 0;
+      const vidBtn = p.video && p.video.url && I
+        ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${p.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${lbl}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>پخش سریع ویدیو${vdur ? ` · ${fa(vdur)} ثانیه` : ""}</span></button></div>`
+        : "";
+      const subTags = [p.salesWeek > 0 ? "پرفروش هفته" : "", p.video && p.video.url ? "ویدیوی واقعی" : ""].filter(Boolean).join(" · ");
+      const catMat = `${ctx.CATEGORIES[p.cat] ? ctx.CATEGORIES[p.cat].name : ""}${p.material ? ` · ${p.material}` : ""}`;
+      const targetSet = new Set(LOW_CATS.includes(p.cat) ? pants : tops);
+      const allLive = liveSizes(p);
+      const matched = allLive.filter((z) => targetSet.has(z));
+      const matchSzTxt = matched.length > 1 ? matched.join(" / ") : (matched[0] || "—");
+      const fullSzTxt = compactLiveSizes ? compactLiveSizes(p) : allLive.join("، ");
+      const hasMoreSz = allLive.length > matched.length;
+      const discCell = dp
+        ? `<span class="disc-badge num">${fa(dp)}٪ تخفیف</span><small class="tbl-sub num">${fa(p.oldPrice - p.price)} تومان سود</small>`
+        : `<span class="tbl-nodisc">قیمت مستقیم</span>`;
+      const priceCell = `<b class="num">${fa(p.price)}</b> تومان${dp ? `<small class="tbl-sub"><s class="old-price num">${fa(p.oldPrice)}</s></small>` : ""}`;
+      return `<tr><td style="text-align:start;white-space:normal"><a href="${BASE}/p/${p.id}/">${esc(lbl)}</a>${subTags ? `<small class="tbl-sub">${subTags}</small>` : ""}${vidBtn}</td><td style="text-align:start;white-space:normal">${esc(catMat)}</td><td style="direction:ltr;font-weight:800">${esc(matchSzTxt)}${hasMoreSz ? `<small class="tbl-sub" style="direction:rtl">کل سایزها: ${esc(fullSzTxt)}</small>` : ""}</td><td style="white-space:normal">${weightDimCell(p)}</td><td>${discCell}</td><td>${priceCell}</td></tr>`;
+    }).join("");
+
     return layout(ctx, {
       path,
       title: `سایز لباس مردانه برای وزن ${w} کیلو | تیشرت ${main}${pants.length ? `، شلوار ${mainPant}` : ""} | المارت`,
@@ -292,7 +340,7 @@ ${compareRows ? `<section class="sec-sm" id="weight-compare"><div class="wrap pr
   <div class="qans" role="region" aria-label="پاسخ سریع">
     <div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>انتخاب سایز و مدل‌های موجود برای وزن ${fa0(w)} کیلوگرم</span></div>
     <p>${summaryLead}. ${list.length ? `هم‌اکنون <b>${fa(list.length)} مدل آماده ارسال</b> متناسب با این وزن از <b class="num">${fa(minAll)}</b> تومان${maxDisc ? ` (با تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>)` : ""}${vidCount ? ` و <b>${fa(vidCount)} ویدیوی واقعی</b> حجره` : ""} آماده سفارش است.` : ""}</p>
-    <div class="qans-pills">${list.length ? `<a class="qans-pill" href="#weight-products">دیدن ${fa(list.length)} مدل مناسب این وزن ↓</a>` : ""}<a class="qans-pill" href="#weight-match-table">جدول تطبیق بالاتنه و شلوار ↓</a><a class="qans-pill" href="${BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند کادو</a><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div>
+    <div class="qans-pills">${list.length ? `<a class="qans-pill" href="#weight-products">دیدن ${fa(list.length)} مدل مناسب این وزن ↓</a><a class="qans-pill" href="#weight-models-compare">جدول مقایسه ابعاد و ویدیو (${fa(list.length)} مدل) ↓</a>` : ""}<a class="qans-pill" href="#weight-match-table">جدول تطبیق بالاتنه و شلوار ↓</a><a class="qans-pill" href="${BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند کادو</a><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div>
   </div>
   ${weightStrip(ctx, w)}
 </header>
@@ -304,6 +352,7 @@ ${list.length ? `<section class="sec-sm" id="weight-products" style="padding-top
 <div class="tbl-scroll"><table><thead><tr><th>سایز</th><th>وزن (کیلوگرم)</th><th>قد شما (سانتی‌متر)</th><th>عرض سینه تیشرت</th><th>قد تیشرت</th></tr></thead><tbody>${tops.map((z) => { const q = rowOf(z); return `<tr><td style="direction:ltr;font-weight:800"><a href="${BASE}/size/${z.toLowerCase()}/">${z}</a></td><td>${q[2]}</td><td>${q[1]}</td><td>${q[3]}</td><td>${q[4]}</td></tr>`; }).join("")}</tbody></table></div>
 <p>قد معمول سایز ${main} در جدول ما ${r[1]} سانتی‌متر است؛ اگر قدبلندتر هستید یا بین دو وزن قرار دارید، جدول سانتی‌متری اختصاصی زیر دکمه سایز را در صفحه همان مدل چک کنید.${ch ? ` عرض سینه اندازه‌گیری‌شده در مدل‌های موجود المارت ${chText} سانتی‌متر است (لباس صاف روی میز).` : ""}</p>
 </div></section>
+${compareModelsRows ? `<section class="sec-sm" id="weight-models-compare"><div class="wrap prose pillar-compare"><h2>جدول مقایسه ابعاد سانتی‌متری، تخفیف و ویدیوی مدل‌های مناسب وزن ${fa0(w)} کیلوگرم</h2><div class="tbl-scroll"><table><thead><tr><th>مدل مناسب ${fa0(w)} کیلو</th><th>دسته و جنس پارچه</th><th>سایز پیشنهادی</th><th>ابعاد ثبت‌شده / الگو</th><th>تخفیف</th><th>قیمت روز</th></tr></thead><tbody>${compareModelsRows}</tbody></table></div><p class="note-sm">اعداد بدون برچسب «طبق سایزیاب» اندازه واقعی ثبت‌شده همان مدل روی میز در سایز مناسب وزن <b class="num">${fa0(w)}</b> کیلوگرم هستند.</p></div></section>` : ""}
 <section class="sec-sm bg-cream"><div class="wrap prose" style="max-width:860px">
 <h2>سوالات پرتکرار سایز برای وزن ${fa0(w)} کیلو</h2><div class="faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
 <p class="note-sm">${prev ? `وزن کمتر: ${wLink(ctx, prev)} · ` : ""}${next ? `وزن بیشتر: ${wLink(ctx, next)} · ` : ""}<a href="${BASE}/size/weight/">جدول کامل وزن و سایز</a> · <a href="${BASE}/size/${main.toLowerCase()}/">سایز ${main} چند کیلو است؟</a> · <a href="${BASE}/size-guide/">سایزیاب با قد و وزن</a> · <a href="${BASE}/c/polo/collar/">تی‌شرت یقه‌دار مردانه</a>${isBigWeight ? ` · <a href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a> · <a href="${BASE}/big-size/tabriz/">لباس سایز بزرگ در تبریز</a>` : ""}${extraPantLinks.length ? ` · ${extraPantLinks.join(" · ")}` : ""}${extraHubLinks.length ? ` · ${extraHubLinks.join(" · ")}` : ""}</p>

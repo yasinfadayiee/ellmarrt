@@ -768,11 +768,12 @@ p{margin:0 0 1em}
 .buy .btn-ink,.buy .btn-gold{height:52px;background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 10px 24px -8px rgba(255,77,42,.48)}
 .buy .btn-ink:hover,.buy .btn-gold:hover{background:var(--accent-2);border-color:var(--accent-2)}
 .buy-note{font-size:12.5px;color:var(--muted);text-align:center;margin:2px 0 0}
-.buy-more{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--ink-2)}
+.buy-more{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-size:13.5px;font-weight:700;color:var(--ink-2)}
 .buy-more a{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:var(--r)}
 .buy-more a svg,.buy-more button svg{width:18px;height:18px}
 .buy-more .fav,.buy-more #share{position:static;width:42px;height:42px;border-radius:var(--r);background:none;border:1px solid transparent;display:grid;place-items:center}
 .buy-more a:hover,.buy-more button:hover{background:var(--stone)}
+[data-theme=shab] .buy-more a:hover,[data-theme=shab] .buy-more button:hover{background:rgba(96,165,250,.14);color:var(--brand-2)}
 #share svg{fill:none;stroke:currentColor}
 .oos{border:1px dashed var(--accent);border-radius:var(--r);padding:12px 14px;background:var(--accent-soft)}
 .oos b{display:block;color:var(--accent)}
@@ -822,6 +823,10 @@ p{margin:0 0 1em}
   .perks{grid-template-columns:repeat(3,auto);justify-content:center;gap:12px}
   .perks div{background:none;border:0;padding:0;display:flex;align-items:center;gap:4px}
   .perks svg{margin:0;width:16px;height:16px}
+  .buy-more{gap:4px;font-size:12.5px}
+  .buy-more a{padding:7px 9px;gap:5px;white-space:nowrap}
+  .buy-more a svg,.buy-more button svg{width:16px;height:16px}
+  .buy-more .fav,.buy-more #share{width:38px;height:38px}
   .mbar{display:flex;visibility:hidden;opacity:0;position:fixed;inset-inline:0;bottom:0;z-index:46;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 24px -10px rgba(15,23,42,.18);padding:8px 14px calc(8px + env(safe-area-inset-bottom));gap:8px;align-items:center;transform:translateY(10px);transition:transform .12s var(--ease),opacity .12s}
   .mbar.on{visibility:visible;opacity:1;transform:none}
   .mbar .btn{flex:1;height:44px;padding-inline:10px;font-size:14px}
