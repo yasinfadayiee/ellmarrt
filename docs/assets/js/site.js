@@ -683,38 +683,90 @@
   /* viral 10-second gift & outfit recommender (#gift-finder on /size-guide/) */
   const gf = $("#gift-finder");
   if (gf) {
-    const gfResults = $("#gf-results", gf), gfSizeLbl = $("#gf-size-lbl", gf);
+    const gfResults = $("#gf-results", gf), gfSizeLbl = $("#gf-size-lbl", gf), gfShoeRow = $("#gf-shoe-row", gf);
     const gfTg = $("#gf-tg", gf), gfWa = $("#gf-wa", gf), gfCopy = $("#gf-copy", gf);
     const szOrder = ["S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "6XL"];
-    let gfBudget = "all", gfCat = "all", gfLastText = "";
+    const knitMap = { S: "65", M: "65", L: "65", XL: "70", "2XL": "75" };
+    const catLabels = {
+      all: "همه دسته‌های کادویی",
+      sweat: "هودی، دورس و بافت زمستانی",
+      pants: "شلوار مردانه",
+      homewear: "شلوار راحتی خانگی و کمرکش",
+      tops: "تیشرت و پولوشرت",
+      shoes: "کفش اسپرت دوردوخت (۴۱ تا ۴۵)",
+    };
+    let gfBudget = "all", gfCat = "all", gfShoe = "auto", gfLastText = "";
     const curSuggSize = () => (store.get("elm-size", null)?.s) || "XL";
-    const matchCat = (p) => gfCat === "all" || (gfCat === "tops" ? ["tshirt", "polo", "shirt"].includes(p.c) : p.c === gfCat);
+    const numVal = (raw) => +String(raw || "").replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[^\d]/g, "");
+    const matchCat = (p) => {
+      if (gfCat === "all") return true;
+      if (gfCat === "tops") return ["tshirt", "polo", "shirt"].includes(p.c);
+      if (gfCat === "homewear") return p.c === "pants" && (p.hw || /پیژامه|راحتی|کرکی|کمرکش|بنددار/.test(`${p.t} ${p.k || ""}`));
+      return p.c === gfCat;
+    };
     const matchBudget = (p) => gfBudget === "all" ? true : gfBudget === "disc" ? (p.dp > 0) : p.p <= +gfBudget;
     const renderGiftFinder = async () => {
       await catReady();
+      if (gfShoeRow) gfShoeRow.hidden = gfCat !== "shoes";
       const s = curSuggSize();
       const idx = Math.max(0, szOrder.indexOf(s));
       const nearSizes = [szOrder[idx], szOrder[idx + 1], szOrder[idx - 1]].filter(Boolean);
+      const saved = store.get("elm-size", null);
+      const H = numVal($("#sz-h")?.value) || (saved && saved.H) || 176;
+      const W = numVal($("#sz-w")?.value) || (saved && saved.W) || 0;
+      const targetShoe = gfShoe !== "auto" ? gfShoe : (H < 171 ? "41" : H < 176 ? "42" : H < 182 ? "43" : H < 187 ? "44" : "45");
       const allLive = CAT.filter((p) => p.st && p.c !== "kids" && matchCat(p) && matchBudget(p));
-      const exact = allLive.filter((p) => (p.s || []).includes(s));
-      const near = exact.length >= 3 ? [] : allLive.filter((p) => !exact.includes(p) && (p.s || []).some((z) => nearSizes.includes(z)));
-      const picks = [...exact, ...near].sort((a, b) => ((b.sw || 0) - (a.sw || 0)) || (b.dp - a.dp) || ((b.sales || 0) - (a.sales || 0))).slice(0, 3);
+      const matchLevel = (p) => {
+        const zs = p.s || [];
+        if (p.c === "shoes") {
+          if (zs.includes(targetShoe)) return { tier: 2, badge: `سایز ${fmtSize(targetShoe)}` };
+          const nearShoe = zs.find((z) => Math.abs(+z - +targetShoe) <= 1);
+          return nearShoe ? { tier: 1, badge: `سایز ${fmtSize(nearShoe)}` } : { tier: 0, badge: "" };
+        }
+        if (p.c === "pants" && !zs.length) {
+          return ["L", "XL", "2XL"].includes(s) ? { tier: 2, badge: "فری‌سایز" } : { tier: 0, badge: "" };
+        }
+        if (p.c === "sweat" && zs.length && zs.every((z) => /^\d+$/.test(z))) {
+          const wantLen = knitMap[s];
+          if (wantLen && zs.includes(wantLen)) return { tier: 2, badge: `قد ${fmtSize(wantLen)}` };
+          const nearLen = wantLen ? zs.find((z) => Math.abs(+z - +wantLen) <= 5) : null;
+          return nearLen ? { tier: 1, badge: `قد ${fmtSize(nearLen)}` } : { tier: 0, badge: "" };
+        }
+        if (zs.includes(s)) return { tier: 2, badge: s };
+        const nearSz = zs.find((z) => nearSizes.includes(z));
+        return nearSz ? { tier: 1, badge: nearSz } : { tier: 0, badge: "" };
+      };
+      const ranked = allLive
+        .map((p) => ({ p, m: matchLevel(p) }))
+        .filter((x) => x.m.tier > 0)
+        .sort((a, b) => (b.m.tier - a.m.tier) || ((b.p.sw || 0) - (a.p.sw || 0)) || (b.p.dp - a.p.dp) || ((b.p.sales || 0) - (a.p.sales || 0)) || (a.p.p - b.p.p))
+        .slice(0, 3);
       const origin = location.origin.startsWith("http") ? location.origin : "https://ellmarrt.ir";
       const shareUrl = `${origin}${BASE}/size-guide/#gift-finder`;
-      if (gfSizeLbl) gfSizeLbl.textContent = `پیشنهاد برای سایز ${s}`;
-      if (!picks.length) {
+      if (gfSizeLbl) {
+        gfSizeLbl.textContent = gfCat === "shoes" ? `پیشنهاد کفش سایز ${fmtSize(targetShoe)}` : `پیشنهاد برای سایز ${s}`;
+      }
+      if (!ranked.length) {
         gfResults.innerHTML = `<p class="gf-empty">مدل موجودی دقیقاً با این فیلتر پیدا نشد؛ سقف بودجه یا دسته لباس را تغییر بدهید.</p>`;
         gfLastText = "";
         if (gfTg) gfTg.href = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}`;
         if (gfWa) gfWa.href = `https://wa.me/?text=${encodeURIComponent(shareUrl)}`;
         return;
       }
-      gfResults.innerHTML = picks.map((p) => {
-        const hitSz = (p.s || []).includes(s) ? s : ((p.s || []).find((z) => nearSizes.includes(z)) || (p.s || [])[0] || "");
-        return `<a class="gf-card" href="${p.url}"><img src="${p.img}" width="72" height="90" alt="${escA(p.t)}" loading="lazy"><div class="gf-in"><b>${p.t}</b><div class="gf-meta"><span>${p.cn}</span>${hitSz ? `<span class="sz">${hitSz}</span>` : ""}</div><div class="gf-pr"><strong class="num">${fa(p.p)} تومان</strong>${p.dp ? `<span class="disc-badge num">${fa(p.dp)}٪ تخفیف</span>` : ""}</div></div></a>`;
+      gfResults.innerHTML = ranked.map(({ p, m }) => {
+        const badgeDir = /[\u0600-\u06FF]/.test(m.badge) ? "" : ' dir="ltr"';
+        return `<a class="gf-card" href="${p.url}"><img src="${p.img}" width="72" height="90" alt="${escA(p.t)}" loading="lazy"><div class="gf-in"><b>${p.t}</b><div class="gf-meta"><span>${p.cn}</span>${m.badge ? `<span class="sz"${badgeDir}>${m.badge}</span>` : ""}</div><div class="gf-pr"><strong class="num">${fa(p.p)} تومان</strong>${p.dp ? `<span class="disc-badge num">${fa(p.dp)}٪ تخفیف</span>` : ""}</div></div></a>`;
       }).join("");
-      const lines = picks.map((p, k) => `${fa(k + 1)}) ${p.t} — ${fa(p.p)} تومان${p.dp ? ` (${fa(p.dp)}٪ تخفیف)` : ""}\n${origin}${p.url.replace(BASE, "")}`).join("\n");
-      gfLastText = `پیشنهاد ست و کادوی مردانه المارت (سایز ${s}):\n${lines}\n\nسایزیاب آنلاین: ${shareUrl}`;
+      const hwInfo = H ? `قد ${fa(H)} سانت${W ? ` · وزن ${fa(W)} کیلو` : ""}` : "";
+      const headSize = gfCat === "shoes"
+        ? `کفش سایز ${fmtSize(targetShoe)}${hwInfo ? ` (${hwInfo})` : ""}`
+        : `سایز ${s}${hwInfo ? ` (${hwInfo})` : ""}`;
+      const lines = ranked.map(({ p, m }, k) => {
+        const save = p.dp && p.op > p.p ? p.op - p.p : 0;
+        const discPart = p.dp ? ` (${fa(p.dp)}٪ تخفیف${save ? ` — ${fa(save)} تومان سود` : ""})` : "";
+        return `${fa(k + 1)}) ${p.t}${m.badge ? ` [${m.badge}]` : ""} — ${fa(p.p)} تومان${discPart}\n${origin}${p.url.replace(BASE, "")}`;
+      }).join("\n");
+      gfLastText = `🎁 پیشنهاد کادوی شب یلدا و روز پدر (۲ دی ۱۴۰۵) از المارت\nدسته: ${catLabels[gfCat] || "پوشاک مردانه"} | مناسب ${headSize}\n\n${lines}\n\nارسال روز اول کاری از بازار سرپوشیده تبریز و پیک فوری تبریز\nسایزیاب آنلاین: ${shareUrl}`;
       if (gfTg) gfTg.href = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(gfLastText)}`;
       if (gfWa) gfWa.href = `https://wa.me/?text=${encodeURIComponent(gfLastText)}`;
     };
@@ -732,6 +784,11 @@
     $$("[data-gf-c]", gf).forEach((b) => b.addEventListener("click", () => {
       gfCat = b.dataset.gfC;
       $$("[data-gf-c]", gf).forEach((x) => x.setAttribute("aria-pressed", x === b));
+      renderGiftFinder();
+    }));
+    $$("[data-gf-shoe]", gf).forEach((b) => b.addEventListener("click", () => {
+      gfShoe = b.dataset.gfShoe;
+      $$("[data-gf-shoe]", gf).forEach((x) => x.setAttribute("aria-pressed", x === b));
       renderGiftFinder();
     }));
     $("#sz-h")?.addEventListener("input", renderGiftFinder);

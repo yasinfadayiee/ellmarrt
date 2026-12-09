@@ -449,7 +449,14 @@ ${shownShoes.length ? `<section class="sec-sm" id="shoe-size-models"><div class=
   function wholesale(ctx) {
     const { BASE, CATEGORIES, products: P } = ctx;
     const live = P.filter((p) => p.inStock);
-    const cats = Object.keys(CATEGORIES).map((k) => [k, live.filter((p) => p.cat === k)]).filter(([, l]) => l.length);
+    const catKeys = Object.keys(CATEGORIES);
+    const cats = catKeys.map((k) => [k, live.filter((p) => p.cat === k)]).filter(([, l]) => l.length);
+    const quoteList = [...live].sort(
+      (a, b) =>
+        catKeys.indexOf(a.cat) - catKeys.indexOf(b.cat) ||
+        (b.salesWeek || 0) - (a.salesWeek || 0) ||
+        rank(a, b)
+    );
     const path = "/wholesale/";
     const items = [["/", "خانه"], [path, "خرید عمده"]];
     const tel = STORE.phones.map((x) => `<a href="tel:${x}" class="num">${fa0(x)}</a>`).join(" یا ");
@@ -472,14 +479,35 @@ ${shownShoes.length ? `<section class="sec-sm" id="shoe-size-models"><div class=
       : `پخش عمده پوشاک مردانه المارت در بازار تبریز (${fa(live.length)} مدل آماده)`;
     const tgShare = `https://t.me/share/url?url=${encodeURIComponent(wsUrl)}&text=${encodeURIComponent(wsShareTxt)}`;
     const waShare = `https://wa.me/?text=${encodeURIComponent(`پخش عمده پوشاک مردانه المارت از بازار سرپوشیده تبریز: ${wsUrl}`)}`;
+    const quoteRowsHtml = quoteList.map((p) => {
+      const pTitle = short ? short(p) : p.title.split(" | ")[0];
+      const catName = CATEGORIES[p.cat] ? CATEGORIES[p.cat].name : "";
+      const vdur = p.video && p.video.url && p.video.duration ? Math.max(1, Math.round(p.video.duration)) : 0;
+      const vidBtn = p.video && p.video.url && I
+        ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${p.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${pTitle}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>پخش سریع ویدیو${vdur ? ` · ${fa(vdur)} ثانیه` : ""}</span></button></div>`
+        : "";
+      const szTxt = compactLiveSizes ? compactLiveSizes(p) : (liveSizes(p).join("، ") || "تک‌سایز");
+      const isRtlSz = /[\u0600-\u06FF]/.test(szTxt);
+      const liveCols = (p.colors || []).filter((_, idx) => (p.colorInStock || []).includes(idx));
+      const colTxt = liveCols.length ? liveCols.join("، ") : ((p.colors || []).length ? p.colors.join("، ") : "تک‌رنگ");
+      const photoCols = (p.colorImages || []).filter((idx) => p.colors[idx]);
+      const galCount = (p.images && p.images.gallery ? p.images.gallery : []).length;
+      const photoNote = photoCols.length > 1
+        ? `عکس اختصاصی ${fa(photoCols.length)} رنگ`
+        : (galCount ? `${fa(galCount)} عکس واقعی حجره` : "عکس استودیویی");
+      return `<tr><td style="text-align:start;white-space:normal"><a href="${BASE}/p/${p.id}/">${esc(pTitle)}</a><small class="tbl-sub">کد مدل: <b class="num">${p.id}</b> · ${esc(catName)}${p.salesWeek > 0 ? " · پرفروش هفته" : ""}</small>${vidBtn}</td><td style="text-align:start;white-space:normal">${esc(p.material || "مشخصات در صفحه کالا")}</td><td${isRtlSz ? ' style="font-weight:700"' : ' style="direction:ltr;font-weight:700"'}>${esc(szTxt)}</td><td style="text-align:start;white-space:normal">${esc(colTxt)}<small class="tbl-sub">${esc(photoNote)}</small></td><td><span class="tbl-nodisc">استعلام تلفنی / پیامکی / روبیکا</span><small class="tbl-sub">تکی غرفه: <b class="num">${fa(p.price)}</b> تومان</small></td></tr>`;
+    }).join("");
+    const kidsHub = live.filter((p) => p.cat === "kids" && p.price <= 1000000).length >= 3
+      ? ["/c/kids/under-1m/", "لباس پسرانه زیر ۱ میلیون"]
+      : ["/c/kids/under-1500k/", "لباس پسرانه زیر ۱٫۵ میلیون"];
     return layout(ctx, {
       path,
       title: "تولیدی و پخش عمده پوشاک مردانه تبریز از بازار تبریز",
       desc: `پخش عمده پوشاک مردانه از ${STORE.bazaar}: ${fa(live.length)} مدل تیشرت، شلوار اسلش، هودی و لباس سایز بزرگ تا {MAX}. قیمت عمده با تماس یا پیام، ارسال به سراسر ایران.`,
-      schema: [crumbSchema(ctx, items), faqSchema(qa)],
+      schema: [crumbSchema(ctx, items), ...(quoteList.length ? [itemList(ctx, quoteList, { name: "مدل‌های آماده استعلام قیمت عمده پوشاک مردانه المارت", path })] : []), faqSchema(qa)],
       body: `${crumbs(ctx, items)}
 <header class="wrap phead"><h1>تولیدی و پخش عمده پوشاک مردانه در تبریز</h1><p>المارت ${STORE.full} در ${STORE.bazaar} است و به مغازه‌ها، فروشندگان آنلاین و خریداران تعداد بالا هم می‌فروشد. قیمت عمده هر مدل را بپرسید: ${tel}.</p>
-<div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه موجودی و استعلام فوری خرید عمده از حجره بازار تبریز</span></div><p>هم‌اکنون <b>${fa(live.length)} مدل</b> آماده ارسال در <b>${fa(cats.length)} دسته</b> پوشاک مردانه و پسرانه (تیشرت، پولوشرت، پیراهن، هودی و دورس، شلوار اسلش و سایز بزرگ تا <b>{MAX}</b>) در حجره بازار سرپوشیده تبریز برای سفارش عمده و تعداد بالا موجود است. کد مدل و تعداد را برای ما بفرستید تا قیمت همکاری روز اعلام شود.</p><div class="qans-pills"><button type="button" class="qans-pill" data-copy-tpl="copy-list-wholesale">کپی لیست موجودی عمده برای روبیکا و تلگرام</button><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a><a class="qans-pill" href="${BASE}/tabriz-bazaar/">نشانی حجره بازار تبریز</a><a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a><a class="qans-pill" href="${BASE}/big-size/tabriz/">سایز بزرگ تبریز</a></div></div>
+<div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه موجودی و استعلام فوری خرید عمده از حجره بازار تبریز</span></div><p>هم‌اکنون <b>${fa(live.length)} مدل</b> آماده ارسال در <b>${fa(cats.length)} دسته</b> پوشاک مردانه و پسرانه (تیشرت، پولوشرت، پیراهن، هودی و دورس، شلوار اسلش و سایز بزرگ تا <b>{MAX}</b>) در حجره بازار سرپوشیده تبریز برای سفارش عمده و تعداد بالا موجود است. کد مدل و تعداد را برای ما بفرستید تا قیمت همکاری روز اعلام شود.</p><div class="qans-pills"><a class="qans-pill" href="#wholesale-models">جدول کد مدل‌های آماده استعلام (${fa(quoteList.length)} مدل) ↓</a><button type="button" class="qans-pill" data-copy-tpl="copy-list-wholesale">کپی لیست موجودی عمده برای روبیکا و تلگرام</button><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a><a class="qans-pill" href="${BASE}/tabriz-bazaar/">نشانی حجره بازار تبریز</a><a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a><a class="qans-pill" href="${BASE}/big-size/tabriz/">سایز بزرگ تبریز</a></div></div>
 <template id="copy-list-wholesale">${esc(copyWsText)}</template>
 </header>
 <section class="sec-sm" style="padding-top:8px"><div class="wrap prose" style="max-width:760px">
@@ -491,7 +519,7 @@ ${shownShoes.length ? `<section class="sec-sm" id="shoe-size-models"><div class=
 <p>قیمت‌های جدول قیمت تکی است؛ قیمت عمده جداگانه اعلام می‌شود.</p>
 ${(() => {
   const wsHubs = [
-    ["/c/kids/under-1m/", "پوشاک پسرانه زیر ۱ میلیون"],
+    kidsHub,
     ["/c/pants/under-2m/", "شلوار زیر ۲ میلیون"],
     ["/c/tshirt/black/", "تیشرت مشکی مردانه"],
     ["/c/polo/cream/", "پولوشرت کرمی"],
@@ -514,6 +542,7 @@ ${(() => {
 })()}
 <h2>سوالات خرید عمده</h2><div class="faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
 </div></section>
+<section class="sec-sm" id="wholesale-models"><div class="wrap prose pillar-compare"><h2>جدول کامل مدل‌های آماده استعلام قیمت عمده (کد مدل، جنس، سایز و ویدیو)</h2><p class="note-sm">کد مدل‌های موردنظر، رنگ، بازه سایز و تعداد درخواستی را به شماره ${tel} یا <a href="${STORE.rubikaOrder}" target="_blank" rel="noopener">روبیکا</a> بفرستید تا قیمت همکاری روز بدون واسطه از حجره بازار سرپوشیده تبریز اعلام شود (مبالغ ستون آخر قیمت تک‌فروشی غرفه برای مقایسه رده کالا هستند).</p><div class="tbl-scroll"><table><thead><tr><th>مدل و کد استعلام</th><th>جنس پارچه</th><th>رنج سایز موجود</th><th>رنگ‌بندی و عکس رنگ‌ها</th><th>نحوه استعلام عمده</th></tr></thead><tbody>${quoteRowsHtml}</tbody></table></div></div></section>
 <section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">پرفروش‌ها</span><h2>مدل‌های پرفروش</h2></div><a class="link" href="${BASE}/shop/">همه مدل‌ها</a></div><div class="grid">${live.slice().sort(rank).slice(0, 8).map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>`,
     });
   }

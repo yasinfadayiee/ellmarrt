@@ -426,9 +426,11 @@ function cardData(ctx, p) {
   const altIdx = realUrl ? null : p.colorImages.find((i) => i !== p.mainColor && p.colorInStock.includes(i));
   const hasVid = !!(p.video && p.video.url);
   const vdur = hasVid && p.video.duration ? Math.max(1, Math.round(p.video.duration)) : 0;
+  const isHomewear = p.cat === "pants" && /پیژامه|راحتی|داخل\s*کرکی|کمر\s*کش|بنددار/.test(`${p.title} ${p.keyword || ""} ${p.basalamTitle || ""}`.replace(/\u200c/g, " ")) ? 1 : 0;
   return {
     id: p.id, t: short(p), c: p.cat, cn: catOf(ctx, p).name, p: p.price, op: dp ? p.oldPrice : null, dp, s: liveSizes(p), st: p.inStock, sales: p.sales, sw: p.salesWeek || 0, d: p.created, k: p.keyword,
     msr: !!measures(p),
+    hw: isHomewear,
     vid: hasVid,
     vdur,
     vurl: hasVid ? p.video.url : null,
@@ -1156,7 +1158,8 @@ function pillarGeoPack(ctx, kind, list, extra3xl = []) {
     ];
     tableHeading = "جدول مقایسه مدل‌های موجود شلوار و دورس پسرانه";
     dimHeader = "عرض ران / قد (سانت)";
-    extraPills = `<a class="qans-pill" href="${BASE}/c/kids/slash/">شلوار اسلش پسرانه</a><a class="qans-pill" href="${BASE}/c/kids/under-1m/">پسرانه زیر ۱ میلیون</a>`;
+    const kidsPricePg = price.pricePages(ctx).find((x) => x.cat === "kids");
+    extraPills = `<a class="qans-pill" href="${BASE}/c/kids/slash/">شلوار اسلش پسرانه</a>${kidsPricePg ? `<a class="qans-pill" href="${BASE}${price.pricePath(ctx, kidsPricePg)}">${price.priceTitle(kidsPricePg)}</a>` : ""}`;
     shareTxt = `شلوار اسلش و دورس پسرانه المارت (${fa(live4.length)} مدل آماده ارسال از ${fa(minP)} تومان):`;
   } else {
     badgeLabel = "راهنمای فوری انتخاب تیشرت نخ پنبه و باکسی";
@@ -1174,17 +1177,31 @@ function pillarGeoPack(ctx, kind, list, extra3xl = []) {
   const shareTextDone = fillSizes(ctx, shareTxt);
   const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(routeUrl)}&text=${encodeURIComponent(shareTextDone)}`;
   const waUrl = `https://wa.me/?text=${encodeURIComponent(`${shareTextDone} ${routeUrl}`)}`;
+  const copyTplId = `copy-list-pillar-${kind}`;
+  const pillarTitle = kind === "big" ? "لباس سایز بزرگ مردانه (3XL تا {MAX})" : ctx.CATEGORIES[kind].h1;
+  const copyPillarLines = tableRows.slice(0, 10).map((p, idx) => {
+    const dp = discountPct(p);
+    return `${fa(idx + 1)}) ${short(p)} — سایز ${compactLiveSizes(p)} — ${fa(p.price)} تومان${dp ? ` (${fa(dp)}٪ تخفیف از ${fa(p.oldPrice)})` : ""}\n${SITE_URL}/p/${p.id}/`;
+  });
+  if (allPool.length > 10) {
+    copyPillarLines.push(`… و ${fa(allPool.length - 10)} مدل دیگر در صفحه دسته`);
+  }
+  const copyPillarText = fillSizes(
+    ctx,
+    `🛍️ فهرست مدل‌ها و قیمت روز ${pillarTitle} — المارت (${STORE.bazaar}):\n\n${copyPillarLines.join("\n")}\n\nارسال از روز اول کاری به سراسر ایران و پیک تبریز\nمشاهده همه مدل‌ها: ${routeUrl}`
+  );
   const pillsHtml = [
     `<a class="qans-pill" href="#pillar-compare">جدول مقایسه (${fa(tableRows.length)} مدل) ↓</a>`,
     `<a class="qans-pill" href="${BASE}/size-guide/">سایزیاب با قد و وزن</a>`,
     extraPills,
     ...(offOn ? [`<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>`] : []),
     `<a class="qans-pill" href="#pillar-reviews">نظر خریداران</a>`,
+    `<button type="button" class="qans-pill" data-copy-tpl="${copyTplId}">کپی فهرست مدل‌ها برای تلگرام و روبیکا</button>`,
     `<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a>`,
     `<a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a>`,
   ].join("");
 
-  const qansSec = `<section class="qans-sec"><div class="wrap"><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>${badgeLabel}</span></div><p>${summaryHtml}</p><div class="qans-pills">${pillsHtml}</div></div></div></section>`;
+  const qansSec = `<section class="qans-sec"><div class="wrap"><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>${badgeLabel}</span></div><p>${summaryHtml}</p><div class="qans-pills">${pillsHtml}</div></div><template id="${copyTplId}">${esc(copyPillarText)}</template></div></section>`;
 
   const rowsHtml = tableRows.map((p) => {
     const dp = discountPct(p);
@@ -1786,10 +1803,11 @@ function sizeGuide(ctx) {
 <header class="phead banner banner-sz"><div class="wrap bt"><span class="kicker">سایزیاب هوشمند المارت</span><h1>سایزیاب و جدول سایز مردانه</h1><p>قد و وزن خود را وارد کنید تا سایز پیشنهادی را ببینید، یا از جدول زیر استفاده کنید. اندازه دقیق هر مدل در صفحه همان محصول آمده است.</p></div></header>
 <section class="sec-sm"><div class="wrap" style="max-width:640px">${sizer()}</div></section>
 <section class="sec-sm" id="gift-finder"><div class="wrap"><div class="gf-box">
-  <div class="gf-head"><div><span class="kicker">ابزار هوشمند ویژه یلدا و روز پدر</span><h2>پیشنهادگر ۱۰ ثانیه‌ای ست و کادوی مردانه</h2><p>بر اساس قد، وزن، سقف بودجه و نوع لباس، ۳ مدل آماده ارسال هم‌سایز را فوری ببینید و با خانواده یا دوستان هم‌فکری کنید.</p></div><span class="gf-size-pill" id="gf-size-lbl">پیشنهاد برای سایز XL</span></div>
+  <div class="gf-head"><div><span class="kicker">ابزار هوشمند ویژه یلدا و روز پدر</span><h2>پیشنهادگر ۱۰ ثانیه‌ای ست و کادوی مردانه</h2><p>بر اساس قد، وزن، سقف بودجه و نوع لباس (از هودی و شلوار راحتی خانگی/کمرکش تا کفش اسپرت ۴۱ تا ۴۵)، ۳ مدل آماده ارسال هم‌سایز را برای هدیه شب یلدا (۳۰ آذر) و روز پدر (۲ دی ۱۴۰۵) فوری ببینید و با خانواده هم‌فکری کنید.</p></div><span class="gf-size-pill" id="gf-size-lbl">پیشنهاد برای سایز XL</span></div>
   <div class="gf-row" role="group" aria-label="نمونه اندام گیرنده هدیه"><span class="gf-lbl">گیرنده هدیه:</span><button type="button" class="gf-chip" data-gf-h="178" data-gf-w="74" aria-pressed="false">جوان / برادر (۱۷۸ سانت · ۷۴ کیلو)</button><button type="button" class="gf-chip" data-gf-h="176" data-gf-w="88" aria-pressed="false">پدر / همسر (۱۷۶ سانت · ۸۸ کیلو)</button><button type="button" class="gf-chip" data-gf-h="182" data-gf-w="115" aria-pressed="false">سایز بزرگ (۱۸۲ سانت · ۱۱۵ کیلو)</button><button type="button" class="gf-chip" data-gf-h="184" data-gf-w="132" aria-pressed="false">درشت‌اندام 5XL (۱۸۴ سانت · ۱۳۲ کیلو)</button></div>
   <div class="gf-row" role="group" aria-label="سقف بودجه"><span class="gf-lbl">بودجه:</span><button type="button" class="gf-chip" data-gf-b="all" aria-pressed="true">همه قیمت‌ها</button><button type="button" class="gf-chip" data-gf-b="1200000" aria-pressed="false">تا ۱٫۲ میلیون</button><button type="button" class="gf-chip" data-gf-b="2500000" aria-pressed="false">تا ۲٫۵ میلیون</button><button type="button" class="gf-chip" data-gf-b="disc" aria-pressed="false">فقط تخفیف‌دارها</button></div>
-  <div class="gf-row" role="group" aria-label="نوع لباس"><span class="gf-lbl">نوع لباس:</span><button type="button" class="gf-chip" data-gf-c="all" aria-pressed="true">همه دسته‌ها</button><button type="button" class="gf-chip" data-gf-c="sweat" aria-pressed="false">هودی، دورس و بافت</button><button type="button" class="gf-chip" data-gf-c="pants" aria-pressed="false">شلوار مردانه</button><button type="button" class="gf-chip" data-gf-c="tops" aria-pressed="false">تیشرت و پولوشرت</button></div>
+  <div class="gf-row" role="group" aria-label="نوع لباس"><span class="gf-lbl">نوع لباس:</span><button type="button" class="gf-chip" data-gf-c="all" aria-pressed="true">همه دسته‌ها</button><button type="button" class="gf-chip" data-gf-c="sweat" aria-pressed="false">هودی، دورس و بافت</button><button type="button" class="gf-chip" data-gf-c="pants" aria-pressed="false">شلوار مردانه</button><button type="button" class="gf-chip" data-gf-c="homewear" aria-pressed="false">شلوار راحتی خانگی و کمرکش</button><button type="button" class="gf-chip" data-gf-c="tops" aria-pressed="false">تیشرت و پولوشرت</button><button type="button" class="gf-chip" data-gf-c="shoes" aria-pressed="false">کفش اسپرت (۴۱ تا ۴۵)</button></div>
+  <div class="gf-row" id="gf-shoe-row" role="group" aria-label="شماره کفش هدیه" hidden><span class="gf-lbl">شماره کفش:</span><button type="button" class="gf-chip" data-gf-shoe="auto" aria-pressed="true">تطبیق با قد (۴۱ تا ۴۵)</button><button type="button" class="gf-chip" data-gf-shoe="41" aria-pressed="false">۴۱</button><button type="button" class="gf-chip" data-gf-shoe="42" aria-pressed="false">۴۲</button><button type="button" class="gf-chip" data-gf-shoe="43" aria-pressed="false">۴۳</button><button type="button" class="gf-chip" data-gf-shoe="44" aria-pressed="false">۴۴</button><button type="button" class="gf-chip" data-gf-shoe="45" aria-pressed="false">۴۵</button></div>
   <div class="gf-grid" id="gf-results" aria-live="polite"></div>
   <div class="gf-share"><a class="btn btn-ink" id="gf-tg" href="https://t.me/share/url" target="_blank" rel="noopener">ارسال پیشنهاد در تلگرام ↗</a><a class="btn btn-ghost" id="gf-wa" href="https://wa.me/" target="_blank" rel="noopener">ارسال در واتساپ ↗</a><button type="button" class="btn btn-ghost" id="gf-copy">کپی متن لیست (روبیکا / پیامک)</button></div>
 </div></div></section>
@@ -5048,6 +5066,9 @@ function aiCatalog(ctx) {
         videoDurationSec: p.video && p.video.url && p.video.duration ? Math.round(p.video.duration) : null,
         url: `${ctx.SITE_URL}/p/${p.id}/`,
         buyUrl: p.buyUrl,
+        size_guide_url: fmeta.sizeGuideUrl,
+        style_hubs: fmeta.styleHubs,
+        color_hubs: fmeta.colorHubs,
       };
     }),
   };
@@ -5104,6 +5125,27 @@ function productFeedMeta(ctx, p) {
     seasonCode = "spring_summer";
     seasonFa = "بهار و تابستان";
   }
+  const sizeGuideUrl = p.cat === "shoes"
+    ? (sz.shoeChart(ctx) ? `${ctx.SITE_URL}/size/shoes/` : `${ctx.SITE_URL}/size-guide/`)
+    : p.cat === "kids"
+      ? `${ctx.SITE_URL}/guide/boys-pants-guide/`
+      : ["pants", "shorts"].includes(p.cat)
+        ? (gar.garmentKinds(ctx).includes("pants") ? `${ctx.SITE_URL}/size/pants/` : `${ctx.SITE_URL}/size-guide/`)
+        : p.cat === "sweat"
+          ? (gar.garmentKinds(ctx).includes("hoodie") ? `${ctx.SITE_URL}/size/hoodie/` : `${ctx.SITE_URL}/size-guide/`)
+          : ["tshirt", "polo", "shirt"].includes(p.cat)
+            ? (gar.garmentKinds(ctx).includes("tshirt") ? `${ctx.SITE_URL}/size/tshirt/` : `${ctx.SITE_URL}/size-guide/`)
+            : `${ctx.SITE_URL}/size-guide/`;
+  const styleHubs = sty.stylesOf(ctx, p).map((x) => {
+    const route = sty.stylePath(ctx, x);
+    return { slug: x.slug, title: fillSizes(ctx, x.h1), route, url: `${ctx.SITE_URL}${route}` };
+  });
+  const colorHubs = col.colorPages(ctx)
+    .filter((x) => x.cat === p.cat && x.list.some((item) => item.id === p.id) && p.colors.some((cName, idx) => (!p.inStock || p.colorInStock.includes(idx)) && col.colorGroup(cName) === x.g))
+    .map((x) => {
+      const route = col.colorPath(ctx, x.cat, x.g);
+      return { color: x.g, slug: x.slug, title: col.colorTitle(x.cat, x.g), route, url: `${ctx.SITE_URL}${route}` };
+    });
   return {
     mainImg,
     inStockColors,
@@ -5120,6 +5162,9 @@ function productFeedMeta(ctx, p) {
     seasonCode,
     seasonFa,
     sizeSegment: isBig(p) || has3XLPlus(p) ? "big_size" : (p.cat === "kids" ? "kids" : "regular"),
+    sizeGuideUrl,
+    styleHubs,
+    colorHubs,
   };
 }
 
@@ -5230,6 +5275,7 @@ function openaiProductsJsonl(ctx) {
     return null;
   };
   for (const p of ctx.products) {
+    const fmeta = productFeedMeta(ctx, p);
     const gallery = (p.images && p.images.gallery ? p.images.gallery : []).slice(0, 4).map((g) => `${ctx.SITE_URL}/assets/p/${g.file}`);
     const mainImgUrl = `${ctx.SITE_URL}/assets/p/${mainBase(p)}-960.webp`;
     const allColorUrls = (p.colorImages || []).map((i) => `${ctx.SITE_URL}/assets/p/${p.id}-k${i}-960.webp`);
@@ -5249,6 +5295,13 @@ function openaiProductsJsonl(ctx) {
       const listPrice = p.oldPrice && p.oldPrice > vPrice ? p.oldPrice : vPrice;
       const shoeInfo = p.cat === "shoes" && v.size ? shoeBySize[String(v.size)] : null;
       const kidsLen = kidsLenOf(p, v);
+      const variantSizeGuideUrl = shoeInfo ? shoeInfo.url : fmeta.sizeGuideUrl;
+      const vColorGroup = v.color ? col.colorGroup(v.color) : null;
+      const colorHubUrls = [
+        ...fmeta.colorHubs.filter((h) => vColorGroup && h.color === vColorGroup).map((h) => h.url),
+        ...fmeta.colorHubs.filter((h) => !vColorGroup || h.color !== vColorGroup).map((h) => h.url),
+      ];
+      const styleHubUrls = fmeta.styleHubs.map((h) => h.url);
       const cIdx = v.color ? p.colors.indexOf(v.color) : -1;
       const hasColorImg = cIdx >= 0 && (p.colorImages || []).includes(cIdx);
       const variantImg = hasColorImg ? `${ctx.SITE_URL}/assets/p/${p.id}-k${cIdx}-960.webp` : mainImgUrl;
@@ -5293,6 +5346,9 @@ function openaiProductsJsonl(ctx) {
         url: `${ctx.SITE_URL}/p/${p.id}/`,
         buy_url: p.buyUrl,
         wholesale_url: `${ctx.SITE_URL}/wholesale/`,
+        size_guide_url: variantSizeGuideUrl,
+        style_hubs: styleHubUrls,
+        color_hubs: colorHubUrls,
         brand: `${STORE.name} (${STORE.latin})`,
         seller_name: STORE.full,
         image_url: variantImg,
@@ -5314,14 +5370,15 @@ function openaiProductsJsonl(ctx) {
           ...(v.size ? { size: v.size } : {}),
           ...(p.material ? { material: p.material } : {}),
           ...(measurementsCmText ? { measurements_cm: measurementsCmText } : {}),
+          size_guide_url: variantSizeGuideUrl,
+          ...(fmeta.styleHubs.length ? { style_hubs: fmeta.styleHubs.map((h) => h.route).join(", ") } : {}),
+          ...(colorHubUrls.length ? { color_hubs: colorHubUrls.map((u) => u.replace(ctx.SITE_URL, "")).join(", ") } : {}),
           ...(shoeInfo ? {
             foot_length_cm: shoeInfo.footLengthCm,
             ...(shoeInfo.footWidthCm ? { foot_width_cm: shoeInfo.footWidthCm } : {}),
-            size_guide_url: shoeInfo.url,
           } : {}),
           ...(kidsLen ? {
             garment_length_cm: kidsLen,
-            size_guide_url: `${ctx.SITE_URL}/guide/boys-pants-guide/`,
           } : {}),
         },
       };
