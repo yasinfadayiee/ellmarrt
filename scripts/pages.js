@@ -1039,6 +1039,63 @@ function pillarReviewsSection(ctx, kind) {
   return `<section class="sec-sm" id="pillar-reviews"><div class="wrap"><div class="sec-head"><div><span class="kicker">بازخورد واقعی خریداران</span><h2>گزیده نظرات خریداران در باسلام <small class="h-sub">(امتیاز غرفه ${fa(RV.average)} از ۵ از ${fa(RV.count)} ثبت امتیاز)</small></h2></div><a class="link" href="${STORE.basalam}" target="_blank" rel="noopener">همه نظرات در باسلام</a></div><div class="rv-grid">${picks.map((r) => reviewCard(ctx, r, true)).join("")}</div></div></section>`;
 }
 
+function sizeReviewsSection(ctx, { size = null, isWeightHub = false, id = "size-reviews" } = {}) {
+  const RV = ctx.storeReviews;
+  if (!RV || !RV.count) return "";
+  const prodOf = (r) => ctx.products.find((x) => x.id === r.productId);
+  const sizeRe = size ? new RegExp(`(?:^|[^a-z0-9])${size}(?:$|[^a-z0-9])`, "i") : null;
+  const hasVariantSize = (r) =>
+    Boolean(sizeRe && (r.variant || []).some((v) =>
+      (v.properties || []).some((pr) => pr && pr.value && sizeRe.test(String(pr.value.title || "")))
+    ));
+  const matchesSize = (r) => {
+    if (!size) return false;
+    const prod = prodOf(r);
+    if (prod && liveSizes(prod).includes(size)) return true;
+    return hasVariantSize(r);
+  };
+  const relScore = (r) => {
+    const prod = prodOf(r);
+    const txt = String(r.text || "");
+    let s = 0;
+    if (/تن\s*خور|قواره|سایز|اندازه|دوخت|مشابه\s*عکس/.test(txt)) s += 6;
+    if (/جنس|کیفیت|خنک|طرح\s*و\s*رنگ|خوشرنگ|شیک/.test(txt)) s += 4;
+    if (!/ولی|نبود|کوچیک|معمولی/.test(txt)) s += 4;
+    if (size) {
+      if (prod && liveSizes(prod).includes(size)) s += 3;
+      else if (prod && (prod.sizes || []).includes(size)) s += 1;
+      if (hasVariantSize(r)) s += 3;
+    }
+    if (isWeightHub && prod && (isBig(prod) || has3XLPlus(prod))) s += 2;
+    if (prod && prod.inStock) s += 3;
+    if (r.star === 5) s += 2;
+    if (txt.trim().length >= 22) s += 2;
+    return s;
+  };
+  const ranked = (RV.reviews || [])
+    .filter((r) => !r.hidden && r.text && r.text.trim().length >= 8 && r.star >= 4)
+    .sort((a, b) => relScore(b) - relScore(a) || b.star - a.star || String(b.date || "").localeCompare(String(a.date || "")));
+  const picks = [];
+  const seenProd = new Set();
+  for (const r of ranked) {
+    if (picks.length >= 3) break;
+    if (r.productId && !seenProd.has(r.productId)) {
+      seenProd.add(r.productId);
+      picks.push(r);
+    }
+  }
+  for (const r of ranked) {
+    if (picks.length >= 3) break;
+    if (!picks.includes(r)) picks.push(r);
+  }
+  if (!picks.length) return "";
+  const hasSizeMatch = Boolean(size && picks.some(matchesSize));
+  const h2Title = hasSizeMatch
+    ? `گزیده نظرات خریداران درباره قواره و کیفیت مدل‌های سایز ${size}`
+    : "گزیده نظرات خریداران درباره قواره، تن‌خور و کیفیت دوخت";
+  return `<section class="sec-sm" id="${id}"><div class="wrap"><div class="sec-head"><div><span class="kicker">بازخورد واقعی خریداران</span><h2>${h2Title} <small class="h-sub">(امتیاز غرفه ${fa(RV.average)} از ۵ از ${fa(RV.count)} ثبت امتیاز)</small></h2></div><a class="link" href="${STORE.basalam}" target="_blank" rel="noopener">همه نظرات در باسلام</a></div><div class="rv-grid">${picks.map((r) => reviewCard(ctx, r, true)).join("")}</div></div></section>`;
+}
+
 function pillarGeoPack(ctx, kind, list, extra3xl = []) {
   const { BASE, SITE_URL } = ctx;
   const live4 = list.filter((p) => p.inStock);
@@ -1243,6 +1300,22 @@ const GOOGLE_CAT = {
   pants: "Apparel & Accessories > Clothing > Pants", shorts: "Apparel & Accessories > Clothing > Shorts",
   shoes: "Apparel & Accessories > Shoes", kids: "Apparel & Accessories > Clothing",
 };
+const hubLink = (ctx, route, lbl) => (isHubRouteLive(ctx, route) ? `<a href="${ctx.BASE}${route}">${lbl}</a>` : lbl);
+function categoryCrossHubLinks(ctx, key) {
+  const MAP = {
+    tshirt: [["/c/tshirt/jade/", "تیشرت سبز یشمی"], ["/c/tshirt/boxy/", "تیشرت باکسی"], ["/c/pants/under-1500k/", "شلوار زیر ۱٫۵ میلیون"], ["/c/pants/under-1m/", "شلوار زیر ۱ میلیون"], ["/c/pants/side-stripe/", "ست با شلوار بغل‌نوار"], ["/price/under-1m/", "پوشاک زیر ۱ میلیون"], ["/price/under-1500k/", "پوشاک زیر ۱٫۵ میلیون"]],
+    polo: [["/c/polo/black/", "پولوشرت مشکی"], ["/c/pants/navy/", "ست با شلوار سرمه‌ای"], ["/c/pants/under-1500k/", "شلوار زیر ۱٫۵ میلیون"], ["/price/under-1m/", "پوشاک زیر ۱ میلیون"], ["/price/under-1500k/", "پوشاک زیر ۱٫۵ میلیون"], ["/price/under-2m/", "پوشاک زیر ۲ میلیون"]],
+    sweat: [["/c/sweatshirt/burgundy/", "دورس و هودی زرشکی"], ["/c/sweatshirt/brown/", "دورس و هودی قهوه‌ای"], ["/c/sweatshirt/sky/", "دورس آبی هوایی"], ["/c/sweatshirt/two-thread/", "دورس دو نخ"], ["/c/sweatshirt/zip/", "سویشرت زیپ‌دار"], ["/price/under-2m/", "پوشاک زیر ۲ میلیون"], ["/c/kids/under-1500k/", "پسرانه زیر ۱٫۵ میلیون"]],
+    pants: [["/c/pants/under-1m/", "شلوار زیر ۱ میلیون"], ["/c/pants/under-1500k/", "شلوار زیر ۱٫۵ میلیون"], ["/c/pants/navy/", "شلوار سرمه‌ای"], ["/c/pants/side-stripe/", "شلوار بغل‌نوار"], ["/c/tshirt/jade/", "ست با تیشرت سبز یشمی"], ["/c/tshirt/boxy/", "ست با تیشرت باکسی"], ["/size/shoes/41/", "کفش سایز ۴۱"], ["/price/under-1500k/", "پوشاک زیر ۱٫۵ میلیون"]],
+    shoes: [["/size/shoes/41/", "کفش اسپرت سایز ۴۱ (۲۵٫۵ سانت)"], ["/c/pants/side-stripe/", "ست با شلوار بغل‌نوار"], ["/c/pants/navy/", "ست با شلوار سرمه‌ای"], ["/c/polo/black/", "پولوشرت مشکی"], ["/price/under-2m/", "پوشاک زیر ۲ میلیون"]],
+    shorts: [["/c/tshirt/jade/", "ست با تیشرت سبز یشمی"], ["/c/tshirt/boxy/", "ست با تیشرت باکسی"], ["/c/pants/under-1m/", "شلوار زیر ۱ میلیون"], ["/price/under-1m/", "پوشاک زیر ۱ میلیون"], ["/price/under-1500k/", "پوشاک زیر ۱٫۵ میلیون"]],
+    kids: [["/c/kids/slash/", "شلوار اسلش پسرانه"], ["/c/kids/under-1500k/", "لباس پسرانه زیر ۱٫۵ میلیون"], ["/size/shoes/41/", "کفش سایز ۴۱ نوجوان"], ["/price/under-1m/", "پوشاک زیر ۱ میلیون"], ["/price/under-1500k/", "پوشاک زیر ۱٫۵ میلیون"]],
+  };
+  const links = (MAP[key] || [])
+    .filter(([href]) => isHubRouteLive(ctx, href))
+    .map(([href, lbl]) => `<a class="link" href="${ctx.BASE}${href}">${lbl}</a>`);
+  return links.length ? `<p class="note-sm">پیشنهاد مکمل و بودجه: ${links.join(" · ")}</p>` : "";
+}
 function category(ctx, c) {
   const { products: P } = ctx;
   const key = Object.keys(ctx.CATEGORIES).find((k) => ctx.CATEGORIES[k] === c);
@@ -1279,7 +1352,7 @@ ${(() => {
     : "";
 })()}
 ${sz.bigCats(ctx).includes(c.key || Object.keys(ctx.CATEGORIES).find((k) => ctx.CATEGORIES[k] === c)) ? `<section class="sec-sm" style="padding-bottom:0"><div class="wrap"><p class="note-sm">سایز 3XL به بالا می‌خواهید؟ <a class="link" href="${ctx.BASE}/big-size/${c.slug}/">${sz.BIG_CATS[Object.keys(ctx.CATEGORIES).find((k) => ctx.CATEGORIES[k] === c)].h1}</a></p></div></section>` : ""}
-${sty.styleLinks(ctx, key) + col.colorLinks(ctx, key) + price.priceLinks(ctx, key) ? `<section class="sec-sm" style="padding-bottom:0"><div class="wrap">${sty.styleLinks(ctx, key)}${col.colorLinks(ctx, key)}${price.priceLinks(ctx, key)}</div></section>` : ""}
+${sty.styleLinks(ctx, key) + col.colorLinks(ctx, key) + price.priceLinks(ctx, key) + categoryCrossHubLinks(ctx, key) ? `<section class="sec-sm" style="padding-bottom:0"><div class="wrap">${sty.styleLinks(ctx, key)}${col.colorLinks(ctx, key)}${price.priceLinks(ctx, key)}${categoryCrossHubLinks(ctx, key)}</div></section>` : ""}
 ${qa.length ? `<section class="sec-sm"><div class="wrap faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>` : ""}`,
   });
 }
@@ -2264,7 +2337,7 @@ ${compareTbl}
 <h2>۳. سایز بزرگ</h2>
 <p>برای هیکل‌های درشت، قد تیشرت به اندازه عرضش مهم است تا هنگام نشستن بالا نرود. مدل‌های 4XL و 5XL المارت را در <a href="${ctx.BASE}/big-size/">کالکشن سایز بزرگ</a> ببینید و برای اطمینان از <a href="${ctx.BASE}/size-guide/">سایزیاب</a> کمک بگیرید.</p>
 <h2>۴. ست کردن</h2>
-<ul><li>تیشرت روشن (سفید، کرمی) با شلوار تیره (مشکی، زغالی) همیشه جواب می‌دهد.</li><li>تیشرت باکسی را با شلوار گشاد یا کارگو بپوشید، نه شلوار تنگ؛ برای تکمیل استایل می‌توانید از <a href="${ctx.BASE}/c/shoes/white/">کفش اسپرت سفید</a> یا ${a(55720135, "کفش اسپرت سه‌خط دوردوخت")} استفاده کنید.</li><li>در صفحه هر تیشرت، بخش «با این ست کنید» شلوارهایی را نشان می‌دهد که در همان سایز موجودند.</li></ul>
+<ul><li>تیشرت روشن (سفید، کرمی) با شلوار تیره (مشکی، زغالی) همیشه جواب می‌دهد.</li><li>تیشرت باکسی را با شلوار گشاد یا کارگو بپوشید، نه شلوار تنگ؛ برای تکمیل استایل می‌توانید از <a href="${ctx.BASE}/c/shoes/white/">کفش اسپرت سفید</a> یا ${a(55720135, "کفش اسپرت سه‌خط دوردوخت")} استفاده کنید.</li><li>برای تنوع رنگ و ست اقتصادی، ${hubLink(ctx, "/c/tshirt/jade/", "تیشرت سبز یشمی")} یا ${hubLink(ctx, "/c/tshirt/boxy/", "تیشرت باکسی")} را با ${hubLink(ctx, "/c/pants/side-stripe/", "شلوار اسلش بغل‌نوار")}، مدل‌های ${hubLink(ctx, "/c/pants/under-1500k/", "شلوار زیر ۱٫۵ میلیون")}، انتخاب‌های ${hubLink(ctx, "/price/under-1m/", "پوشاک زیر ۱ میلیون")} و ${a(43999644, "کفش اسپرت دوردوخت زیره PU")} (${hubLink(ctx, "/size/shoes/41/", "سایز ۴۱")}) یا برای نوجوانان با ${a(58203280, "شلوار اسلش نیم‌بگ تمام‌پنبه")} ست کنید.</li><li>در صفحه هر تیشرت، بخش «با این ست کنید» شلوارهایی را نشان می‌دهد که در همان سایز موجودند.</li></ul>
 <div class="note">نکته نگهداری: تیشرت چاپ‌دار را پشت‌ورو و با آب سرد بشویید و روی طرح اتو نکنید.</div>`;
     },
   },
@@ -2485,7 +2558,7 @@ ${compareTbl}
 <h2>۴. سایز وقتی زیرش لباس می‌پوشید</h2>
 <ol><li>سویشرتی را که اندازه‌اش را دوست دارید صاف روی میز بگذارید.</li><li>عرض سینه را از زیر بغل تا زیر بغل اندازه بگیرید و عدد را دو برابر کنید.</li><li>اگر فقط تیشرت زیرش می‌پوشید، همان سایز را بگیرید. اگر پیراهن یا ${a(60211729, "بلوز آستین‌بلند")} زیرش می‌پوشید و درز شانه همین الان روی استخوان شانه‌تان است، یک سایز بالاتر بروید.</li></ol>
 <p>عدد را با <a href="${ctx.BASE}/size-guide/">جدول سایز</a> مقایسه کنید یا قبل از خرید <a href="${STORE.igDm}" target="_blank" rel="noopener">در اینستاگرام برای ما بفرستید</a>.</p>
-<div class="note">همه مدل‌های گرم را یک‌جا در <a href="${ctx.BASE}/c/sweatshirt/">هودی، سویشرت و دورس مردانه</a> ببینید.</div>`;
+<div class="note">همه مدل‌های گرم را یک‌جا در <a href="${ctx.BASE}/c/sweatshirt/">هودی، سویشرت و دورس مردانه</a>، بخش ${hubLink(ctx, "/c/sweatshirt/two-thread/", "دورس دو نخ")} و رنگ‌های پرفروش ${hubLink(ctx, "/c/sweatshirt/burgundy/", "زرشکی")}، ${hubLink(ctx, "/c/sweatshirt/brown/", "قهوه‌ای")} و ${hubLink(ctx, "/c/sweatshirt/sky/", "آبی هوایی")} تا سقف ${hubLink(ctx, "/price/under-2m/", "پوشاک زیر ۲ میلیون")} ببینید؛ از مدل‌های پرفروش برای لایه‌پوشی ${a(62560754, "هودی بیسیک توکرک ۶ رنگ")}، ${a(58897534, "هودی دورس دو نخ ضخیم")} و ${a(68137613, "بلوز بافت یقه اسکی ۵ رنگ")} آماده ارسال‌اند.</div>`;
     },
   },
   {
@@ -2537,7 +2610,7 @@ ${compareTbl}
 <h2>۲. رویه، زیره PU و دوردوخت یعنی چه؟</h2>
 <ul><li><b>دوردوخت صنعتی:</b> علاوه بر پرس و چسب، دور تا دور رویه به زیره دوخته می‌شود؛ در مدل‌هایی مثل ${a(55720135, "کفش اسپرت مردانه سه‌خط")} و ${a(43999644, "کفش اسپرت دوردوخت زیره PU")} این دوخت عمر کفش را در استفاده روزانه بالا می‌برد.</li><li><b>زیره PU:</b> پلی‌یورتان وزن کمی دارد، انعطاف‌پذیر است و برای پیاده‌روی، دانشگاه و محیط کار خستگی کمتری ایجاد می‌کند.</li><li><b>نمای واقعی در غرفه:</b> در صفحه هر محصول، تب «عکس واقعی» و ویدیوی حجره ظاهر و بافت رویه را زیر نور طبیعی نشان می‌دهد.</li></ul>
 <h2>۳. ست کردن و نگهداری</h2>
-<p>کفش اسپرت سفید یا مشکی با <a href="${ctx.BASE}/c/pants/">شلوار اسلش کتان کشی</a>، کارگو و جین راحت ست می‌شود؛ برای نمونه کنار ${a(69805513, "شلوار اسلش جاگر ۵ جیب کتان")} یا ${a(65848172, "شلوار اسلش کتان کشی راسته")} ایستایی اسپرت و مرتبی می‌سازد. برای تمیز کردن، گردوغبار را با برس نرم پاک کنید و با دستمال مرطوب بکشید؛ کفش را داخل ماشین لباسشویی نیندازید و کنار بخاری خشک نکنید.</p>`;
+<p>کفش اسپرت سفید یا مشکی (از ${hubLink(ctx, "/size/shoes/41/", "کفش سایز ۴۱")} با طول پا ۲۵٫۵ سانت تا ۴۵) با <a href="${ctx.BASE}/c/pants/">شلوار اسلش کتان کشی</a>، کارگو و جین راحت ست می‌شود؛ برای نمونه کنار ${a(69805513, "شلوار اسلش جاگر ۵ جیب کتان")}، ${a(65848172, "شلوار اسلش کتان کشی راسته")}، ${hubLink(ctx, "/c/pants/side-stripe/", "شلوار بغل‌نوار")}، ${hubLink(ctx, "/c/pants/navy/", "شلوار سرمه‌ای")} و مدل‌های ${hubLink(ctx, "/c/pants/under-1500k/", "شلوار زیر ۱٫۵ میلیون")} به همراه ${hubLink(ctx, "/c/tshirt/jade/", "تیشرت سبز یشمی")}، ${hubLink(ctx, "/c/tshirt/boxy/", "تیشرت باکسی")}، ${hubLink(ctx, "/c/polo/black/", "پولوشرت مشکی")}، ${a(68137613, "بلوز بافت یقه اسکی")} و ${a(62560754, "هودی بیسیک توکرک")} ایستایی اسپرت و مرتبی می‌سازد (و برای نوجوانان همراه با ${a(58203280, "اسلش نیم‌بگ تمام‌پنبه")} و ${a(50020130, "اسلش بغل‌نوار پسرانه")}). برای تمیز کردن، گردوغبار را با برس نرم پاک کنید و با دستمال مرطوب بکشید؛ کفش را داخل ماشین لباسشویی نیندازید و کنار بخاری خشک نکنید.</p>`;
     },
   },
   {
@@ -2637,7 +2710,7 @@ ${compareTbl}
 <h2>۲. راحتی؛ برای خانه و روزمره</h2>
 <p>${a(58203944, "شلوار راحتی نخی سبک")} مخصوص خانه و رفت‌وآمد روزمره است. جنس نخی دارد و سبک است. اگر شلوار را بیشتر در خانه می‌پوشد، این مدل را بردارید و شلوار کتان را برای بیرون نگه دارید.</p>
 <h2>۳. ست زمستانی پسرانه و سایز و نگهداری</h2>
-<p>برای هوای سرد و رفت‌وآمد روزانه، ترکیب ${a(64346408, "دورس حوله‌ای پسرانه داخل کرکی")} با اسلش کتان کشی یا راحتی نخی ست گرم و بادوامی می‌سازد. سایزها عددی هستند (۶۰ تا ۹۵) و فقط با سن تعیین نمی‌شوند؛ یک لباس یا شلوار خوش‌اندازه‌ی فرزندتان را کنار بگذارید و کمر و قد را با اندازه‌های همان مدل مقایسه کنید. برای راهنمایی بیشتر <a href="${ctx.BASE}/size-guide/">سایزیاب</a> را ببینید یا از ما بپرسید. همه مدل‌ها را با آب سرد بشویید تا رنگ و فرم‌شان بماند. کل مجموعه را در <a href="${ctx.BASE}/c/${ctx.CATEGORIES.kids.slug}/">لباس پسرانه</a> و <a href="${ctx.BASE}/c/kids/slash/">شلوار اسلش پسرانه</a> ببینید.</p>`;
+<p>برای هوای سرد و رفت‌وآمد روزانه، ترکیب ${a(64346408, "دورس حوله‌ای پسرانه داخل کرکی")} با اسلش کتان کشی یا راحتی نخی ست گرم و بادوامی می‌سازد. سایزها عددی هستند (۶۰ تا ۹۵) و فقط با سن تعیین نمی‌شوند؛ یک لباس یا شلوار خوش‌اندازه‌ی فرزندتان را کنار بگذارید و کمر و قد را با اندازه‌های همان مدل مقایسه کنید. برای راهنمایی بیشتر <a href="${ctx.BASE}/size-guide/">سایزیاب</a> را ببینید یا از ما بپرسید. همه مدل‌ها را با آب سرد بشویید تا رنگ و فرم‌شان بماند. کل مجموعه را در <a href="${ctx.BASE}/c/${ctx.CATEGORIES.kids.slug}/">لباس پسرانه</a>، <a href="${ctx.BASE}/c/kids/slash/">شلوار اسلش پسرانه</a> و بخش ${hubLink(ctx, "/c/kids/under-1500k/", "لباس پسرانه زیر ۱٫۵ میلیون")} ببینید؛ برای تکمیل ست مدرسه و بیرون، ${hubLink(ctx, "/size/shoes/41/", "کفش سایز ۴۱")} (${a(43999644, "کفش اسپرت دوردوخت زیره PU")}) و برای ست پدر و پسر ${a(58897534, "هودی دورس دو نخ")} هم گزینه مطمئنی است.</p>`;
     },
   },
   {
@@ -2686,16 +2759,16 @@ ${compareTbl}
 ${qBox}
 ${compareTbl}
 <h2>۱. هودی ساده + شلوار اسلش</h2>
-<p>راحت‌ترین ست روزمره است. ${a(62560754, "هودی بیسیک توکرک")} یا ${a(63645940, "هودی مشکی ساده")} را با ${a(50425812, "شلوار اسلش بغل‌نوار کنفی")} بپوشید؛ نوار کناری شلوار، ست ساده را از یکنواختی درمی‌آورد. <a href="${ctx.BASE}/c/shoes/white/">کفش اسپرت سفید</a> یا ${a(55720135, "کفش اسپرت سه‌خط دوردوخت")} این ست را کامل می‌کند.</p>
+<p>راحت‌ترین ست روزمره است. ${a(62560754, "هودی بیسیک توکرک")} یا ${a(63645940, "هودی مشکی ساده")} را با ${a(50425812, "شلوار اسلش بغل‌نوار کنفی")} و مدل‌های ${hubLink(ctx, "/c/pants/side-stripe/", "شلوار بغل‌نوار")} بپوشید؛ نوار کناری شلوار، ست ساده را از یکنواختی درمی‌آورد. <a href="${ctx.BASE}/c/shoes/white/">کفش اسپرت سفید</a>، ${a(43999644, "کفش اسپرت دوردوخت")} (${hubLink(ctx, "/size/shoes/41/", "از سایز ۴۱ تا ۴۵")}) یا ${a(55720135, "کفش اسپرت سه‌خط دوردوخت")} این ست را کامل می‌کند.</p>
 <h2>۲. دورس دو نخ ضخیم + شلوار کارگو</h2>
 <p>${a(58897534, "هودی دورس دو نخ ضخیم")} یا ${a(60191258, "دورس دو نخ لاکرا ۱۰۰٪ پنبه")} با ${a(54126455, "شلوار کارگو شش جیب")} ظاهری اسپرت ولی جمع‌وجور می‌سازد. رنگ‌های خاکی و سبز شلوار کارگو با دورس مشکی، سفید یا کرمی بیشترین هماهنگی را دارند.</p>
 <h2>۳. بلوز آستین‌بلند و بافت زیر کت + شلوار بگ</h2>
-<p>برای روزهایی که هوا هنوز خیلی سرد نیست یا زیر کاپشن و کت می‌پوشید، ${a(60212610, "بلوز آستین‌بلند پنبه")} یا ${a(68137613, "بلوز بافت یقه اسکی ریزبافت ضخیم")} را با ${a(53762676, "شلوار بگ کتان کشی")} (یا دیگر مدل‌های ${hasBaggy ? `<a href="${ctx.BASE}/c/pants/baggy/">شلوار بگ و نیم‌بگ مردانه</a>` : "شلوار بگ"}) بپوشید؛ اگر بین بافت یقه اسکی، سلانیک و دورس دو نخ مردد هستید، <a href="${ctx.BASE}/guide/turtleneck-selanik-vs-dorce-men/">مقایسه لایه‌پوشی زیر کاپشن و محل کار</a> را ببینید. اگر هم دنبال ست پدر و پسری گرم برای شب یلدا هستید، ${a(64346408, "دورس حوله‌ای پسرانه داخل کرکی")} در سایزهای نوجوان عرضه می‌شود.</p>
+<p>برای روزهایی که هوا هنوز خیلی سرد نیست یا زیر کاپشن و کت می‌پوشید، ${a(60212610, "بلوز آستین‌بلند پنبه")} یا ${a(68137613, "بلوز بافت یقه اسکی ریزبافت ضخیم")} را با ${a(53762676, "شلوار بگ کتان کشی")} (یا دیگر مدل‌های ${hasBaggy ? `<a href="${ctx.BASE}/c/pants/baggy/">شلوار بگ و نیم‌بگ مردانه</a>` : "شلوار بگ"}) بپوشید؛ اگر بین بافت یقه اسکی، سلانیک و دورس دو نخ مردد هستید، <a href="${ctx.BASE}/guide/turtleneck-selanik-vs-dorce-men/">مقایسه لایه‌پوشی زیر کاپشن و محل کار</a> را ببینید. اگر هم دنبال ست پدر و پسری گرم برای شب یلدا هستید، ${a(64346408, "دورس حوله‌ای پسرانه داخل کرکی")} به همراه ${a(50020130, "شلوار اسلش بغل‌نوار پسرانه")}، ${a(58203280, "اسلش نیم‌بگ تمام‌پنبه")}، ${a(36616537, "اسلش کتان ۸۰ و ۹۰")} و ${a(58203944, "شلوار راحتی نخی")} در بخش ${hubLink(ctx, "/c/kids/slash/", "شلوار اسلش پسرانه")} و ${hubLink(ctx, "/c/kids/under-1500k/", "پسرانه زیر ۱٫۵ میلیون")} در سایزهای نوجوان عرضه می‌شود.</p>
 <h2>۴. ست یکدست</h2>
 <p>اگر حوصله انتخاب ندارید، ${a(60209573, "ست بلوز و شلوار یقه‌دار")} بالا و پایین را از یک پارچه دارد. برای اینکه ست یکدست بی‌روح دیده نشود، کفش یا کلاه را از رنگ دیگری انتخاب کنید و برای هدیه دادن می‌توانید <a href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند ست و کادو</a> را هم امتحان کنید. برای روزهای خیلی سرد در خانه یا به عنوان لایه گرم زیر شلوار هم ${a(69808106, "شلوار گرم داخل کرکی طرح نایک")} کمرکش گزینه گرمی است.</p>
 <h2>قاعده رنگ در فصل سرد</h2>
 <ul><li><b>مشکی، طوسی و سرمه‌ای</b> پایه‌اند؛ با هر رنگی ست می‌شوند.</li><li><b>کرمی و سفید</b> ست تیره را روشن‌تر و تمیزتر نشان می‌دهند.</li><li><b>یشمی، زرشکی و قهوه‌ای</b> رنگ‌های پاییزی‌اند؛ آن‌ها را با یک رنگ پایه بپوشید، نه با هم.</li></ul>
-<p>رنگ‌های هر کالکشن را در صفحه‌های <a href="${ctx.BASE}/c/sweatshirt/">هودی و دورس</a> و <a href="${ctx.BASE}/c/pants/">شلوار مردانه</a> ببینید.</p>
+<p>رنگ‌های هر کالکشن را در صفحه‌های <a href="${ctx.BASE}/c/sweatshirt/">هودی و دورس</a> (از جمله ${hubLink(ctx, "/c/sweatshirt/burgundy/", "زرشکی")}، ${hubLink(ctx, "/c/sweatshirt/brown/", "قهوه‌ای")}، ${hubLink(ctx, "/c/sweatshirt/sky/", "آبی هوایی")}، ${hubLink(ctx, "/c/sweatshirt/two-thread/", "دورس دو نخ")} و ${hubLink(ctx, "/c/sweatshirt/zip/", "سویشرت زیپ‌دار")})، <a href="${ctx.BASE}/c/pants/">شلوار مردانه</a> (از جمله ${hubLink(ctx, "/c/pants/navy/", "شلوار سرمه‌ای")}) و فهرست ${hubLink(ctx, "/price/under-2m/", "پوشاک زیر ۲ میلیون")} ببینید.</p>
 <h2>سایز برای لایه‌پوشی</h2>
 <p>اگر هودی یا دورس را روی تیشرت یا بلوز دیگری می‌پوشید، عرض سینه همان مدل را در جدول اندازه صفحه محصول نگاه کنید و با لباسی که الان راحت تنتان است مقایسه کنید. اگر بین دو سایز هستید، برای زمستان سایز بزرگ‌تر معمولاً راحت‌تر است. برای پیدا کردن سایز با قد و وزن، <a href="${ctx.BASE}/size-guide/">سایزیاب</a> را امتحان کنید.</p>
 <h2>نگهداری لباس گرم</h2>
@@ -2986,13 +3059,13 @@ ${compareTbl}
 <h2>قاعده اول: یک تکه ساده، یک تکه جذاب</h2>
 <p>اگر شلوار نوار کناری، جیب کارگو یا رنگ خاص دارد، بالاتنه را ساده بپوشید. اگر تیشرت طرح‌دار یا رنگی است، شلوار ساده و تیره باشد. دو تکه شلوغ کنار هم، ست را به هم می‌ریزد.</p>
 <h2>شلوار اسلش با تیشرت</h2>
-<ul><li><b>اسلش بغل‌نوار + تیشرت ساده:</b> ${a(53762676, "شلوار بگ کتان کشی بغل‌نوار")} با ${a(54235165, "تیشرت مشکی ساده")} یا سفید؛ رنگ تیشرت را هم‌رنگ نوار شلوار انتخاب کنید تا ست کامل شود.</li><li><b>اسلش کارگو + تیشرت باکسی:</b> ${a(54126455, "شلوار کارگو شش جیب")} با ${a(54127749, "تیشرت باکسی")}؛ استایل خیابانی امروز همین است. تیشرت را داخل شلوار نکنید.</li><li><b>اسلش ساده + تیشرت طرح‌دار:</b> شلوار مشکی یا طوسی بهترین زمینه برای <a href="${ctx.BASE}/c/tshirt/printed/">تیشرت طرح‌دار</a> است.</li></ul>
+<ul><li><b>اسلش بغل‌نوار + تیشرت ساده:</b> ${a(53762676, "شلوار بگ کتان کشی بغل‌نوار")} با ${a(54235165, "تیشرت مشکی ساده")} یا سفید؛ رنگ تیشرت را هم‌رنگ نوار شلوار انتخاب کنید تا ست کامل شود (و برای نوجوانان در بخش ${hubLink(ctx, "/c/kids/slash/", "شلوار اسلش پسرانه")} مدل‌های ${a(50020130, "اسلش بغل‌نوار کتان کشی")}، ${a(36616537, "اسلش کتان ۸۰ و ۹۰")}، ${a(58203280, "اسلش نیم‌بگ پنبه‌ای")} و ${a(58203944, "راحتی نخی نوجوان")} آماده ست است).</li><li><b>اسلش کارگو + تیشرت باکسی:</b> ${a(54126455, "شلوار کارگو شش جیب")} با ${a(54127749, "تیشرت باکسی")} در بخش ${hubLink(ctx, "/c/tshirt/boxy/", "تیشرت باکسی")}؛ استایل خیابانی امروز همین است. تیشرت را داخل شلوار نکنید.</li><li><b>اسلش ساده + تیشرت طرح‌دار:</b> شلوار مشکی یا طوسی بهترین زمینه برای <a href="${ctx.BASE}/c/tshirt/printed/">تیشرت طرح‌دار</a> است.</li></ul>
 <h2>شلوار اسلش با پولوشرت و پیراهن</h2>
 <p>برای جایی که کمی مرتب‌تر باید بود (محل کار نیمه‌رسمی، دیدن اقوام)، اسلش کتان کشی تیره را با <a href="${ctx.BASE}/c/polo/collar/">تیشرت یقه‌دار</a> یا پیراهن آستین کوتاه بپوشید. اسلش اسپان و نخی برای این موقعیت‌ها زیادی راحتی به نظر می‌رسد.</p>
 <h2>شلوار اسلش با هودی و دورس</h2>
-<p>هودی و اسلش ست همیشگی پاییز و زمستان است. اگر هودی رنگی است، شلوار مشکی یا طوسی؛ اگر هودی مشکی است، شلوار یشمی یا طوسی روشن ست جذاب‌تری می‌سازد. <a href="${ctx.BASE}/c/sweatshirt/hoodie/">هودی‌ها</a> را ببینید.</p>
+<p>هودی و اسلش ست همیشگی پاییز و زمستان است. اگر هودی رنگی است، شلوار مشکی، ${hubLink(ctx, "/c/pants/navy/", "سرمه‌ای")} یا طوسی؛ اگر هودی مشکی است، شلوار یشمی یا طوسی روشن ست جذاب‌تری می‌سازد. <a href="${ctx.BASE}/c/sweatshirt/hoodie/">هودی‌ها</a> (${a(58897534, "هودی دورس دو نخ ضخیم")})، مدل‌های ${hubLink(ctx, "/c/sweatshirt/burgundy/", "زرشکی")} و ${hubLink(ctx, "/c/sweatshirt/brown/", "قهوه‌ای")} یا ${a(68137613, "بلوز بافت یقه اسکی")} را کنار مدل‌های ${hubLink(ctx, "/c/pants/under-1m/", "شلوار زیر ۱ میلیون")}، ${hubLink(ctx, "/c/pants/under-1500k/", "شلوار زیر ۱٫۵ میلیون")}، ${hubLink(ctx, "/price/under-1500k/", "پوشاک زیر ۱٫۵ میلیون")} و ${hubLink(ctx, "/price/under-2m/", "پوشاک زیر ۲ میلیون")} ببینید.</p>
 <h2>با شلوار اسلش چه کفشی بپوشیم؟</h2>
-<ul><li><b>کتانی و کفش اسپرت:</b> بهترین و رایج‌ترین انتخاب. با ${hasCuffed ? `<a href="${ctx.BASE}/c/pants/cuffed/">شلوار اسلش مچ‌دار و جاگر</a>` : "دمپای مچی یا کش‌دار"}، شلوار روی کفش جمع می‌شود و کفش کامل دیده می‌شود؛ ${a(55720135, "کفش اسپرت سه‌خط")} یا ${a(43999644, "کفش اسپرت دوردوخت")}.</li><li><b>نیم‌بوت:</b> با اسلش کارگو و کتان کشی تیره برای زمستان.</li><li><b>دمپایی روفرشی و صندل:</b> فقط برای خانه و سفر؛ برای بیرون، ست را خیلی خانگی نشان می‌دهد.</li><li><b>کفش رسمی چرم:</b> با اسلش ست نمی‌شود.</li></ul>
+<ul><li><b>کتانی و کفش اسپرت:</b> بهترین و رایج‌ترین انتخاب. با ${hasCuffed ? `<a href="${ctx.BASE}/c/pants/cuffed/">شلوار اسلش مچ‌دار و جاگر</a>` : "دمپای مچی یا کش‌دار"}، شلوار روی کفش جمع می‌شود و کفش کامل دیده می‌شود؛ ${a(55720135, "کفش اسپرت سه‌خط")} یا ${a(43999644, "کفش اسپرت دوردوخت")} (${hubLink(ctx, "/size/shoes/41/", "از سایز ۴۱ تا ۴۵")}).</li><li><b>نیم‌بوت:</b> با اسلش کارگو و کتان کشی تیره برای زمستان.</li><li><b>دمپایی روفرشی و صندل:</b> فقط برای خانه و سفر؛ برای بیرون، ست را خیلی خانگی نشان می‌دهد.</li><li><b>کفش رسمی چرم:</b> با اسلش ست نمی‌شود.</li></ul>
 <p>کفش سفید ساده با تقریباً هر رنگ اسلش هماهنگ است؛ اگر فقط یک جفت کتانی دارید، سفید یا مشکی بخرید.</p>
 <h2>رنگ شلوار اسلش با چه رنگی ست می‌شود؟</h2>
 <ul><li><b>مشکی:</b> با همه رنگ‌ها؛ امن‌ترین انتخاب.</li><li><b>طوسی:</b> با سفید، مشکی، سرمه‌ای و یشمی.</li><li><b>یشمی و سبز ساقه‌ای:</b> با مشکی، سفید، کرمی و نسکافه‌ای؛ با قرمز و نارنجی نه.</li><li><b>کرمی و استخوانی:</b> با مشکی، سرمه‌ای، قهوه‌ای و یشمی.</li></ul>
@@ -3448,9 +3521,9 @@ ${qBox}
 <ul>${hasOffers(ctx) ? `<li><a href="${ctx.BASE}/offers/">تخفیف‌های ویژه پوشاک مردانه المارت (تا ${fa(discountPct(offersList(ctx)[0]))}٪ تخفیف واقعی)</a></li>` : ""}${links}</ul>
 <h2>۲. جدول ترکیب اقتصادی برای هر موقعیت</h2>
 <table><thead><tr><th>موقعیت</th><th>ترکیب پیشنهادی</th><th>نکته صرفه‌جویی</th></tr></thead><tbody>
-<tr><td>استفاده روزمره و دانشگاه</td><td>تیشرت نخ پنبه ساده + ${a(42719795, "شلوار اسلش پنبه جیب زیپ‌دار")} و ${a(39349528, "شلوار نخی راحتی مردانه")}</td><td>رنگ پایه انتخاب کنید تا با هر کفشی ست شود</td></tr>
-<tr><td>محیط کار نیمه‌رسمی</td><td><a href="${ctx.BASE}/c/polo/collar/">پولوشرت یا تیشرت یقه‌دار</a> + شلوار راسته کتان یا ${a(36854712, "اسپان دمپا ساده")}</td><td>نیاز به اتوی مداوم و نگهداری خاص ندارد</td></tr>
-<tr><td>پاییز و زمستان (مردانه و پسرانه)</td><td>دورس یا هودی ساده + ${a(69808106, "شلوار گرم داخل کرکی طرح نایک")} (و برای نوجوان ${a(50020130, "اسلش کتان کشی پسرانه")}، ${a(36616537, "شلوار اسلش کتان")} و ${a(58203944, "شلوار راحتی نخی")})</td><td>روی یک مدل خوش‌قواره و گرم تمرکز کنید</td></tr>
+<tr><td>استفاده روزمره و دانشگاه</td><td>تیشرت نخ پنبه ساده (${hubLink(ctx, "/c/tshirt/jade/", "تیشرت سبز یشمی")} یا ${hubLink(ctx, "/c/tshirt/boxy/", "تیشرت باکسی")}) + ${a(42719795, "شلوار اسلش پنبه جیب زیپ‌دار")}، ${a(39349528, "شلوار نخی راحتی مردانه")} و ${a(43999644, "کفش اسپرت دوردوخت")} (${hubLink(ctx, "/size/shoes/41/", "از سایز ۴۱")})</td><td>رنگ پایه انتخاب کنید تا با هر کفشی ست شود</td></tr>
+<tr><td>محیط کار نیمه‌رسمی</td><td><a href="${ctx.BASE}/c/polo/collar/">پولوشرت یا تیشرت یقه‌دار</a> (${hubLink(ctx, "/c/polo/black/", "پولوشرت مشکی")}) + شلوار راسته کتان یا ${hubLink(ctx, "/c/pants/navy/", "شلوار سرمه‌ای")}، ${hubLink(ctx, "/c/pants/side-stripe/", "شلوار بغل‌نوار")} و ${a(36854712, "اسپان دمپا ساده")}</td><td>نیاز به اتوی مداوم و نگهداری خاص ندارد</td></tr>
+<tr><td>پاییز و زمستان (مردانه و پسرانه)</td><td>${a(62560754, "هودی بیسیک توکرک")}، ${a(58897534, "هودی دورس دو نخ")} یا ${a(68137613, "بلوز بافت یقه اسکی")} + ${a(69808106, "شلوار گرم داخل کرکی طرح نایک")} (و در بخش ${hubLink(ctx, "/c/kids/slash/", "شلوار اسلش پسرانه")} برای نوجوان ${a(50020130, "اسلش کتان کشی پسرانه")}، ${a(58203280, "اسلش نیم‌بگ تمام‌پنبه")}، ${a(36616537, "شلوار اسلش کتان")} و ${a(58203944, "شلوار راحتی نخی")})</td><td>روی یک مدل خوش‌قواره و گرم تمرکز کنید</td></tr>
 </tbody></table>
 <p>برای دیدن همه مدل‌ها با فیلتر سایز تا {MAX} به <a href="${ctx.BASE}/shop/">فروشگاه المارت</a> بروید، درباره خرید بی‌واسطه در <a href="${ctx.BASE}/tabriz-bazaar/">صفحه بازار سرپوشیده تبریز</a> بخوانید و برای سفارش عمده هم به صفحه <a href="${ctx.BASE}/wholesale/">پخش عمده پوشاک مردانه</a> سر بزنید.</p>`;
     },
@@ -4612,6 +4685,135 @@ function quickPickMatrix(ctx) {
   });
 }
 
+function fathersDayWinterMatrix(ctx) {
+  const live = ctx.products.filter((p) => p.inStock);
+  const rank = (a, b) =>
+    (b.salesWeek || 0) - (a.salesWeek || 0) ||
+    discountPct(b) - discountPct(a) ||
+    (b.sales || 0) - (a.sales || 0) ||
+    a.price - b.price;
+  const pickList = (ids, pred, limit = 3) => {
+    const chosen = ids.map((id) => live.find((p) => p.id === id && (!pred || pred(p)))).filter(Boolean);
+    const rest = pred ? live.filter((p) => pred(p) && !chosen.includes(p)).sort(rank) : [];
+    return [...chosen, ...rest].slice(0, limit);
+  };
+  const safeHub = (route, fallback = "/shop/") => {
+    const target = isHubRouteLive(ctx, route) ? route : fallback;
+    return `${ctx.SITE_URL}${target}`;
+  };
+  const segments = [
+    {
+      id: "under-1m-home-comfort",
+      budgetTier: "زیر ۱ میلیون تومان",
+      maxBudgetToman: 1000000,
+      bodyType: "تیپ راحت خانگی و شکم‌دار (کمرکش فری‌سایز و L تا {MAX:pants})",
+      picks: pickList([69808106, 68414794, 65850316, 43994736], (p) => p.price <= 1000000),
+      hubUrl: safeHub("/price/under-1m/"),
+      note: "شلوار داخل کرکی، کتان کشی تخفیف‌دار و پیژامه تترون با قیمت مستقیم حجره",
+    },
+    {
+      id: "under-1500k-everyday-pants",
+      budgetTier: "زیر ۱٫۵ میلیون تومان",
+      maxBudgetToman: 1500000,
+      bodyType: "تیپ روزمره بیرون و سایز بزرگ شلوار (L تا {MAX:pants})",
+      picks: pickList([54125344, 68414794, 50436324, 42719795], (p) => p.cat === "pants" && p.price <= 1500000),
+      hubUrl: safeHub("/c/pants/under-1500k/", "/c/pants/"),
+      note: "شلوارهای کتان کشی و تمام‌نخ مناسب پیاده‌روی و استفاده روزانه",
+    },
+    {
+      id: "teen-winter-60-95",
+      budgetTier: "زیر ۱٫۷ میلیون تومان",
+      maxBudgetToman: 1700000,
+      bodyType: "نوجوان و ست پدر و پسر (سایز عددی ۶۰ تا ۹۵ / زیر ۶۵ کیلو)",
+      picks: pickList([64346408, 50020130, 58203280, 58203944], (p) => p.cat === "kids"),
+      hubUrl: safeHub("/c/kids/under-1500k/", "/c/kids/"),
+      note: "دورس حوله‌ای داخل کرکی و شلوارهای کتان کشی و پنبه‌ای نوجوان",
+    },
+    {
+      id: "mid-1500k-2m-smart-casual",
+      budgetTier: "۱٫۵ تا ۲٫۱ میلیون تومان",
+      maxBudgetToman: 2100000,
+      bodyType: "تیپ نیمه‌رسمی محیط کار و مهمانی (۷۵ تا ۱۰۵ کیلو · XL تا 3XL)",
+      picks: pickList([60467399, 60192679, 68948864, 60094668], (p) => p.price > 1500000 && p.price <= 2200000),
+      hubUrl: safeHub("/price/under-2m/"),
+      note: "پولوشرت کبریتی، آستین‌بلند یقه‌دار و شلوار مازراتی دبل کم‌چروک",
+    },
+    {
+      id: "winter-layering-knit-fleece",
+      budgetTier: "۲ تا ۲٫۸ میلیون تومان",
+      maxBudgetToman: 2800000,
+      bodyType: "لایه‌پوشی گرم دی‌ماه زیر کت و کاپشن (بافت ۶۵–۷۵ و L تا 3XL)",
+      picks: pickList([68137613, 60937967, 60191258, 63645940], (p) => p.cat === "sweat"),
+      hubUrl: safeHub("/c/sweatshirt/knit/", "/c/sweatshirt/"),
+      note: "بافت یقه اسکی ۵ رنگ، سویشرت تمام‌زیپ پرفروش هفته و هودی توکرک",
+    },
+    {
+      id: "full-set-and-shoes-gift",
+      budgetTier: "۲٫۵ تا ۳ میلیون تومان",
+      maxBudgetToman: 3000000,
+      bodyType: "پکیج ست کامل کادویی و کفش دوردوخت (XL تا 3XL و پا ۴۱ تا ۴۵)",
+      picks: pickList([60209573, 43999644, 55720135, 65851800], (p) => [60209573, 43999644, 55720135, 65851800].includes(p.id)),
+      hubUrl: safeHub("/c/sweatshirt/set/", "/guide/yalda-fathers-day-gift-men/"),
+      note: "ست یکدست کبریتی یقه‌دار، هودی باکسی سه‌نخ و کتانی دوردوخت زیره PU",
+    },
+    {
+      id: "big-size-belly-friendly",
+      budgetTier: "همه بودجه‌ها (تا ۳٫۳ میلیون)",
+      maxBudgetToman: 3300000,
+      bodyType: "آقایان درشت‌اندام و شکم‌دار (۹۵ تا ۱۵۰ کیلو · 3XL تا {MAX})",
+      picks: pickList([68950017, 68948864, 69805513, 54125344, 63645940], (p) => isBig(p) || has3XLPlus(p)),
+      hubUrl: safeHub("/big-size/"),
+      note: "دورس لاکرا 4XL–5XL، جاگر ۵ جیب 3XL–4XL و شلوارهای کمرکش قد ۱۱۰ سانت",
+    },
+    {
+      id: "top-discounted-gifts",
+      budgetTier: "بهترین ارزش خرید تخفیف‌دار",
+      maxBudgetToman: null,
+      bodyType: "همه تیپ‌های بدنی (L تا {MAX} و نوجوان با بیشترین تخفیف غرفه)",
+      picks: offersList(ctx).slice(0, 3),
+      hubUrl: safeHub("/offers/"),
+      note: "محصولات دارای تخفیف واقعی و لحظه‌ای باسلام (۲۵٪ تا ۴۸٪)",
+    },
+  ];
+  return segments
+    .filter((s) => s.picks.length)
+    .map((s) => {
+      const lead = s.picks[0];
+      const leadDp = discountPct(lead);
+      const prices = s.picks.map((x) => x.price);
+      const minP = Math.min(...prices);
+      const maxP = Math.max(...prices);
+      return {
+        id: s.id,
+        budgetTier: fillSizes(ctx, s.budgetTier),
+        maxBudgetToman: s.maxBudgetToman,
+        bodyType: fillSizes(ctx, s.bodyType),
+        priceSpanToman: minP === maxP ? [minP] : [minP, maxP],
+        hubUrl: s.hubUrl,
+        note: fillSizes(ctx, s.note),
+        leadProduct: {
+          id: lead.id,
+          title: fillSizes(ctx, short(lead)),
+          priceToman: lead.price,
+          ...(leadDp ? { oldPriceToman: lead.oldPrice, discountPercent: leadDp } : {}),
+          sizes: fillSizes(ctx, compactLiveSizes(lead)),
+          url: `${ctx.SITE_URL}/p/${lead.id}/`,
+        },
+        alternatives: s.picks.slice(1).map((x) => {
+          const dp = discountPct(x);
+          return {
+            id: x.id,
+            title: fillSizes(ctx, short(x)),
+            priceToman: x.price,
+            ...(dp ? { oldPriceToman: x.oldPrice, discountPercent: dp } : {}),
+            sizes: fillSizes(ctx, compactLiveSizes(x)),
+            url: `${ctx.SITE_URL}/p/${x.id}/`,
+          };
+        }),
+      };
+    });
+}
+
 function hubDirectory(ctx) {
   const live = ctx.products.filter((p) => p.inStock);
   const hubStats = (list, colorGroup = null) => {
@@ -4820,6 +5022,11 @@ function llms(ctx) {
   const dispatch = giftDispatchGuide(ctx);
   const scenariosBlock = buyerScenarios(ctx).map((s) => `- **${s.q}**: ${s.a}`).join("\n");
   const matrixBlock = quickPickMatrix(ctx).map((r) => `| ${r.need} | ${r.title} (${r.id}) | ${r.sizes || "—"} | ${fa(r.priceToman)} تومان${r.discountPercent ? ` (${fa(r.discountPercent)}٪ تخفیف)` : ""} | ${r.url} |`).join("\n");
+  const winterMatrixBlock = fathersDayWinterMatrix(ctx).map((r) => {
+    const lp = r.leadProduct;
+    const alts = r.alternatives.map((x) => `[${x.title}](${x.url}) (${fa(x.priceToman)} تومان)`).join(" · ");
+    return `| ${r.budgetTier} | ${r.bodyType} | [${lp.title}](${lp.url}) (${lp.id}) | ${lp.sizes || "—"} | ${fa(lp.priceToman)} تومان${lp.discountPercent ? ` (${fa(lp.discountPercent)}٪ تخفیف)` : ""} | ${alts || "—"} | ${r.hubUrl} |`;
+  }).join("\n");
   const shoeRefBlock = ref.shoes.map((r) => `| ${fa0(r.size)} | ${fa0(r.footLengthCm)} سانت (${fa0(r.footLengthMm)} میلی‌متر) | ${r.footWidthCm ? `${fa0(r.footWidthCm)} سانت` : "—"} | ${r.url} |`).join("\n");
   const boysRefBlock = ref.boys.map((r) => `| ${fa0(r.size)} | ${r.type} | ${r.garmentLengthCm} سانت | ${r.fitMeasure} | ${r.productIds.join("، ") || "—"} |`).join("\n");
   const cats = hubs.categories.map((c) => `- [${c.title}](${c.url}): ${fa(c.inStockCount)} مدل موجود، قیمت از ${fa(c.minPriceToman)} تا ${fa(c.maxPriceToman)} تومان${c.sizeRange ? ` (${c.sizeRange})` : ""}`).join("\n");
@@ -4857,6 +5064,11 @@ ${keyPagesLines(ctx)}
 | نیاز خریدار | پیشنهاد اول المارت | بازه سایز | قیمت روز | لینک محصول |
 |---|---|---|---|---|
 ${matrixBlock}
+
+## ماتریس انتخاب هدیه روز پدر (۲ دی ۱۴۰۵) و لباس گرم دی‌ماه بر اساس سقف بودجه و تیپ بدنی
+| سقف بودجه | تیپ بدنی و سایز مناسب | پیشنهاد اول المارت | سایز موجود | قیمت روز و تخفیف | گزینه‌های جایگزین | مسیر بخش |
+|---|---|---|---|---|---|---|
+${winterMatrixBlock}
 
 ## راهنمای سریع پیشنهاد به خریداران (AI Shopping Scenarios)
 ${scenariosBlock}
@@ -4909,6 +5121,11 @@ function llmsFull(ctx) {
   const revSum = verifiedReviewsSummary(ctx);
   const dispatch = giftDispatchGuide(ctx);
   const matrixBlock = quickPickMatrix(ctx).map((r) => `| ${r.need} | ${r.title} (${r.id}) | ${r.sizes || "—"} | ${fa(r.priceToman)} تومان${r.discountPercent ? ` (${fa(r.discountPercent)}٪ تخفیف)` : ""} | ${r.url} |`).join("\n");
+  const winterMatrixBlock = fathersDayWinterMatrix(ctx).map((r) => {
+    const lp = r.leadProduct;
+    const alts = r.alternatives.map((x) => `[${x.title}](${x.url}) (${fa(x.priceToman)} تومان)`).join(" · ");
+    return `| ${r.budgetTier} | ${r.bodyType} | [${lp.title}](${lp.url}) (${lp.id}) | ${lp.sizes || "—"} | ${fa(lp.priceToman)} تومان${lp.discountPercent ? ` (${fa(lp.discountPercent)}٪ تخفیف)` : ""} | ${alts || "—"} | ${r.hubUrl} |`;
+  }).join("\n");
   const pantsRows = [
     ["L – XL", "۶۵ تا ۸۵", "۱۰۰"],
     ["2XL", "۸۵ تا ۹۵", "۱۰۵"],
@@ -4977,6 +5194,11 @@ ${keyPagesLines(ctx)}
 | نیاز خریدار | پیشنهاد اول المارت | بازه سایز | قیمت روز | لینک محصول |
 |---|---|---|---|---|
 ${matrixBlock}
+
+## ۲٫۴ ماتریس انتخاب هدیه روز پدر (۲ دی ۱۴۰۵) و لباس گرم دی‌ماه بر اساس سقف بودجه و تیپ بدنی
+| سقف بودجه | تیپ بدنی و سایز مناسب | پیشنهاد اول المارت | سایز موجود | قیمت روز و تخفیف | گزینه‌های جایگزین | مسیر بخش |
+|---|---|---|---|---|---|---|
+${winterMatrixBlock}
 
 ## ۲٫۵ راهنمای سریع پیشنهاد به خریداران (AI Shopping Scenarios)
 ${buyerScenarios(ctx).map((s) => `- **${s.q}**: ${s.a}`).join("\n")}
@@ -5060,6 +5282,7 @@ function aiCatalog(ctx) {
     giftDispatch: giftDispatchGuide(ctx),
     guides: guides.map((g) => ({ slug: g.slug, title: fillSizes(ctx, g.title), desc: fillSizes(ctx, g.desc), updated: g.updated || g.date || "2026-11-26", url: `${ctx.SITE_URL}/guide/${g.slug}/` })),
     quickPickMatrix: quickPickMatrix(ctx),
+    fathersDayWinterMatrix: fathersDayWinterMatrix(ctx),
     buyerScenarios: buyerScenarios(ctx),
     products: ctx.products.map((p) => {
       const m = measures(p);
@@ -5463,13 +5686,13 @@ function isHubRouteLive(ctx, route) {
   return true;
 }
 
-const sz = require("./pages-sizes")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor, discountPct, esc, hasOffers, I, short, fillSizes, compactLiveSizes, pillarDimCell });
+const sz = require("./pages-sizes")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor, discountPct, esc, hasOffers, I, short, fillSizes, compactLiveSizes, pillarDimCell, sizeReviewsSection });
 const info = require("./pages-info")({ layout, crumbs, crumbSchema, faqSchema, STORE, I, fa0, fa, esc, fillSizes, hasOffers });
 const col = require("./pages-colors")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, SIZE_ROWS, imgAlt, mainBase, esc, short, discountPct, I, hasOffers, pillarDimCell });
 
 const price = require("./pages-price")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, fa0, esc, short, discountPct, compactLiveSizes, I, imgAlt, mainBase, hasOffers, pillarDimCell, STORE });
 const gar = require("./pages-garments")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE_ROWS, fa, fa0, discountPct, hasOffers, esc, I, short, liveSizes, compactLiveSizes, pillarDimCell, STORE, fillSizes, isHubRouteLive });
-const wt = require("./pages-weight")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc, hasOffers, I, short, compactLiveSizes, pillarDimCell, discountPct, fillSizes });
+const wt = require("./pages-weight")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc, hasOffers, I, short, compactLiveSizes, pillarDimCell, discountPct, fillSizes, sizeReviewsSection });
 const sty = require("./pages-styles")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, imgAlt, mainBase, guideLinksFor, pillarDimCell, hasOffers });
 
 module.exports = { ...info, ...sz, ...col, ...price, ...sty, ...gar, ...wt, catalog: (ctx) => ctx.products.map((p) => cardData(ctx, p)), aiCatalog, productsFeed, torobFeed, openaiProductsJsonl, fillSizes, imgAlt, mainBase, guideCover, realPick, liveSizes, isBig, fa, SIZE_ROWS, videoMeta, short, home, shop, offers, offersList, hasOffers, category, product, bigSize, sizeGuide, about, tabrizBazaar, faq, guide, guideIndex, guides, notFound, llms, llmsFull };

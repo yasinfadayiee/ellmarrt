@@ -49,7 +49,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const titleFull = `${h1} | ${fa(list.length)} مدل از ${fa(min)} تومان`;
     const titleShort = `${h1} | از ${fa(min)} تومان`;
     const isPants1500 = cat === "pants" && pg.slug === "1500k";
-    const isCtrPriceBatch = (!cat && (pg.slug === "1500k" || pg.slug === "2m")) || (pg.slug === "2m" && (cat === "pants" || cat === "sweat"));
+    const isCtrPriceBatch = (!cat && (pg.slug === "1500k" || pg.slug === "2m")) || (pg.slug === "2m" && (cat === "pants" || cat === "sweat")) || (cat === "kids" && pg.slug === "1500k");
     const shortH1 = h1.replace(/\s+تومان$/, "");
     const pageTitle = isPants1500
       ? ([
