@@ -344,6 +344,41 @@
     }));
   }
 
+  /* guide directory topic filter tabs (/guide/) */
+  const guideTabs = $("#guide-tabs"), guideGrid = $("#guide-grid");
+  if (guideTabs && guideGrid) {
+    const gBtns = $$("[data-gtab]", guideTabs);
+    const gCards = $$(".gcard[data-gtopics]", guideGrid);
+    const gCnt = $("#guide-count");
+    const topicNames = {
+      all: "راهنمای تخصصی خرید و سایزگیری",
+      size: "راهنمای انتخاب سایز و سایز بزرگ",
+      gift: "راهنمای هدیه شب یلدا و روز پدر",
+      fabric: "راهنمای شناخت پارچه و نگهداری",
+      style: "راهنمای ست و استایل مردانه",
+    };
+    const applyGuideTab = (tab) => {
+      const active = topicNames[tab] ? tab : "all";
+      gBtns.forEach((b) => b.setAttribute("aria-selected", b.dataset.gtab === active));
+      let shown = 0;
+      gCards.forEach((c) => {
+        const topics = (c.dataset.gtopics || "").split(" ").filter(Boolean);
+        const show = active === "all" || topics.includes(active);
+        c.hidden = !show;
+        if (show) shown++;
+      });
+      if (gCnt) {
+        gCnt.innerHTML = active === "all"
+          ? `نمایش همه <b class="num">${fa(shown)}</b> ${topicNames.all}`
+          : `نمایش <b class="num">${fa(shown)}</b> ${topicNames[active]}`;
+      }
+      hydrateImgs(guideGrid);
+    };
+    gBtns.forEach((b) => b.addEventListener("click", () => applyGuideTab(b.dataset.gtab)));
+    const initTopic = new URLSearchParams(location.search).get("topic");
+    if (initTopic && topicNames[initTopic]) applyGuideTab(initTopic);
+  }
+
   /* quick real-booth video preview modal ([data-qv] on cards & /offers/ comparison table) */
   let vmodal = null;
   const closeVidModal = () => {

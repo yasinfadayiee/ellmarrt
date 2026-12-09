@@ -1124,6 +1124,10 @@ a.qans-pill:hover,.prose a.qans-pill:hover{border-color:var(--brand);color:var(-
 [data-theme=shab] .wt-pill:hover,[data-theme=shab] .prose a.wt-pill:hover{border-color:var(--brand-2);color:var(--brand-2)}
 [data-theme=shab] .wt-pill[aria-current=page],[data-theme=shab] .prose a.wt-pill[aria-current=page]{background:#2563EB;border-color:#3B82F6;color:#FFFFFF}
 .offers-tabs{margin:0 0 16px}
+.guide-tabs{margin:0 0 12px}
+.gcard[hidden]{display:none!important}
+[data-theme=shab] .htab:hover{border-color:var(--brand-2);color:var(--brand-2)}
+[data-theme=shab] .htab[aria-selected=true]{background:#2563EB;border-color:#3B82F6;color:#FFFFFF}
 .tbl-vid-wrap{margin-top:5px}
 .tbl-vid-btn{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:var(--brand-soft);border:1px solid rgba(29,78,216,.24);color:var(--brand);font-size:11.5px;font-weight:800;line-height:1.45;transition:background .18s,color .18s,border-color .18s}
 .tbl-vid-btn svg{width:11px;height:11px;flex-shrink:0}

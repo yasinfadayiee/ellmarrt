@@ -1497,19 +1497,51 @@ function product(ctx, p) {
   const priceValidUntil = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
   const writtenReviews = (p.reviews || []).filter((r) => r.text && r.text.trim().length >= 3).slice(0, 5);
   const pz = liveSizes(p), pcol = p.colors.filter((k, i) => p.colorInStock.includes(i));
+  const orderedColorIdxs = [
+    ...(p.colorImages || []).filter((i) => p.colorInStock.includes(i)),
+    ...(p.colorImages || []).filter((i) => !p.colorInStock.includes(i)),
+  ];
+  const colorShotUrls = orderedColorIdxs.map((i) => `${SITE_URL}/assets/p/${p.id}-k${i}-960.webp`);
+  const schemaImages = [...new Set([
+    `${SITE_URL}/assets/p/${mainBase(p)}-960.webp`,
+    ...colorShotUrls,
+    ...p.images.gallery.map((g) => `${SITE_URL}/assets/p/${g.file}`),
+  ])].slice(0, Math.max(10, colorShotUrls.length + 1));
+  const attrColor = String((p.attrs.find(([k]) => k === "رنگ") || [])[1] || "").trim();
+  const activeColors = p.inStock && pcol.length ? pcol : (colors.length ? colors : (attrColor ? [attrColor] : []));
+  const activeSizes = p.inStock && pz.length ? pz : sizes;
+  const fallbackSize = !activeSizes.length ? compactLiveSizes(p) : "";
+  const schemaSize = activeSizes.length ? activeSizes.join(", ") : fallbackSize;
+  const factMaterial = String((((p.copy && p.copy.facts) || []).find(([k]) => k === "جنس") || [])[1] || "").trim();
+  const schemaMaterial = p.material || factMaterial || "";
+  const isUnisex = p.id === 58203280;
+  const isKids = p.cat === "kids";
+  const audienceLabel = isKids
+    ? (isUnisex ? "نوجوان پسرانه و دخترانه" : "پسرانه و نوجوان")
+    : (isBig(p) || has3XLPlus(p) ? "مردانه و سایز بزرگ" : "مردانه");
+  const colorPhotoProps = orderedColorIdxs
+    .filter((i) => p.colors[i])
+    .map((i) => ({
+      "@type": "PropertyValue",
+      name: `تصویر رنگ ${p.colors[i]}`,
+      value: p.colors[i],
+      url: `${SITE_URL}/assets/p/${p.id}-k${i}-960.webp`,
+    }));
   const schema = {
     "@context": "https://schema.org", "@type": "Product", "@id": `${SITE_URL}/p/${p.id}/#product`,
     name: p.title, sku: String(p.id), mpn: String(p.id), category: GOOGLE_CAT[p.cat] || "Apparel & Accessories > Clothing",
     brand: { "@type": "Brand", name: `${STORE.name} (${STORE.latin})` },
-    image: [...new Set([`${SITE_URL}/assets/p/${mainBase(p)}-960.webp`, ...p.images.gallery.map((g) => `${SITE_URL}/assets/p/${g.file}`)])].slice(0, 5),
+    image: schemaImages,
     description: p.copy.plain.slice(0, 4900),
-    ...(p.material ? { material: p.material } : {}),
-    ...(colors.length ? { color: colors.join("، ") } : {}),
-    ...(sizes.length ? { size: sizes.join(", ") } : {}),
+    ...(schemaMaterial ? { material: schemaMaterial } : {}),
+    ...(activeColors.length ? { color: activeColors.join(" / ") } : {}),
+    ...(schemaSize ? { size: schemaSize } : {}),
     ...(vmeta ? { subjectOf: { "@id": `${SITE_URL}/p/${p.id}/#video` } } : {}),
     additionalProperty: [
+      { "@type": "PropertyValue", name: "گروه مخاطب", value: audienceLabel },
       ...(pz.length ? [{ "@type": "PropertyValue", name: "سایزهای موجود", value: pz.join("، ") }] : []),
       ...(pcol.length ? [{ "@type": "PropertyValue", name: "رنگ‌های موجود", value: pcol.join("، ") }] : []),
+      ...colorPhotoProps,
       { "@type": "PropertyValue", name: "مبدأ تولید و ارسال", value: "بازار سرپوشیده تبریز — تولیدی و پخش المارت" },
       ...(msr ? msr.rows.slice(0, 6).flatMap(([s, v]) =>
         msr.cols.slice(0, 2).filter((k) => v[k]).map((k) => ({
@@ -1519,7 +1551,13 @@ function product(ctx, p) {
         }))
       ) : []),
     ],
-    audience: { "@type": "PeopleAudience", suggestedGender: p.cat === "kids" ? "unisex" : "male" },
+    audience: {
+      "@type": "PeopleAudience",
+      audienceType: audienceLabel,
+      suggestedGender: isUnisex ? "unisex" : "male",
+      suggestedMinAge: isKids ? 7 : 16,
+      ...(isKids ? { suggestedMaxAge: 15 } : {}),
+    },
     ...(p.price > 0 ? { offers: {
       "@type": "Offer", url: `${SITE_URL}/p/${p.id}/`, priceCurrency: "IRR", price: p.price * 10,
       priceValidUntil,
@@ -3829,9 +3867,9 @@ function guideCover(ctx, g) {
   }
   return guideCovers.get(ctx)[g.slug];
 }
-function gcard(ctx, g, h = "h3") {
+function gcard(ctx, g, h = "h3", extraAttrs = "") {
   const p = guideCover(ctx, g);
-  return `<a class="gcard" href="${ctx.BASE}/guide/${g.slug}/">${p ? `<img src="${ctx.BASE}/assets/p/${mainBase(p)}-480.webp" srcset="${ctx.BASE}/assets/p/${mainBase(p)}-480.webp 480w, ${ctx.BASE}/assets/p/${mainBase(p)}-960.webp 960w" sizes="(max-width:600px) 100vw, 33vw" alt="${esc(g.title)}" width="480" height="600" loading="lazy" decoding="async">` : ""}<div><span class="kicker">${fa(readMin(ctx, g))} دقیقه مطالعه</span><${h}>${g.title}</${h}><p>${g.desc}</p></div></a>`;
+  return `<a class="gcard"${extraAttrs} href="${ctx.BASE}/guide/${g.slug}/">${p ? `<img src="${ctx.BASE}/assets/p/${mainBase(p)}-480.webp" srcset="${ctx.BASE}/assets/p/${mainBase(p)}-480.webp 480w, ${ctx.BASE}/assets/p/${mainBase(p)}-960.webp 960w" sizes="(max-width:600px) 100vw, 33vw" alt="${esc(g.title)}" width="480" height="600" loading="lazy" decoding="async">` : ""}<div><span class="kicker">${fa(readMin(ctx, g))} دقیقه مطالعه</span><${h}>${g.title}</${h}><p>${g.desc}</p></div></a>`;
 }
 
 const BIG_GUIDE_SLUGS = new Set([
@@ -4056,19 +4094,57 @@ ${hasRichSections ? "" : `<section class="sec-sm${g.faq && g.faq.length ? "" : "
   });
 }
 
+const SIZE_TOPIC_SLUGS = new Set([
+  ...BIG_GUIDE_SLUGS,
+  "winter-hoodie-dorce-size-guide",
+  "mens-shoe-size-guide",
+  "boys-pants-guide",
+  "tshirt-fit",
+]);
+const STYLE_TOPIC_SLUGS = new Set([
+  "slash-pants",
+  "slash-pants-style",
+  "cargo-and-baggy-pants-men",
+  "hoodie-sweatshirt",
+  "sweatshirt-buying-guide",
+  "winter-outfit-men",
+  "yalda-outfit-men",
+  "polo-shirt",
+  "tshirt-vs-polo",
+  "tshirt-fit",
+  "gym-and-walking-outfit-men",
+  "mens-shorts-buying-guide",
+  "mens-budget-outfit-guide",
+  "tabriz-menswear-direct-buying",
+  "mens-home-lounge-pants-pajama-guide",
+]);
+function guideTopicsOf(g) {
+  const out = [];
+  if (SIZE_TOPIC_SLUGS.has(g.slug)) out.push("size");
+  if (GIFT_GUIDE_SLUGS.has(g.slug)) out.push("gift");
+  if (FABRIC_CARE_SLUGS.has(g.slug)) out.push("fabric");
+  if (STYLE_TOPIC_SLUGS.has(g.slug) || !out.length) out.push("style");
+  return out;
+}
+
 function guideIndex(ctx) {
   const items = [["/", "خانه"], ["/guide/", "راهنمای خرید"]];
+  const countTopic = (t) => guides.filter((g) => guideTopicsOf(g).includes(t)).length;
+  const pageUrl = `${ctx.SITE_URL}/guide/`;
+  const shareTxt = fillSizes(ctx, `مجموعه ${fa(guides.length)} راهنمای خرید، شناخت پارچه و انتخاب سایز پوشاک مردانه المارت (L تا {MAX}):`);
+  const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareTxt)}`;
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(`${shareTxt} ${pageUrl}`)}`;
   const guideListSchema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: "راهنمای خرید پوشاک مردانه المارت",
-    url: `${ctx.SITE_URL}/guide/`,
+    url: pageUrl,
     inLanguage: "fa-IR",
     mainEntity: {
       "@type": "ItemList",
       "@id": `${ctx.SITE_URL}/guide/#itemlist`,
       name: "فهرست راهنماهای خرید پوشاک مردانه المارت",
-      url: `${ctx.SITE_URL}/guide/`,
+      url: pageUrl,
       numberOfItems: guides.length,
       itemListElement: guides.map((g, i) => ({ "@type": "ListItem", position: i + 1, url: `${ctx.SITE_URL}/guide/${g.slug}/`, name: g.title })),
     },
@@ -4078,8 +4154,11 @@ function guideIndex(ctx) {
     title: "راهنمای خرید پوشاک مردانه",
     desc: "مقاله‌های راهنمای خرید المارت: شلوار اسلش، لباس سایز بزرگ مردانه، هودی و دورس، قواره تیشرت، پولوشرت و جدول سایز.",
     schema: [crumbSchema(ctx, items), guideListSchema],
-    body: `${crumbs(ctx, items)}<header class="wrap phead"><h1>راهنمای خرید</h1><p>تجربه چند دهه فروش در بازار تبریز، خلاصه در چند مقاله کوتاه.</p></header>
-<section class="sec-sm"><div class="wrap"><div class="gcards">${guides.map((g) => gcard(ctx, g, "h2")).join("")}</div><p class="gmore">سایزتان را نمی‌دانید؟ <a class="link" href="${ctx.BASE}/size-guide/">سایزیاب و جدول سایز مردانه</a> را ببینید. نشانی غرفه و دسته‌بندی لباس‌ها را هم در صفحه <a class="link" href="${ctx.BASE}/tabriz-bazaar/">بازار سرپوشیده تبریز</a> پیدا می‌کنید.</p></div></section>`,
+    body: `${crumbs(ctx, items)}<header class="wrap phead"><h1>راهنمای خرید پوشاک مردانه</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>مجموعه کامل راهنماهای خرید، شناخت پارچه و انتخاب سایز المارت</span></div><p>تجربه <b>{YEARS} سال</b> فعالیت در بازار سرپوشیده تبریز در قالب <b>${fa(guides.length)} راهنمای تخصصی</b> در چهار موضوع <b>انتخاب سایز و سایز بزرگ تا {MAX}</b>، <b>هدیه شب یلدا (۳۰ آذر) و روز پدر (۲ دی ۱۴۰۵)</b>، <b>شناخت پارچه و نگهداری</b> و <b>ست و استایل مردانه</b> گردآوری شده است تا پیش از خرید، جنس، قواره و ابعاد سانتی‌متری مناسب را مطمئن‌تر انتخاب کنید.</p><div class="qans-pills"><a class="qans-pill" href="#guide-topics">فیلتر موضوعی ${fa(guides.length)} راهنما ↓</a><a class="qans-pill" href="${ctx.BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی یلدا و روز پدر</a><a class="qans-pill" href="${ctx.BASE}/size-guide/">سایزیاب با قد و وزن</a><a class="qans-pill" href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر ۱۰ ثانیه‌ای هدیه</a><a class="qans-pill" href="${ctx.BASE}/big-size/">سایز بزرگ تا {MAX}</a><a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>
+<section class="sec-sm" id="guide-topics" style="padding-top:10px"><div class="wrap">
+<div class="home-tabs guide-tabs" id="guide-tabs" role="tablist" aria-label="فیلتر موضوعی راهنماهای خرید"><button type="button" class="htab" role="tab" data-gtab="all" aria-selected="true">همه راهنماها (${fa(guides.length)})</button><button type="button" class="htab" role="tab" data-gtab="size" aria-selected="false">انتخاب سایز و سایز بزرگ (${fa(countTopic("size"))})</button><button type="button" class="htab" role="tab" data-gtab="gift" aria-selected="false">هدیه یلدا و روز پدر (${fa(countTopic("gift"))})</button><button type="button" class="htab" role="tab" data-gtab="fabric" aria-selected="false">شناخت پارچه و نگهداری (${fa(countTopic("fabric"))})</button><button type="button" class="htab" role="tab" data-gtab="style" aria-selected="false">ست و استایل (${fa(countTopic("style"))})</button></div>
+<p class="note-sm" id="guide-count" aria-live="polite" style="margin:0 0 12px">نمایش همه <b class="num">${fa(guides.length)}</b> راهنمای تخصصی خرید و سایزگیری</p>
+<div class="gcards" id="guide-grid">${guides.map((g) => gcard(ctx, g, "h2", ` data-gtopics="${guideTopicsOf(g).join(" ")}"`)).join("")}</div><p class="gmore">سایزتان را نمی‌دانید؟ <a class="link" href="${ctx.BASE}/size-guide/">سایزیاب و جدول سایز مردانه</a> را ببینید. نشانی غرفه و دسته‌بندی لباس‌ها را هم در صفحه <a class="link" href="${ctx.BASE}/tabriz-bazaar/">بازار سرپوشیده تبریز</a> پیدا می‌کنید.</p></div></section>`,
   });
 }
 

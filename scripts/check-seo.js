@@ -219,6 +219,45 @@ for (const file of htmlFiles) {
       assert(obj.offers.hasMerchantReturnPolicy && obj.offers.hasMerchantReturnPolicy.merchantReturnDays === 7, `Missing merchantReturnDays on ${rel}`);
       assert(obj.offers.hasMerchantReturnPolicy.returnMethod && obj.offers.hasMerchantReturnPolicy.returnFees, `Missing returnMethod/returnFees on ${rel}`);
       assertOrgRef(obj.offers.seller, "Product.offers.seller");
+      assert(Array.isArray(obj.image) && obj.image.length > 0, `Missing Product.image array on ${rel}`);
+      for (const imgUrl of obj.image) {
+        assert(typeof imgUrl === "string" && /^https:\/\//.test(imgUrl), `Invalid Product.image URL on ${rel}: ${imgUrl}`);
+        if (imgUrl.startsWith("https://ellmarrt.ir/")) {
+          const imgPath = new URL(imgUrl).pathname.replace(/^\//, "");
+          assert(fs.existsSync(path.join(DOCS, imgPath)), `Missing Product.image file on disk: docs/${imgPath} on ${rel}`);
+        }
+      }
+      const swatchImgs = [...mainHtml.matchAll(/data-img="([^"]+)"/g)].map((m) => `https://ellmarrt.ir${m[1]}`);
+      const propUrls = new Set(
+        (Array.isArray(obj.additionalProperty) ? obj.additionalProperty : [])
+          .map((ap) => ap && ap.url)
+          .filter(Boolean)
+      );
+      for (const swUrl of swatchImgs) {
+        assert(obj.image.includes(swUrl), `Product.image missing photographed color shot ${swUrl} on ${rel}`);
+        assert(propUrls.has(swUrl), `Product.additionalProperty missing color shot URL ${swUrl} on ${rel}`);
+      }
+      assert(
+        obj.audience &&
+          obj.audience["@type"] === "PeopleAudience" &&
+          ["male", "unisex"].includes(obj.audience.suggestedGender) &&
+          typeof obj.audience.audienceType === "string" &&
+          /[\u0600-\u06FF]/.test(obj.audience.audienceType) &&
+          typeof obj.audience.suggestedMinAge === "number",
+        `Invalid/incomplete Product.audience on ${rel}`
+      );
+      assert(
+        Array.isArray(obj.additionalProperty) &&
+          obj.additionalProperty.some((ap) => ap && ap["@type"] === "PropertyValue" && ap.name === "گروه مخاطب" && ap.value),
+        `Missing audience PropertyValue in Product.additionalProperty on ${rel}`
+      );
+      assert(typeof obj.size === "string" && obj.size.trim().length > 0, `Missing Product.size on ${rel}`);
+      if (mainHtml.includes('data-color="') || mainHtml.includes("<b>رنگ:</b>")) {
+        assert(typeof obj.color === "string" && obj.color.trim().length > 0, `Missing Product.color on ${rel}`);
+      }
+      if (mainHtml.includes("<th>جنس</th>")) {
+        assert(typeof obj.material === "string" && obj.material.trim().length > 0, `Missing Product.material on ${rel}`);
+      }
     }
     if (obj["@type"] === "Article") {
       assert(obj.image && obj.image.length, `Missing Article image on ${rel}`);
