@@ -1068,6 +1068,20 @@ a.qans-pill:hover,.prose a.qans-pill:hover{border-color:var(--brand);color:var(-
 .smodal-f input::placeholder{color:var(--muted);font-weight:500}
 .smodal-chips{display:flex;gap:6px;flex-wrap:wrap;padding:9px 14px;background:var(--band);border-bottom:1px solid var(--line-2)}
 .smodal-chips .qans-pill{flex-shrink:0}
+.smodal-try{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 4px 2px;font-size:11.5px;color:var(--muted)}
+.smodal-try span{font-weight:700}
+.smodal-try button{padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--band);color:var(--ink-2);font-size:11.5px;font-weight:700;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.smodal-try button:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+[data-theme=shab] .smodal-try button:hover{border-color:var(--brand-2);color:var(--brand-2)}
+@media (max-width:900px){
+  .smodal{padding:10px 10px 14px}
+  .smodal-c{max-height:85dvh;border-radius:16px}
+  .smodal-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:8px 12px}
+  .smodal-chips::-webkit-scrollbar{display:none}
+  .smodal-try{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .smodal-try::-webkit-scrollbar{display:none}
+  .smodal-try span,.smodal-try button{flex-shrink:0}
+}
 .smodal-b{overflow-y:auto;padding:10px 14px 14px;display:grid;gap:6px}
 .smodal-lbl{font-size:11.5px;font-weight:800;color:var(--muted);padding:2px 6px}
 .sres-item{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:8px;border-radius:12px;border:1px solid transparent;transition:background .15s,border-color .15s}

@@ -182,17 +182,19 @@ ${schemas.map((s) => `<script type="application/ld+json">${json(s)}</script>`).j
   <div class="smodal-c">
     <form class="smodal-f" action="${BASE}/shop/" role="search">
       ${I.search}
-      <input id="smodal-q" name="q" type="search" autocomplete="off" placeholder="جستجو: هودی، شلوار 4XL، مازراتی…" aria-label="جستجوی سریع محصولات">
+      <input id="smodal-q" name="q" type="search" autocomplete="off" placeholder="جستجو: یقه اسکی، پیژامه، جاگر، کفش ۴۲، 4XL…" aria-label="جستجوی سریع محصولات">
       <button type="button" class="ibtn smodal-x" aria-label="بستن جستجو">✕</button>
     </form>
     <div class="smodal-chips">
-      <a class="qans-pill" href="${BASE}/c/sweatshirt/">هودی و دورس</a>
-      <a class="qans-pill" href="${BASE}/c/pants/">شلوار اسلش و کتان</a>
+      <a class="qans-pill" href="${BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر</a>
+      ${isHubRouteLive(ctx, "/c/pants/home/") ? `<a class="qans-pill" href="${BASE}/c/pants/home/">شلوار راحتی خانگی</a>` : ""}
+      ${isHubRouteLive(ctx, "/size/shoes/") ? `<a class="qans-pill" href="${BASE}/size/shoes/">کفش اسپرت ۴۱ تا ۴۵</a>` : ""}
       <a class="qans-pill" href="${BASE}/big-size/">سایز بزرگ تا {MAX}</a>
       ${hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}
-      ${vidTotal >= 2 ? `<a class="qans-pill" href="${BASE}/shop/?video=1">ویدیوی واقعی حجره (${fa(vidTotal)})</a>` : ""}
-      <a class="qans-pill" href="${BASE}/c/tshirt/">تیشرت نخ پنبه</a>
-      <a class="qans-pill" href="${BASE}/size-guide/">سایزیاب ۱۰ ثانیه‌ای</a>
+      <a class="qans-pill" href="${BASE}/c/sweatshirt/">هودی و دورس</a>
+      <a class="qans-pill" href="${BASE}/c/pants/">شلوار اسلش و کتان</a>
+      ${vidTotal >= 2 ? `<a class="qans-pill" href="${BASE}/shop/?video=1">ویدیوی واقعی (${fa(vidTotal)})</a>` : ""}
+      <a class="qans-pill" href="${BASE}/size-guide/#gift-finder">سایزیاب و پیشنهادگر کادو</a>
     </div>
     <div class="smodal-b" id="smodal-res"></div>
   </div>
@@ -427,8 +429,10 @@ function cardData(ctx, p) {
   const hasVid = !!(p.video && p.video.url);
   const vdur = hasVid && p.video.duration ? Math.max(1, Math.round(p.video.duration)) : 0;
   const isHomewear = p.cat === "pants" && /پیژامه|راحتی|داخل\s*کرکی|کمر\s*کش|بنددار/.test(`${p.title} ${p.keyword || ""} ${p.basalamTitle || ""}`.replace(/\u200c/g, " ")) ? 1 : 0;
+  const activeCols = p.colors.filter((_, i) => p.colorInStock.includes(i));
+  const qMeta = fillSizes(ctx, [p.title, p.material || "", activeCols.join(" ")].filter(Boolean).join(" ")).replace(/\|/g, " ").replace(/\s+/g, " ").trim();
   return {
-    id: p.id, t: short(p), c: p.cat, cn: catOf(ctx, p).name, p: p.price, op: dp ? p.oldPrice : null, dp, s: liveSizes(p), st: p.inStock, sales: p.sales, sw: p.salesWeek || 0, d: p.created, k: p.keyword,
+    id: p.id, t: short(p), c: p.cat, cn: catOf(ctx, p).name, p: p.price, op: dp ? p.oldPrice : null, dp, s: liveSizes(p), st: p.inStock, sales: p.sales, sw: p.salesWeek || 0, d: p.created, k: p.keyword, q: qMeta,
     msr: !!measures(p),
     hw: isHomewear,
     vid: hasVid,
@@ -1981,14 +1985,31 @@ function faq(ctx) {
   const { BASE } = ctx;
   const items = [["/", "خانه"], ["/faq/", "ارسال و سوالات متداول"]];
   const renderAns = (a) => a.replace("صفحه خرید عمده المارت", `<a class="link" href="${BASE}/wholesale/">صفحه خرید عمده المارت</a>`);
+  const pageUrl = `${ctx.SITE_URL}/faq/`;
+  const copyFaqText = fillSizes(ctx, [
+    `ℹ️ خلاصه خرید، ارسال و راه‌های ارتباطی ${STORE.full} (${STORE.latin}):`,
+    `• معرفی رسمی: ${STORE.full} با {YEARS} سال سابقه در ${STORE.bazaar} (${STORE.address}) — مستقل از فروشگاه‌های همنام در سایر شهرها`,
+    "• خرید آنلاین امن: پرداخت و ضمانت بازگشت وجه از طریق غرفه رسمی المارت در باسلام",
+    `• سفارش مستقیم (تلفن، پیامک و روبیکا): دریافت کد پیگیری EL-XXXX و هماهنگی با ${STORE.phones.map(fa0).join(" / ")} یا ${RUBIKA_ORDER_HANDLE}`,
+    "• زمان ارسال: ارسال روز اول کاری به سراسر ایران با پست پیشتاز/سفارشی و پیک موتوری در تبریز",
+    "• سایزبندی واقعی: پوشاک مردانه و سایز بزرگ تا {MAX} (همراه با سایزیاب آنلاین و جدول سانتی‌متری)",
+    `• مشاهده سوالات متداول: ${pageUrl}`,
+  ].join("\n"));
+  const shareTxt = fillSizes(ctx, `راهنمای خرید، ارسال روز اول از بازار تبریز، سفارش مستقیم EL-XXXX و سوالات متداول ${STORE.name} (تا {MAX}):`);
+  const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareTxt)}`;
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(`${shareTxt} ${pageUrl}`)}`;
   return layout(ctx, {
     path: "/faq/",
     title: "ارسال، پرداخت و سوالات متداول",
     desc: "پاسخ سوالات پرتکرار درباره خرید از المارت: نحوه سفارش، پرداخت امن با باسلام، زمان و روش ارسال، انتخاب سایز و خرید عمده پوشاک مردانه.",
     schema: [crumbSchema(ctx, items), faqSchema(FAQ_FULL)],
-    body: `${crumbs(ctx, items)}<header class="wrap phead"><h1>ارسال و سوالات متداول</h1><p>پاسخ پرسش‌های رایج درباره خرید، ارسال، انتخاب سایز و سفارش عمده از المارت (<bdi dir="ltr">ELLMARRT</bdi>).</p></header>
-<section class="sec-sm" style="padding-top:8px;padding-bottom:0"><div class="wrap prose" style="max-width:860px"><div class="note" style="margin:0 0 12px"><p style="margin:0 0 8px"><b>${STORE.name} (<bdi dir="ltr">${STORE.latin}</bdi>)</b> با وبسایت رسمی <bdi dir="ltr">ellmarrt.ir</bdi>، ${STORE.full} با {YEARS} سال سابقه خانوادگی در ${STORE.bazaar} (${STORE.address}) است و مستقل از فروشگاه‌های همنام در سایر شهرها فعالیت می‌کند. مجموعه محصولات ما شامل تیشرت نخ پنبه، پولوشرت، شلوار اسلش، هودی و دورس و پوشاک سایز بزرگ مردانه تا {MAX} است که از دو مسیر رسمی قابل سفارش‌اند: خرید آنلاین امن از <a href="${STORE.basalam}" target="_blank" rel="noopener">غرفه المارت در باسلام</a> یا سفارش مستقیم (تلفنی، پیامکی و روبیکا) با کد پیگیری اختصاصی <bdi dir="ltr">EL-XXXX</bdi>.</p><p class="note-sm" style="margin:0">مسیرهای سریع: <a href="${BASE}/about/">داستان و معرفی المارت</a> · <a href="${BASE}/tabriz-bazaar/">حجره بازار تبریز</a> · <a href="${BASE}/shop/">فروشگاه کامل</a> · <a href="${BASE}/big-size/">لباس سایز بزرگ تا {MAX}</a> · <a href="${BASE}/size-guide/">سایزیاب و جدول سایز</a> · <a href="${BASE}/shipping-returns/">ارسال و مرجوعی</a> · <a href="${BASE}/wholesale/">خرید عمده</a> · <a href="${BASE}/contact/">تماس با ما</a></p></div></div></section>
-<section class="sec-sm"><div class="wrap faq">${FAQ_FULL.map(([q, a], i) => `<details${i === 0 ? " open" : ""}><summary>${q}</summary><p>${renderAns(a)}</p></details>`).join("")}</div></section>`,
+    body: `${crumbs(ctx, items)}<header class="wrap phead"><h1>ارسال و سوالات متداول</h1>
+<div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>معرفی رسمی المارت تبریز، روش خرید امن و شرایط ارسال و سایز</span></div>
+<p><b>${STORE.name} (<bdi dir="ltr">${STORE.latin}</bdi>)</b> با دامنه رسمی <bdi dir="ltr">ellmarrt.ir</bdi>، ${STORE.full} با <b>{YEARS} سال سابقه خانوادگی</b> در ${STORE.bazaar} (${esc(STORE.address)}) است و مستقل از فروشگاه‌های همنام در سایر شهرها فعالیت می‌کند. پوشاک مردانه و سایز بزرگ تا <b>{MAX}</b> را می‌توانید هم از <a href="${STORE.basalam}" target="_blank" rel="noopener">غرفه المارت در باسلام</a> با ضمانت خرید و هم با سفارش مستقیم (تلفن <b class="num">${STORE.phones.map(fa0).join(" و ")}</b>، پیامک و روبیکا <bdi dir="ltr">${RUBIKA_ORDER_HANDLE}</bdi>) با کد پیگیری <bdi dir="ltr">EL-XXXX</bdi> سفارش دهید؛ ارسال به سراسر ایران از <b>روز اول کاری</b> و در تبریز با <b>پیک موتوری</b> انجام می‌شود.</p>
+<div class="qans-pills"><a class="qans-pill" href="#faq-list">${fa(FAQ_FULL.length)} پرسش پرتکرار خریداران ↓</a><button type="button" class="qans-pill" data-copy-tpl="copy-trust-faq">کپی خلاصه خرید، ارسال و راه‌های ارتباطی (تلگرام و روبیکا)</button><a class="qans-pill" href="${BASE}/shipping-returns/">ارسال و تعویض سایز</a><a class="qans-pill" href="${BASE}/size-guide/">سایزیاب با قد و وزن</a><a class="qans-pill" href="${BASE}/big-size/">سایز بزرگ تا {MAX}</a><a class="qans-pill" href="${BASE}/tabriz-bazaar/">حجره بازار تبریز</a><a class="qans-pill" href="${BASE}/wholesale/">خرید عمده</a><a class="qans-pill" href="${BASE}/contact/">تماس با ما</a><a class="qans-pill" href="${BASE}/about/">داستان المارت</a><a class="qans-pill" href="${BASE}/shop/">فروشگاه کامل</a><a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div>
+<template id="copy-trust-faq">${esc(copyFaqText)}</template>
+</header>
+<section class="sec-sm" id="faq-list"><div class="wrap faq">${FAQ_FULL.map(([q, a], i) => `<details${i === 0 ? " open" : ""}><summary>${q}</summary><p>${renderAns(a)}</p></details>`).join("")}</div></section>`,
   });
 }
 
@@ -5146,6 +5167,16 @@ function productFeedMeta(ctx, p) {
       const route = col.colorPath(ctx, x.cat, x.g);
       return { color: x.g, slug: x.slug, title: col.colorTitle(x.cat, x.g), route, url: `${ctx.SITE_URL}${route}` };
     });
+  const hasRealVideo = Boolean(p.video && p.video.url);
+  const isWeeklyBestseller = (p.salesWeek || 0) > 0;
+  const videoLabel = hasRealVideo ? "has_real_video" : "photo_only";
+  const promoBadgeLabel = isWeeklyBestseller
+    ? "weekly_bestseller"
+    : discountPct(p) > 0
+      ? "discounted_offer"
+      : (p.sales || 0) >= 10
+        ? "top_seller"
+        : "standard_stock";
   return {
     mainImg,
     inStockColors,
@@ -5163,6 +5194,10 @@ function productFeedMeta(ctx, p) {
     seasonFa,
     sizeSegment: isBig(p) || has3XLPlus(p) ? "big_size" : (p.cat === "kids" ? "kids" : "regular"),
     sizeGuideUrl,
+    hasRealVideo,
+    isWeeklyBestseller,
+    videoLabel,
+    promoBadgeLabel,
     styleHubs,
     colorHubs,
   };
@@ -5180,6 +5215,9 @@ function productsFeed(ctx) {
     const colorDetailXml = colorDetailNames.length
       ? `\n<g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>${xmlEsc(colorDetailNames.join("، "))}</g:attribute_value></g:product_detail>`
       : "";
+    const sizeGuideDetailXml = meta.sizeGuideUrl
+      ? `\n<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>${xmlEsc(meta.sizeGuideUrl)}</g:attribute_value></g:product_detail>`
+      : "";
     return `<item>
 <g:id>${p.id}</g:id>
 <title>${xmlEsc(p.title)}</title>
@@ -5196,7 +5234,9 @@ ${p.oldPrice && p.oldPrice > p.price ? `<g:price>${p.oldPrice * 10} IRR</g:price
 <g:product_type>${xmlEsc(catOf(ctx, p).name)}</g:product_type>${sizes.length ? `\n<g:size>${xmlEsc(sizes.join(", "))}</g:size>` : ""}${meta.activeColors.length ? `\n<g:color>${xmlEsc(meta.activeColors.join(" / "))}</g:color>` : ""}${p.material ? `\n<g:material>${xmlEsc(p.material)}</g:material>` : ""}
 <g:custom_label_0>${meta.seasonCode}</g:custom_label_0>
 <g:custom_label_1>${xmlEsc(meta.seasonFa)}</g:custom_label_1>
-<g:custom_label_2>${meta.sizeSegment}</g:custom_label_2>${detailXml}${colorDetailXml}
+<g:custom_label_2>${meta.sizeSegment}</g:custom_label_2>
+<g:custom_label_3>${meta.videoLabel}</g:custom_label_3>
+<g:custom_label_4>${meta.promoBadgeLabel}</g:custom_label_4>${detailXml}${colorDetailXml}${sizeGuideDetailXml}
 </item>`;
   }).join("\n");
   return fillSizes(ctx, `<?xml version="1.0" encoding="UTF-8"?>
@@ -5231,6 +5271,13 @@ function torobFeed(ctx) {
         additional_images: meta.extraImageUrls,
         color_images: meta.colorImageMap,
         video_url: p.video && p.video.url ? p.video.url : null,
+        has_real_video: meta.hasRealVideo,
+        is_weekly_bestseller: meta.isWeeklyBestseller,
+        custom_label_3: meta.videoLabel,
+        custom_label_4: meta.promoBadgeLabel,
+        size_guide_url: meta.sizeGuideUrl,
+        style_hubs: meta.styleHubs.map((h) => h.url),
+        color_hubs: meta.colorHubs.map((h) => h.url),
         category_name: catOf(ctx, p).name,
         age_group: meta.ageGroup,
         age_group_fa: meta.ageGroupFa,
@@ -5388,12 +5435,40 @@ function openaiProductsJsonl(ctx) {
   return rows.join("\n") + "\n";
 }
 
+const liveHubRouteCache = new WeakMap();
+function getLiveHubRoutes(ctx) {
+  if (!liveHubRouteCache.has(ctx)) {
+    const routes = new Set(["/big-size/tabriz/"]);
+    if (hasOffers(ctx)) routes.add("/offers/");
+    if (sz.shoeChart(ctx)) routes.add("/size/shoes/");
+    for (const s of sz.shoeSizes(ctx)) routes.add(`/size/shoes/${s}/`);
+    for (const k of sz.bigCats(ctx)) {
+      if (ctx.CATEGORIES[k]) routes.add(`/big-size/${ctx.CATEGORIES[k].slug}/`);
+    }
+    for (const [k, c] of Object.entries(ctx.CATEGORIES)) {
+      if (ctx.products.some((p) => p.cat === k)) routes.add(`/c/${c.slug}/`);
+    }
+    for (const pg of price.pricePages(ctx)) routes.add(price.pricePath(ctx, pg));
+    for (const pg of sty.stylePages(ctx)) routes.add(sty.stylePath(ctx, pg));
+    for (const pg of col.colorPages(ctx)) routes.add(col.colorPath(ctx, pg.cat, pg.g));
+    liveHubRouteCache.set(ctx, routes);
+  }
+  return liveHubRouteCache.get(ctx);
+}
+function isHubRouteLive(ctx, route) {
+  const clean = String(route || "").split("#")[0].split("?")[0];
+  if (/^\/(?:offers|size\/shoes(?:\/\d+)?|price\/under-[^/]+|big-size\/[^/]+|c\/[^/]+(?:\/[^/]+)?)\/$/.test(clean)) {
+    return getLiveHubRoutes(ctx).has(clean);
+  }
+  return true;
+}
+
 const sz = require("./pages-sizes")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor, discountPct, esc, hasOffers, I, short, fillSizes, compactLiveSizes, pillarDimCell });
-const info = require("./pages-info")({ layout, crumbs, crumbSchema, faqSchema, STORE, I, fa0, fa });
+const info = require("./pages-info")({ layout, crumbs, crumbSchema, faqSchema, STORE, I, fa0, fa, esc, fillSizes, hasOffers });
 const col = require("./pages-colors")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, SIZE_ROWS, imgAlt, mainBase, esc, short, discountPct, I, hasOffers, pillarDimCell });
 
 const price = require("./pages-price")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, fa0, esc, short, discountPct, compactLiveSizes, I, imgAlt, mainBase, hasOffers, pillarDimCell, STORE });
-const gar = require("./pages-garments")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE_ROWS, fa, fa0, discountPct, hasOffers, esc, I, short, liveSizes, compactLiveSizes, pillarDimCell });
+const gar = require("./pages-garments")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE_ROWS, fa, fa0, discountPct, hasOffers, esc, I, short, liveSizes, compactLiveSizes, pillarDimCell, STORE, fillSizes, isHubRouteLive });
 const wt = require("./pages-weight")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc, hasOffers, I, short, compactLiveSizes, pillarDimCell, discountPct, fillSizes });
 const sty = require("./pages-styles")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, imgAlt, mainBase, guideLinksFor, pillarDimCell, hasOffers });
 

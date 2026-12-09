@@ -29,10 +29,13 @@
 <g:custom_label_0>spring_summer</g:custom_label_0>
 <g:custom_label_1>بهار و تابستان</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز L</g:attribute_name><g:attribute_value>عرض سینه ۵۰، قد ۷۲ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز XL</g:attribute_name><g:attribute_value>عرض سینه ۵۳، قد ۷۴ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 2XL</g:attribute_name><g:attribute_value>عرض سینه ۵۶، قد ۷۶ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 3XL</g:attribute_name><g:attribute_value>عرض سینه ۵۹، قد ۷۸ سانتی‌متر</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/tshirt/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>53718702</g:id>
@@ -60,9 +63,12 @@
 <g:custom_label_0>spring_summer</g:custom_label_0>
 <g:custom_label_1>بهار و تابستان</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 4XL</g:attribute_name><g:attribute_value>عرض سینه ۶۰، عرض شانه ۵۵، قد آستین ۲۷، قد ۸۱ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 5XL</g:attribute_name><g:attribute_value>عرض سینه ۶۳، عرض شانه ۵۸، قد آستین ۲۹، قد ۸۴ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>مشکی، سفید، کرمی، کله‌غازی</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/tshirt/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>54127749</g:id>
@@ -89,6 +95,9 @@
 <g:custom_label_0>spring_summer</g:custom_label_0>
 <g:custom_label_1>بهار و تابستان</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/tshirt/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>46295449</g:id>
@@ -115,7 +124,10 @@
 <g:custom_label_0>spring_summer</g:custom_label_0>
 <g:custom_label_1>بهار و تابستان</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>کرمی، طوسی</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/tshirt/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>50020130</g:id>
@@ -141,10 +153,13 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>kids</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 80</g:attribute_name><g:attribute_value>عرض ران ۵۰ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 85</g:attribute_name><g:attribute_value>عرض ران ۵۲ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 90</g:attribute_name><g:attribute_value>عرض ران ۵۴ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 95</g:attribute_name><g:attribute_value>عرض ران ۵۶ سانتی‌متر</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/guide/boys-pants-guide/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>44438413</g:id>
@@ -169,6 +184,9 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>regular</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>42724724</g:id>
@@ -194,7 +212,10 @@
 <g:custom_label_0>spring_summer</g:custom_label_0>
 <g:custom_label_1>بهار و تابستان</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>سبز</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>39349528</g:id>
@@ -222,8 +243,11 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>regular</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>ابعاد ثبت‌شده</g:attribute_name><g:attribute_value>۱۰۵ ۱۱۰</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>طوسی روشن، طوسی تیره</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>36616537</g:id>
@@ -245,6 +269,9 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>kids</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/guide/boys-pants-guide/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>54235165</g:id>
@@ -270,6 +297,9 @@
 <g:custom_label_0>spring_summer</g:custom_label_0>
 <g:custom_label_1>بهار و تابستان</g:custom_label_1>
 <g:custom_label_2>regular</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/tshirt/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>69808106</g:id>
@@ -296,7 +326,10 @@
 <g:custom_label_0>fall_winter</g:custom_label_0>
 <g:custom_label_1>پاییز و زمستان</g:custom_label_1>
 <g:custom_label_2>regular</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>discounted_offer</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>ابعاد ثبت‌شده</g:attribute_name><g:attribute_value>قد: ۱۰۸ سانت · عرض ران: ۲۷ سانت · عرض دمپا: ۱۶ سانت · فاق: ۳۹ سانت · عرض کمر در حالت عادی: ۳۸ سانت · عرض کمر در حالت کشیده: ۵۲ سانت</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>69805513</g:id>
@@ -323,8 +356,11 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 3XL</g:attribute_name><g:attribute_value>قد ۱۰۰، فاق ۳۳، عرض ران ۲۸، عرض دمپا ۲۰ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 4XL</g:attribute_name><g:attribute_value>قد ۱۰۳، فاق ۳۵، عرض ران ۳۴، عرض دمپا ۲۴ سانتی‌متر</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>68950017</g:id>
@@ -352,8 +388,11 @@
 <g:custom_label_0>fall_winter</g:custom_label_0>
 <g:custom_label_1>پاییز و زمستان</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>weekly_bestseller</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 4XL</g:attribute_name><g:attribute_value>عرض سینه ۶۱، عرض شانه ۵۸، قد آستین ۶۹، قد ۸۰ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 5XL</g:attribute_name><g:attribute_value>عرض سینه ۶۵، عرض شانه ۵۹، قد آستین ۷۱، قد ۸۵ سانتی‌متر</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/hoodie/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>68948864</g:id>
@@ -382,10 +421,13 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>weekly_bestseller</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز L</g:attribute_name><g:attribute_value>قد ۱۰۰، فاق ۳۳، عرض ران ۳۰ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز XL</g:attribute_name><g:attribute_value>قد ۱۰۲، فاق ۳۳، عرض ران ۳۲ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 2XL</g:attribute_name><g:attribute_value>قد ۱۰۵، فاق ۳۴، عرض ران ۳۳ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 3XL</g:attribute_name><g:attribute_value>قد ۱۱۰، فاق ۳۶، عرض ران ۳۵ سانتی‌متر</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>68414794</g:id>
@@ -414,8 +456,11 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>regular</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>discounted_offer</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز L</g:attribute_name><g:attribute_value>قد ۱۰۰، دور کمر ۳۲ تا ۵۰، فاق ۳۴، عرض ران ۲۷، عرض دمپا ۱۸ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز XL</g:attribute_name><g:attribute_value>قد ۱۰۰، دور کمر ۳۲ تا ۵۰، فاق ۳۳، عرض ران ۳۰، عرض دمپا ۲۰ سانتی‌متر</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>68406079</g:id>
@@ -444,8 +489,11 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>regular</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>discounted_offer</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز L</g:attribute_name><g:attribute_value>قد ۱۰۰، دور کمر ۳۸ تا ۵۲، فاق ۳۰، عرض ران ۳۲، عرض دمپا ۲۹ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز XL</g:attribute_name><g:attribute_value>قد ۱۰۰، دور کمر ۳۸ تا ۵۲، فاق ۳۱، عرض ران ۳۵، عرض دمپا ۲۹ سانتی‌متر</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>68137613</g:id>
@@ -470,6 +518,9 @@
 <g:custom_label_0>fall_winter</g:custom_label_0>
 <g:custom_label_1>پاییز و زمستان</g:custom_label_1>
 <g:custom_label_2>regular</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/hoodie/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>65852930</g:id>
@@ -497,8 +548,11 @@
 <g:custom_label_0>fall_winter</g:custom_label_0>
 <g:custom_label_1>پاییز و زمستان</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>discounted_offer</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 2XL</g:attribute_name><g:attribute_value>قد ۱۰۵، عرض ران ۳۱ تا ۳۵، عرض دمپا ۲۴ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 3XL</g:attribute_name><g:attribute_value>قد ۱۰۵، عرض ران ۳۱ تا ۳۵، عرض دمپا ۲۶ سانتی‌متر</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/hoodie/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>65851800</g:id>
@@ -527,9 +581,12 @@
 <g:custom_label_0>fall_winter</g:custom_label_0>
 <g:custom_label_1>پاییز و زمستان</g:custom_label_1>
 <g:custom_label_2>regular</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>discounted_offer</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز L</g:attribute_name><g:attribute_value>عرض سینه ۵۸، عرض شانه ۵۷، قد آستین ۶۰، قد ۷۴ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز XL</g:attribute_name><g:attribute_value>عرض سینه ۶۱، عرض شانه ۶۴، قد آستین ۶۰، قد ۷۳ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 2XL</g:attribute_name><g:attribute_value>عرض سینه ۶۸، عرض شانه ۶۴، قد آستین ۶۱، قد ۷۴ سانتی‌متر</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/hoodie/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>65850316</g:id>
@@ -555,7 +612,10 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>regular</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>ابعاد ثبت‌شده</g:attribute_name><g:attribute_value>کمر کشی و راحت، مناسب دور کمر ۴۴ تا ۵۶ قد شلوار ۱۰۵ سانت</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>65848769</g:id>
@@ -583,6 +643,9 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>regular</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>65848172</g:id>
@@ -610,6 +673,9 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>64346408</g:id>
@@ -638,8 +704,11 @@
 <g:custom_label_0>fall_winter</g:custom_label_0>
 <g:custom_label_1>پاییز و زمستان</g:custom_label_1>
 <g:custom_label_2>kids</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>discounted_offer</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 60</g:attribute_name><g:attribute_value>عرض سینه ۴۴، عرض شانه ۳۹، قد آستین ۵۵، قد ۶۰ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 65</g:attribute_name><g:attribute_value>عرض سینه ۴۶، عرض شانه ۴۱، قد آستین ۵۶، قد ۶۴ سانتی‌متر</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/guide/boys-pants-guide/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>63645940</g:id>
@@ -667,7 +736,10 @@
 <g:custom_label_0>fall_winter</g:custom_label_0>
 <g:custom_label_1>پاییز و زمستان</g:custom_label_1>
 <g:custom_label_2>regular</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>discounted_offer</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز XL</g:attribute_name><g:attribute_value>عرض سینه ۴۹ سانتی‌متر</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/hoodie/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>62560754</g:id>
@@ -690,6 +762,9 @@
 <g:custom_label_0>fall_winter</g:custom_label_0>
 <g:custom_label_1>پاییز و زمستان</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/hoodie/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>60937967</g:id>
@@ -717,9 +792,12 @@
 <g:custom_label_0>fall_winter</g:custom_label_0>
 <g:custom_label_1>پاییز و زمستان</g:custom_label_1>
 <g:custom_label_2>regular</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>weekly_bestseller</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز XL</g:attribute_name><g:attribute_value>عرض سینه ۵۵، عرض شانه ۴۸، قد آستین ۵۸، قد ۷۱ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 2XL</g:attribute_name><g:attribute_value>عرض سینه ۶۰، عرض شانه ۵۱، قد آستین ۶۰، قد ۷۵ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>طوسی، مشکی</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/hoodie/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>60467399</g:id>
@@ -743,8 +821,11 @@
 <g:custom_label_0>fall_winter</g:custom_label_0>
 <g:custom_label_1>پاییز و زمستان</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>discounted_offer</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز XL</g:attribute_name><g:attribute_value>عرض شانه ۵۱، قد آستین ۶۰، قد ۶۸ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 2XL</g:attribute_name><g:attribute_value>عرض شانه ۵۳، قد آستین ۶۱، قد ۶۹ سانتی‌متر</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/tshirt/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>60212610</g:id>
@@ -772,10 +853,13 @@
 <g:custom_label_0>fall_winter</g:custom_label_0>
 <g:custom_label_1>پاییز و زمستان</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز XL</g:attribute_name><g:attribute_value>عرض سینه ۵۴، عرض شانه ۴۸، قد آستین ۶۳، قد ۷۳ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 2XL</g:attribute_name><g:attribute_value>عرض سینه ۵۶، عرض شانه ۵۰، قد آستین ۶۵، قد ۷۵ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 3XL</g:attribute_name><g:attribute_value>عرض سینه ۵۸، عرض شانه ۵۲، قد آستین ۶۷، قد ۷۷ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>مشکی، سفید، یشمی، نارنجی</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/hoodie/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>60211729</g:id>
@@ -803,10 +887,13 @@
 <g:custom_label_0>fall_winter</g:custom_label_0>
 <g:custom_label_1>پاییز و زمستان</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز XL</g:attribute_name><g:attribute_value>عرض سینه ۵۴، عرض شانه ۴۸، قد آستین ۶۳، قد ۷۳ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 2XL</g:attribute_name><g:attribute_value>عرض سینه ۵۶، عرض شانه ۵۰، قد آستین ۶۵، قد ۷۵ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 3XL</g:attribute_name><g:attribute_value>عرض سینه ۵۸، عرض شانه ۵۲، قد آستین ۶۷، قد ۷۷ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>سفید، مشکی، نارنجی، یشمی</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/hoodie/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>60209573</g:id>
@@ -833,9 +920,12 @@
 <g:custom_label_0>fall_winter</g:custom_label_0>
 <g:custom_label_1>پاییز و زمستان</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>weekly_bestseller</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز XL</g:attribute_name><g:attribute_value>عرض سینه ۵۲، عرض شانه ۵۰، قد آستین ۶۳، قد ۷۰ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 3XL</g:attribute_name><g:attribute_value>عرض سینه ۶۰، عرض شانه ۵۸، قد آستین ۶۷، قد ۷۶ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>مشکی، طوسی روشن</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/hoodie/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>60192679</g:id>
@@ -863,10 +953,13 @@
 <g:custom_label_0>fall_winter</g:custom_label_0>
 <g:custom_label_1>پاییز و زمستان</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز XL</g:attribute_name><g:attribute_value>عرض سینه ۵۲، عرض شانه ۵۱، قد آستین ۶۰، قد ۶۸ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 2XL</g:attribute_name><g:attribute_value>عرض سینه ۵۵، عرض شانه ۵۳، قد آستین ۶۱، قد ۶۹ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 3XL</g:attribute_name><g:attribute_value>عرض سینه ۵۷، عرض شانه ۵۵، قد آستین ۶۱، قد ۶۹ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>سفید، مشکی، آبی، هوایی، پسته‌ای</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/tshirt/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>60191258</g:id>
@@ -893,7 +986,10 @@
 <g:custom_label_0>fall_winter</g:custom_label_0>
 <g:custom_label_1>پاییز و زمستان</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>سفید، پسته‌ای، آبی، هوایی</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/hoodie/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>60094668</g:id>
@@ -921,10 +1017,13 @@
 <g:custom_label_0>fall_winter</g:custom_label_0>
 <g:custom_label_1>پاییز و زمستان</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز XL</g:attribute_name><g:attribute_value>عرض سینه ۵۲، عرض شانه ۵۱، قد آستین ۵۸، قد ۶۸ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 2XL</g:attribute_name><g:attribute_value>عرض سینه ۵۵، عرض شانه ۵۳، قد آستین ۵۹، قد ۶۹ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 3XL</g:attribute_name><g:attribute_value>عرض سینه ۵۷، عرض شانه ۵۵، قد آستین ۵۹، قد ۶۹ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>سفید، مشکی، زرشکی، هوایی، آبی</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/hoodie/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>58897534</g:id>
@@ -949,7 +1048,10 @@
 <g:custom_label_0>fall_winter</g:custom_label_0>
 <g:custom_label_1>پاییز و زمستان</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>سبز، نارنجی، سرمه‌ای</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/hoodie/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>58203944</g:id>
@@ -972,6 +1074,9 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>kids</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/guide/boys-pants-guide/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>58203280</g:id>
@@ -997,9 +1102,12 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>kids</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 75</g:attribute_name><g:attribute_value>قد ۷۵، عرض ران ۲۴، عرض دمپا ۲۷ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 85</g:attribute_name><g:attribute_value>قد ۸۵، عرض ران ۲۷، عرض دمپا ۲۲ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 95</g:attribute_name><g:attribute_value>قد ۹۵، عرض ران ۳۰، عرض دمپا ۲۳ سانتی‌متر</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/guide/boys-pants-guide/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>55720135</g:id>
@@ -1027,12 +1135,15 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>regular</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 41</g:attribute_name><g:attribute_value>طول پا ۲۵٫۵ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 42</g:attribute_name><g:attribute_value>طول پا ۲۶٫۷۵ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 43</g:attribute_name><g:attribute_value>طول پا ۲۷٫۵ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 44</g:attribute_name><g:attribute_value>طول پا ۲۸٫۲ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 45</g:attribute_name><g:attribute_value>طول پا ۲۸٫۹ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>مشکی، سفید</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/shoes/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>54126455</g:id>
@@ -1055,7 +1166,10 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>سبز ساقه‌ای</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>54125344</g:id>
@@ -1081,7 +1195,10 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>یشمی، سبز ساقه‌ای، طوسی</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>54116388</g:id>
@@ -1107,7 +1224,10 @@
 <g:custom_label_0>spring_summer</g:custom_label_0>
 <g:custom_label_1>بهار و تابستان</g:custom_label_1>
 <g:custom_label_2>regular</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>نسکافه‌ای، طوسی</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/tshirt/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>53762676</g:id>
@@ -1135,7 +1255,10 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>استخوانی، یشمی، کرمی</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>50436324</g:id>
@@ -1161,9 +1284,12 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 2XL</g:attribute_name><g:attribute_value>قد ۱۰۵ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 3XL</g:attribute_name><g:attribute_value>قد ۱۱۰ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 4XL</g:attribute_name><g:attribute_value>قد ۱۱۰ سانتی‌متر</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>50425812</g:id>
@@ -1191,10 +1317,13 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>has_real_video</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 2XL</g:attribute_name><g:attribute_value>قد ۱۰۸، دور کمر ۳۸ تا ۵۴، فاق ۳۰، عرض ران ۲۸، عرض دمپا ۱۸ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 3XL</g:attribute_name><g:attribute_value>قد ۱۰۹، دور کمر ۳۹ تا ۵۷، فاق ۳۲، عرض ران ۳۰٫۵، عرض دمپا ۲۰ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 4XL</g:attribute_name><g:attribute_value>قد ۱۱۰، دور کمر ۴۰ تا ۶۰، فاق ۳۵، عرض ران ۳۳، عرض دمپا ۲۲ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>سرمه‌ای</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>49701761</g:id>
@@ -1222,7 +1351,10 @@
 <g:custom_label_0>spring_summer</g:custom_label_0>
 <g:custom_label_1>بهار و تابستان</g:custom_label_1>
 <g:custom_label_2>regular</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
 <g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>مشکی، یشمی</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/tshirt/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>43999644</g:id>
@@ -1249,7 +1381,10 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>regular</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>weekly_bestseller</g:custom_label_4>
 <g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>سفید، مشکی، مشکی سفید</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/shoes/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>42728145</g:id>
@@ -1273,6 +1408,9 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>42719795</g:id>
@@ -1296,6 +1434,9 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>regular</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>36854712</g:id>
@@ -1320,6 +1461,9 @@
 <g:custom_label_0>all_season</g:custom_label_0>
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>regular</g:custom_label_2>
+<g:custom_label_3>photo_only</g:custom_label_3>
+<g:custom_label_4>standard_stock</g:custom_label_4>
+<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 </item>
 </channel>
 </rss>

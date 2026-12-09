@@ -177,8 +177,34 @@
   }
 
   /* shared text normalizer + instant visual search modal */
-  const normTxt = (s) => String(s || "").replace(/[‌\s]+/g, " ").replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).toLowerCase();
-  const matchesQ = (p, q) => { const hay = normTxt(p.t + " " + p.cn + " " + (p.k || "") + " " + (p.s || []).join(" ")); return normTxt(q).split(" ").filter(Boolean).every((w) => hay.includes(w)); };
+  const normTxt = (s) => String(s || "").replace(/[‌\s]+/g, " ").replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[آأإ]/g, "ا").replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).toLowerCase().trim();
+  const GIFT_IDS = new Set([68137613, 60209573, 60467399, 60192679, 68948864, 60937967, 68950017, 43999644, 55720135, 60094668, 65851800]);
+  const SIZE_ALIASES = { "2XL": "xxl دو ایکس", "3XL": "xxxl سه ایکس", "4XL": "xxxxl چهار ایکس", "5XL": "xxxxxl پنج ایکس", "6XL": "xxxxxxl شش ایکس" };
+  const searchHay = (p) => {
+    if (p._hay) return p._hay;
+    const base = normTxt([p.t, p.q || "", p.cn, p.k || "", (p.s || []).join(" ")].join(" "));
+    const tags = [];
+    if (/یقه اسکی|ریزبافت/.test(base)) tags.push("یقهاسکی بافت بافتنی گپ پلیور");
+    if (p.hw || /پیژامه|راحتی|داخل کرکی/.test(base)) tags.push("پیژامه بیژامه خانگی خونگی شلوار خانگی لباس راحتی منزل");
+    if (/جاگر|دمپا کش|مچ دار|مچی/.test(base)) tags.push("جاگر دمپاکش دمپا کش مچدار مچ دار مچی اسلش مچ دار");
+    if (p.c === "shoes") tags.push("کتانی کتونی اسنیکرز کفش اسپرت");
+    if (/توکرک|داخل کرکی|کرکی|فوتر/.test(base)) tags.push("توکرک تو کرک داخل کرکی کرکی پشمی زمستانی گرم");
+    if (p.c === "tshirt" || /تیشرت|تی شرت/.test(base)) tags.push("تیشرت تی شرت");
+    if (p.c === "polo" || /یقه دار|پولوشرت|یقه انگلیسی/.test(base)) tags.push("پولوشرت پلو شرت پولو تیشرت یقه دار یقهدار");
+    if ((p.s || []).some((z) => ["3XL", "4XL", "5XL", "6XL"].includes(z))) tags.push("سایز بزرگ سایزبزرگ قواره بزرگ درشت اندام");
+    for (const z of (p.s || [])) if (SIZE_ALIASES[z]) tags.push(SIZE_ALIASES[z]);
+    if (p.st && (p.dp || 0) > 0) tags.push("تخفیف حراج تخفیفدار");
+    if (GIFT_IDS.has(p.id)) tags.push("کادو هدیه یلدا روز پدر روز مرد");
+    p._hay = `${base} ${tags.join(" ")}`;
+    return p._hay;
+  };
+  const normQuery = (q) => normTxt(q)
+    .replace(/بیژامه|پیجامه|بیجامه/g, "پیژامه")
+    .replace(/خونگی/g, "خانگی")
+    .replace(/کتونی|اسنیکرز/g, "کتانی")
+    .replace(/سوییشرت/g, "سویشرت")
+    .replace(/تو\s*کرک/g, "توکرک");
+  const matchesQ = (p, q) => { const hay = searchHay(p); return normQuery(q).split(" ").filter(Boolean).every((w) => hay.includes(w)); };
   const smodal = $("#search-modal"), smq = $("#smodal-q"), smres = $("#smodal-res");
   const closeSearch = () => { if (smodal && !smodal.hidden) { smodal.hidden = true; document.body.style.overflow = ""; } };
   const renderSearch = async () => {
@@ -189,10 +215,13 @@
       ? CAT.filter((p) => matchesQ(p, val)).sort((a, b) => (b.st - a.st) || ((b.sw || 0) - (a.sw || 0)) || (b.sales || 0) - (a.sales || 0))
       : CAT.filter((p) => p.st).sort((a, b) => ((b.sw || 0) - (a.sw || 0)) || ((b.dp || 0) - (a.dp || 0)) || (b.sales || 0) - (a.sales || 0));
     const hits = pool.slice(0, val ? 8 : 6);
-    const lbl = val ? `${fa(pool.length)} نتیجه برای «${val}»` : "پیشنهادهای پرفروش و تخفیف‌دار المارت";
-    smres.innerHTML = `<div class="smodal-lbl">${lbl}</div>` + (hits.length
+    const lbl = val ? `${fa(pool.length)} نتیجه برای «${escA(val)}»` : "پیشنهادهای پرفروش و تخفیف‌دار المارت";
+    const tryBar = (!val || !hits.length)
+      ? `<div class="smodal-try"><span>جستجوی سریع:</span><button type="button" data-sq="یقه اسکی">یقه اسکی</button><button type="button" data-sq="پیژامه">پیژامه</button><button type="button" data-sq="جاگر">جاگر</button><button type="button" data-sq="کتانی">کتانی ۴۱–۴۵</button><button type="button" data-sq="4XL">سایز 4XL</button></div>`
+      : "";
+    smres.innerHTML = `${!val ? tryBar : ""}<div class="smodal-lbl">${lbl}</div>` + (hits.length
       ? hits.map((p) => `<a class="sres-item" href="${p.url}"><img src="${p.img}" alt="" width="52" height="65" loading="eager"><div class="sres-in"><b>${p.t}</b><small>${p.cn}${(p.s || []).length ? ` · سایز ${p.s.slice(0, 4).map(fmtSize).join("، ")}${p.s.length > 4 ? "…" : ""}` : ""}</small></div><div class="sres-p"><b class="num">${fa(p.p)} تومان</b>${p.st && p.dp ? `<span class="disc-badge num">${fa(p.dp)}٪ تخفیف</span>` : (!p.st ? `<small>ناموجود</small>` : "")}</div></a>`).join("")
-      : `<div class="empty" style="padding:28px 14px"><p>مدلی با این عبارت پیدا نشد؛ عبارت ساده‌تری مثل «هودی»، «اسلش» یا «4XL» بنویسید.</p></div>`) +
+      : `<div class="empty" style="padding:24px 14px"><p>مدلی با این عبارت پیدا نشد؛ یکی از عبارت‌های زیر یا واژه ساده‌تری مثل «هودی»، «یقه اسکی» یا «4XL» را امتحان کنید.</p></div>${tryBar}`) +
       (val && pool.length > 8 ? `<a class="btn btn-ink btn-block" style="margin-top:6px" href="${BASE}/shop/?q=${encodeURIComponent(val)}">مشاهده همه ${fa(pool.length)} نتیجه در فروشگاه ←</a>` : "");
   };
   const openSearch = (init = "") => {
@@ -206,7 +235,16 @@
   };
   if (smodal) {
     $(".smodal-x", smodal)?.addEventListener("click", closeSearch);
-    smodal.addEventListener("click", (e) => { if (e.target === smodal) closeSearch(); });
+    smodal.addEventListener("click", (e) => {
+      if (e.target === smodal) { closeSearch(); return; }
+      const sq = e.target.closest("[data-sq]");
+      if (sq && smq) {
+        e.preventDefault();
+        smq.value = sq.dataset.sq || "";
+        renderSearch();
+        smq.focus();
+      }
+    });
     $(".hdr-search-ico")?.addEventListener("click", (e) => { e.preventDefault(); openSearch(); });
     $(".hdr-search")?.addEventListener("click", (e) => { e.preventDefault(); openSearch($(".hdr-search input")?.value || ""); });
     $(".hdr-search input")?.addEventListener("focus", (e) => { const v = e.target.value; e.target.blur(); openSearch(v); });

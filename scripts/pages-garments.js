@@ -13,7 +13,7 @@ const GARMENTS = {
 // same groups as the pants table on /size-guide/ (weight, pants length)
 const PANTS = { L: ["۶۵ تا ۸۵", "۱۰۰"], XL: ["۶۵ تا ۸۵", "۱۰۰"], "2XL": ["۸۵ تا ۹۵", "۱۰۵"], "3XL": ["۹۰ تا ۱۰۵", "۱۱۰"], "4XL": ["۱۰۵ تا ۱۲۰", "۱۱۰"], "5XL": ["۱۲۰ به بالا", "۱۱۰"], "6XL": ["۱۲۰ به بالا", "۱۱۰"] };
 
-module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE_ROWS, fa, fa0, discountPct, hasOffers, esc, I, short, liveSizes, compactLiveSizes, pillarDimCell }) => {
+module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE_ROWS, fa, fa0, discountPct, hasOffers, esc, I, short, liveSizes, compactLiveSizes, pillarDimCell, STORE, fillSizes, isHubRouteLive }) => {
   const ORDER = SIZE_ROWS.map((r) => r[0]);
   const rank = (a, b) => (b.sales || 0) - (a.sales || 0) || a.price - b.price;
   const rankCompare = (a, b) => (Boolean(b.video && b.video.url) - Boolean(a.video && a.video.url)) || ((discountPct ? discountPct(b) : 0) - (discountPct ? discountPct(a) : 0)) || ((b.salesWeek || 0) - (a.salesWeek || 0)) || rank(a, b);
@@ -95,21 +95,99 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE
     const shareTxt = `${G.h1} در المارت (${fa(list.length)} مدل موجود و ${fa(charts.length)} جدول سانتی‌متر واقعی از ${fa(min)} تومان):`;
     const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareTxt)}`;
     const waUrl = `https://wa.me/?text=${encodeURIComponent(`${shareTxt} ${pageUrl}`)}`;
+    const hubAnchor = (href, label, cls = "") => {
+      if (isHubRouteLive && !isHubRouteLive(ctx, href)) return "";
+      return `<a${cls ? ` class="${cls}"` : ""} href="${BASE}${href}">${label}</a>`;
+    };
+    const copyTplId = `copy-list-garment-${k}`;
+    const sizeGuideLines = k === "pants"
+      ? ORDER.map((z) => `• سایز ${z}: وزن ${PANTS[z][0]} کیلو | قد شلوار حدود ${PANTS[z][1]} سانت`).join("\n")
+      : SIZE_ROWS.map((r) => `• سایز ${r[0]}: وزن ${r[2]} کیلو | قد شما ${r[1]} سانت | عرض سینه الگو ${r[3]} و قد لباس ${r[4]} سانت`).join("\n");
+    const modelLines = [...list].sort(rankCompare).slice(0, 8).map((p, idx) => {
+      const dp = discountPct ? discountPct(p) : 0;
+      const lbl = short ? short(p) : p.title.split(" | ")[0];
+      const szList = compactLiveSizes ? compactLiveSizes(p) : (liveSizes ? liveSizes(p).join("، ") : "—");
+      return `${fa(idx + 1)}) ${lbl} — سایز ${szList} — ${fa(p.price)} تومان${dp ? ` (${fa(dp)}٪ تخفیف از ${fa(p.oldPrice)})` : ""}\n${ctx.SITE_URL}/p/${p.id}/`;
+    }).join("\n");
+    const rawCopyGarmentText = `📏 خلاصه ${G.h1} و مدل‌های آماده ارسال — المارت (${STORE ? STORE.bazaar : "بازار سرپوشیده تبریز"}):\n\n${sizeGuideLines}\n\nمدل‌های منتخب آماده ارسال (${fa(list.length)} مدل از ${fa(min)} تومان):\n${modelLines}\n\nارسال از روز اول کاری از بازار تبریز به سراسر ایران و پیک تبریز\nجدول کامل سانتی‌متری: ${pageUrl}`;
+    const copyGarmentText = fillSizes ? fillSizes(ctx, rawCopyGarmentText) : rawCopyGarmentText;
     const qansSummary = k === "pants"
       ? `برای انتخاب سایز دقیق <b>${G.noun}</b>، شلوار راحت خود را صاف روی میز بگذارید و <b>پهنای کمر</b> (عادی تا کشیده${waistSpan ? `؛ <b class="num">${waistSpan}</b> سانتی‌متر` : ""})، <b>فاق</b> و <b>قد شلوار</b>${lenSpan ? ` (<b class="num">${lenSpan}</b> سانتی‌متر)` : ""} را با جدول <b>${fa(charts.length)} مدل</b> واقعی مقایسه کنید. در سایزبندی المارت از <bdi dir="ltr">L–XL</bdi> (۶۵–۸۵ کیلو) تا <b>{MAX:${G.cats[0]}}</b> (۱۲۰ کیلو به بالا) پوشش دارد و هم‌اکنون <b>${fa(list.length)} مدل</b> از <b class="num">${fa(min)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف</b>)` : ""} آماده ارسال است.`
       : `برای تطبیق دقیق سایز <b>${G.noun}</b>، لباس راحت خود را صاف روی میز پهن کنید و فاصله <b>زیر بغل تا زیر بغل (عرض سینه)</b>${chestSpan ? ` (<b class="num">${chestSpan}</b> سانتی‌متر در مدل‌های جدول‌دار)` : ""} و <b>قد لباس</b>${lenSpan ? ` (<b class="num">${lenSpan}</b> سانتی‌متر)` : ""} را با جدول <b>${fa(charts.length)} مدل</b> واقعی مقایسه کنید${k === "hoodie" ? " (برای لایه‌پوشی روی تیشرت ۲ تا ۳ سانت آزادی اضافه بگیرید)" : ""}. سایزبندی از <bdi dir="ltr">L</bdi> (۶۶–۷۵ کیلو) تا <b>{MAX:${G.cats[0]}}</b> است و <b>${fa(list.length)} مدل</b> از <b class="num">${fa(min)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف</b>)` : ""} موجود است.`;
-    const extraHubPills = k === "tshirt"
-      ? `<a class="qans-pill" href="${BASE}/c/tshirt/white/">تیشرت سفید مردانه</a><a class="qans-pill" href="${BASE}/c/tshirt/cream/">تیشرت کرمی</a><a class="qans-pill" href="${BASE}/c/polo/english-collar/">تیشرت یقه انگلیسی</a>`
+    const extraHubPills = (k === "tshirt"
+      ? [
+          ["/c/tshirt/boxy/", "تیشرت باکسی و اورسایز"],
+          ["/c/tshirt/cotton/", "تیشرت نخ پنبه"],
+          ["/c/tshirt/jade/", "تیشرت سبز یشمی"],
+          ["/c/tshirt/white/", "تیشرت سفید مردانه"],
+        ]
       : k === "hoodie"
-        ? `<a class="qans-pill" href="${BASE}/big-size/sweatshirt/">هودی و دورس سایز بزرگ</a><a class="qans-pill" href="${BASE}/c/sweatshirt/lycra/">دورس و هودی لاکرادار</a><a class="qans-pill" href="${BASE}/c/polo/gray/">پولوشرت طوسی</a>`
-        : `<a class="qans-pill" href="${BASE}/c/pants/drawstring/">شلوار کمرکش و بنددار</a><a class="qans-pill" href="${BASE}/big-size/pants/">شلوار سایز بزرگ تا {MAX:pants}</a><a class="qans-pill" href="${BASE}/size/shoes/">جدول سایز کفش</a>`;
+        ? [
+            ["/c/sweatshirt/zip/", "سویشرت زیپ‌دار"],
+            ["/c/sweatshirt/long-sleeve/", "بلوز آستین‌بلند"],
+            ["/c/sweatshirt/set/", "ست بلوز و شلوار"],
+            ["/big-size/sweatshirt/", "هودی و دورس سایز بزرگ"],
+          ]
+        : [
+            ["/c/pants/black/", "شلوار مشکی مردانه"],
+            ["/c/pants/drawstring/", "شلوار کمرکش و بنددار"],
+            ["/big-size/pants/", "شلوار سایز بزرگ تا {MAX:pants}"],
+            ["/size/shoes/", "جدول سایز کفش"],
+          ]
+    ).map(([href, lbl]) => hubAnchor(href, lbl, "qans-pill")).filter(Boolean).join("");
     const others = garmentKinds(ctx).filter((x) => x !== k).map((x) => ` · <a href="${BASE}/size/${x}/">${GARMENTS[x].h1}</a>`).join("");
 
-    const hubLinksHtml = k === "tshirt"
-      ? `<p>رنگ‌های پرمراجعه یقه‌دار و بالاتنه: <a href="${BASE}/c/tshirt/black/">تیشرت مشکی</a> · <a href="${BASE}/c/polo/white/">پولوشرت سفید</a> · <a href="${BASE}/c/polo/cream/">پولوشرت کرمی</a> · <a href="${BASE}/c/polo/navy/">پولوشرت سرمه‌ای</a> · <a href="${BASE}/c/polo/nescafe/">پولوشرت نسکافه‌ای</a> · <a href="${BASE}/c/polo/gray/">پولوشرت طوسی</a>.</p>`
+    const hubLinksList = (k === "tshirt"
+      ? [
+          ["/c/tshirt/boxy/", "تیشرت باکسی و اورسایز"],
+          ["/c/tshirt/cotton/", "تیشرت نخ پنبه"],
+          ["/c/tshirt/jade/", "تیشرت سبز یشمی"],
+          ["/c/tshirt/black/", "تیشرت مشکی"],
+          ["/c/tshirt/cream/", "تیشرت کرمی"],
+          ["/c/polo/english-collar/", "تیشرت یقه انگلیسی"],
+          ["/c/polo/black/", "پولوشرت مشکی"],
+          ["/c/polo/white/", "پولوشرت سفید"],
+          ["/c/polo/cream/", "پولوشرت کرمی"],
+          ["/c/polo/navy/", "پولوشرت سرمه‌ای"],
+          ["/c/polo/nescafe/", "پولوشرت نسکافه‌ای"],
+          ["/c/polo/gray/", "پولوشرت طوسی"],
+        ]
       : k === "hoodie"
-        ? `<p>برای لایه‌پوشی زیر هودی و سویشرت زیپ‌دار: <a href="${BASE}/c/tshirt/black/">تیشرت مشکی</a> · <a href="${BASE}/c/tshirt/white/">تیشرت سفید</a> · <a href="${BASE}/c/tshirt/cream/">تیشرت کرمی</a> · <a href="${BASE}/c/polo/white/">پولوشرت سفید</a> · <a href="${BASE}/c/polo/cream/">پولوشرت کرمی</a> · <a href="${BASE}/c/polo/navy/">پولوشرت سرمه‌ای</a> · <a href="${BASE}/c/polo/nescafe/">پولوشرت نسکافه‌ای</a>.</p>`
-        : `<p>رنگ و بودجه شلوار و تطبیق شماره کفش: <a href="${BASE}/c/pants/gray/">شلوار طوسی</a> · <a href="${BASE}/c/pants/jade/">شلوار یشمی</a> · <a href="${BASE}/c/pants/stem-green/">شلوار سبز ساقه‌ای</a> · <a href="${BASE}/c/pants/under-2m/">شلوار زیر ۲ میلیون</a> · <a href="${BASE}/size/shoes/41/">کفش سایز ۴۱</a> · <a href="${BASE}/size/shoes/42/">کفش سایز ۴۲</a> · <a href="${BASE}/size/shoes/43/">کفش سایز ۴۳</a> · <a href="${BASE}/size/shoes/44/">کفش سایز ۴۴</a> · <a href="${BASE}/size/shoes/45/">کفش سایز ۴۵</a>.</p>`;
+        ? [
+            ["/c/sweatshirt/long-sleeve/", "بلوز آستین‌بلند"],
+            ["/c/sweatshirt/zip/", "سویشرت زیپ‌دار"],
+            ["/c/sweatshirt/set/", "ست بلوز و شلوار"],
+            ["/c/sweatshirt/lycra/", "دورس و هودی لاکرادار"],
+            ["/c/sweatshirt/brown/", "دورس و هودی قهوه‌ای"],
+            ["/c/sweatshirt/burgundy/", "دورس زرشکی"],
+            ["/c/sweatshirt/green/", "دورس سبز"],
+            ["/c/tshirt/cotton/", "تیشرت نخ پنبه"],
+            ["/c/tshirt/black/", "تیشرت مشکی"],
+            ["/c/tshirt/white/", "تیشرت سفید"],
+            ["/c/polo/cream/", "پولوشرت کرمی"],
+            ["/c/polo/navy/", "پولوشرت سرمه‌ای"],
+          ]
+        : [
+            ["/c/pants/black/", "شلوار مشکی"],
+            ["/c/pants/navy/", "شلوار سرمه‌ای"],
+            ["/c/pants/gray/", "شلوار طوسی"],
+            ["/c/pants/jade/", "شلوار یشمی"],
+            ["/c/pants/stem-green/", "شلوار سبز ساقه‌ای"],
+            ["/c/pants/under-1500k/", "شلوار زیر ۱٫۵ میلیون"],
+            ["/c/pants/under-2m/", "شلوار زیر ۲ میلیون"],
+            ["/size/shoes/41/", "کفش سایز ۴۱"],
+            ["/size/shoes/42/", "کفش سایز ۴۲"],
+            ["/size/shoes/43/", "کفش سایز ۴۳"],
+            ["/size/shoes/44/", "کفش سایز ۴۴"],
+            ["/size/shoes/45/", "کفش سایز ۴۵"],
+          ]
+    ).map(([href, lbl]) => hubAnchor(href, lbl)).filter(Boolean).join(" · ");
+    const hubLinksPrefix = k === "tshirt"
+      ? "استایل و رنگ‌های پرمراجعه تیشرت و یقه‌دار"
+      : k === "hoodie"
+        ? "مدل‌های لباس گرم و زیرلایه مناسب زیر هودی و سویشرت"
+        : "مدل، رنگ و بودجه شلوار و تطبیق شماره کفش";
+    const hubLinksHtml = hubLinksList ? `<p>${hubLinksPrefix}: ${hubLinksList}.</p>` : "";
 
     return layout(ctx, {
       path,
@@ -120,9 +198,11 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE
       image: `${ctx.SITE_URL}/assets/og/${list[0].id}.jpg`,
       schema: [crumbSchema(ctx, items), faqSchema(qa), itemList(ctx, list, { name: G.h1, path })],
       body: `${crumbs(ctx, items)}
-<header class="wrap phead"><h1>${G.h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>تطبیق فوری ${k === "pants" ? "دور کمر و قد شلوار" : "عرض سینه و قد لباس"} به سانتی‌متر</span></div><p>${qansSummary}</p><div class="qans-pills"><a class="qans-pill" href="#garment-general">جدول قد و وزن ↓</a><a class="qans-pill" href="#garment-compare">جدول مقایسه قیمت و ویدیو ↓</a><a class="qans-pill" href="#garment-models">مدل‌های موجود (${fa(list.length)}) ↓</a>${charts.length ? `<a class="qans-pill" href="#garment-real-cm">اندازه واقعی ${fa(charts.length)} مدل ↓</a>` : ""}${extraHubPills}${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>
+<header class="wrap phead"><h1>${G.h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>تطبیق فوری ${k === "pants" ? "دور کمر و قد شلوار" : "عرض سینه و قد لباس"} به سانتی‌متر</span></div><p>${qansSummary}</p><div class="qans-pills"><a class="qans-pill" href="#garment-general">جدول قد و وزن ↓</a><a class="qans-pill" href="#garment-compare">جدول مقایسه قیمت و ویدیو ↓</a><a class="qans-pill" href="#garment-models">مدل‌های موجود (${fa(list.length)}) ↓</a>${charts.length ? `<a class="qans-pill" href="#garment-real-cm">اندازه واقعی ${fa(charts.length)} مدل ↓</a>` : ""}${extraHubPills}${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<button type="button" class="qans-pill" data-copy-tpl="${copyTplId}">کپی جدول سایز و مدل‌ها برای تلگرام و روبیکا</button><a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div>
+<template id="${copyTplId}">${esc(copyGarmentText)}</template>
+</header>
 <section class="sec-sm" id="garment-general" style="padding-top:8px"><div class="wrap prose" style="max-width:820px">
-<h2>سایز ${G.noun} بر اساس قد و وزن</h2>${general}${k === "pants" ? `<p class="note-sm">برای نوجوانان و وزن زیر ۶۵ کیلوگرم (قد شلوار ۶۰ تا ۹۵ سانتی‌متر): <a href="${BASE}/c/kids/slash/">شلوار اسلش پسرانه</a> و <a href="${BASE}/c/kids/under-1m/">پوشاک پسرانه زیر ۱ میلیون</a>${(() => {
+<h2>سایز ${G.noun} بر اساس قد و وزن</h2>${general}${k === "pants" ? `<p class="note-sm">برای نوجوانان و وزن زیر ۶۵ کیلوگرم (قد شلوار ۶۰ تا ۹۵ سانتی‌متر): ${[["/c/kids/slash/", "شلوار اسلش پسرانه"], ["/c/kids/under-1m/", "پوشاک پسرانه زیر ۱ میلیون"], ["/c/kids/under-1500k/", "لباس پسرانه زیر ۱٫۵ میلیون"]].map(([href, lbl]) => hubAnchor(href, lbl)).filter(Boolean).join("، ")}${(() => {
   const kidsLinks = [[50020130, "اسلش کتان بغل‌نوار"], [58203280, "اسلش نیم‌بگ پنبه‌ای"], [58203944, "راحتی نخی سبک"], [36616537, "اسلش کتان ۸۰ و ۹۰"]]
     .map(([id, lbl]) => {
       const pr = ctx.products.find((x) => x.id === id && x.inStock);
