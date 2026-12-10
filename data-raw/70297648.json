@@ -1,7 +1,7 @@
 {
  "id": 70297648,
  "title": "شلوار کتان کشی مردانه سایز بزرگ 4XL تا 6XL",
- "price": 26500000,
+ "price": 15635000,
  "photo": {
   "id": 511002487,
   "original": "https://statics.basalam.com/public-293/users/X6zxOW/12-09/ec5e3488-9645-4c42-b85d-168360cf4f7c.jpg",
@@ -196,7 +196,7 @@
  "net_weight": 300,
  "net_weight_decimal": 300,
  "created_at": "2026-12-09T22:09:48+03:30",
- "updated_at": "2026-12-10T00:00:54+03:30",
+ "updated_at": "2026-12-10T11:39:27+03:30",
  "description": "شلوار کتان کشی مردانه با قواره بزرگ، ترکیبی از ظاهر مرتب و شیک شلوار کتان و راحتی شلوارهای روزمره است. این مدل با کمر کشی پهن و بند تنظیم، برای آقایانی طراحی شده که در کنار ظاهر آراسته، به راحتی لباس هم اهمیت می‌دهند.\n\nمناسب استفاده روزمره، محل کار، بیرون‌پوش، رانندگی و مسافرت.\n\nدارای فرم راسته و دمپای آزاد، بدون کش تنگ در قسمت مچ پا؛ قابل ست کردن با کتانی و کفش کالج.",
  "is_saleable": true,
  "is_showable": true,
@@ -343,7 +343,7 @@
  "variants": [
   {
    "id": 100547491,
-   "price": 26500000,
+   "price": 15635000,
    "primary_price": 26500000,
    "stock": 3,
    "order": null,
@@ -363,11 +363,15 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 41,
+    "rollback_at": "2027-01-09T23:59:00+03:30",
+    "created_at": "2026-12-10T11:39:27+03:30"
+   }
   },
   {
    "id": 100547492,
-   "price": 26500000,
+   "price": 15635000,
    "primary_price": 26500000,
    "stock": 3,
    "order": null,
@@ -387,11 +391,15 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 41,
+    "rollback_at": "2027-01-09T23:59:00+03:30",
+    "created_at": "2026-12-10T11:39:27+03:30"
+   }
   },
   {
    "id": 100547493,
-   "price": 26500000,
+   "price": 15635000,
    "primary_price": 26500000,
    "stock": 3,
    "order": null,
@@ -411,11 +419,15 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 41,
+    "rollback_at": "2027-01-09T23:59:00+03:30",
+    "created_at": "2026-12-10T11:39:27+03:30"
+   }
   },
   {
    "id": 100547494,
-   "price": 26500000,
+   "price": 15635000,
    "primary_price": 26500000,
    "stock": 3,
    "order": null,
@@ -435,11 +447,15 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 41,
+    "rollback_at": "2027-01-09T23:59:00+03:30",
+    "created_at": "2026-12-10T11:39:27+03:30"
+   }
   },
   {
    "id": 100547495,
-   "price": 26500000,
+   "price": 15635000,
    "primary_price": 26500000,
    "stock": 3,
    "order": null,
@@ -459,11 +475,15 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 41,
+    "rollback_at": "2027-01-09T23:59:00+03:30",
+    "created_at": "2026-12-10T11:39:27+03:30"
+   }
   },
   {
    "id": 100547496,
-   "price": 26500000,
+   "price": 15635000,
    "primary_price": 26500000,
    "stock": 3,
    "order": null,
@@ -483,11 +503,15 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 41,
+    "rollback_at": "2027-01-09T23:59:00+03:30",
+    "created_at": "2026-12-10T11:39:27+03:30"
+   }
   },
   {
    "id": 100547497,
-   "price": 26500000,
+   "price": 15635000,
    "primary_price": 26500000,
    "stock": 3,
    "order": null,
@@ -507,11 +531,15 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 41,
+    "rollback_at": "2027-01-09T23:59:00+03:30",
+    "created_at": "2026-12-10T11:39:27+03:30"
+   }
   },
   {
    "id": 100547498,
-   "price": 26500000,
+   "price": 15635000,
    "primary_price": 26500000,
    "stock": 3,
    "order": null,
@@ -531,11 +559,15 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 41,
+    "rollback_at": "2027-01-09T23:59:00+03:30",
+    "created_at": "2026-12-10T11:39:27+03:30"
+   }
   },
   {
    "id": 100547499,
-   "price": 26500000,
+   "price": 15635000,
    "primary_price": 26500000,
    "stock": 3,
    "order": null,
@@ -555,7 +587,11 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 41,
+    "rollback_at": "2027-01-09T23:59:00+03:30",
+    "created_at": "2026-12-10T11:39:27+03:30"
+   }
   }
  ],
  "variants_selected_index": 0,
