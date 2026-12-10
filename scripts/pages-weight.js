@@ -470,13 +470,29 @@ ${compareModelsRows ? `<section class="sec-sm" id="weight-models-compare"><div c
       `لباس سایز بزرگ مردانه در تبریز | المارت`,
     ];
     const tabrizTitle = tabrizTitleOpts.find((t) => t.replace(/\{MAX\}/g, topBig).length <= 62) || tabrizTitleOpts[tabrizTitleOpts.length - 1];
+    const copyTplId = "copy-list-big-tabriz";
+    const copyTabrizLines = compareList.slice(0, 10).map((p, idx) => {
+      const dp = discountPct ? discountPct(p) : discPct(p);
+      const allLive = liveSizes(p);
+      const pBig = BIG.filter((z) => allLive.includes(z));
+      const pBigTxt = pBig.length > 2 ? `${pBig[0]} تا ${pBig[pBig.length - 1]}` : pBig.join(" و ");
+      const dimPlain = tabrizBigDimCell(p).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+      const dimPart = dimPlain && dimPlain !== "—" ? ` · ${dimPlain}` : "";
+      const pTitle = short ? short(p) : p.title.split(" | ")[0];
+      return `${fa(idx + 1)}) ${pTitle} (سایز ${pBigTxt || "3XL"}${dimPart}) — ${fa(p.price)} تومان${dp ? ` (${fa(dp)}٪ تخفیف از ${fa(p.oldPrice)})` : ""}\n${ctx.SITE_URL}/p/${p.id}/`;
+    });
+    if (compareList.length > 10) {
+      copyTabrizLines.push(`… و ${fa(compareList.length - 10)} مدل دیگر در صفحه لباس سایز بزرگ تبریز`);
+    }
+    const rawCopyTabrizText = `📍 فهرست لباس سایز بزرگ مردانه المارت در تبریز (${fa(list.length)} مدل 3XL تا {MAX} · از ${fa(min)} تومان):\nنشانی حجره: ${STORE.address}\nپیک موتوری فوری تبریز و ارسال روز اول کاری به سراسر ایران\n\n${copyTabrizLines.join("\n")}\n\nمشاهده همه ${fa(list.length)} مدل: ${pageUrl}`;
+    const copyBigTabrizText = fillSizes ? fillSizes(ctx, rawCopyTabrizText) : rawCopyTabrizText;
     return layout(ctx, {
       path,
       title: tabrizTitle,
       desc: `لباس سایز بزرگ مردانه در تبریز از بازار سرپوشیده: ${fa(list.length)} مدل تیشرت، شلوار اسلش و هودی 3XL تا {MAX} از ${fa(min)} تومان؛ خرید حضوری و ارسال سراسری.`,
       schema: [crumbSchema(ctx, items), faqSchema(qa), itemList(ctx, list, { name: "لباس سایز بزرگ مردانه در تبریز", path })],
       body: `${crumbs(ctx, items)}
-<header class="wrap phead"><h1>لباس سایز بزرگ مردانه در تبریز</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خرید حضوری در بازار سرپوشیده تبریز و ارسال سراسری سایز 3XL تا {MAX}</span></div><p>فروشگاه المارت با <b>${fa(STORE.years)} سال سابقه</b> در <b>${esc(STORE.address)}</b> هم‌اکنون <b>${fa(list.length)} مدل</b> لباس سایز بزرگ مردانه (3XL تا {MAX}، مناسب وزن ۹۵ تا ۱۵۰ کیلوگرم${chestSpan ? `؛ عرض سینه بالاتنه <b class="num">${fmtCm(chestSpan)}</b> سانت` : ""}${waistSpan ? ` و کمر کشسانی شلوار <b class="num">${fmtCm(waistSpan)}</b> سانت` : ""}) را از <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف</b>)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b>` : ""} با امکان پرو حضوری در ساعات کاری بازار، پیک موتوری تبریز و ارسال روز اول کاری به کل ایران عرضه می‌کند.</p><div class="qans-pills"><a class="qans-pill" href="#tabriz-models-compare">مقایسه ${fa(list.length)} مدل سایز بزرگ و ویدیو ↓</a><a class="qans-pill" href="#tabriz-big-table">جدول دسته‌های سایز بزرگ ↓</a><a class="qans-pill" href="${BASE}/tabriz-bazaar/">آدرس و خرید از حجره تبریز</a><a class="qans-pill" href="${BASE}/size/weight/">تطبیق سایز با وزن</a><a class="qans-pill" href="${BASE}/c/shoes/black/">کفش اسپرت مشکی</a><a class="qans-pill" href="${BASE}/c/shoes/white/">کفش اسپرت سفید</a>${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>
+<header class="wrap phead"><h1>لباس سایز بزرگ مردانه در تبریز</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خرید حضوری در بازار سرپوشیده تبریز و ارسال سراسری سایز 3XL تا {MAX}</span></div><p>فروشگاه المارت با <b>${fa(STORE.years)} سال سابقه</b> در <b>${esc(STORE.address)}</b> هم‌اکنون <b>${fa(list.length)} مدل</b> لباس سایز بزرگ مردانه (3XL تا {MAX}، مناسب وزن ۹۵ تا ۱۵۰ کیلوگرم${chestSpan ? `؛ عرض سینه بالاتنه <b class="num">${fmtCm(chestSpan)}</b> سانت` : ""}${waistSpan ? ` و کمر کشسانی شلوار <b class="num">${fmtCm(waistSpan)}</b> سانت` : ""}) را از <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف</b>)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b>` : ""} با امکان پرو حضوری در ساعات کاری بازار، پیک موتوری تبریز و ارسال روز اول کاری به کل ایران عرضه می‌کند.</p><div class="qans-pills"><a class="qans-pill" href="#tabriz-models-compare">مقایسه ${fa(list.length)} مدل سایز بزرگ و ویدیو ↓</a><a class="qans-pill" href="#tabriz-big-table">جدول دسته‌های سایز بزرگ ↓</a><a class="qans-pill" href="${BASE}/tabriz-bazaar/">آدرس و خرید از حجره تبریز</a><a class="qans-pill" href="${BASE}/size/weight/">تطبیق سایز با وزن</a><a class="qans-pill" href="${BASE}/c/shoes/black/">کفش اسپرت مشکی</a><a class="qans-pill" href="${BASE}/c/shoes/white/">کفش اسپرت سفید</a>${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<button type="button" class="qans-pill" data-copy-tpl="${copyTplId}">کپی فهرست سایز بزرگ تبریز برای تلگرام و روبیکا</button><a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div><template id="${copyTplId}">${esc(copyBigTabrizText)}</template></header>
 <section class="sec-sm" style="padding-top:8px"><div class="wrap"><div class="grid">${list.slice(0, 12).map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>
 <section class="sec-sm" id="tabriz-models-compare"><div class="wrap prose pillar-compare">
 <h2>جدول مقایسه مدل‌های سایز بزرگ (3XL تا {MAX}) آماده تحویل حضوری تبریز و ارسال فوری</h2>

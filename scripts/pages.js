@@ -247,7 +247,7 @@ ${o.body}
 }
 
 /* ---------------- shared pieces ---------------- */
-const HEX = { "مشکی": "#151515", "سفید": "#f7f7f5", "کرمی": "#eadfc8", "کله‌غازی": "#21566a", "استخوانی": "#ece6d8", "نسکافه‌ای": "#7a5a43", "هوایی": "#a9cbe6", "یشمی": "#8fa697", "شکلاتی": "#4a2f22", "طوسی": "#9a9a9a", "طوسی تیره": "#4b4b4f", "طوسی روشن": "#c9c9c9", "پرتقالی": "#f07a1f", "زرد": "#e1b43a", "قرمز": "#c23a35", "مشکی ساده": "#151515", "مشکی طرح لوزی": "#2a2a2a", "سبز": "#2f6b45", "سرمه‌ای": "#1f2a4d", "نارنجی": "#c8642d", "آبی": "#1f5fc4", "پسته‌ای": "#bcd49a", "قهوه‌ای": "#6b4a33", "زرشکی": "#6e1f2c", "مشکی سفید": "linear-gradient(90deg,#151515 50%,#f7f7f5 50%)", "سبز ساقه‌ای": "#6f7d3c", "سفید مشکی": "linear-gradient(90deg,#f7f7f5 50%,#151515 50%)", "زیتونی": "#6b6b3a", "زغالی": "#3a3a3c", "سبز ساقه ای": "#6f7d3c", "آبی تیره": "#1b3a73", "آبی روشن": "#7fb0e0", "زیتونی دودی": "#5c6452", "خاکستری گرافیتی": "#4a4d52", "خاکستری گرافیت": "#4a4d52", "سرمه ای نیمه شب": "#16203a", "بژ شنی": "#d8c8ae", "آبی سیج": "#6d8896", "خردلی": "#CA8A04", "تاپ موکا": "#8C7A6B", "قهوه ای شکلاتی تلخ": "#3B2318", "طوسی دودی": "#5B6470", "کرم شنی": "#DFD3BE", "آبی اقیانوسی": "#0E6BA8", "موکا نسکافه ای": "#7D5C43" };
+const HEX = { "مشکی": "#151515", "سفید": "#f7f7f5", "کرمی": "#eadfc8", "کله‌غازی": "#21566a", "استخوانی": "#ece6d8", "نسکافه‌ای": "#7a5a43", "هوایی": "#a9cbe6", "یشمی": "#8fa697", "شکلاتی": "#4a2f22", "طوسی": "#9a9a9a", "طوسی تیره": "#4b4b4f", "طوسی روشن": "#c9c9c9", "پرتقالی": "#f07a1f", "زرد": "#e1b43a", "قرمز": "#c23a35", "مشکی ساده": "#151515", "مشکی طرح لوزی": "#2a2a2a", "سبز": "#2f6b45", "سرمه‌ای": "#1f2a4d", "نارنجی": "#c8642d", "آبی": "#1f5fc4", "پسته‌ای": "#bcd49a", "قهوه‌ای": "#6b4a33", "زرشکی": "#6e1f2c", "مشکی سفید": "linear-gradient(90deg,#151515 50%,#f7f7f5 50%)", "سبز ساقه‌ای": "#6f7d3c", "سفید مشکی": "linear-gradient(90deg,#f7f7f5 50%,#151515 50%)", "زیتونی": "#6b6b3a", "سبز زیتونی": "#6b6b3a", "سدری": "#6e7b42", "زغالی": "#3a3a3c", "سبز ساقه ای": "#6f7d3c", "آبی تیره": "#1b3a73", "آبی روشن": "#7fb0e0", "زیتونی دودی": "#5c6452", "خاکستری گرافیتی": "#4a4d52", "خاکستری گرافیت": "#4a4d52", "سرمه ای نیمه شب": "#16203a", "بژ شنی": "#d8c8ae", "آبی سیج": "#6d8896", "خردلی": "#CA8A04", "تاپ موکا": "#8C7A6B", "قهوه ای شکلاتی تلخ": "#3B2318", "طوسی دودی": "#5B6470", "کرم شنی": "#DFD3BE", "آبی اقیانوسی": "#0E6BA8", "موکا نسکافه ای": "#7D5C43" };
 const dotsHtml = (ctx, p) => {
   const sw = p.colors.map((c, i) => ({ c, i })).filter((x) => p.colorInStock.includes(x.i));
   if (sw.length <= 1) return "";
@@ -3962,6 +3962,77 @@ ${compareTbl}
 <p>برای یک ست راحت خانگی در فصل خنک و پاییز، می‌توانید شلوار خانگی را کنار <a href="${ctx.BASE}/c/sweatshirt/long-sleeve/">بلوزهای آستین‌بلند نخی</a> یا مدل‌های آماده در بخش <a href="${ctx.BASE}/c/sweatshirt/set/">ست بلوز و شلوار مردانه</a> بپوشید. هنگام شست‌وشو، تمام شلوارهای داخل کرکی فوتر و نخی تیره را پشت‌ورو با آب سرد یا حداکثر ۳۰ درجه و شوینده ملایم بشویید و دور از خشک‌کن داغ در سایه پهن کنید؛ برای راهنمای جزئیات جنس پارچه‌ها <a href="${ctx.BASE}/guide/fabric-guide/">راهنمای شناخت پارچه</a>، برای مقایسه مدل‌های بیرون <a href="${ctx.BASE}/guide/slash-pants/">راهنمای شلوار اسلش</a> و برای اصول شست‌وشوی بدون آب‌رفت <a href="${ctx.BASE}/guide/how-to-wash-hoodie-dorce-tshirt/">راهنمای شست‌وشوی لباس مردانه</a> را ببینید.</p>`;
     },
   },
+  {
+    slug: "mens-winter-work-smart-casual-outfit",
+    date: "2026-12-10",
+    updated: "2026-12-10",
+    seoTitle: "ست نیمه‌رسمی محیط کار و مهمانی زمستانی مردانه",
+    title: "ست نیمه‌رسمی محیط کار و مهمانی زمستانی مردانه؛ پولوشرت کبریتی، بافت یقه اسکی و شلوار مازراتی دبل",
+    desc: "راهنمای ست نیمه‌رسمی محیط کار و مهمانی زمستانی مردانه: پولوشرت کبریتی، بافت یقه اسکی، شلوار مازراتی و کتان راسته تا {MAX} با جدول سایز و قیمت تومان.",
+    cats: ["polo", "sweat", "pants"],
+    faq: [
+      ["برای محیط کار و مهمانی زمستانی و کادوی روز پدر، بافت یقه اسکی بهتر است یا پولوشرت کبریتی؟", "اگر زیر کت تک یا کاپشن می‌پوشید و گرمای بیشتر کنار ظاهر یکدست می‌خواهید، بلوز بافت یقه اسکی ریزبافت (در ۵ رنگ و قد ۶۵ تا ۷۵) انتخاب دقیق‌تری است؛ اما در فضاهای اداری گرم‌تر و مهمانی خانوادگی، پولوشرت کبریتی یقه سفید یا پولوشرت آستین‌بلند پنبه لاکرا (XL تا 3XL) هم ظاهر رسمی‌تری می‌سازد و هم کادوی کم‌ریسک‌تری برای روز پدر (۲ دی ۱۴۰۵) است."],
+      ["برای ست نیمه‌رسمی بین شلوار مازراتی دبل کمرکش و شلوار کتان کشی راسته تا {MAX:pants} کدام مناسب‌تر است؟", "شلوار اسلش مازراتی دبل کمرکش با ریزش صاف و مقاومت بالا در برابر چروک شدن برای پشت میز و مهمانی ظاهر نزدیک‌تری به شلوار پارچه‌ای دارد؛ در مقابل، شلوارهای کتان کشی راسته (مدل نایک در L تا 3XL و مدل کتان کشی راسته جدید تا 6XL) برای رفت‌وآمد روزانه، رانندگی و آقایان سایز بزرگ دوام سایش بیشتر و ایستایی مرتب روی کفش دارند."],
+      ["با ست نیمه‌رسمی زمستانی چه کفشی بپوشیم و شماره ۴۱ تا ۴۵ را چطور انتخاب کنیم؟", "برای تکمیل این ست بدون رسمی‌زدگی خشک، کتانی اسپرت دوردوخت زیره PU مشکی یا سفید (سایز ۴۱ تا ۴۵) انتخاب کاربردی و سبکی است؛ اگر طول پایتان روی مرز دو شماره قرار دارد یا پنجه پهنی دارید، یک شماره بالاتر را از صفحه راهنمای سایز کفش انتخاب کنید."],
+      ["چطور بدون متر، سایز دقیق ست نیمه‌رسمی را از L تا {MAX} برای کادوی روز پدر بگیریم؟", "در بخش پیشنهادگر ۱۰ ثانیه‌ای المارت کافی است قد و وزن حدودی را وارد کنید یا یک لباس و شلوار خوش‌اندازه را صاف روی میز بگذارید و عرض سینه، قد بالاتنه و کمر را با جدول سانتی‌متری صفحه هر محصول (از قد ۶۵ تا ۷۵ سانت در بافت یقه اسکی و L تا {MAX} در بالاتنه و شلوار) تطبیق دهید."],
+    ],
+    html: (ctx) => {
+      const p = (id) => ctx.products.find((x) => x.id === id && x.inStock);
+      const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
+      const pillIf = (route, label) => (isHubRouteLive(ctx, route) ? `<a class="qans-pill" href="${ctx.BASE}${route}">${label}</a>` : "");
+      const linkIf = (route, label) => (isHubRouteLive(ctx, route) ? `<a href="${ctx.BASE}${route}">${label}</a>` : label);
+      const pool = ctx.products.filter((x) => x.inStock && ["polo", "sweat", "pants", "shoes"].includes(x.cat));
+      const minP = pool.length ? Math.min(...pool.map((x) => x.price)) : 0;
+      const maxP = pool.length ? Math.max(...pool.map((x) => x.price)) : 0;
+      const qBox = guideQans(ctx, {
+        slug: "mens-winter-work-smart-casual-outfit",
+        head: "انتخاب سریع ست نیمه‌رسمی محیط کار، مهمانی زمستانی و کادوی روز پدر (۲ دی ۱۴۰۵)",
+        body: `برای استایل نیمه‌رسمی زمستانی بدون شلختگی هودی، سه ترکیب امتحان‌شده داریم: ۱) ${a(68137613, "بلوز بافت یقه اسکی ۵ رنگ")} زیر کت یا کاپشن کنار ${a(68948864, "شلوار مازراتی دبل کمرکش")} (با ۳۰٪ تخفیف)، ۲) ${a(60467399, "پولوشرت کبریتی یقه سفید")} (۴۲٪ تخفیف) یا ${a(60192679, "پولوشرت آستین‌بلند ۶ رنگ")} با ${a(65848172, "شلوار کتان کشی راسته")} برای محیط کار، و ۳) ${a(60209573, "ست کامل بلوز و شلوار کبریتی")} یا ${a(68950017, "دورس دو نخ لاکرا سایز بزرگ تا {MAX:sweat}")} همراه ${a(70297648, "شلوار کتان کشی راسته تا {MAX:pants}")} و ${a(43999644, "کتانی دوردوخت زیره PU")}. مدل‌های این بخش از <b class="num">${fa(minP)}</b> تا <b class="num">${fa(maxP)}</b> تومان با ارسال روز اول از بازار تبریز آماده سفارش‌اند.`,
+        pills: [
+          `<a class="qans-pill" href="#smart-casual-guide-compare">جدول مقایسه ۱۰ مدل ست ↓</a>`,
+          pillIf("/c/sweatshirt/knit/", "بلوز بافت و کبریتی"),
+          pillIf("/c/sweatshirt/set/", "ست بلوز و شلوار"),
+          pillIf("/c/sweatshirt/long-sleeve/", "بلوز آستین‌بلند"),
+          pillIf("/c/polo/gray/", "پولوشرت طوسی"),
+          pillIf("/c/pants/straight/", "شلوار راسته و دمپا ساده"),
+          `<a class="qans-pill" href="${ctx.BASE}/size/l/">سایز L</a>`,
+          pillIf("/size/shoes/43/", "کفش سایز ۴۳"),
+          `<a class="qans-pill" href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر ۱۰ ثانیه‌ای هدیه</a>`,
+        ].filter(Boolean).join(""),
+        share: `راهنمای ست نیمه‌رسمی محیط کار و مهمانی زمستانی مردانه المارت (پولوشرت کبریتی، بافت یقه اسکی و شلوار مازراتی دبل تا {MAX} از ${fa(minP)} تومان):`,
+      });
+      const compareTbl = guideModelTable(ctx, {
+        id: "smart-casual-guide-compare",
+        heading: "جدول مقایسه مدل‌های موجود ست نیمه‌رسمی محیط کار، مهمانی و کادوی روز پدر",
+        col2: "جنس پارچه و جایگاه در ست",
+        specs: [
+          [68137613, "زیر کت و کاپشن · محیط کار و مهمانی", "ریزبافت ضخیم و کشی · یقه اسکی ۵ سانتی در ۵ رنگ"],
+          [60467399, "بالاتنه نیمه‌رسمی ترند و کادویی", "بافت کبریتی یقه سفید · ایستایی مرتب بدون نیاز به اتوی سنگین"],
+          [60192679, "محل کار، دانشگاه و جلسات روزمره", "پنبه لاکرا آستین‌بلند · یقه‌دار خوش‌فرم در ۶ رنگ"],
+          [60209573, "ست کامل مهمانی و کادوی روز پدر", "ست بلوز دو دکمه یقه‌دار و شلوار هماهنگ کبریتی"],
+          [68948864, "شلوار نیمه‌رسمی کم‌چروک محل کار", "مازراتی دبل خوش‌ریزش · کمرکش بنددار تا 3XL"],
+          [65848172, "شلوار کتان روزمره و محیط کار", "کتان کشی قواره راسته · دوخت تمیز و راحت در نشستن"],
+          [70297648, "شلوار کتان راسته سایز بزرگ محل کار", "کتان کشی راسته دمپا آزاد · کمرکش بنددار در ۳ رنگ"],
+          [70301643, "شلوار کتان راسته سایز بزرگ غیررسمی", "کتان کشی متراکم سبز زیتونی · فاق بلند و جیب پشت زیپ‌دار"],
+          [68950017, "بالاتنه آراسته سایز بزرگ زمستانی", "دورس دو نخ لاکرا ساده · قواره آزاد سینه ۶۱ و ۶۵ سانت"],
+          [43999644, "کفش تکمیل‌کننده ست نیمه‌رسمی", "اسپرت دوردوخت رویه خارجی و زیره PU سبک (۴۱ تا ۴۵)"],
+        ],
+      });
+      return `<p>در روزهای سرد آذر و دی، بین کت‌وشلوار رسمی و تیپ کاملاً اسپرت با هودی کلاه‌دار، یک خط میانی بسیار پرکاربرد وجود دارد: <b>استایل اسمارت کژوال (نیمه‌رسمی) مردانه</b>. این ترکیب برای محیط کار بدون یونیفرم، جلسات، مهمانی شب یلدا، دیدوبازدید و انتخاب کادوی روز مرد و روز پدر (چهارشنبه ۲ دی ۱۴۰۵) هم آراسته دیده می‌شود و هم در طول روز راحتی شلوار کمرکش و پارچه‌های کشسان را دارد.</p>
+${qBox}
+${compareTbl}
+<h2>۱. انتخاب بالاتنه: بافت یقه اسکی، پولوشرت کبریتی یا آستین‌بلند یقه‌دار؟</h2>
+<ul>
+<li><b>زیر کت تک، پالتو یا کاپشن در سرمای بیرون:</b> ${a(68137613, "بلوز بافت یقه اسکی مردانه")} با ریزبافت متراکم، یقه ۵ سانتی و مقاومت در برابر پرزدهی، گردن را گرم نگه می‌دارد و در ۵ رنگ خنثی (سرمه‌ای، زیتونی دودی، گرافیتی، بژ شنی و آبی سیج) جایگزین شیک پیراهن و کراوات است.</li>
+<li><b>فضای اداری گرم‌تر، دورهمی و کادوی روز پدر:</b> ${a(60467399, "پولوشرت کبریتی یقه سفید")} با بافت خط‌دار برجسته و تخفیف واقعی، و ${a(60192679, "پولوشرت آستین‌بلند پنبه لاکرا")} در ۶ رنگ (بخش ${linkIf("/c/polo/collar/", "تیشرت یقه‌دار مردانه")}) ظاهری آراسته‌تر از تیشرت معمولی دارند و برای ست لایه‌ای زیر ژاکت یا به تنهایی عالی‌اند؛ اگر بافت ساده زیر لباس می‌خواهید ${a(60211729, "بلوز آستین‌بلند پنبه ۲۸ ساده")} هم گزینه سبکی است.</li>
+<li><b>ست آماده یکدست و سایز بزرگ (تا {MAX:sweat}):</b> اگر نمی‌خواهید بالا و پایین را جدا ست کنید، ${a(60209573, "ست بلوز و شلوار یقه‌دار کبریتی")} دو تکه هماهنگ می‌سازد؛ و برای آقایان درشت‌اندام در سایز 4XL و 5XL، ${a(68950017, "بلوز دورس دو نخ لاکرا سایز بزرگ")} با سطح صاف و دوخت صنعتی کنار شلوار راسته تیپ بسیار تمیزی می‌سازد. جزئیات تفاوت بافت‌ها در <a href="${ctx.BASE}/guide/turtleneck-selanik-vs-dorce-men/">مقایسه بافت یقه اسکی، سلانیک و دورس دو نخ لاکرا</a> آمده است.</li>
+</ul>
+<h2>۲. شلوار و کفش مکمل بدون جمع‌شدن دمپا</h2>
+<p>مهم‌ترین نکته برای حفظ ظاهر نیمه‌رسمی، <b>دمپای راسته و آزاد شلوار روی کفش</b> است تا پاچه شلوار مثل اسلش‌های کشی خیلی اسپرت دیده نشود. در بخش ${linkIf("/c/pants/straight/", "شلوار راسته و دمپا ساده مردانه")} و ${linkIf("/c/pants/katan/", "شلوار کتان مردانه")} سه گزینه اصلی دارید: ${a(68948864, "شلوار اسلش مازراتی دبل کمرکش")} (سنگین، کم‌چروک و مناسب میز کار و مهمانی تا 3XL)، ${a(65848172, "شلوار اسلش کتان کشی راسته نایک")} (قواره L تا 3XL) و دو مدل سایز بزرگ تازه اضافه‌شده با دمپای راسته و کمرکش بنددار یعنی ${a(70297648, "شلوار کتان کشی راسته سایز بزرگ")} تا {MAX:pants} در ۳ رنگ (طوسی، یشمی و سدری) و ${a(70301643, "شلوار اسلش کتان کشی سبز زیتونی")} (3XL تا 5XL). برای تحلیل کامل جنس این شلوارها <a href="${ctx.BASE}/guide/mazrati-vs-katan-slash-pants/">مقایسه مازراتی دبل، کتان کشی و اسلش اسپان</a> را ببینید. در پایان، ست خود را با ${a(43999644, "کفش اسپرت دوردوخت زیره PU")} یا ${a(55720135, "کفش اسپرت سه‌خط دوردوخت")} تکمیل کنید و جدول طول پا را در <a href="${ctx.BASE}/guide/mens-shoe-size-guide/">راهنمای سایز کفش مردانه</a> چک کنید.</p>
+<h2>۳. تطبیق رنگ، سایزبندی تا {MAX} و خرید هدیه بدون خطا</h2>
+<p>برای محیط کار و مهمانی زمستانی، ترکیب رنگ‌های آرام همیشه برنده‌اند: بالاتنه سرمه‌ای، بژ، کرمی یا ${linkIf("/c/polo/gray/", "پولوشرت طوسی")} کنار شلوار مشکی، طوسی یا سبز زیتونی بیشترین هماهنگی را دارد. قبل از ثبت سفارش، اندازه‌های سانتی‌متری زیر انتخاب سایز هر مدل را با یک لباس راحت خودتان بسنجید یا از <a href="${ctx.BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی شب یلدا و روز پدر</a> و <a href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر ۱۰ ثانیه‌ای هدیه</a> کمک بگیرید. همچنین اگر ساکن تبریز هستید یا خرید حضوری می‌خواهید، می‌توانید همه مدل‌ها را در <a href="${ctx.BASE}/tabriz-bazaar/">حجره بازار سرپوشیده تبریز</a> و بخش <a href="${ctx.BASE}/big-size/tabriz/">لباس سایز بزرگ در تبریز</a> ببینید و برای سایر شهرها با ارسال روز اول کاری سفارش بدهید.</p>`;
+    },
+  },
 ];
 
 const readMin = (ctx, g) => Math.max(2, Math.round(g.html(ctx).replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length / 200));
@@ -4000,6 +4071,7 @@ const WINTER_GUIDE_SLUGS = new Set([
   "yalda-fathers-day-gift-men",
   "turtleneck-selanik-vs-dorce-men",
   "mens-home-lounge-pants-pajama-guide",
+  "mens-winter-work-smart-casual-outfit",
 ]);
 const GIFT_GUIDE_SLUGS = new Set([
   "gift-for-men-clothing",
@@ -4007,6 +4079,7 @@ const GIFT_GUIDE_SLUGS = new Set([
   "yalda-outfit-men",
   "mens-budget-outfit-guide",
   "turtleneck-selanik-vs-dorce-men",
+  "mens-winter-work-smart-casual-outfit",
 ]);
 const FABRIC_CARE_SLUGS = new Set([
   "fabric-guide",
@@ -4018,14 +4091,15 @@ const FABRIC_CARE_SLUGS = new Set([
   "mens-home-lounge-pants-pajama-guide",
 ]);
 const GUIDE_AFFINITY = {
+  "mens-winter-work-smart-casual-outfit": ["turtleneck-selanik-vs-dorce-men", "mazrati-vs-katan-slash-pants", "yalda-fathers-day-gift-men", "mens-shoe-size-guide", "polo-shirt", "winter-outfit-men"],
   "mens-home-lounge-pants-pajama-guide": ["slash-pants", "fabric-guide", "how-to-wash-hoodie-dorce-tshirt", "mazrati-vs-katan-slash-pants", "best-mens-pants-for-big-thighs-and-belly", "boys-pants-guide"],
   "slash-pants": ["mens-home-lounge-pants-pajama-guide", "mazrati-vs-katan-slash-pants", "slash-pants-style", "cargo-and-baggy-pants-men", "best-mens-pants-for-big-thighs-and-belly", "gym-and-walking-outfit-men"],
-  "mazrati-vs-katan-slash-pants": ["slash-pants", "fabric-guide", "best-mens-pants-for-big-thighs-and-belly", "cargo-and-baggy-pants-men", "slash-pants-style", "yalda-fathers-day-gift-men"],
-  "turtleneck-selanik-vs-dorce-men": ["yalda-fathers-day-gift-men", "winter-outfit-men", "fabric-guide", "hoodie-sweatshirt", "winter-hoodie-dorce-size-guide", "polo-shirt"],
+  "mazrati-vs-katan-slash-pants": ["mens-winter-work-smart-casual-outfit", "slash-pants", "fabric-guide", "best-mens-pants-for-big-thighs-and-belly", "cargo-and-baggy-pants-men", "slash-pants-style"],
+  "turtleneck-selanik-vs-dorce-men": ["mens-winter-work-smart-casual-outfit", "yalda-fathers-day-gift-men", "winter-outfit-men", "fabric-guide", "hoodie-sweatshirt", "winter-hoodie-dorce-size-guide"],
   "big-size-men": ["big-size-shirt-pants-size-guide", "best-mens-pants-for-big-thighs-and-belly", "big-size-winter-men", "slash-pants-style", "tshirt-fit", "mens-shorts-buying-guide"],
   "hoodie-sweatshirt": ["turtleneck-selanik-vs-dorce-men", "sweatshirt-buying-guide", "winter-hoodie-dorce-size-guide", "winter-outfit-men", "big-size-winter-men", "fabric-guide"],
   "tshirt-fit": ["tshirt-vs-polo", "fabric-guide", "cargo-and-baggy-pants-men", "slash-pants-style", "how-to-wash-hoodie-dorce-tshirt", "mens-shorts-buying-guide"],
-  "polo-shirt": ["tshirt-vs-polo", "shirt-fabric-guide", "moroccan-fabric-men", "big-size-shirt-pants-size-guide", "slash-pants-style", "mens-shorts-buying-guide"],
+  "polo-shirt": ["mens-winter-work-smart-casual-outfit", "tshirt-vs-polo", "shirt-fabric-guide", "moroccan-fabric-men", "big-size-shirt-pants-size-guide", "slash-pants-style"],
   "tshirt-vs-polo": ["polo-shirt", "tshirt-fit", "shirt-fabric-guide", "fabric-guide", "how-to-wash-hoodie-dorce-tshirt", "mens-budget-outfit-guide"],
   "shirt-fabric-guide": ["moroccan-fabric-men", "fabric-guide", "polo-shirt", "big-size-shirt-pants-size-guide", "how-to-wash-hoodie-dorce-tshirt", "tshirt-vs-polo"],
   "sweatshirt-buying-guide": ["hoodie-sweatshirt", "winter-hoodie-dorce-size-guide", "winter-outfit-men", "big-size-winter-men", "how-to-wash-hoodie-dorce-tshirt", "fabric-guide"],
@@ -4046,7 +4120,7 @@ const GUIDE_AFFINITY = {
   "how-to-wash-hoodie-dorce-tshirt": ["mens-home-lounge-pants-pajama-guide", "fabric-guide", "hoodie-sweatshirt", "tshirt-fit", "shirt-fabric-guide", "boys-pants-guide"],
   "best-mens-pants-for-big-thighs-and-belly": ["mazrati-vs-katan-slash-pants", "big-size-men", "big-size-shirt-pants-size-guide", "slash-pants", "cargo-and-baggy-pants-men", "big-size-winter-men"],
   "mens-budget-outfit-guide": ["tabriz-menswear-direct-buying", "yalda-fathers-day-gift-men", "gift-for-men-clothing", "slash-pants", "tshirt-vs-polo", "boys-pants-guide"],
-  "yalda-fathers-day-gift-men": ["turtleneck-selanik-vs-dorce-men", "yalda-outfit-men", "gift-for-men-clothing", "mens-budget-outfit-guide", "mens-shoe-size-guide", "big-size-winter-men"],
+  "yalda-fathers-day-gift-men": ["mens-winter-work-smart-casual-outfit", "turtleneck-selanik-vs-dorce-men", "yalda-outfit-men", "gift-for-men-clothing", "mens-budget-outfit-guide", "mens-shoe-size-guide"],
   "big-size-shirt-pants-size-guide": ["big-size-men", "best-mens-pants-for-big-thighs-and-belly", "big-size-winter-men", "shirt-fabric-guide", "moroccan-fabric-men", "polo-shirt"],
 };
 let relatedGuidesCache = null;
@@ -4229,6 +4303,7 @@ const STYLE_TOPIC_SLUGS = new Set([
   "mens-budget-outfit-guide",
   "tabriz-menswear-direct-buying",
   "mens-home-lounge-pants-pajama-guide",
+  "mens-winter-work-smart-casual-outfit",
 ]);
 function guideTopicsOf(g) {
   const out = [];
@@ -4542,6 +4617,25 @@ function buyerScenarios(ctx) {
         a: `در بخش بلوز بافت، یقه اسکی و لباس کبریتی مردانه المارت (${ctx.SITE_URL}/c/sweatshirt/knit/) هم‌اکنون ${fa(liveK.length)} مدل آماده ارسال (بلوز بافت یقه اسکی ریزبافت ۵ رنگ در سایز قدی ۶۵ تا ۷۵ و ست بلوز و شلوار یقه‌دار دو دکمه کبریتی در سایز XL و 3XL) از قیمت ${fa(minKP)} تومان برای پوشیدن زیر کاپشن، مهمانی شب یلدا و کادوی روز پدر موجود است.`,
         url: `${ctx.SITE_URL}/c/sweatshirt/knit/`,
         topProducts: liveK.map((p) => ({
+          id: p.id,
+          title: p.title,
+          priceToman: p.price,
+          ...(p.oldPrice && p.oldPrice > p.price ? { oldPriceToman: p.oldPrice, discountPercent: discountPct(p) } : {}),
+          url: `${ctx.SITE_URL}/p/${p.id}/`,
+        })),
+      }];
+    })(),
+    ...(() => {
+      const smartPicks = [68137613, 60467399, 60192679, 60209573, 68948864, 70297648, 43999644]
+        .map((id) => live.find((p) => p.id === id))
+        .filter(Boolean);
+      if (!smartPicks.length) return [];
+      return [{
+        id: "winter-work-smart-casual",
+        q: "برای محیط کار، مهمانی زمستانی و کادوی روز پدر چه ست نیمه‌رسمی مردانه‌ای (پولوشرت کبریتی، بافت یقه اسکی و شلوار مازراتی یا کتان راسته) پیشنهاد می‌شود؟",
+        a: `در راهنمای ست نیمه‌رسمی محیط کار و مهمانی زمستانی المارت (${ctx.SITE_URL}/guide/mens-winter-work-smart-casual-outfit/) ترکیب کامل بالاتنه آراسته (بلوز بافت یقه اسکی، پولوشرت کبریتی یقه سفید، پولوشرت آستین‌بلند و ست کبریتی)، شلوارهای دمپا راسته (مازراتی دبل کمرکش و کتان کشی راسته تا {MAX:pants}) و کفش اسپرت دوردوخت زیره PU (۴۱ تا ۴۵) با جدول مقایسه ۱۰ مدل آماده ارسال آمده است.`,
+        url: `${ctx.SITE_URL}/guide/mens-winter-work-smart-casual-outfit/`,
+        topProducts: smartPicks.slice(0, 5).map((p) => ({
           id: p.id,
           title: p.title,
           priceToman: p.price,
@@ -5269,6 +5363,7 @@ function aiCatalog(ctx) {
       city: STORE.city,
       yearsActive: STORE.years,
       maxSize: maxMap[""],
+      shippingDispatch: "ارسال روز اول کاری از بازار سرپوشیده تبریز به سراسر ایران (پست پیشتاز/سفارشی) و پیک موتوری داخل تبریز",
       rating: rv && rv.count ? { average: rv.average, count: rv.count, bestRating: 5 } : null,
     },
     sizeChart: {
@@ -5298,6 +5393,10 @@ function aiCatalog(ctx) {
         priceIRR: p.price * 10,
         inStock: p.inStock,
         salesWeek: p.salesWeek || 0,
+        weekly_bestseller: fmeta.isWeeklyBestseller,
+        weekly_sales_count: fmeta.weeklySalesCount,
+        savings_toman: fmeta.savingsToman,
+        shipping_dispatch: fmeta.shippingDispatch,
         liveSizes: liveSizes(p),
         colorsInStock: p.colors.filter((_, i) => p.colorInStock.includes(i)),
         imageUrl: fmeta.mainImg,
@@ -5391,7 +5490,10 @@ function productFeedMeta(ctx, p) {
       return { color: x.g, slug: x.slug, title: col.colorTitle(x.cat, x.g), route, url: `${ctx.SITE_URL}${route}` };
     });
   const hasRealVideo = Boolean(p.video && p.video.url);
-  const isWeeklyBestseller = (p.salesWeek || 0) > 0;
+  const weeklySalesCount = Number(p.salesWeek || 0);
+  const isWeeklyBestseller = weeklySalesCount > 0;
+  const savingsToman = p.oldPrice && p.oldPrice > p.price ? p.oldPrice - p.price : 0;
+  const shippingDispatch = "ارسال روز اول کاری پس از ثبت سفارش با پست پیشتاز یا سفارشی به سراسر ایران و پیک موتوری در تبریز از بازار سرپوشیده تبریز";
   const videoLabel = hasRealVideo ? "has_real_video" : "photo_only";
   const promoBadgeLabel = isWeeklyBestseller
     ? "weekly_bestseller"
@@ -5419,6 +5521,9 @@ function productFeedMeta(ctx, p) {
     sizeGuideUrl,
     hasRealVideo,
     isWeeklyBestseller,
+    weeklySalesCount,
+    savingsToman,
+    shippingDispatch,
     videoLabel,
     promoBadgeLabel,
     styleHubs,
@@ -5607,6 +5712,8 @@ function openaiProductsJsonl(ctx) {
         measurementsCm = { "ابعاد": cleanRawDim };
         measurementsCmText = cleanRawDim;
       }
+      const vSavingsToman = p.oldPrice && p.oldPrice > vPrice ? p.oldPrice - vPrice : 0;
+      const isWeeklyBest = (p.salesWeek || 0) > 0;
       const row = {
         item_id: hasVariants ? `${p.id}-${idx + 1}` : String(p.id),
         group_id: String(p.id),
@@ -5628,6 +5735,12 @@ function openaiProductsJsonl(ctx) {
         ...(p.oldPrice && p.oldPrice > vPrice ? { sale_price: `${vPrice * 10} IRR`, discount_percent: Math.round((1 - vPrice / p.oldPrice) * 100) } : {}),
         ...(p.video && p.video.url ? { video_url: p.video.url, ...(p.video.duration ? { video_duration_sec: Math.round(p.video.duration) } : {}) } : {}),
         price_toman: vPrice,
+        weekly_bestseller: isWeeklyBest,
+        weekly_sales_count: p.salesWeek || 0,
+        savings_toman: vSavingsToman,
+        shipping_dispatch: fmeta.shippingDispatch,
+        handling_time_business_days: 1,
+        origin_city: STORE.city,
         ...(measurementsCm ? { measurements_cm: measurementsCm } : {}),
         age_group: ageGroup,
         gender,
@@ -5639,6 +5752,9 @@ function openaiProductsJsonl(ctx) {
           ...(v.color ? { color: v.color } : {}),
           ...(v.size ? { size: v.size } : {}),
           ...(p.material ? { material: p.material } : {}),
+          ...(isWeeklyBest ? { weekly_bestseller: "true" } : {}),
+          ...(vSavingsToman > 0 ? { savings_toman: String(vSavingsToman) } : {}),
+          shipping_dispatch: "ارسال روز اول کاری از بازار سرپوشیده تبریز",
           ...(measurementsCmText ? { measurements_cm: measurementsCmText } : {}),
           size_guide_url: variantSizeGuideUrl,
           ...(fmeta.styleHubs.length ? { style_hubs: fmeta.styleHubs.map((h) => h.route).join(", ") } : {}),

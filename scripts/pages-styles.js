@@ -91,7 +91,7 @@ const STYLE_GUIDES = {
   "pants/cuffed": ["slash-pants-style", "mens-shoe-size-guide", "slash-pants"],
   "pants/katan": ["mazrati-vs-katan-slash-pants", "fabric-guide", "slash-pants"],
   "pants/cotton": ["fabric-guide", "slash-pants"],
-  "pants/straight": ["cargo-and-baggy-pants-men", "best-mens-pants-for-big-thighs-and-belly"],
+  "pants/straight": ["mens-winter-work-smart-casual-outfit", "cargo-and-baggy-pants-men", "best-mens-pants-for-big-thighs-and-belly"],
   "pants/zip-pocket": ["gym-and-walking-outfit-men", "slash-pants"],
   "pants/span": ["fabric-guide", "slash-pants"],
   "pants/home": ["mens-home-lounge-pants-pajama-guide", "fabric-guide", "slash-pants", "best-mens-pants-for-big-thighs-and-belly"],
@@ -99,7 +99,7 @@ const STYLE_GUIDES = {
   "tshirt/printed": ["tshirt-fit", "how-to-wash-hoodie-dorce-tshirt"],
   "tshirt/cotton": ["fabric-guide", "tshirt-fit"],
   "tshirt/plain": ["tshirt-fit", "fabric-guide"],
-  "polo/collar": ["polo-shirt", "tshirt-vs-polo", "turtleneck-selanik-vs-dorce-men"],
+  "polo/collar": ["mens-winter-work-smart-casual-outfit", "polo-shirt", "tshirt-vs-polo", "turtleneck-selanik-vs-dorce-men"],
   "polo/half-zip": ["polo-shirt", "tshirt-vs-polo"],
   "polo/english-collar": ["polo-shirt", "tshirt-vs-polo"],
   "sweat/hoodie": ["hoodie-sweatshirt", "winter-hoodie-dorce-size-guide"],
@@ -109,8 +109,8 @@ const STYLE_GUIDES = {
   "sweat/lycra": ["fabric-guide", "turtleneck-selanik-vs-dorce-men", "winter-hoodie-dorce-size-guide"],
   "sweat/zip": ["sweatshirt-buying-guide", "hoodie-sweatshirt"],
   "sweat/long-sleeve": ["winter-outfit-men", "winter-hoodie-dorce-size-guide", "turtleneck-selanik-vs-dorce-men"],
-  "sweat/set": ["winter-outfit-men", "yalda-outfit-men"],
-  "sweat/knit": ["turtleneck-selanik-vs-dorce-men", "yalda-fathers-day-gift-men", "yalda-outfit-men"],
+  "sweat/set": ["mens-winter-work-smart-casual-outfit", "winter-outfit-men", "yalda-outfit-men"],
+  "sweat/knit": ["mens-winter-work-smart-casual-outfit", "turtleneck-selanik-vs-dorce-men", "yalda-fathers-day-gift-men", "yalda-outfit-men"],
   "kids/slash": ["boys-pants-guide"],
 };
 

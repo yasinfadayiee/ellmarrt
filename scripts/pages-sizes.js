@@ -120,6 +120,27 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       return `<tr><td style="text-align:start;white-space:normal"><a href="${BASE}/p/${p.id}/">${esc(pTitle)}</a>${subTags ? `<small class="tbl-sub">${subTags}</small>` : ""}${vidBtn}</td><td style="text-align:start;white-space:normal">${esc(catMat)}</td><td style="white-space:normal">${sizeDimOf(p)}</td><td>${discCell}</td><td>${priceCell}</td></tr>`;
     }).join("");
     const reviewsSec = sizeReviewsSection ? sizeReviewsSection(ctx, { size: s, id: "size-reviews" }) : "";
+    const copyTplId = `copy-list-size-${slug(s)}`;
+    const sizeDimPlain = (p) => {
+      const m = measures(p);
+      const hit = m && m.rows.find(([z]) => z === s);
+      if (hit) {
+        const cols = ["عرض سینه", "عرض شانه", "دور کمر", "عرض ران", "فاق", "قد", "قد آستین"].filter((k) => hit[1][k]);
+        const parts = cols.slice(0, 3).map((k) => `${k} ${fa0(hit[1][k])}`);
+        if (parts.length) return ` (${parts.join("، ")} سانت)`;
+      }
+      return p.material ? ` (${p.material})` : "";
+    };
+    const copySizeLines = compareList.slice(0, 10).map((p, idx) => {
+      const dp = discountPct ? discountPct(p) : 0;
+      const pTitle = short ? short(p) : p.title.split(" | ")[0];
+      return `${fa(idx + 1)}) ${pTitle}${sizeDimPlain(p)} — ${fa(p.price)} تومان${dp ? ` (${fa(dp)}٪ تخفیف از ${fa(p.oldPrice)})` : ""}\n${ctx.SITE_URL}/p/${p.id}/`;
+    });
+    if (compareList.length > 10) {
+      copySizeLines.push(`… و ${fa(compareList.length - 10)} مدل دیگر در صفحه سایز ${s}`);
+    }
+    const rawCopySizeText = `📏 مدل‌های آماده ارسال سایز ${s} مردانه المارت (وزن ${range(w)} کیلو، قد ${range(h)} سانت · ${fa(list.length)} مدل):\n\n${copySizeLines.join("\n")}\n\nارسال روز اول کاری از ${STORE.bazaar} و پیک تبریز\nمشاهده همه مدل‌ها: ${pageUrl}`;
+    const copySizeText = fillSizes ? fillSizes(ctx, rawCopySizeText) : rawCopySizeText;
     return layout(ctx, {
       path,
       title: ["2XL", "3XL"].includes(s) ? `سایز ${s} (${alias[0]}) چند کیلو است؟ ${alias[0]} چه سایزی است مردانه` : `سایز ${s} چند کیلو است؟ جدول وزن و قد سایز ${s} مردانه`,
@@ -129,7 +150,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
 <header class="wrap phead"><h1>سایز ${s} مردانه چند کیلو است؟</h1>
 <div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>تطبیق وزن، قد و مدل‌های آماده ارسال در سایز ${s}</span></div>
 <p>سایز <bdi dir="ltr"><b>${s}</b></bdi>${alias.length ? ` (${alias.join("، ")})` : ""} در جدول المارت برای وزن <b>${range(w)} کیلوگرم</b> و قد <b>${range(h)} سانتی‌متر</b> مناسب است؛ عرض سینه مدل‌های بالاتنه <b class="num">${chTxt}</b> سانتی‌متر، قد لباس حدود <b class="num">${len}</b> و قد شلوار <b class="num">${PANTS[s][1]}</b> سانتی‌متر است. هم‌اکنون <b>${fa(list.length)} مدل</b> آماده ارسال در سایز <bdi dir="ltr"><b>${s}</b></bdi>${minP ? ` از قیمت <b class="num">${fa(minP)}</b> تومان` : ""}${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف</b>)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b>` : ""} در المارت آماده سفارش است.</p>
-<div class="qans-pills">${list.length ? `<a class="qans-pill" href="#size-products">مشاهده ${fa(list.length)} مدل موجود ↓</a><a class="qans-pill" href="#size-compare">جدول مقایسه قیمت و ویدیو (${fa(list.length)}) ↓</a>` : ""}${real.length ? `<a class="qans-pill" href="#size-real-cm">جدول سانتی‌متری مدل‌ها ↓</a>` : ""}<a class="qans-pill" href="#size-calc">محاسبه دقیق قد و وزن ↓</a>${reviewsSec ? '<a class="qans-pill" href="#size-reviews">نظر خریداران ↓</a>' : ""}${extraHubPills}${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>
+<div class="qans-pills">${list.length ? `<a class="qans-pill" href="#size-products">مشاهده ${fa(list.length)} مدل موجود ↓</a><a class="qans-pill" href="#size-compare">جدول مقایسه قیمت و ویدیو (${fa(list.length)}) ↓</a>` : ""}${real.length ? `<a class="qans-pill" href="#size-real-cm">جدول سانتی‌متری مدل‌ها ↓</a>` : ""}<a class="qans-pill" href="#size-calc">محاسبه دقیق قد و وزن ↓</a>${reviewsSec ? '<a class="qans-pill" href="#size-reviews">نظر خریداران ↓</a>' : ""}${extraHubPills}${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}${compareList.length ? `<button type="button" class="qans-pill" data-copy-tpl="${copyTplId}">کپی فهرست مدل‌های سایز ${s} برای تلگرام و روبیکا</button>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div>${compareList.length ? `<template id="${copyTplId}">${esc(copySizeText)}</template>` : ""}</header>
 <div class="wrap"><nav class="wt-strip" aria-label="پرش سریع بین سایزها">${ORDER.map((z) => `<a class="wt-pill" href="${BASE}/size/${slug(z)}/"${z === s ? ' aria-current="page"' : ""}>سایز ${z}</a>`).join("")}<a class="wt-pill" href="${BASE}/size/weight/">بر اساس وزن</a></nav></div>
 ${list.length ? `<div class="wrap"><p class="note-sm">برای خرید در سایز ${s}: ${Object.entries(ctx.CATEGORIES).filter(([k]) => list.some((p) => p.cat === k)).map(([k, c]) => `<a class="link" href="${BASE}/c/${c.slug}/?size=${encodeURIComponent(s)}&amp;stock=1">${c.name}</a>`).join(" · ")}</p></div>` : ""}
 <section class="sec-sm" style="padding-top:8px"><div class="wrap prose">
@@ -271,13 +292,29 @@ ${reviewsSec}
       const priceCell = `<b class="num">${fa(p.price)}</b> تومان${dp ? `<small class="tbl-sub"><s class="old-price num">${fa(p.oldPrice)}</s></small>` : ""}`;
       return `<tr><td style="text-align:start;white-space:normal"><a href="${BASE}/p/${p.id}/">${esc(pTitle)}</a>${subTags ? `<small class="tbl-sub">${subTags}</small>` : ""}${vidBtn}</td><td style="text-align:start;white-space:normal">${esc(p.material || "مشخصات در صفحه کالا")}</td><td style="direction:ltr;font-weight:800">${esc(pBigTxt || "3XL")}${hasSmaller ? `<small class="tbl-sub" style="direction:rtl">کل سایزها: ${esc(fullSzTxt)}</small>` : ""}</td><td style="white-space:normal">${bigDimCell(p)}</td><td>${discCell}</td><td>${priceCell}</td></tr>`;
     }).join("");
+    const copyTplId = `copy-list-bigcat-${c.slug}`;
+    const copyBigLines = compareList.slice(0, 10).map((p, idx) => {
+      const dp = discountPct ? discountPct(p) : 0;
+      const allLive = liveSizes(p);
+      const pBig = BIG.filter((z) => allLive.includes(z));
+      const pBigTxt = pBig.length > 2 ? `${pBig[0]} تا ${pBig[pBig.length - 1]}` : pBig.join(" و ");
+      const dimPlain = bigDimCell(p).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+      const dimPart = dimPlain && dimPlain !== "—" ? ` · ${dimPlain}` : "";
+      const pTitle = short ? short(p) : p.title.split(" | ")[0];
+      return `${fa(idx + 1)}) ${pTitle} (سایز ${pBigTxt || top}${dimPart}) — ${fa(p.price)} تومان${dp ? ` (${fa(dp)}٪ تخفیف از ${fa(p.oldPrice)})` : ""}\n${ctx.SITE_URL}/p/${p.id}/`;
+    });
+    if (compareList.length > 10) {
+      copyBigLines.push(`… و ${fa(compareList.length - 10)} مدل دیگر در صفحه ${B.h1}`);
+    }
+    const rawCopyBigCatText = `📏 فهرست ${B.h1} در المارت (${fa(list.length)} مدل آماده ارسال در سایز ${sizesRange} · از ${fa(min)} تومان):\n\n${copyBigLines.join("\n")}\n\nارسال روز اول کاری از ${STORE.bazaar} و پیک تبریز\nمشاهده همه مدل‌ها: ${pageUrl}`;
+    const copyBigCatText = fillSizes ? fillSizes(ctx, rawCopyBigCatText) : rawCopyBigCatText;
     return layout(ctx, {
       path,
       title: pageTitle,
       desc: `${fa(list.length)} مدل ${B.what} مردانه ${sizes.length > 1 ? `در سایز ${sizes[0]} تا ${top}` : `در سایز ${top}`}، موجود و آماده ارسال از بازار تبریز. اندازه واقعی هر سایز، قیمت از ${fa(min)} تومان و خرید امن از باسلام.`,
       schema: [crumbSchema(ctx, items), itemList(ctx, list, { name: B.h1, path }), faqSchema(qa)],
       body: `${crumbs(ctx, items)}
-<header class="wrap phead"><h1>${B.h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>تطبیق فوری وزن، سانتی‌متر و موجودی ${B.h1}</span></div><p>هم‌اکنون <b>${fa(list.length)} مدل</b> ${B.what} سایز بزرگ مردانه در سایزهای <bdi dir="ltr"><b>${sizes.join("، ")}</b></bdi> (مناسب وزن حدود <b>${weightSpan}</b>${dimTxt ? `؛ ${dimTxt} روی میز` : ""}) با قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>)` : ""}${vidCount ? ` و <b>${fa(vidCount)} ویدیوی واقعی</b>` : ""} آماده ارسال از ${STORE.bazaar} است.</p><div class="qans-pills"><a class="qans-pill" href="#bigcat-models">مشاهده ${fa(list.length)} مدل ↓</a><a class="qans-pill" href="#bigcat-compare">جدول مقایسه قیمت و ویدیو (${fa(list.length)}) ↓</a>${real.length ? `<a class="qans-pill" href="#bigcat-real-cm">جدول سانتی‌متری واقعی ↓</a>` : ""}<a class="qans-pill" href="#bigcat-weight">تطبیق وزن و قد ↓</a><a class="qans-pill" href="${BASE}/size/${garmentRoute}/">جدول سایز ${B.what}</a><a class="qans-pill" href="${BASE}/big-size/tabriz/">سایز بزرگ در تبریز</a>${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></header>
+<header class="wrap phead"><h1>${B.h1}</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>تطبیق فوری وزن، سانتی‌متر و موجودی ${B.h1}</span></div><p>هم‌اکنون <b>${fa(list.length)} مدل</b> ${B.what} سایز بزرگ مردانه در سایزهای <bdi dir="ltr"><b>${sizes.join("، ")}</b></bdi> (مناسب وزن حدود <b>${weightSpan}</b>${dimTxt ? `؛ ${dimTxt} روی میز` : ""}) با قیمت <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>)` : ""}${vidCount ? ` و <b>${fa(vidCount)} ویدیوی واقعی</b>` : ""} آماده ارسال از ${STORE.bazaar} است.</p><div class="qans-pills"><a class="qans-pill" href="#bigcat-models">مشاهده ${fa(list.length)} مدل ↓</a><a class="qans-pill" href="#bigcat-compare">جدول مقایسه قیمت و ویدیو (${fa(list.length)}) ↓</a>${real.length ? `<a class="qans-pill" href="#bigcat-real-cm">جدول سانتی‌متری واقعی ↓</a>` : ""}<a class="qans-pill" href="#bigcat-weight">تطبیق وزن و قد ↓</a><a class="qans-pill" href="${BASE}/size/${garmentRoute}/">جدول سایز ${B.what}</a><a class="qans-pill" href="${BASE}/big-size/tabriz/">سایز بزرگ در تبریز</a>${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<button type="button" class="qans-pill" data-copy-tpl="${copyTplId}">کپی فهرست مدل‌ها برای تلگرام و روبیکا</button><a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div><template id="${copyTplId}">${esc(copyBigCatText)}</template></header>
 <section class="sec-sm" id="bigcat-models" style="padding-top:8px"><div class="wrap"><div class="grid">${list.map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>
 <section class="sec-sm" id="bigcat-compare"><div class="wrap prose pillar-compare"><h2>جدول مقایسه سایز بزرگ (3XL تا ${top})، اندازه، تخفیف و ویدیو — ${B.h1}</h2><div class="tbl-scroll"><table><thead><tr><th>مدل سایز بزرگ</th><th>جنس پارچه</th><th>سایز بزرگ موجود</th><th>اندازه سایز بزرگ (سانت)</th><th>تخفیف و سود شما</th><th>قیمت روز</th></tr></thead><tbody>${bigCompareRows}</tbody></table></div><p class="note-sm">تمام ${fa(list.length)} مدل بالا هم‌اکنون حداقل در یکی از سایزهای <bdi dir="ltr">3XL</bdi> تا <bdi dir="ltr">{MAX:${cat}}</bdi> آماده ارسال از ${STORE.bazaar} هستند.</p></div></section>
 ${real.length ? `<section class="sec-sm" id="bigcat-real-cm"><div class="wrap prose"><h2>اندازه واقعی سایزهای بزرگ</h2><p>عددها از جدول سایز خود هر مدل است (سانتی‌متر). سایز هر ردیف کنار نام مدل آمده است.</p>${realTable(ctx, real.map((r) => ({ ...r, p: { ...r.p, title: `${r.p.title} — ${r.z}` } })), cols)}</div></section>` : ""}
