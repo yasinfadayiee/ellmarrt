@@ -162,6 +162,57 @@
   }
  },
  {
+  "id": 70301643,
+  "name": "شلوار اسلش کتان کشی اعلا مردانه سبز زیتونی سایز بزرگ",
+  "price": 29000000,
+  "stock": 9,
+  "sales_count": 0,
+  "sales_count_week": 0,
+  "rating": {
+   "average": 0,
+   "count": 0,
+   "signals": 0
+  },
+  "categoryTitle": "شلوار و شلوارک مردانه",
+  "video": {
+   "PRIMARY": "https://statics.basalam.com/public-293/video/product/X6zxOW/12-09/96ea47fa-bc52-4ead-b07f-8e4421ee1573.mov"
+  }
+ },
+ {
+  "id": 70297648,
+  "name": "شلوار کتان کشی مردانه سایز بزرگ 4XL تا 6XL",
+  "price": 26500000,
+  "stock": 27,
+  "sales_count": 0,
+  "sales_count_week": 0,
+  "rating": {
+   "average": 0,
+   "count": 0,
+   "signals": 0
+  },
+  "categoryTitle": "شلوار و شلوارک مردانه",
+  "video": {
+   "PRIMARY": "https://statics.basalam.com/public-293/video/product/X6zxOW/12-09/69fcdbda-3c5c-4753-ae78-71a59284235d.mov"
+  }
+ },
+ {
+  "id": 70295080,
+  "name": "شلوار راحتی مردانه نخی سایز بزرگ 3 جیب زیپدار",
+  "price": 21500000,
+  "stock": 15,
+  "sales_count": 0,
+  "sales_count_week": 0,
+  "rating": {
+   "average": 0,
+   "count": 0,
+   "signals": 0
+  },
+  "categoryTitle": "شلوار و شلوارک مردانه",
+  "video": {
+   "PRIMARY": "https://statics.basalam.com/public-293/video/product/X6zxOW/12-09/fa95b735-7c14-4d9c-806e-b0f79e4157f5.mov"
+  }
+ },
+ {
   "id": 69808106,
   "name": "شلوار گرم و ضخیم داخل کرکی طرح نایک",
   "price": 9900000,
@@ -216,9 +267,9 @@
   "sales_count": 1,
   "sales_count_week": 1,
   "rating": {
-   "average": 0,
-   "count": 0,
-   "signals": 0
+   "average": 5,
+   "count": 1,
+   "signals": 1
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": {
