@@ -619,11 +619,13 @@ ${yaldaWindow ? `<section class="sec-sm" aria-label="پیشنهاد ویژه ش�
   <div class="season-art"><img src="${BASE}/assets/img/campaign-yalda.webp" width="1200" height="900" loading="lazy" decoding="async" alt="پیشنهاد ست شب یلدا و کادوی روز پدر از پوشاک مردانه المارت"><span class="season-date-badge">۳۰ آذر یلدا · ۲ دی روز پدر</span></div>
   <div class="season-copy">
     <span class="kicker">ویژه آذر و دی ۱۴۰۵ · شب یلدا و روز مرد</span>
-    <h2>ست یلدایی و کادوی روز پدر با انتخاب دقیق سایز</h2>
-    <p>از ست‌های زرشکی، یشمی و مشکی برای شب یلدا (۳۰ آذر) تا هودی، دورس و پولوشرت کادویی برای روز مرد و پدر (چهارشنبه ۲ دی ۱۴۰۵ — ۱۳ رجب) با ارسال روز اول کاری از بازار تبریز.</p>
+    <h2>پیشنهاد ویژه شب یلدا و روز مرد: راهنمای ست و هدیه</h2>
+    <p>از ست‌های زرشکی، یشمی و مشکی برای شب یلدا (۳۰ آذر) تا هودی، دورس و پولوشرت کادویی برای روز مرد و پدر (چهارشنبه ۲ دی ۱۴۰۵ — ۱۳ رجب) با سایزبندی دقیق تا {MAX}.</p>
+    <ul class="campaign-specs" style="margin:0 0 14px"><li>پست شهرستان: ارسال روز اول کاری (ثبت زودتر پیش از ۳۰ آذر)</li><li>تبریز: پیک موتوری فوری و خرید حضوری</li><li>سایزبندی L تا {MAX}</li></ul>
     <div class="season-actions">
       <a class="btn btn-ink" href="${BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی یلدا و روز پدر ${I.arrow}</a>
       <a class="btn btn-ghost" href="${BASE}/guide/yalda-outfit-men/">ست لباس شب یلدا ۱۴۰۵</a>
+      <a class="btn btn-ghost" href="${BASE}/size-guide/#gift-finder">پیشنهادگر ۱۰ ثانیه‌ای هدیه</a>
       ${offList.length >= 2 ? `<a class="btn btn-ghost" href="${BASE}/offers/">تخفیف‌های ویژه (تا ${fa(maxOffPct)}٪)</a>` : ""}
     </div>
   </div>
@@ -782,7 +784,7 @@ function shop(ctx) {
     schema: [crumbSchema(ctx, items), itemList(ctx, sorted, { name: "فروشگاه پوشاک مردانه المارت", path: "/shop/" })],
     body: `${crumbs(ctx, items)}
 <header class="phead banner"><div class="wrap bt"><span class="kicker">کالکشن کامل · ${fa(P.length)} مدل</span><h1>فروشگاه المارت</h1><p>کل کالکشن پوشاک مردانه در یک صفحه. با فیلتر سایز و دسته‌بندی، مدل‌های موجود در سایز خودتان را فوری پیدا کنید.</p></div></header>
-${yaldaWindow ? `<div class="wrap"><div class="season-strip"><div class="season-strip-t"><span class="kicker" style="margin:0">یلدا و روز مرد ۱۴۰۵</span><b>دنبال کادوی شیک یا ست یلدایی هستید؟</b></div><div class="season-strip-links">${hasOffers(ctx) ? `<a class="link" href="${BASE}/offers/">تخفیف‌های ویژه (تا ${fa(discountPct(offersList(ctx)[0]))}٪)</a>` : ""}${vidTotal >= 2 ? `<a class="link" href="${BASE}/shop/?video=1" data-vid-jump>ویدیوی واقعی حجره (${fa(vidTotal)} مدل)</a>` : ""}<a class="link" href="${BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی یلدا و روز پدر</a><a class="link" href="${BASE}/guide/yalda-outfit-men/">ست شب یلدا</a><a class="link" href="${BASE}/c/sweatshirt/">هودی و دورس پاییزه</a></div></div></div>` : ""}
+${yaldaWindow ? `<div class="wrap"><div class="season-strip"><div class="season-strip-t"><span class="kicker" style="margin:0">یلدا (۳۰ آذر) و روز پدر (چهارشنبه ۲ دی ۱۴۰۵)</span><b>ارسال پستی روز اول کاری به سراسر ایران (ثبت زودتر پیش از ترافیک آخر آذر) و پیک فوری در تبریز</b></div><div class="season-strip-links">${hasOffers(ctx) ? `<a class="link" href="${BASE}/offers/">تخفیف‌های ویژه (تا ${fa(discountPct(offersList(ctx)[0]))}٪)</a>` : ""}<a class="link" href="${BASE}/size-guide/#gift-finder">پیشنهادگر ۱۰ ثانیه‌ای هدیه</a>${vidTotal >= 2 ? `<a class="link" href="${BASE}/shop/?video=1" data-vid-jump>ویدیوی واقعی حجره (${fa(vidTotal)} مدل)</a>` : ""}<a class="link" href="${BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی یلدا و روز پدر</a><a class="link" href="${BASE}/guide/yalda-outfit-men/">ست شب یلدا</a><a class="link" href="${BASE}/tabriz-bazaar/">خرید حضوری و پیک تبریز</a><a class="link" href="${BASE}/c/sweatshirt/">هودی و دورس پاییزه</a></div></div></div>` : ""}
 <section id="shop">${filters(ctx, null)}<div class="wrap"><h2 class="sr">محصولات</h2><div class="grid" id="shop-grid">${sorted.map((p, i) => card(ctx, p, i < 2)).join("")}</div></div></section>
 <section class="sec-sm bg-cream"><div class="wrap"><div class="sec-head"><div><span class="kicker">دسترسی سریع</span><h2>جست‌وجو بر اساس مدل، رنگ و بودجه</h2></div></div>
 ${sty.styleLinks(ctx, null)}
@@ -2710,7 +2712,7 @@ ${compareTbl}
 <h2>۲. راحتی؛ برای خانه و روزمره</h2>
 <p>${a(58203944, "شلوار راحتی نخی سبک")} مخصوص خانه و رفت‌وآمد روزمره است. جنس نخی دارد و سبک است. اگر شلوار را بیشتر در خانه می‌پوشد، این مدل را بردارید و شلوار کتان را برای بیرون نگه دارید.</p>
 <h2>۳. ست زمستانی پسرانه و سایز و نگهداری</h2>
-<p>برای هوای سرد و رفت‌وآمد روزانه، ترکیب ${a(64346408, "دورس حوله‌ای پسرانه داخل کرکی")} با اسلش کتان کشی یا راحتی نخی ست گرم و بادوامی می‌سازد. سایزها عددی هستند (۶۰ تا ۹۵) و فقط با سن تعیین نمی‌شوند؛ یک لباس یا شلوار خوش‌اندازه‌ی فرزندتان را کنار بگذارید و کمر و قد را با اندازه‌های همان مدل مقایسه کنید. برای راهنمایی بیشتر <a href="${ctx.BASE}/size-guide/">سایزیاب</a> را ببینید یا از ما بپرسید. همه مدل‌ها را با آب سرد بشویید تا رنگ و فرم‌شان بماند. کل مجموعه را در <a href="${ctx.BASE}/c/${ctx.CATEGORIES.kids.slug}/">لباس پسرانه</a>، <a href="${ctx.BASE}/c/kids/slash/">شلوار اسلش پسرانه</a> و بخش ${hubLink(ctx, "/c/kids/under-1500k/", "لباس پسرانه زیر ۱٫۵ میلیون")} ببینید؛ برای تکمیل ست مدرسه و بیرون، ${hubLink(ctx, "/size/shoes/41/", "کفش سایز ۴۱")} (${a(43999644, "کفش اسپرت دوردوخت زیره PU")}) و برای ست پدر و پسر ${a(58897534, "هودی دورس دو نخ")} هم گزینه مطمئنی است.</p>`;
+<p>برای هوای سرد و رفت‌وآمد روزانه، ترکیب ${a(64346408, "دورس حوله‌ای پسرانه داخل کرکی")} با اسلش کتان کشی یا راحتی نخی ست گرم و بادوامی می‌سازد. سایزها عددی هستند (۶۰ تا ۹۵) و فقط با سن تعیین نمی‌شوند؛ یک لباس یا شلوار خوش‌اندازه‌ی فرزندتان را کنار بگذارید و کمر و قد را با اندازه‌های همان مدل مقایسه کنید. برای راهنمایی بیشتر <a href="${ctx.BASE}/size-guide/">سایزیاب</a> را ببینید یا از ما بپرسید. همه مدل‌ها را با آب سرد بشویید تا رنگ و فرم‌شان بماند. کل مجموعه را در <a href="${ctx.BASE}/c/${ctx.CATEGORIES.kids.slug}/">لباس پسرانه</a>، <a href="${ctx.BASE}/c/kids/slash/">شلوار اسلش پسرانه</a> و بخش ${hubLink(ctx, "/c/kids/under-1500k/", "لباس پسرانه زیر ۱٫۵ میلیون")} ببینید؛ برای تکمیل ست مدرسه و بیرون، ${hubLink(ctx, "/size/shoes/41/", "کفش سایز ۴۱")} (${a(43999644, "کفش اسپرت دوردوخت زیره PU")}) و برای ست پدر و پسر ${a(58897534, "هودی دورس دو نخ")} هم گزینه مطمئنی است و تطبیق سایز عددی با بزرگسال در <a href="${ctx.BASE}/guide/father-son-teen-winter-outfit-guide/">راهنمای ست زمستانی نوجوان و پدر و پسری</a> آمده است.</p>`;
     },
   },
   {
@@ -2763,7 +2765,7 @@ ${compareTbl}
 <h2>۲. دورس دو نخ ضخیم + شلوار کارگو</h2>
 <p>${a(58897534, "هودی دورس دو نخ ضخیم")} یا ${a(60191258, "دورس دو نخ لاکرا ۱۰۰٪ پنبه")} با ${a(54126455, "شلوار کارگو شش جیب")} ظاهری اسپرت ولی جمع‌وجور می‌سازد. رنگ‌های خاکی و سبز شلوار کارگو با دورس مشکی، سفید یا کرمی بیشترین هماهنگی را دارند.</p>
 <h2>۳. بلوز آستین‌بلند و بافت زیر کت + شلوار بگ</h2>
-<p>برای روزهایی که هوا هنوز خیلی سرد نیست یا زیر کاپشن و کت می‌پوشید، ${a(60212610, "بلوز آستین‌بلند پنبه")} یا ${a(68137613, "بلوز بافت یقه اسکی ریزبافت ضخیم")} را با ${a(53762676, "شلوار بگ کتان کشی")} (یا دیگر مدل‌های ${hasBaggy ? `<a href="${ctx.BASE}/c/pants/baggy/">شلوار بگ و نیم‌بگ مردانه</a>` : "شلوار بگ"}) بپوشید؛ اگر بین بافت یقه اسکی، سلانیک و دورس دو نخ مردد هستید، <a href="${ctx.BASE}/guide/turtleneck-selanik-vs-dorce-men/">مقایسه لایه‌پوشی زیر کاپشن و محل کار</a> را ببینید. اگر هم دنبال ست پدر و پسری گرم برای شب یلدا هستید، ${a(64346408, "دورس حوله‌ای پسرانه داخل کرکی")} به همراه ${a(50020130, "شلوار اسلش بغل‌نوار پسرانه")}، ${a(58203280, "اسلش نیم‌بگ تمام‌پنبه")}، ${a(36616537, "اسلش کتان ۸۰ و ۹۰")} و ${a(58203944, "شلوار راحتی نخی")} در بخش ${hubLink(ctx, "/c/kids/slash/", "شلوار اسلش پسرانه")} و ${hubLink(ctx, "/c/kids/under-1500k/", "پسرانه زیر ۱٫۵ میلیون")} در سایزهای نوجوان عرضه می‌شود.</p>
+<p>برای روزهایی که هوا هنوز خیلی سرد نیست یا زیر کاپشن و کت می‌پوشید، ${a(60212610, "بلوز آستین‌بلند پنبه")} یا ${a(68137613, "بلوز بافت یقه اسکی ریزبافت ضخیم")} را با ${a(53762676, "شلوار بگ کتان کشی")} (یا دیگر مدل‌های ${hasBaggy ? `<a href="${ctx.BASE}/c/pants/baggy/">شلوار بگ و نیم‌بگ مردانه</a>` : "شلوار بگ"}) بپوشید؛ اگر بین بافت یقه اسکی، سلانیک و دورس دو نخ مردد هستید، <a href="${ctx.BASE}/guide/turtleneck-selanik-vs-dorce-men/">مقایسه لایه‌پوشی زیر کاپشن و محل کار</a> را ببینید. اگر هم دنبال ست پدر و پسری گرم برای شب یلدا هستید، ${a(64346408, "دورس حوله‌ای پسرانه داخل کرکی")} به همراه ${a(50020130, "شلوار اسلش بغل‌نوار پسرانه")}، ${a(58203280, "اسلش نیم‌بگ تمام‌پنبه")}، ${a(36616537, "اسلش کتان ۸۰ و ۹۰")} و ${a(58203944, "شلوار راحتی نخی")} در بخش ${hubLink(ctx, "/c/kids/slash/", "شلوار اسلش پسرانه")} و ${hubLink(ctx, "/c/kids/under-1500k/", "پسرانه زیر ۱٫۵ میلیون")} در سایزهای نوجوان عرضه می‌شود و جدول تطبیق قد تا سایز بزرگسال در <a href="${ctx.BASE}/guide/father-son-teen-winter-outfit-guide/">راهنمای ست زمستانی نوجوان و پدر و پسری</a> آمده است.</p>
 <h2>۴. ست یکدست</h2>
 <p>اگر حوصله انتخاب ندارید، ${a(60209573, "ست بلوز و شلوار یقه‌دار")} بالا و پایین را از یک پارچه دارد. برای اینکه ست یکدست بی‌روح دیده نشود، کفش یا کلاه را از رنگ دیگری انتخاب کنید و برای هدیه دادن می‌توانید <a href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند ست و کادو</a> را هم امتحان کنید. برای روزهای خیلی سرد در خانه یا به عنوان لایه گرم زیر شلوار هم ${a(69808106, "شلوار گرم داخل کرکی طرح نایک")} کمرکش گزینه گرمی است.</p>
 <h2>قاعده رنگ در فصل سرد</h2>
@@ -4033,6 +4035,91 @@ ${compareTbl}
 <p>برای محیط کار و مهمانی زمستانی، ترکیب رنگ‌های آرام همیشه برنده‌اند: بالاتنه سرمه‌ای، بژ، کرمی یا ${linkIf("/c/polo/gray/", "پولوشرت طوسی")} کنار شلوار مشکی، طوسی یا سبز زیتونی بیشترین هماهنگی را دارد. قبل از ثبت سفارش، اندازه‌های سانتی‌متری زیر انتخاب سایز هر مدل را با یک لباس راحت خودتان بسنجید یا از <a href="${ctx.BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی شب یلدا و روز پدر</a> و <a href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر ۱۰ ثانیه‌ای هدیه</a> کمک بگیرید. همچنین اگر ساکن تبریز هستید یا خرید حضوری می‌خواهید، می‌توانید همه مدل‌ها را در <a href="${ctx.BASE}/tabriz-bazaar/">حجره بازار سرپوشیده تبریز</a> و بخش <a href="${ctx.BASE}/big-size/tabriz/">لباس سایز بزرگ در تبریز</a> ببینید و برای سایر شهرها با ارسال روز اول کاری سفارش بدهید.</p>`;
     },
   },
+  {
+    slug: "father-son-teen-winter-outfit-guide",
+    date: "2026-12-10",
+    updated: "2026-12-10",
+    seoTitle: "ست زمستانی نوجوان و پدر و پسر | سایز ۶۰ تا {MAX}",
+    title: "ست لباس زمستانی نوجوان و ست پدر و پسری؛ تطبیق سایز عددی ۶۰ تا ۹۵ با سایز L تا {MAX} بزرگسال",
+    desc: "راهنمای ست لباس زمستانی نوجوان و ست پدر و پسری: جدول تطبیق سایز عددی ۶۰ تا ۹۵ با سایز L تا {MAX} بزرگسال، مقایسه دورس، هودی و اسلش به سانتی‌متر و قیمت تومان.",
+    cats: ["kids", "sweat", "pants"],
+    faq: [
+      ["سایزهای عددی ۶۰، ۶۵ و ۷۵ تا ۹۵ در پوشاک پسرانه و نوجوان المارت به چه معناست؟", "اعداد ۶۰ تا ۹۵ بیانگر قد لباس یا قد شلوار روی میز صاف به سانتی‌متر هستند و فقط بر اساس سن کودک انتخاب نمی‌شوند؛ برای مثال در دورس حوله‌ای پسرانه، سایز ۶۰ قد ۶۰ و عرض سینه ۴۴ سانت و سایز ۶۵ قد ۶۴ و عرض سینه ۴۶ سانت دارد، و در شلوارهای پسرانه سایز ۷۵ تا ۹۵ معادل قد شلوار ۷۵ تا ۹۵ سانتی‌متر است."],
+      ["از چه قد و وزنی نوجوان باید به جای سایز ۹۵ پسرانه، سایز L بزرگسال را انتخاب کند؟", "وقتی قد نوجوان به حدود ۱۶۵ تا ۱۷۵ سانتی‌متر، وزنش به حدود ۶۶ تا ۷۵ کیلوگرم و قد شلوار موردنیازش به حدود ۱۰۰ سانتی‌متر می‌رسد، شلوار ۹۵ کوتاه می‌شود و باید سراغ سایز L بزرگسال (عرض سینه تیشرت حدود ۵۰ و قد شلوار ۱۰۰ سانتی‌متر) و کفش اسپرت از سایز ۴۱ (طول پای ۲۵٫۵ سانتی‌متر) بروید."],
+      ["چطور ست لباس زمستانی پدر و پسری یا یلدایی را بدون چاپ یکسان هماهنگ کنیم؟", "به‌جای لباس‌های با چاپ کاملاً یک‌شکل، یک طیف رنگ یا بافت مشترک مثل یشمی/سبز، طوسی یا مشکی را بین دورس حوله‌ای داخل کرکی و اسلش پسرانه با سویشرت تمام‌زیپ داخل کرکی، هودی سه‌نخ باکسی، هودی دو نخ ضخیم یا دورس لاکرا سایز بزرگ تا {MAX:sweat} پدر هماهنگ کنید."],
+      ["روش شست‌وشوی دورس داخل کرکی و شلوارهای کتان پسرانه و زمان ارسال از تبریز چگونه است؟", "دورس حوله‌ای داخل کرکی و شلوار کتان کشی یا نیم‌بگ پنبه‌ای را پشت‌ورو با آب سرد حداکثر ۳۰ درجه بشویید و بدون خشک‌کن داغ روی سطح صاف خشک کنید؛ سفارش‌ها از روز اول کاری از بازار سرپوشیده تبریز با پست به سراسر ایران و پیک فوری در تبریز ارسال می‌شوند."],
+    ],
+    html: (ctx) => {
+      const p = (id) => ctx.products.find((x) => x.id === id && x.inStock);
+      const a = (id, t) => (p(id) ? `<a href="${pUrl(ctx, p(id))}">${t}</a>` : t);
+      const pillIf = (route, label) => (isHubRouteLive(ctx, route) ? `<a class="qans-pill" href="${ctx.BASE}${route}">${label}</a>` : "");
+      const linkIf = (route, label) => (isHubRouteLive(ctx, route) ? `<a href="${ctx.BASE}${route}">${label}</a>` : label);
+      const kidsPool = ctx.products.filter((x) => x.inStock && x.cat === "kids");
+      const adultPool = ctx.products.filter((x) => x.inStock && ["sweat", "pants"].includes(x.cat));
+      const allPool = [...kidsPool, ...adultPool];
+      const minK = kidsPool.length ? Math.min(...kidsPool.map((x) => x.price)) : 0;
+      const minAll = allPool.length ? Math.min(...allPool.map((x) => x.price)) : 0;
+      const maxAll = allPool.length ? Math.max(...allPool.map((x) => x.price)) : 0;
+      const qBox = guideQans(ctx, {
+        slug: "father-son-teen-winter-outfit-guide",
+        head: "چطور سایز عددی ۶۰ تا ۹۵ نوجوان را با سایز L تا {MAX} بزرگسال ست و تطبیق دهیم؟",
+        body: `در پوشاک پسرانه اعداد <b>۶۰ تا ۹۵</b> برابر با <b>قد لباس یا قد شلوار به سانتی‌متر</b> هستند (مثلاً ${a(64346408, "دورس حوله‌ای داخل کرکی")} در قد ۶۰ و ۶۴ سانت و شلوارهای ${a(50020130, "بغل‌نوار کتان کشی")}، ${a(58203280, "نیم‌بگ پنبه‌ای")}، ${a(58203944, "راحتی نخی")} و ${a(36616537, "اسلش کتان ۸۰ و ۹۰")} در قد ۷۵ تا ۹۵ سانت). از <b>قد ۱۶۵ سانت و وزن ۶۶ کیلو به بالا</b> (قد شلوار ۱۰۰ سانت)، زمان انتقال به <b>سایز L بزرگسال</b> و کنار هم چیدن ست پدر و پسری با ${a(60937967, "سویشرت تمام‌زیپ پرفروش هفته")}، ${a(65851800, "هودی سه‌نخ باکسی ۳۵٪ تخفیف")}، ${a(58897534, "هودی دورس دو نخ")} و ${a(68950017, "دورس سایز بزرگ تا {MAX:sweat}")} می‌رسد. هم‌اکنون <b>${fa(kidsPool.length)} مدل نوجوان</b>${minK ? ` از <b class="num">${fa(minK)}</b> تومان` : ""} و مجموعاً <b>${fa(allPool.length)} مدل</b> هماهنگ تا <b class="num">${fa(maxAll)}</b> تومان آماده ارسال است.`,
+        pills: [
+          `<a class="qans-pill" href="#father-son-teen-compare">جدول مقایسه ۱۰ مدل ↓</a>`,
+          `<a class="qans-pill" href="#teen-adult-size-map">جدول تطبیق ۶۰ تا L ↓</a>`,
+          pillIf("/c/kids/under-1500k/", "پسرانه زیر ۱٫۵ میلیون"),
+          pillIf("/c/kids/slash/", "شلوار اسلش پسرانه"),
+          `<a class="qans-pill" href="${ctx.BASE}/size/l/">سایز L بزرگسال</a>`,
+          pillIf("/c/sweatshirt/zip/", "سویشرت زیپ‌دار"),
+          pillIf("/c/sweatshirt/green/", "هودی سبز"),
+          pillIf("/size/shoes/41/", "کفش سایز ۴۱"),
+          pillIf("/size/shoes/43/", "کفش سایز ۴۳"),
+        ].filter(Boolean).join(""),
+        share: `راهنمای ست زمستانی نوجوان و ست پدر و پسری المارت (تطبیق سایز عددی ۶۰ تا ۹۵ با L تا {MAX} بزرگسال${minAll ? ` از ${fa(minAll)} تومان` : ""}):`,
+      });
+      const compareTbl = guideModelTable(ctx, {
+        id: "father-son-teen-compare",
+        heading: "جدول مقایسه مدل‌های موجود زمستانی نوجوان و ست پدر و پسری",
+        col2: "رده سنی، جنس و نقش در ست",
+        specs: [
+          [64346408, "بالاتنه زمستانی نوجوان (سایز ۶۰ و ۶۵)", "دورس حوله‌ای داخل کرکی · یقه کشباف، سه رنگ (۴۵٪ تخفیف)"],
+          [50020130, "شلوار مدرسه و بیرون نوجوان (۸۰ تا ۹۵)", "کتان کشی بغل‌نوار · کمر کشی و مقاوم"],
+          [58203280, "شلوار آزاد نوجوان و دخترانه (۷۵ تا ۹۵)", "تمام پنبه نرم · قواره نیم‌بگ"],
+          [58203944, "شلوار راحتی خانگی نوجوان (۸۰ تا ۹۵)", "نخی سبک و تنفس‌پذیر"],
+          [36616537, "شلوار کتان اقتصادی پسرانه (۸۰ و ۹۰)", "کتان بغل‌نوار روزمره"],
+          [60937967, "ست پدر (پرفروش هفته · یلدا و روز پدر)", "سویشرت کلاه‌دار تمام‌زیپ داخل کرکی · دو رنگ"],
+          [65851800, "ست پدر یا نوجوان قدبلند (۳۵٪ تخفیف)", "هودی سه‌نخ باکسی نایک داخل کرکی · دو نواری"],
+          [58897534, "ست پدر (XL تا 3XL · رنگ یشمی و سبز)", "هودی دورس دو نخ ضخیم · جیب کانگورویی"],
+          [68950017, "ست پدر درشت‌اندام (4XL و 5XL)", "دورس دو نخ لاکرا · عرض سینه ۶۱ تا ۶۵ سانت"],
+          [43999644, "کفش اسپرت مشترک نوجوان و پدر (۴۱ تا ۴۵)", "دوردوخت صنعتی زیره PU سبک · طول پا ۲۵٫۵ تا ۲۸٫۹"],
+        ],
+      });
+      const teenMapRows = [
+        ["۶۰", "دورس حوله‌ای پسرانه", "۶۰ سانت (سینه ۴۴ · آستین ۵۵ · سرشانه ۳۹)", "قد تقریبی ۱۳۵ تا ۱۴۸ سانت", "— (جایگزین بزرگسال ندارد)"],
+        ["۶۵", "دورس حوله‌ای پسرانه", "۶۴ سانت (سینه ۴۶ · آستین ۵۶ · سرشانه ۴۱)", "قد تقریبی ۱۴۸ تا ۱۶۰ سانت", "در صورت قد بالای ۱۶۳ ← L بزرگسال (سینه ~۵۰)"],
+        ["۷۵", "شلوار نیم‌بگ تمام‌پنبه", "۷۵ سانت (عرض ران ۲۴ · دمپا ۲۷)", "مناسب کودک و پیش‌نوجوان", "—"],
+        ["۸۰ و ۸۵", "شلوار اسلش و راحتی پسرانه", "۸۰ و ۸۵ سانت (کمر ۳۰ تا ۴۵ در کتان کشی)", "میان‌قد دوره ابتدایی/متوسطه اول", "—"],
+        ["۹۰ و ۹۵", "شلوار اسلش و راحتی پسرانه", "۹۰ و ۹۵ سانت (ران تا ۵۶ در کتان کشی)", "نوجوان تا قد حدود ۱۶۵ سانت و زیر ۶۵ کیلو", "مرز انتقال ← از قد ۱۶۵ به سایز L بزرگسال بروید"],
+        ["L بزرگسال", "تیشرت، هودی، دورس و شلوار مردانه", "بالاتنه ۷۲ سانت (سینه ~۵۰) · شلوار ۱۰۰ سانت", "نوجوان قدبلند و پدران ۱۶۵–۱۷۵ سانت (۶۶–۷۵ کیلو)", "پایه ورود به سایزهای L تا {MAX} بزرگسال"],
+        ["کفش ۴۱ تا ۴۵", "کتانی اسپرت دوردوخت زیره PU", "طول پا ۲۵٫۵ سانت (۴۱) تا ۲۸٫۹ سانت (۴۵)", "نوجوان با پای بالای ۲۵ سانت تا بزرگسال", "شروع شماره مشترک در صفحه سایز ۴۱ تا ۴۵"],
+      ];
+      return `<p>بسیاری از خانواده‌ها هنگام خرید لباس گرم برای پسران نوجوان یا بستن <b>ست پدر و پسری</b> برای عکاسی شب یلدا (۳۰ آذر) و کادوی روز پدر (۲ دی ۱۴۰۵) با یک پرسش مشترک روبه‌رو می‌شوند: <b>سایزهای عددی ۶۰ تا ۹۵ چطور به سانتی‌متر ترجمه می‌شوند و از چه سنی یا قدی باید سراغ سایز L بزرگسال رفت؟</b> در این راهنما دقیقاً بر پایه جدول اندازه‌گیری واقعی غرفه المارت، این مرز را مشخص کرده‌ایم.</p>
+${qBox}
+<h2 id="teen-adult-size-map">۱. جدول تطبیق سایز عددی ۶۰ تا ۹۵ نوجوان با سایز L بزرگسال و کفش ۴۱ تا ۴۵</h2>
+<p>در پوشاک نوجوان المارت، عدد سایز نشان‌دهنده قد لباس یا قد شلوار به سانتی‌متر روی سطح صاف است، نه سن. وقتی قد شلوار از <b>۹۵ سانتی‌متر</b> عبور می‌کند و به <b>۱۰۰ سانتی‌متر</b> می‌رسد، مدل‌های بزرگسال در <a href="${ctx.BASE}/size/l/">سایز L</a> جایگزین طبیعی لباس نوجوان می‌شوند:</p>
+<div class="tbl-scroll"><table><thead><tr><th>سایز روی برچسب</th><th>نوع لباس</th><th>ابعاد ثبت‌شده روی میز (سانت)</th><th>محدوده قد و اندام</th><th>مرز انتقال به بزرگسال</th></tr></thead><tbody>${teenMapRows.map((r) => `<tr><td style="font-weight:800">${r[0]}</td><td style="text-align:start;white-space:normal">${r[1]}</td><td class="num" style="text-align:start;white-space:normal">${r[2]}</td><td style="text-align:start;white-space:normal">${r[3]}</td><td style="text-align:start;white-space:normal">${r[4]}</td></tr>`).join("")}</tbody></table></div>
+<p>اگر قد فرزندتان به حدود ۱۶۵ تا ۱۷۵ سانتی‌متر و وزنش به ۶۶ تا ۷۵ کیلوگرم رسیده است، برای شلوارهای کمرکش قد ۱۰۰ سانت مثل ${linkIf("/c/pants/black/", "شلوار مشکی مردانه")} یا <a href="${ctx.BASE}/size/l/">مدل‌های سایز L</a> را بررسی کنید و برای بالاتنه‌های نخی زیر هودی سراغ <a href="${ctx.BASE}/size/tshirt/">جدول سایز تیشرت</a> و ${linkIf("/c/tshirt/cotton/", "تیشرت نخ پنبه")} بروید. در کفش نیز از طول پای ۲۵٫۵ سانتی‌متر می‌توانید از ${linkIf("/size/shoes/41/", "کفش اسپرت سایز ۴۱")} تا ${linkIf("/size/shoes/43/", "سایز ۴۳")} و ۴۵ برای هر دو عضو خانواده استفاده کنید (<a href="${ctx.BASE}/size/shoes/">جدول کامل طول پا</a>).</p>
+${compareTbl}
+<h2>۲. سه ترکیب آماده ست زمستانی نوجوان و پدر و پسری (یلدا و دی‌ماه)</h2>
+<ul>
+<li><b>ست گرم روزمره و یلدایی (طیف یشمی، سبز و مشکی):</b> برای پسر نوجوان ${a(64346408, "دورس حوله‌ای داخل کرکی")} (در سایز ۶۰ و ۶۵ و ۴۵٪ تخفیف) به همراه ${a(50020130, "شلوار اسلش بغل‌نوار کتان کشی")}؛ و برای پدر ${a(58897534, "هودی دورس دو نخ ضخیم")} یا مدل‌های ${linkIf("/c/sweatshirt/green/", "هودی و دورس سبز")}، یا اگر پدر سایز بزرگ می‌پوشد ${a(68950017, "بلوز دورس دو نخ لاکرا سایز بزرگ تا {MAX:sweat}")} که بدون شلوغی، هارمونی رنگی شیکی برای عکس‌های خانوادگی می‌سازد.</li>
+<li><b>ست اسپرت و خیابانی (باکسی و نیم‌بگ):</b> اگر نوجوان استایل آزاد دوست دارد، ${a(58203280, "شلوار اسلش نیم‌بگ تمام‌پنبه")} (۷۵ تا ۹۵) و برای بیرون ${a(36616537, "اسلش کتان بغل‌نوار ۸۰ و ۹۰")} با رنگ پایه مشکی یا طوسی، در کنار ${a(65851800, "هودی سه‌نخ باکسی دو نواری نایک")} (۳۵٪ تخفیف، فرم سرشانه افتاده برای پدر یا نوجوان قدبلند) و ${a(43999644, "کفش اسپرت دوردوخت زیره PU")} ست امروزی و مرتبی می‌سازد.</li>
+<li><b>ست اقتصادی رفت‌وآمد و خانه:</b> در بخش <a href="${ctx.BASE}/c/kids/">پوشاک پسرانه</a> و ${linkIf("/c/kids/under-1500k/", "لباس پسرانه زیر ۱٫۵ میلیون تومان")}، ترکیب ${a(58203944, "شلوار راحتی نخی سبک")} برای خانه و ${a(60937967, "سویشرت کلاه‌دار تمام‌زیپ داخل کرکی")} (پرفروش هفته، قابل ست با سایر مدل‌های ${linkIf("/c/sweatshirt/zip/", "سویشرت زیپ‌دار")} یا رنگ‌های روشن ${linkIf("/c/sweatshirt/orange/", "پرتقالی و گرم")}) برای پدر، پوششی کاربردی برای تمام زمستان فراهم می‌کند.</li>
+</ul>
+<h2>۳. نکات انتخاب سایز بدون پرو، شست‌وشو و ارسال از بازار تبریز</h2>
+<p>پیش از سفارش، یک دورس و شلوار راحت فرزندتان و خودتان را صاف روی میز بگذارید و قد (از لبه کش کمر تا دمپا و از سرشانه تا لبه پایین) و عرض سینه را با متر اندازه بگیرید و در صفحه هر محصول، جدول اندازه سانتی‌متری یا <a href="${ctx.BASE}/size-guide/">سایزیاب آنلاین المارت</a> را بررسی کنید. تمام مدل‌های داخل کرکی و کتان کشی را پشت‌ورو با آب سرد حداکثر ۳۰ درجه بشویید و دور از خشک‌کن داغ در سایه پهن کنید تا سرآستین کشباف و نرمی کرک داخلی حفظ شود. سفارش‌های ثبت‌شده از روز اول کاری از <a href="${ctx.BASE}/tabriz-bazaar/">حجره المارت در بازار سرپوشیده تبریز</a> به سراسر ایران پست می‌شوند و در تبریز امکان ارسال با پیک فوری نیز وجود دارد؛ همچنین می‌توانید برای جزئیات مدل‌های کودک و هدیه <a href="${ctx.BASE}/guide/boys-pants-guide/">راهنمای خرید شلوار پسرانه</a>، <a href="${ctx.BASE}/guide/yalda-outfit-men/">راهنمای لباس شب یلدا</a> و <a href="${ctx.BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی روز پدر</a> را ببینید.</p>`;
+    },
+  },
 ];
 
 const readMin = (ctx, g) => Math.max(2, Math.round(g.html(ctx).replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length / 200));
@@ -4072,6 +4159,7 @@ const WINTER_GUIDE_SLUGS = new Set([
   "turtleneck-selanik-vs-dorce-men",
   "mens-home-lounge-pants-pajama-guide",
   "mens-winter-work-smart-casual-outfit",
+  "father-son-teen-winter-outfit-guide",
 ]);
 const GIFT_GUIDE_SLUGS = new Set([
   "gift-for-men-clothing",
@@ -4080,6 +4168,7 @@ const GIFT_GUIDE_SLUGS = new Set([
   "mens-budget-outfit-guide",
   "turtleneck-selanik-vs-dorce-men",
   "mens-winter-work-smart-casual-outfit",
+  "father-son-teen-winter-outfit-guide",
 ]);
 const FABRIC_CARE_SLUGS = new Set([
   "fabric-guide",
@@ -4091,6 +4180,7 @@ const FABRIC_CARE_SLUGS = new Set([
   "mens-home-lounge-pants-pajama-guide",
 ]);
 const GUIDE_AFFINITY = {
+  "father-son-teen-winter-outfit-guide": ["boys-pants-guide", "yalda-outfit-men", "winter-outfit-men", "yalda-fathers-day-gift-men", "winter-hoodie-dorce-size-guide", "sweatshirt-buying-guide"],
   "mens-winter-work-smart-casual-outfit": ["turtleneck-selanik-vs-dorce-men", "mazrati-vs-katan-slash-pants", "yalda-fathers-day-gift-men", "mens-shoe-size-guide", "polo-shirt", "winter-outfit-men"],
   "mens-home-lounge-pants-pajama-guide": ["slash-pants", "fabric-guide", "how-to-wash-hoodie-dorce-tshirt", "mazrati-vs-katan-slash-pants", "best-mens-pants-for-big-thighs-and-belly", "boys-pants-guide"],
   "slash-pants": ["mens-home-lounge-pants-pajama-guide", "mazrati-vs-katan-slash-pants", "slash-pants-style", "cargo-and-baggy-pants-men", "best-mens-pants-for-big-thighs-and-belly", "gym-and-walking-outfit-men"],
@@ -4105,10 +4195,10 @@ const GUIDE_AFFINITY = {
   "sweatshirt-buying-guide": ["hoodie-sweatshirt", "winter-hoodie-dorce-size-guide", "winter-outfit-men", "big-size-winter-men", "how-to-wash-hoodie-dorce-tshirt", "fabric-guide"],
   "mens-shoe-size-guide": ["gym-and-walking-outfit-men", "slash-pants-style", "cargo-and-baggy-pants-men", "yalda-fathers-day-gift-men", "how-to-wash-hoodie-dorce-tshirt", "mens-shorts-buying-guide"],
   "mens-shorts-buying-guide": ["slash-pants", "gym-and-walking-outfit-men", "tshirt-fit", "big-size-men", "mens-shoe-size-guide", "fabric-guide"],
-  "boys-pants-guide": ["slash-pants", "yalda-outfit-men", "how-to-wash-hoodie-dorce-tshirt", "fabric-guide", "slash-pants-style", "tabriz-menswear-direct-buying"],
-  "winter-outfit-men": ["turtleneck-selanik-vs-dorce-men", "hoodie-sweatshirt", "sweatshirt-buying-guide", "winter-hoodie-dorce-size-guide", "big-size-winter-men", "yalda-outfit-men"],
+  "boys-pants-guide": ["father-son-teen-winter-outfit-guide", "slash-pants", "yalda-outfit-men", "how-to-wash-hoodie-dorce-tshirt", "fabric-guide", "slash-pants-style"],
+  "winter-outfit-men": ["father-son-teen-winter-outfit-guide", "turtleneck-selanik-vs-dorce-men", "hoodie-sweatshirt", "sweatshirt-buying-guide", "winter-hoodie-dorce-size-guide", "big-size-winter-men"],
   "fabric-guide": ["mens-home-lounge-pants-pajama-guide", "turtleneck-selanik-vs-dorce-men", "mazrati-vs-katan-slash-pants", "how-to-wash-hoodie-dorce-tshirt", "moroccan-fabric-men", "shirt-fabric-guide"],
-  "yalda-outfit-men": ["yalda-fathers-day-gift-men", "winter-outfit-men", "boys-pants-guide", "gift-for-men-clothing", "big-size-winter-men", "hoodie-sweatshirt"],
+  "yalda-outfit-men": ["father-son-teen-winter-outfit-guide", "yalda-fathers-day-gift-men", "winter-outfit-men", "boys-pants-guide", "gift-for-men-clothing", "big-size-winter-men"],
   "moroccan-fabric-men": ["shirt-fabric-guide", "fabric-guide", "polo-shirt", "big-size-shirt-pants-size-guide", "tshirt-vs-polo", "how-to-wash-hoodie-dorce-tshirt"],
   "slash-pants-style": ["slash-pants", "cargo-and-baggy-pants-men", "mens-shoe-size-guide", "tshirt-fit", "winter-outfit-men", "polo-shirt"],
   "big-size-winter-men": ["big-size-men", "winter-hoodie-dorce-size-guide", "big-size-shirt-pants-size-guide", "best-mens-pants-for-big-thighs-and-belly", "hoodie-sweatshirt", "winter-outfit-men"],
@@ -4286,6 +4376,7 @@ const SIZE_TOPIC_SLUGS = new Set([
   "mens-shoe-size-guide",
   "boys-pants-guide",
   "tshirt-fit",
+  "father-son-teen-winter-outfit-guide",
 ]);
 const STYLE_TOPIC_SLUGS = new Set([
   "slash-pants",
@@ -4304,6 +4395,7 @@ const STYLE_TOPIC_SLUGS = new Set([
   "tabriz-menswear-direct-buying",
   "mens-home-lounge-pants-pajama-guide",
   "mens-winter-work-smart-casual-outfit",
+  "father-son-teen-winter-outfit-guide",
 ]);
 function guideTopicsOf(g) {
   const out = [];
@@ -5440,9 +5532,15 @@ function productFeedMeta(ctx, p) {
   const cleanRawDim = rawDim && !/توضیح|جدول|اندازه\s*گیری/.test(rawDim)
     ? fillSizes(ctx, rawDim.replace(/سانتی‌متر|سانتیمتر/g, "سانت").replace(/\s+/g, " ").trim())
     : "";
+  const isBigItem = isBig(p) || has3XLPlus(p);
+  const hayFit = `${p.title} ${(p.copy && p.copy.plain) || ""}`.replace(/\u200c/g, " ");
+  const hasElasticWaist = ["pants", "shorts", "kids"].includes(p.cat) && /کمر\s*کش|کمر\s*کشی|کش\s*کمر/.test(hayFit);
   let measureDetails = [];
   let measurementsCm = null;
   let measurementsSummary = null;
+  let riseCm = null;
+  let elasticWaistCm = null;
+  const bigFitDetails = [];
   if (m) {
     const hit = live.length ? m.rows.filter(([z]) => live.includes(z)) : m.rows;
     const rowsUsed = hit.length ? hit : m.rows;
@@ -5454,11 +5552,40 @@ function productFeedMeta(ctx, p) {
       .filter(Boolean);
     measurementsCm = Object.fromEntries(rowsUsed);
     measurementsSummary = measureDetails.map((d) => `${d.attrName}: ${d.attrVal}`).join(" | ") || null;
+    if (["pants", "shorts", "kids"].includes(p.cat)) {
+      const riseSpan = measureColSpan(rowsUsed, "فاق");
+      const waistSpan = measureColSpan(rowsUsed, "دور کمر");
+      const thighSpan = measureColSpan(rowsUsed, "عرض ران");
+      const fitSection = isBigItem ? "قواره سایز بزرگ، فاق و کمر" : "جزئیات فاق و کمر";
+      if (riseSpan) {
+        riseCm = `${riseSpan} سانتی‌متر`;
+        bigFitDetails.push({ section: fitSection, attrName: "ارتفاع فاق", attrVal: riseCm });
+      }
+      if (waistSpan) {
+        elasticWaistCm = `${waistSpan} سانتی‌متر${hasElasticWaist ? " (کمر کشسانی روی میز)" : " (پهنای کمر روی میز)"}`;
+        bigFitDetails.push({
+          section: fitSection,
+          attrName: hasElasticWaist ? "پهنای کمر کشسانی (روی میز)" : "پهنای کمر (روی میز)",
+          attrVal: elasticWaistCm,
+        });
+      } else if (isBigItem && hasElasticWaist) {
+        bigFitDetails.push({ section: fitSection, attrName: "فرم کمر", attrVal: "کمرکش پهن و راحت مناسب سایز بزرگ" });
+      }
+      if (isBigItem && thighSpan) {
+        bigFitDetails.push({ section: fitSection, attrName: "عرض ران سایز بزرگ", attrVal: `${thighSpan} سانتی‌متر` });
+      }
+    }
   } else if (cleanRawDim) {
     measureDetails = [{ attrName: "ابعاد ثبت‌شده", attrVal: fa0(cleanRawDim) }];
     measurementsCm = { "ابعاد": cleanRawDim };
     measurementsSummary = fa0(cleanRawDim);
+    if (isBigItem && hasElasticWaist) {
+      bigFitDetails.push({ section: "قواره سایز بزرگ، فاق و کمر", attrName: "فرم کمر", attrVal: "کمرکش پهن و راحت مناسب سایز بزرگ" });
+    }
+  } else if (isBigItem && hasElasticWaist) {
+    bigFitDetails.push({ section: "قواره سایز بزرگ، فاق و کمر", attrName: "فرم کمر", attrVal: "کمرکش پهن و راحت مناسب سایز بزرگ" });
   }
+  const fitSummary = bigFitDetails.map((d) => `${d.attrName}: ${d.attrVal}`).join(" · ") || null;
   let seasonCode = "all_season";
   let seasonFa = "چهارفصل";
   if (p.cat === "sweat" || [69808106, 64346408, 60467399, 60192679].includes(p.id)) {
@@ -5512,6 +5639,11 @@ function productFeedMeta(ctx, p) {
     measureDetails,
     measurementsCm,
     measurementsSummary,
+    hasElasticWaist,
+    riseCm,
+    elasticWaistCm,
+    bigFitDetails,
+    fitSummary,
     ageGroup: p.cat === "kids" ? "kids" : "adult",
     ageGroupFa: p.cat === "kids" ? "نوجوان و پسرانه" : "بزرگسال",
     gender: p.id === 58203280 ? "unisex" : "male",
@@ -5546,6 +5678,15 @@ function productsFeed(ctx) {
     const sizeGuideDetailXml = meta.sizeGuideUrl
       ? `\n<g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>${xmlEsc(meta.sizeGuideUrl)}</g:attribute_value></g:product_detail>`
       : "";
+    const savingsDetailXml = meta.savingsToman > 0
+      ? `\n<g:product_detail><g:section_name>تخفیف و فروش</g:section_name><g:attribute_name>سود تخفیف خریدار</g:attribute_name><g:attribute_value>${xmlEsc(`${fa(meta.savingsToman)} تومان (${fa(discountPct(p))}٪ تخفیف)`)}</g:attribute_value></g:product_detail>`
+      : "";
+    const weeklySalesDetailXml = meta.weeklySalesCount > 0
+      ? `\n<g:product_detail><g:section_name>تخفیف و فروش</g:section_name><g:attribute_name>فروش هفتگی غرفه</g:attribute_name><g:attribute_value>${xmlEsc(`${fa(meta.weeklySalesCount)} سفارش در هفته اخیر`)}</g:attribute_value></g:product_detail>`
+      : "";
+    const fitDetailXml = (meta.bigFitDetails || [])
+      .map((d) => `\n<g:product_detail><g:section_name>${xmlEsc(d.section)}</g:section_name><g:attribute_name>${xmlEsc(d.attrName)}</g:attribute_name><g:attribute_value>${xmlEsc(d.attrVal)}</g:attribute_value></g:product_detail>`)
+      .join("");
     return `<item>
 <g:id>${p.id}</g:id>
 <title>${xmlEsc(p.title)}</title>
@@ -5564,7 +5705,7 @@ ${p.oldPrice && p.oldPrice > p.price ? `<g:price>${p.oldPrice * 10} IRR</g:price
 <g:custom_label_1>${xmlEsc(meta.seasonFa)}</g:custom_label_1>
 <g:custom_label_2>${meta.sizeSegment}</g:custom_label_2>
 <g:custom_label_3>${meta.videoLabel}</g:custom_label_3>
-<g:custom_label_4>${meta.promoBadgeLabel}</g:custom_label_4>${detailXml}${colorDetailXml}${sizeGuideDetailXml}
+<g:custom_label_4>${meta.promoBadgeLabel}</g:custom_label_4>${detailXml}${colorDetailXml}${sizeGuideDetailXml}${savingsDetailXml}${weeklySalesDetailXml}${fitDetailXml}
 </item>`;
   }).join("\n");
   return fillSizes(ctx, `<?xml version="1.0" encoding="UTF-8"?>
@@ -5593,6 +5734,7 @@ function torobFeed(ctx) {
         current_price: p.price,
         old_price: p.oldPrice || null,
         discount_percent: discountPct(p),
+        savings_toman: meta.savingsToman,
         price_irr: p.price * 10,
         availability: p.inStock ? "instock" : "outofstock",
         image_url: meta.mainImg,
@@ -5601,6 +5743,7 @@ function torobFeed(ctx) {
         video_url: p.video && p.video.url ? p.video.url : null,
         has_real_video: meta.hasRealVideo,
         is_weekly_bestseller: meta.isWeeklyBestseller,
+        weekly_sales_count: meta.weeklySalesCount,
         custom_label_3: meta.videoLabel,
         custom_label_4: meta.promoBadgeLabel,
         size_guide_url: meta.sizeGuideUrl,
@@ -5616,17 +5759,25 @@ function torobFeed(ctx) {
         size_summary: sizeSpanText(liveSizes(p)) || null,
         measurements_cm: meta.measurementsCm,
         measurements_summary: meta.measurementsSummary ? fillSizes(ctx, meta.measurementsSummary) : null,
+        has_elastic_waist: meta.hasElasticWaist,
+        rise_cm: meta.riseCm,
+        elastic_waist_cm: meta.elasticWaistCm,
+        fit_details: meta.fitSummary ? fillSizes(ctx, meta.fitSummary) : null,
         sizes: liveSizes(p),
         colors: meta.inStockColors,
         in_stock_colors: meta.inStockColors,
         all_colors: p.colors,
-        variants: (Array.isArray(p.variants) && p.variants.length ? p.variants : []).map((v) => ({
-          color: v.color || null,
-          size: v.size || null,
-          price: v.price > 0 ? v.price : p.price,
-          availability: (v.stock || 0) > 0 ? "instock" : "outofstock",
-          image_url: (v.color && meta.allColorImageMap[v.color]) || meta.mainImg,
-        })),
+        variants: (Array.isArray(p.variants) && p.variants.length ? p.variants : []).map((v) => {
+          const vp = v.price > 0 ? v.price : p.price;
+          return {
+            color: v.color || null,
+            size: v.size || null,
+            price: vp,
+            savings_toman: p.oldPrice && p.oldPrice > vp ? p.oldPrice - vp : 0,
+            availability: (v.stock || 0) > 0 ? "instock" : "outofstock",
+            image_url: (v.color && meta.allColorImageMap[v.color]) || meta.mainImg,
+          };
+        }),
         guarantee: "ضمانت سلامت و اصالت المارت بازار تبریز و خرید امن باسلام",
       };
     }),
