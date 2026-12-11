@@ -19,8 +19,8 @@
   "name": "تیشرت سایز خیلی بزرگ مردانه (4XL و 5XL)",
   "price": 17500000,
   "stock": 9,
-  "sales_count": 0,
-  "sales_count_week": 0,
+  "sales_count": 1,
+  "sales_count_week": 1,
   "rating": {
    "average": 0,
    "count": 0,
@@ -182,7 +182,7 @@
   "id": 70297648,
   "name": "شلوار کتان کشی مردانه سایز بزرگ 4XL تا 6XL",
   "price": 15635000,
-  "stock": 27,
+  "stock": 26,
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
@@ -452,7 +452,7 @@
   "name": "سویشرت تمام زیپ کلاهدار داخل کرکی",
   "price": 26500000,
   "stock": 195,
-  "sales_count": 11,
+  "sales_count": 12,
   "sales_count_week": 3,
   "rating": {
    "average": 4.2,
