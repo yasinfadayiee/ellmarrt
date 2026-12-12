@@ -7,10 +7,12 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const https = require("node:https");
-const sharp = require("sharp");
 const { load, colorsOf } = require("./catalog");
 const { overrides } = require("./overrides");
 const COLOR_NAMES = require("../data/color-names");
+
+let _sharp = null;
+const getSharp = () => (_sharp || (_sharp = require("sharp")));
 
 const ROOT = path.join(__dirname, "..");
 const RAW = path.join(ROOT, "data-raw");
@@ -233,7 +235,7 @@ async function callGeminiImage(apiKey, refImagePath, prompt) {
     "gemini-3.1-flash-image-preview",
   ].filter(Boolean);
 
-  const imgBuf = await sharp(refImagePath).jpeg({ quality: 90 }).toBuffer();
+  const imgBuf = await getSharp()(refImagePath).jpeg({ quality: 90 }).toBuffer();
   const b64 = imgBuf.toString("base64");
   let lastErr = null;
 
@@ -269,7 +271,7 @@ async function callGeminiImage(apiKey, refImagePath, prompt) {
       }
       const rawB64 = (imgPart.inlineData || imgPart.inline_data).data;
       const outBuf = Buffer.from(rawB64, "base64");
-      const meta = await sharp(outBuf).metadata();
+      const meta = await getSharp()(outBuf).metadata();
       if (!meta.width || !meta.height || meta.width < 400 || meta.height < 400) {
         lastErr = new Error(`Gemini ${model} returned invalid dimensions (${meta.width}x${meta.height})`);
         continue;
@@ -284,7 +286,7 @@ async function callGeminiImage(apiKey, refImagePath, prompt) {
 
 async function saveNormalizedWebp(buf, outPath) {
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  await sharp(buf)
+  await getSharp()(buf)
     .resize(1024, 1280, { fit: "cover", position: "attention" })
     .webp({ quality: 88, effort: 5 })
     .toFile(outPath);

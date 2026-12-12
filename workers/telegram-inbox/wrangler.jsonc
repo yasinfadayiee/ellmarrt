@@ -3,6 +3,13 @@
   "account_id": "654880a739ed5a6aa63615e16eda8cd0",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
+  "vars": {
+    "GITHUB_REPO": "yasinfadayiee/ellmarrt",
+    "GITHUB_WORKFLOW": "telegram-bot.yml"
+  },
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
   "d1_databases": [
     {
       "binding": "DB",

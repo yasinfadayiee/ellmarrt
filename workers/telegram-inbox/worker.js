@@ -1,5 +1,4 @@
-// Cloudflare Worker + D1 webhook inbox for @ELLMARRTAutopilotbot.
-// Setting Telegram's webhook here permanently prevents stale getUpdates pollers on other PCs from stealing updates.
+// Cloudflare Worker + D1 webhook inbox & instant GitHub Actions dispatcher for @ELLMARRTAutopilotbot.
 
 function timingSafeEqual(a, b) {
   const sa = new TextEncoder().encode(String(a || ""));
@@ -26,12 +25,62 @@ function isAuthorizedBearer(request, secret) {
   return timingSafeEqual(auth.slice(7).trim(), secret);
 }
 
+async function getMeta(db, key) {
+  const row = await db.prepare("SELECT v FROM bot_meta WHERE k = ?").bind(key).first();
+  return row && Number.isFinite(Number(row.v)) ? Number(row.v) : 0;
+}
+
+async function setMeta(db, key, val) {
+  await db
+    .prepare("INSERT INTO bot_meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v")
+    .bind(key, Math.trunc(Number(val) || 0))
+    .run();
+}
+
+async function dispatchGitHubRunner(env) {
+  const token = (env.GITHUB_DISPATCH_TOKEN || "").trim();
+  if (!token) return { ok: false, status: 0, error: "missing_github_dispatch_token" };
+  const repo = (env.GITHUB_REPO || "yasinfadayiee/ellmarrt").trim();
+  const workflow = (env.GITHUB_WORKFLOW || "telegram-bot.yml").trim();
+  const res = await fetch(
+    `https://api.github.com/repos/${repo}/actions/workflows/${workflow}/dispatches`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "Content-Type": "application/json",
+        "User-Agent": "ellmarrt-bot-inbox/2.0",
+      },
+      body: JSON.stringify({
+        ref: "main",
+        inputs: { poll_seconds: "240", announce: "false" },
+      }),
+    }
+  );
+  return { ok: res.status === 204 || res.ok, status: res.status };
+}
+
+async function ensureRunnerAwake(env, { force = false } = {}) {
+  const now = Date.now();
+  const [lastDrain, lastDispatch] = await Promise.all([
+    getMeta(env.DB, "last_drain_at"),
+    getMeta(env.DB, "last_dispatch_at"),
+  ]);
+  if (!force && (now - lastDrain < 6000 || now - lastDispatch < 12000)) {
+    return { skipped: true };
+  }
+  await setMeta(env.DB, "last_dispatch_at", now);
+  return await dispatchGitHubRunner(env);
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (request.method === "GET" && url.pathname === "/health") {
-      return json({ ok: true, service: "ellmarrt-bot-inbox" });
+      return json({ ok: true, service: "ellmarrt-bot-inbox", version: 2 });
     }
 
     if (request.method === "POST" && url.pathname === "/tg-webhook") {
@@ -51,6 +100,7 @@ export default {
         )
           .bind(update.update_id, JSON.stringify(update), Date.now())
           .run();
+        ctx.waitUntil(ensureRunnerAwake(env).catch(() => {}));
       }
       return json({ ok: true });
     }
@@ -59,6 +109,7 @@ export default {
       if (!isAuthorizedBearer(request, env.POLL_SECRET)) {
         return json({ ok: false, error: "unauthorized" }, 401);
       }
+      await setMeta(env.DB, "last_drain_at", Date.now());
       const res = await env.DB.prepare(
         "SELECT update_id, payload FROM tg_updates ORDER BY update_id ASC LIMIT 25"
       ).all();
@@ -88,6 +139,45 @@ export default {
       return json({ ok: true });
     }
 
+    if (request.method === "POST" && url.pathname === "/bye") {
+      if (!isAuthorizedBearer(request, env.POLL_SECRET)) {
+        return json({ ok: false, error: "unauthorized" }, 401);
+      }
+      await setMeta(env.DB, "last_drain_at", 0);
+      const row = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM tg_updates").first();
+      if ((row && Number(row.cnt)) > 0) {
+        ctx.waitUntil(ensureRunnerAwake(env, { force: true }).catch(() => {}));
+      }
+      return json({ ok: true });
+    }
+
+    if (request.method === "POST" && url.pathname === "/wake") {
+      if (!isAuthorizedBearer(request, env.GITHUB_DISPATCH_TOKEN)) {
+        return json({ ok: false, error: "unauthorized" }, 401);
+      }
+      const row = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM tg_updates").first();
+      const cnt = (row && Number(row.cnt)) || 0;
+      if (cnt > 0) {
+        const dispatched = await ensureRunnerAwake(env, { force: true });
+        return json({ ok: true, pending: cnt, dispatched });
+      }
+      return json({ ok: true, pending: 0 });
+    }
+
     return json({ ok: false, error: "not_found" }, 404);
+  },
+
+  async scheduled(event, env, ctx) {
+    const row = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM tg_updates").first();
+    const cnt = (row && Number(row.cnt)) || 0;
+    if (cnt <= 0) return;
+    const now = Date.now();
+    const [lastDrain, lastDispatch] = await Promise.all([
+      getMeta(env.DB, "last_drain_at"),
+      getMeta(env.DB, "last_dispatch_at"),
+    ]);
+    if (now - lastDrain >= 10000 && now - lastDispatch >= 25000) {
+      ctx.waitUntil(ensureRunnerAwake(env, { force: true }).catch(() => {}));
+    }
   },
 };

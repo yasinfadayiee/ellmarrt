@@ -9,6 +9,7 @@ const {
   parseAllowedChatIds,
   parseBacklog,
   createHandler,
+  createInboxClient,
   pollInboxOnce,
   ADD_PROMPT_SIGNATURE,
 } = require("./telegram-bot");
@@ -205,4 +206,32 @@ test("pollInboxOnce drains updates, deduplicates seenIds, and acks max_update_id
   assert.equal(res.maxUpdateId, 102);
   assert.deepEqual(acked, [102]);
   assert.equal(ctx.sent.length, 2);
+});
+
+test("pollInboxOnce coalesces duplicate read-only callback queries in one batch and createInboxClient exposes bye", async () => {
+  const ctx = makeTempEnv();
+  let answeredDuplicates = 0;
+  const mockTg = {
+    answerCallbackQuery: async () => { answeredDuplicates++; return { ok: true }; },
+  };
+  const mockInbox = {
+    drain: async () => ({
+      ok: true,
+      updates: [
+        { update_id: 201, callback_query: { id: "c1", data: "cb:photos", from: { id: 111 }, message: { chat: { id: 111 } } } },
+        { update_id: 202, callback_query: { id: "c2", data: "cb:photos", from: { id: 111 }, message: { chat: { id: 111 } } } },
+      ],
+    }),
+    ack: async () => ({ ok: true }),
+  };
+
+  const res = await pollInboxOnce(mockInbox, ctx.handler.handleUpdate, new Set(), mockTg);
+  assert.equal(res.ok, true);
+  assert.equal(res.processed, 1);
+  assert.equal(res.maxUpdateId, 202);
+  assert.equal(answeredDuplicates, 1);
+  assert.equal(ctx.sent.length, 1);
+
+  const client = createInboxClient("https://example.workers.dev", "secret");
+  assert.equal(typeof client.bye, "function");
 });

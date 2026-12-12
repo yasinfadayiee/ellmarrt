@@ -1,14 +1,12 @@
 name: Telegram Interactive Bot
 
 on:
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch:
     inputs:
       poll_seconds:
         description: "How many seconds to drain webhook inbox / poll Telegram updates"
         required: false
-        default: "270"
+        default: "240"
       announce:
         description: "Send activation menu message to owner chats"
         required: false
@@ -40,16 +38,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci --no-audit --no-fund
       - name: Run Telegram interactive bot poller
         env:
-          POLL_SECONDS: ${{ github.event.inputs.poll_seconds || '270' }}
+          POLL_SECONDS: ${{ github.event.inputs.poll_seconds || '240' }}
           ANNOUNCE: ${{ github.event.inputs.announce || 'false' }}
         run: |
+          node -v
           git config user.name "ellmarrt-bot"
           git config user.email "actions@users.noreply.github.com"
           EXTRA=""

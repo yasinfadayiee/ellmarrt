@@ -3,3 +3,8 @@ CREATE TABLE IF NOT EXISTS tg_updates (
   payload TEXT NOT NULL,
   received_at INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS bot_meta (
+  k TEXT PRIMARY KEY,
+  v INTEGER NOT NULL
+);

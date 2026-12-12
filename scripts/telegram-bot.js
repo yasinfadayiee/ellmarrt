@@ -657,7 +657,7 @@ function createHandler(deps = {}) {
       if (allowedChats.size && !allowedChats.has(chatId)) {
         return { ignored: true, reason: "unauthorized_callback" };
       }
-      await tg.answerCallbackQuery(cq.id);
+      await tg.answerCallbackQuery(cq.id).catch(() => {});
       const data = String(cq.data || "");
       if (data === "cb:menu") return tg.sendMessage(chatId, formatHelp(), { reply_markup: MAIN_KEYBOARD });
       if (data === "cb:help") return tg.sendMessage(chatId, formatHelp(), { reply_markup: MAIN_KEYBOARD });
@@ -767,10 +767,24 @@ function createInboxClient(baseUrl, pollSecret) {
       const res = await httpsJson(`${cleanBase}/ack`, "POST", headers, { max_update_id: maxUpdateId }, 15000);
       return res.json || { ok: res.ok, status: res.status };
     },
+    bye: async () => {
+      const res = await httpsJson(`${cleanBase}/bye`, "POST", headers, {}, 10000);
+      return res.json || { ok: res.ok, status: res.status };
+    },
   };
 }
 
-async function pollInboxOnce(inbox, handleUpdate, seenIds = new Set()) {
+const READ_ONLY_CBS = new Set([
+  "cb:menu",
+  "cb:help",
+  "cb:status",
+  "cb:report",
+  "cb:queue",
+  "cb:products",
+  "cb:photos",
+]);
+
+async function pollInboxOnce(inbox, handleUpdate, seenIds = new Set(), tg = null) {
   const res = await inbox.drain();
   if (!res || !res.ok) {
     return { ok: false, processed: 0, maxUpdateId: null, error: (res && (res.error || res.description || `HTTP ${res.status}`)) || "drain_failed" };
@@ -780,6 +794,7 @@ async function pollInboxOnce(inbox, handleUpdate, seenIds = new Set()) {
 
   let processed = 0;
   let maxUpdateId = null;
+  const seenReadOnlyCb = new Set();
   for (const u of updates) {
     if (u && Number.isInteger(u.update_id)) {
       if (maxUpdateId == null || u.update_id > maxUpdateId) maxUpdateId = u.update_id;
@@ -788,6 +803,21 @@ async function pollInboxOnce(inbox, handleUpdate, seenIds = new Set()) {
       if (seenIds.size > 500) {
         const first = seenIds.values().next().value;
         seenIds.delete(first);
+      }
+    }
+    if (u && u.callback_query) {
+      const cq = u.callback_query;
+      const chatId = String((cq.message && cq.message.chat && cq.message.chat.id) || (cq.from && cq.from.id) || "");
+      const data = String(cq.data || "");
+      if (READ_ONLY_CBS.has(data)) {
+        const key = `${chatId}:${data}`;
+        if (seenReadOnlyCb.has(key)) {
+          if (tg && typeof tg.answerCallbackQuery === "function") {
+            await tg.answerCallbackQuery(cq.id).catch(() => {});
+          }
+          continue;
+        }
+        seenReadOnlyCb.add(key);
       }
     }
     await handleUpdate(u);
@@ -802,7 +832,7 @@ async function pollInboxOnce(inbox, handleUpdate, seenIds = new Set()) {
 async function runBot(opts = {}) {
   const dryRun = Boolean(opts.dryRun);
   const announce = Boolean(opts.announce);
-  const pollSeconds = Number.isFinite(opts.pollSeconds) ? opts.pollSeconds : 270;
+  const pollSeconds = Number.isFinite(opts.pollSeconds) ? opts.pollSeconds : 240;
   const token = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
   const allowedChats = parseAllowedChatIds(process.env.TELEGRAM_CHAT_ID, process.env.TELEGRAM_CHAT_ID_2);
   const inboxUrl = (process.env.ELLMARRT_BOT_INBOX_URL || "").trim().replace(/\/$/, "");
@@ -854,29 +884,36 @@ async function runBot(opts = {}) {
   }
 
   const { handleUpdate } = createHandler({ tg, allowedChats });
-  const deadline = Date.now() + Math.max(0, pollSeconds) * 1000;
+  let deadline = Date.now() + Math.max(0, pollSeconds) * 1000;
+  const hardDeadline = Date.now() + 310 * 1000;
   let processed = 0;
 
   if (useInbox) {
     const inbox = createInboxClient(inboxUrl, pollSecret);
     const seenIds = new Set();
-    while (Date.now() < deadline) {
-      try {
-        const res = await pollInboxOnce(inbox, handleUpdate, seenIds);
-        if (!res.ok) {
-          console.warn("Inbox drain error:", res.error);
-          await new Promise((r) => setTimeout(r, 4000));
-          continue;
+    try {
+      while (Date.now() < deadline) {
+        try {
+          const res = await pollInboxOnce(inbox, handleUpdate, seenIds, tg);
+          if (!res.ok) {
+            console.warn("Inbox drain error:", res.error);
+            await new Promise((r) => setTimeout(r, 3000));
+            continue;
+          }
+          processed += res.processed;
+          if (res.processed > 0) {
+            deadline = Math.min(hardDeadline, Math.max(deadline, Date.now() + 120 * 1000));
+          } else {
+            const waitMs = Math.min(1500, Math.max(0, deadline - Date.now()));
+            if (waitMs > 0) await new Promise((r) => setTimeout(r, waitMs));
+          }
+        } catch (err) {
+          console.error("Inbox polling error:", err.message || err);
+          await new Promise((r) => setTimeout(r, 3000));
         }
-        processed += res.processed;
-        if (res.processed === 0) {
-          const waitMs = Math.min(3000, Math.max(0, deadline - Date.now()));
-          if (waitMs > 0) await new Promise((r) => setTimeout(r, waitMs));
-        }
-      } catch (err) {
-        console.error("Inbox polling error:", err.message || err);
-        await new Promise((r) => setTimeout(r, 4000));
       }
+    } finally {
+      await inbox.bye().catch(() => {});
     }
     console.log(`Inbox polling session finished cleanly. Processed ${processed} update(s).`);
     return;
@@ -916,11 +953,11 @@ async function runBot(opts = {}) {
 function parseCli(argv) {
   const args = argv.slice(2);
   const pollIdx = args.indexOf("--poll-seconds");
-  const pollSeconds = pollIdx >= 0 && args[pollIdx + 1] ? Number(args[pollIdx + 1]) : 270;
+  const pollSeconds = pollIdx >= 0 && args[pollIdx + 1] ? Number(args[pollIdx + 1]) : 240;
   return {
     dryRun: args.includes("--dry-run"),
     announce: args.includes("--announce"),
-    pollSeconds: Number.isFinite(pollSeconds) ? pollSeconds : 270,
+    pollSeconds: Number.isFinite(pollSeconds) ? pollSeconds : 240,
   };
 }
 
