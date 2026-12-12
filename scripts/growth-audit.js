@@ -8,6 +8,7 @@ const { load } = require("./catalog");
 const CURATED = require("../data/curated");
 const { measures } = require("./measures");
 const { checkHostLock, printDecommissionedBanner } = require("./host-lock");
+const { findMissingPhotos } = require("./enhance-product-photos");
 
 const ROOT = path.join(__dirname, "..");
 const DOCS = path.join(ROOT, "docs");
@@ -147,8 +148,9 @@ function readGscLatest() {
 
 function main() {
   const asJson = process.argv.includes("--json");
+  const forceRun = process.argv.includes("--force");
   const lock = checkHostLock();
-  if (!lock.ok) {
+  if (!lock.ok && !forceRun) {
     if (asJson) {
       console.log(
         JSON.stringify(
@@ -199,6 +201,7 @@ function main() {
     .sort((a, b) => b.discountPct - a.discountPct);
 
   const productsWithVideoInBasalam = inStock.filter((p) => Boolean(p.hasVideo)).length;
+  const { missingHero: missingStudioPhotos, missingColors: missingColorPhotos } = findMissingPhotos();
 
   const htmlFiles = walkHtml(DOCS);
   const titleNearCap = [];
@@ -337,6 +340,8 @@ function main() {
       trendingThisWeek,
       discountedInStock,
       offersPageExists,
+      missingStudioPhotos,
+      missingColorPhotosCount: missingColorPhotos.reduce((acc, g) => acc + g.items.length, 0),
     },
     videoCoverage: {
       productsWithVideoInBasalam,
@@ -394,6 +399,7 @@ function main() {
 
   console.log("=== ELLMARRT Growth Engine Audit (v3 — Multi-Section Orchestrator) ===");
   console.log(`Catalog: ${report.catalog.inStock}/${report.catalog.totalProducts} in stock | Big Size (3XL-6XL): ${report.catalog.bigSizeInStock} | Size Charts: ${report.catalog.withSizeChart}`);
+  console.log(`Missing studio lookbook photos: ${missingStudioPhotos.length}${missingStudioPhotos.length ? " -> " + missingStudioPhotos.map((x) => `${x.id}(${x.cat})`).join(", ") : " (all synced!)"}`);
   console.log(`Uncurated products: ${uncurated.length}${uncurated.length ? " -> " + uncurated.map((x) => `${x.id}(${x.title})`).join(", ") : ""}`);
   console.log(`Unparsed cm descriptions: ${unparsedWithCm.length}${unparsedWithCm.length ? " -> " + unparsedWithCm.map((x) => x.id).join(", ") : ""}`);
   console.log(`Commerce Goldmines: ${trendingThisWeek.length} hot weekly sellers | ${discountedInStock.length} discounted items (/offers/ exists: ${offersPageExists}) | Videos: ${pagesWithVideoSchema}/${productsWithVideoInBasalam} on site`);

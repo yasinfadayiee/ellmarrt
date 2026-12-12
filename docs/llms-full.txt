@@ -440,7 +440,8 @@
 - سایزهای موجود: 3XL، 4XL، 5XL، 6XL
 - رنگ‌های موجود: یشمی، سدری، طوسی
 - اندازه‌های واقعی (سانتی‌متر): 4XL: قد ۱۰۵، دور کمر ۴۴ تا ۶۲، فاق ۳۳، عرض ران ۳۲، عرض دمپا ۱۹ | 5XL: قد ۱۰۵، دور کمر ۴۴ تا ۶۲، فاق ۳۲، عرض ران ۳۳، عرض دمپا ۲۱ | 6XL: قد ۱۰۶، دور کمر ۴۴ تا ۶۲، فاق ۳۴، عرض ران ۳۴، عرض دمپا ۲۲
-- تصویر اصلی: https://ellmarrt.ir/assets/p/70297648-960.webp
+- تصویر اصلی: https://ellmarrt.ir/assets/p/70297648-k0-960.webp
+- نقشه تصاویر اختصاصی هر رنگ: یشمی: https://ellmarrt.ir/assets/p/70297648-k0-960.webp | سدری: https://ellmarrt.ir/assets/p/70297648-k1-960.webp | طوسی: https://ellmarrt.ir/assets/p/70297648-k2-960.webp
 - ویدیوی واقعی حجره: https://statics.basalam.com/public-293/video/product/X6zxOW/12-09/69fcdbda-3c5c-4753-ae78-71a59284235d.mov_480X640_1500K.mov
 - لینک صفحه: https://ellmarrt.ir/p/70297648/
 - لینک خرید باسلام: https://basalam.com/piraysh/product/70297648

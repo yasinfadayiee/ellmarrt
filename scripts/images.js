@@ -55,12 +55,31 @@ const upload = (rel) => { const f = rel && path.join(ROOT, rel); return f && fs.
     const O = overrides.products[id] || {};
     const OI = O.images || {};
     let src = upload(OI.main) || path.join(GEM, `${id}.webp`);
-    // new product without a studio shot yet: build the hero from its first Basalam photo
+    // new product without a studio shot yet: trim excessive white borders and normalize to site lookbook ratio/tone
     const firstOrig = path.join(ORIG, `${id}-0.jpg`);
     if (!fs.existsSync(src) && fs.existsSync(firstOrig)) {
       src = path.join(ROOT, ".cache", `${id}.webp`);
       fs.mkdirSync(path.dirname(src), { recursive: true });
-      await sharp(firstOrig).resize(1280, 1600, { fit: "cover", position: "attention" }).webp({ quality: 88 }).toFile(src);
+      const origMeta = await sharp(firstOrig).metadata();
+      let pipelineInput = firstOrig;
+      try {
+        const trimmed = await sharp(firstOrig).trim({ threshold: 16 }).toBuffer({ resolveWithObject: true });
+        if (
+          trimmed.info &&
+          origMeta.width &&
+          origMeta.height &&
+          trimmed.info.width >= origMeta.width * 0.6 &&
+          trimmed.info.height >= origMeta.height * 0.6
+        ) {
+          pipelineInput = trimmed.data;
+        }
+      } catch {}
+      await sharp(pipelineInput)
+        .resize(1280, 1600, { fit: "cover", position: "attention" })
+        .modulate({ brightness: 1.02, saturation: 1.04 })
+        .sharpen({ sigma: 0.75 })
+        .webp({ quality: 88 })
+        .toFile(src);
     }
     const m = { hero: null, gallery: [] };
     if (fs.existsSync(src)) {

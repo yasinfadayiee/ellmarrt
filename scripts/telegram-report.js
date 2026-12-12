@@ -10,6 +10,19 @@ const ROOT = path.join(__dirname, "..");
 const ENGINE_FILE = path.join(ROOT, "GROWTH-ENGINE.md");
 const TOROB_FEED = path.join(ROOT, "docs", "assets", "torob-feed.json");
 
+const MAIN_KEYBOARD = {
+  inline_keyboard: [
+    [
+      { text: "📊 وضعیت سایت", callback_data: "cb:status" },
+      { text: "📋 صف کارها", callback_data: "cb:queue" },
+    ],
+    [
+      { text: "➕ افزودن کار جدید", callback_data: "cb:add_prompt" },
+      { text: "🔄 سینک باسلام", callback_data: "cb:sync" },
+    ],
+  ],
+};
+
 const fa = (n) => Number(n).toLocaleString("fa-IR");
 
 function parseEngine(md) {
@@ -124,7 +137,7 @@ function postTelegram(token, bodyStr) {
   });
 }
 
-async function sendToBot({ label, token, chatIds }, text) {
+async function sendToBot({ label, token, chatIds, replyMarkup = MAIN_KEYBOARD }, text) {
   const cleanToken = (token || "").trim();
   const chats = (chatIds || "").split(",").map((s) => s.trim()).filter(Boolean);
   if (!cleanToken || !chats.length) {
@@ -134,11 +147,13 @@ async function sendToBot({ label, token, chatIds }, text) {
 
   let sent = 0;
   for (const chatId of chats) {
-    const bodyStr = new URLSearchParams({
+    const params = {
       chat_id: chatId,
       text,
       disable_web_page_preview: "true",
-    }).toString();
+    };
+    if (replyMarkup) params.reply_markup = JSON.stringify(replyMarkup);
+    const bodyStr = new URLSearchParams(params).toString();
 
     let lastErr = null;
     for (let attempt = 1; attempt <= 3; attempt++) {
@@ -191,7 +206,18 @@ async function main() {
   console.log(`Telegram report complete: ${totalSent} delivery(ies) sent.`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
+
+module.exports = {
+  parseEngine,
+  readCatalogStats,
+  buildMessage,
+  postTelegram,
+  sendToBot,
+  MAIN_KEYBOARD,
+};

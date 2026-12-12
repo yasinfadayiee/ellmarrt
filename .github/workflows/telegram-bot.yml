@@ -1,0 +1,54 @@
+name: Telegram Interactive Bot
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      poll_seconds:
+        description: "How many seconds to long-poll Telegram updates"
+        required: false
+        default: "260"
+      announce:
+        description: "Send activation menu message to owner chats"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: telegram-bot-listener
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      TELEGRAM_CHAT_ID_2: ${{ secrets.TELEGRAM_CHAT_ID_2 }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Run Telegram interactive bot poller
+        env:
+          POLL_SECONDS: ${{ github.event.inputs.poll_seconds || '260' }}
+          ANNOUNCE: ${{ github.event.inputs.announce || 'false' }}
+        run: |
+          git config user.name "ellmarrt-bot"
+          git config user.email "actions@users.noreply.github.com"
+          EXTRA=""
+          if [ "$ANNOUNCE" = "true" ]; then EXTRA="--announce"; fi
+          node scripts/telegram-bot.js --poll-seconds "$POLL_SECONDS" $EXTRA

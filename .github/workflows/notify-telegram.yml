@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   notify:
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip-report]')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:

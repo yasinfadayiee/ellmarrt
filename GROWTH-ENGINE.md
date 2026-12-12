@@ -32,7 +32,9 @@
 
 در هر شیفت (با مغز **Gemini 4 Carbon High + Orchestrator**):
 1. ابتدا `node scripts/sync-repo.js` و سپس `node scripts/growth-audit.js --json` را اجرا کن (بدون زنجیره‌سازی `&&` در PowerShell) تا خروجی `sectionGaps`، `uncoveredClusters`، `feedGaps`، `dailyQuotas`، `eligibleTitleNearCap`، `underlinkedProducts`، `underlinkedCommercialHubs` و `activeCtrCooldowns` خوانده شود.
-2. **کار ضروری فوری:** اگر محصول جدیدی از باسلام اضافه شده که در `data/curated.js` نیست، فوراً با حقایق واقعی `data-raw/<id>.json` کیوریت کن (`<=55` کاراکتر).
+2. **کار ضروری فوری (کیوریت + تبدیل عکس محصولات جدید):**
+   * اگر محصول جدیدی از باسلام اضافه شده که در `data/curated.js` نیست، فوراً با حقایق واقعی `data-raw/<id>.json` کیوریت کن (`<=55` کاراکتر).
+   * اگر `growth-audit.js --json` محصولاتی در `catalog.missingStudioPhotos` نشان داد (محصول جدید بدون عکس مدل سایت در `src-images/gemini/<id>.webp`)، فوراً با `node scripts/enhance-product-photos.js --queue-only` عکس مرجع باسلام (`src-images/orig/<id>-0.jpg`) را بگیر، با ابزار `image-generator` و پرامپت ثبت‌شده در `missingStudioPhotos` عکس مدل استاندارد ۴:۵ سایت را در `src-images/gemini/<id>.webp` (`1024×1280` WebP) بساز و `node scripts/images.js` را اجرا کن (هرگز عکس‌های تاییدشده قبلی در `src-images/gemini/` را تغییر نده).
 3. **اجرای دسته‌ای ۳ تا ۴ کار متمایز و غیرتکراری روی بخش‌های مختلف سایت (۱۸ تا ۲۴ ارتقای واقعی در روز):** ۳ تا ۴ مورد پربازده و غیرتداخل از Backlog انتخاب و در یک نوبت هماهنگ اجرا کن؛ به‌طوری‌که هر کار به یکی از ستون‌های متفاوت سایت بپردازد (هاب‌های دسته/رنگ/استایل/قیمت، صفحات سایز/وزن/سایز بزرگ/تبریز/عمده، راهنماهای خرید و صفحات محصول، فیدهای AI/ترب/مرچنت و اسکیما، و ابزارهای تبدیل UX/تصاویر اختصاصی). از بازتولید کارهای تکراری که قبلاً در `sectionGaps` برطرف شده‌اند اکیداً خودداری کن.
 4. **۴ قفل ایمنی ضدجریمه و ضدتکرار:**
    * **سقف آدرس جدید (`dailyQuotas`):** حداکثر **۱ صفحه/آدرس جدید در هر شیفت** و **حداکثر ۲ آدرس جدید در کل شبانه‌روز (`YYYY-MM-DD`)**؛ پس از رسیدن به سقف روزانه فقط روی ارتقای صفحات موجود (GEO، ویدیو، جداول، لینک‌سازی داخلی و UI/UX) کار کن. (`publish-daily.js` نیز از اضافه شدن >۳ URL جدید در یک شیفت جلوگیری می‌کند.)

@@ -29,6 +29,11 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Pull products, stock and reviews from Basalam
         run: node scripts/sync-basalam.js
+      - name: Enhance photos for new products
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/enhance-product-photos.js --colors --limit 4
       - name: Images for new products
         run: node scripts/images.js
       - name: Build site
@@ -38,10 +43,10 @@ jobs:
       - name: Commit if anything changed
         id: publish
         run: |
-          if [ -z "$(git status --porcelain data-raw data docs assets)" ]; then echo "no changes"; echo "pushed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -z "$(git status --porcelain data-raw data docs assets src-images/gemini)" ]; then echo "no changes"; echo "pushed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           git config user.name "ellmarrt-sync"
           git config user.email "actions@users.noreply.github.com"
-          git add data-raw data docs assets
+          git add data-raw data docs assets src-images/gemini
           git commit -m "Sync stock and prices from Basalam ($(date -u +%Y-%m-%dT%H:%MZ))"
           git pull --rebase -q origin main
           git push
