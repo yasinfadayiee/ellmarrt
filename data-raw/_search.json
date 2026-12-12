@@ -324,27 +324,10 @@
   "video": null
  },
  {
-  "id": 65852930,
-  "name": "ست غواصی اسپرت مردانه نیم زیپ بگ دو نواری",
-  "price": 35750000,
-  "stock": 6,
-  "sales_count": 0,
-  "sales_count_week": 0,
-  "rating": {
-   "average": 0,
-   "count": 0,
-   "signals": 0
-  },
-  "categoryTitle": "لباس ورزشی مردانه و پسرانه",
-  "video": {
-   "PRIMARY": "https://statics.basalam.com/public-287/video/product/X6zxOW/11-29/88fb47c8-9b9e-45ef-9359-601bb858b94e.mov"
-  }
- },
- {
   "id": 65851800,
   "name": "هودی سه نخ باکسی بیسیک نایک",
   "price": 26650000,
-  "stock": 29,
+  "stock": 16,
   "sales_count": 1,
   "sales_count_week": 0,
   "rating": {
@@ -403,21 +386,6 @@
   "video": null
  },
  {
-  "id": 64346408,
-  "name": "دورس حولهای پسرانه طرح ترند سال ",
-  "price": 15950000,
-  "stock": 3,
-  "sales_count": 0,
-  "sales_count_week": 0,
-  "rating": {
-   "average": 0,
-   "count": 0,
-   "signals": 0
-  },
-  "categoryTitle": "بلوز، پیراهن و تیشرت پسرانه",
-  "video": null
- },
- {
   "id": 63645940,
   "name": "هودی مردانه مشکی ساده",
   "price": 27000000,
@@ -436,7 +404,7 @@
   "id": 62560754,
   "name": "هودی بیسیک توکرک",
   "price": 22000000,
-  "stock": 14,
+  "stock": 10,
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
@@ -466,7 +434,7 @@
   "id": 60467399,
   "name": "پولوشرت کبریتی یقه سفید ترند ",
   "price": 18560000,
-  "stock": 22,
+  "stock": 18,
   "sales_count": 3,
   "sales_count_week": 0,
   "rating": {
@@ -517,7 +485,7 @@
   "price": 29000000,
   "stock": 3,
   "sales_count": 3,
-  "sales_count_week": 2,
+  "sales_count_week": 0,
   "rating": {
    "average": 5,
    "count": 1,
@@ -715,9 +683,9 @@
   "sales_count": 8,
   "sales_count_week": 0,
   "rating": {
-   "average": 4.5,
-   "count": 4,
-   "signals": 4
+   "average": 4.6,
+   "count": 5,
+   "signals": 5
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": {

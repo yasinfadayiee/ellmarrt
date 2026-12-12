@@ -3,6 +3,7 @@
 /c/kids/under-1m/
 /c/kids/under-2m/
 /c/polo/half-zip/
+/c/polo/navy/
 /c/polo/under-1500k/
 /c/polo/under-1m/
 /c/shirt/
@@ -25,3 +26,5 @@
 /p/53762920/
 /p/53765502/
 /p/64343889/
+/p/64346408/
+/p/65852930/
