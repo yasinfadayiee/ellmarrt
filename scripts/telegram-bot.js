@@ -134,6 +134,13 @@ function createTelegramClient(token) {
     call,
     getMe: () => call("getMe", {}),
     getWebhookInfo: () => call("getWebhookInfo", {}),
+    setWebhook: (url, secretToken) =>
+      call("setWebhook", {
+        url,
+        secret_token: secretToken,
+        allowed_updates: ["message", "callback_query"],
+        drop_pending_updates: false,
+      }),
     deleteWebhook: (dropPending = false) => call("deleteWebhook", { drop_pending_updates: dropPending }),
     setMyCommands: (commands) => call("setMyCommands", { commands }),
     getUpdates: (opts) => call("getUpdates", opts),
@@ -745,15 +752,66 @@ function createHandler(deps = {}) {
   return { handleUpdate, awaitingAdd };
 }
 
+function createInboxClient(baseUrl, pollSecret) {
+  const cleanBase = String(baseUrl || "").trim().replace(/\/$/, "");
+  const headers = {
+    Authorization: `Bearer ${pollSecret}`,
+    "User-Agent": "ellmarrt-telegram-bot/1.0",
+  };
+  return {
+    drain: async () => {
+      const res = await httpsJson(`${cleanBase}/drain`, "POST", headers, {}, 15000);
+      return res.json || { ok: res.ok, status: res.status, updates: [] };
+    },
+    ack: async (maxUpdateId) => {
+      const res = await httpsJson(`${cleanBase}/ack`, "POST", headers, { max_update_id: maxUpdateId }, 15000);
+      return res.json || { ok: res.ok, status: res.status };
+    },
+  };
+}
+
+async function pollInboxOnce(inbox, handleUpdate, seenIds = new Set()) {
+  const res = await inbox.drain();
+  if (!res || !res.ok) {
+    return { ok: false, processed: 0, maxUpdateId: null, error: (res && (res.error || res.description || `HTTP ${res.status}`)) || "drain_failed" };
+  }
+  const updates = Array.isArray(res.updates) ? res.updates : [];
+  if (!updates.length) return { ok: true, processed: 0, maxUpdateId: null };
+
+  let processed = 0;
+  let maxUpdateId = null;
+  for (const u of updates) {
+    if (u && Number.isInteger(u.update_id)) {
+      if (maxUpdateId == null || u.update_id > maxUpdateId) maxUpdateId = u.update_id;
+      if (seenIds.has(u.update_id)) continue;
+      seenIds.add(u.update_id);
+      if (seenIds.size > 500) {
+        const first = seenIds.values().next().value;
+        seenIds.delete(first);
+      }
+    }
+    await handleUpdate(u);
+    processed++;
+  }
+  if (maxUpdateId != null) {
+    await inbox.ack(maxUpdateId);
+  }
+  return { ok: true, processed, maxUpdateId };
+}
+
 async function runBot(opts = {}) {
   const dryRun = Boolean(opts.dryRun);
   const announce = Boolean(opts.announce);
-  const pollSeconds = Number.isFinite(opts.pollSeconds) ? opts.pollSeconds : 260;
+  const pollSeconds = Number.isFinite(opts.pollSeconds) ? opts.pollSeconds : 270;
   const token = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
   const allowedChats = parseAllowedChatIds(process.env.TELEGRAM_CHAT_ID, process.env.TELEGRAM_CHAT_ID_2);
+  const inboxUrl = (process.env.ELLMARRT_BOT_INBOX_URL || "").trim().replace(/\/$/, "");
+  const webhookSecret = (process.env.ELLMARRT_BOT_WEBHOOK_SECRET || "").trim();
+  const pollSecret = (process.env.ELLMARRT_BOT_POLL_SECRET || "").trim();
+  const useInbox = Boolean(inboxUrl && webhookSecret && pollSecret);
 
   if (dryRun) {
-    console.log(`telegram-bot dry-run ok: ${allowedChats.size} allowed chat(s), ${BOT_COMMANDS.length} commands configured.`);
+    console.log(`telegram-bot dry-run ok: ${allowedChats.size} allowed chat(s), ${BOT_COMMANDS.length} commands configured, mode=${useInbox ? "webhook-inbox" : "getUpdates"}.`);
     return;
   }
   if (!token) throw new Error("Missing TELEGRAM_BOT_TOKEN");
@@ -764,10 +822,20 @@ async function runBot(opts = {}) {
   if (!me.ok) throw new Error(`Telegram getMe failed: ${JSON.stringify(me)}`);
   console.log(`Authenticated bot: @${me.result.username} (id ${me.result.id})`);
 
-  const wh = await tg.getWebhookInfo();
-  if (wh.ok && wh.result && wh.result.url) {
-    console.log(`Removing existing webhook (${wh.result.url}) while preserving pending updates...`);
-    await tg.deleteWebhook(false);
+  if (useInbox) {
+    const whSet = await tg.setWebhook(`${inboxUrl}/tg-webhook`, webhookSecret);
+    if (!whSet.ok) throw new Error(`setWebhook failed: ${JSON.stringify(whSet)}`);
+    console.log("setWebhook: OK");
+    const wh = await tg.getWebhookInfo();
+    if (wh.ok && wh.result) {
+      console.log(`Webhook verified: ${wh.result.url} (pending=${wh.result.pending_update_count || 0}, lastError=${wh.result.last_error_message || "none"})`);
+    }
+  } else {
+    const wh = await tg.getWebhookInfo();
+    if (wh.ok && wh.result && wh.result.url) {
+      console.log(`Removing existing webhook (${wh.result.url}) while preserving pending updates...`);
+      await tg.deleteWebhook(false);
+    }
   }
 
   const cmdRes = await tg.setMyCommands(BOT_COMMANDS);
@@ -787,9 +855,34 @@ async function runBot(opts = {}) {
 
   const { handleUpdate } = createHandler({ tg, allowedChats });
   const deadline = Date.now() + Math.max(0, pollSeconds) * 1000;
-  let offset = 0;
   let processed = 0;
 
+  if (useInbox) {
+    const inbox = createInboxClient(inboxUrl, pollSecret);
+    const seenIds = new Set();
+    while (Date.now() < deadline) {
+      try {
+        const res = await pollInboxOnce(inbox, handleUpdate, seenIds);
+        if (!res.ok) {
+          console.warn("Inbox drain error:", res.error);
+          await new Promise((r) => setTimeout(r, 4000));
+          continue;
+        }
+        processed += res.processed;
+        if (res.processed === 0) {
+          const waitMs = Math.min(3000, Math.max(0, deadline - Date.now()));
+          if (waitMs > 0) await new Promise((r) => setTimeout(r, waitMs));
+        }
+      } catch (err) {
+        console.error("Inbox polling error:", err.message || err);
+        await new Promise((r) => setTimeout(r, 4000));
+      }
+    }
+    console.log(`Inbox polling session finished cleanly. Processed ${processed} update(s).`);
+    return;
+  }
+
+  let offset = 0;
   while (Date.now() < deadline) {
     const remainingSec = Math.max(1, Math.ceil((deadline - Date.now()) / 1000));
     const timeout = Math.min(25, remainingSec);
@@ -823,11 +916,11 @@ async function runBot(opts = {}) {
 function parseCli(argv) {
   const args = argv.slice(2);
   const pollIdx = args.indexOf("--poll-seconds");
-  const pollSeconds = pollIdx >= 0 && args[pollIdx + 1] ? Number(args[pollIdx + 1]) : 260;
+  const pollSeconds = pollIdx >= 0 && args[pollIdx + 1] ? Number(args[pollIdx + 1]) : 270;
   return {
     dryRun: args.includes("--dry-run"),
     announce: args.includes("--announce"),
-    pollSeconds: Number.isFinite(pollSeconds) ? pollSeconds : 260,
+    pollSeconds: Number.isFinite(pollSeconds) ? pollSeconds : 270,
   };
 }
 
@@ -846,6 +939,8 @@ module.exports = {
   markBacklogDone,
   removeBacklogTask,
   createHandler,
+  createInboxClient,
+  pollInboxOnce,
   MAIN_KEYBOARD,
   BOT_COMMANDS,
   ADD_PROMPT_SIGNATURE,

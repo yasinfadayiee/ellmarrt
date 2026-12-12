@@ -9,6 +9,7 @@ const {
   parseAllowedChatIds,
   parseBacklog,
   createHandler,
+  pollInboxOnce,
   ADD_PROMPT_SIGNATURE,
 } = require("./telegram-bot");
 
@@ -177,4 +178,31 @@ test("/status, /report, /products, /photos, cb:run_photos, /sync, and plain text
 
   await ctx.handler.handleUpdate({ message: { chat: { id: 111 }, text: "سلام ربات" } });
   assert.match(ctx.sent.at(-1).text, /\/add متن کار/);
+});
+
+test("pollInboxOnce drains updates, deduplicates seenIds, and acks max_update_id", async () => {
+  const ctx = makeTempEnv();
+  const seenIds = new Set([100]);
+  const acked = [];
+  const mockInbox = {
+    drain: async () => ({
+      ok: true,
+      updates: [
+        { update_id: 100, message: { chat: { id: 111 }, text: "/status" } },
+        { update_id: 101, message: { chat: { id: 111 }, text: "/status" } },
+        { update_id: 102, message: { chat: { id: 111 }, text: "/report" } },
+      ],
+    }),
+    ack: async (id) => {
+      acked.push(id);
+      return { ok: true };
+    },
+  };
+
+  const res = await pollInboxOnce(mockInbox, ctx.handler.handleUpdate, seenIds);
+  assert.equal(res.ok, true);
+  assert.equal(res.processed, 2);
+  assert.equal(res.maxUpdateId, 102);
+  assert.deepEqual(acked, [102]);
+  assert.equal(ctx.sent.length, 2);
 });

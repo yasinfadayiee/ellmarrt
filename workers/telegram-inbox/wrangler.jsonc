@@ -1,0 +1,13 @@
+{
+  "name": "ellmarrt-bot-inbox",
+  "account_id": "654880a739ed5a6aa63615e16eda8cd0",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ellmarrt-bot-inbox",
+      "database_id": "7f99247c-fb3d-41bf-9cc1-52fe6f4093c3"
+    }
+  ]
+}

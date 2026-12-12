@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       poll_seconds:
-        description: "How many seconds to long-poll Telegram updates"
+        description: "How many seconds to drain webhook inbox / poll Telegram updates"
         required: false
-        default: "260"
+        default: "270"
       announce:
         description: "Send activation menu message to owner chats"
         required: false
@@ -31,6 +31,9 @@ jobs:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       TELEGRAM_CHAT_ID_2: ${{ secrets.TELEGRAM_CHAT_ID_2 }}
+      ELLMARRT_BOT_INBOX_URL: ${{ secrets.ELLMARRT_BOT_INBOX_URL }}
+      ELLMARRT_BOT_WEBHOOK_SECRET: ${{ secrets.ELLMARRT_BOT_WEBHOOK_SECRET }}
+      ELLMARRT_BOT_POLL_SECRET: ${{ secrets.ELLMARRT_BOT_POLL_SECRET }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GITHUB_REPOSITORY: ${{ github.repository }}
     steps:
@@ -44,7 +47,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Run Telegram interactive bot poller
         env:
-          POLL_SECONDS: ${{ github.event.inputs.poll_seconds || '260' }}
+          POLL_SECONDS: ${{ github.event.inputs.poll_seconds || '270' }}
           ANNOUNCE: ${{ github.event.inputs.announce || 'false' }}
         run: |
           git config user.name "ellmarrt-bot"
