@@ -178,7 +178,7 @@ ${reviewsSec}
     polo: { h1: "پولوشرت سایز بزرگ مردانه", what: "پولوشرت" },
   };
   const BIG_CAT_GUIDES = {
-    pants: ["best-mens-pants-for-big-thighs-and-belly", "big-size-shirt-pants-size-guide"],
+    pants: ["tall-men-long-pants-size-guide", "best-mens-pants-for-big-thighs-and-belly", "big-size-shirt-pants-size-guide"],
     tshirt: ["big-size-men", "big-size-shirt-pants-size-guide"],
     sweat: ["big-size-winter-men", "winter-hoodie-dorce-size-guide", "turtleneck-selanik-vs-dorce-men"],
     polo: ["big-size-shirt-pants-size-guide", "polo-shirt"],
