@@ -217,7 +217,7 @@ ${compareSec}
 ${charts.length ? `<h2>اندازه واقعی هر مدل (سانتی‌متر)</h2><p>این اعداد را فروشنده برای هر مدل با لباس صاف روی میز نوشته است؛ دو مدل با یک اسم سایز می‌توانند چند سانت فرق داشته باشند.</p>${charts.map(modelTable).join("")}` : ""}
 <h2>سوالات سایز ${G.noun}</h2><div class="faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
 ${hubLinksHtml}
-<p>بیشتر: <a href="${BASE}/size-guide/">سایزیاب با قد و وزن</a> · <a href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a>${others}${["tshirt", "pants"].includes(k) ? ` · <a href="${BASE}/guide/big-size-shirt-pants-size-guide/">راهنمای سایز پیراهن و شلوار سایز بزرگ</a>` : ""} · <a href="${BASE}/tabriz-bazaar/">حجره بازار تبریز</a> · <a href="${BASE}/wholesale/">پخش عمده</a></p>
+<p>بیشتر: <a href="${BASE}/size-guide/">سایزیاب با قد و وزن</a> · <a href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a>${others}${["tshirt", "pants"].includes(k) ? ` · <a href="${BASE}/guide/big-size-shirt-pants-size-guide/">راهنمای سایز پیراهن و شلوار سایز بزرگ</a>` : ""}${k === "pants" ? ` · <a href="${BASE}/guide/tall-men-long-pants-size-guide/">راهنمای شلوار قد بلند مردانه (۱۰۷ تا ۱۱۵ سانت)</a>` : ""} · <a href="${BASE}/tabriz-bazaar/">حجره بازار تبریز</a> · <a href="${BASE}/wholesale/">پخش عمده</a></p>
 </div></section>`,
     });
   }
