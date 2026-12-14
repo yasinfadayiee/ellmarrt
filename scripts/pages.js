@@ -1706,6 +1706,31 @@ function product(ctx, p) {
     about: { "@id": `${SITE_URL}/p/${p.id}/#product` },
   } : null;
   const pct = discountPct(p);
+  const copyPdpTplId = `copy-pdp-spec-${p.id}`;
+  const copyPdpLines = [
+    `🛍️ ${p.title} (کد کالا: ${fa0(p.id)}) — ${STORE.name} (${STORE.bazaar})`,
+    p.copy.lead,
+    ...(schemaMaterial ? [`• جنس پارچه: ${schemaMaterial}`] : []),
+    p.inStock
+      ? `• سایزهای آماده ارسال: ${compactLiveSizes(p)}`
+      : "• وضعیت موجودی: فعلاً ناموجود (قابل استعلام شارژ مجدد)",
+    ...(pcol.length ? [`• رنگ‌های موجود: ${pcol.join("، ")}`] : []),
+    ...(msr
+      ? [
+          `• اندازه ثبت‌شده روی میز (سانتی‌متر): ${msr.rows
+            .map(([s, v]) => `${s} (${msr.cols.map((k) => (v[k] ? `${k} ${fa0(v[k])}` : "")).filter(Boolean).join("، ")})`)
+            .join(" | ")}`,
+        ]
+      : []),
+    ...(p.inStock && p.price > 0
+      ? [
+          `• قیمت روز: ${fa(p.price)} تومان${pct ? ` (${fa(pct)}٪ تخفیف واقعی از ${fa(p.oldPrice)} تومان — ${fa(p.oldPrice - p.price)} تومان سود خریدار)` : ""}`,
+        ]
+      : []),
+    `• ارسال روز اول کاری از ${STORE.bazaar} به سراسر ایران و پیک فوری تبریز`,
+    `• مشاهده عکس‌ها${vmeta ? "، ویدیوی واقعی حجره" : ""} و خرید آنلاین:\n${SITE_URL}/p/${p.id}/`,
+  ];
+  const copyPdpText = fillSizes(ctx, copyPdpLines.join("\n"));
   const data = { id: p.id, price: p.price, hero: true, oldPrice: pct ? p.oldPrice : null, variants: p.variants.map(({ color, size, stock, price }) => ({ color, size, stock, price })) };
   const priceBlock = `<div class="pprice" aria-live="polite"><div class="pprice-main"><span id="price-from"${new Set(p.variants.filter((v) => v.stock > 0).map((v) => v.price)).size > 1 ? "" : " hidden"}>از</span><b class="num" id="product-price">${fa(p.price)}</b><small>تومان</small>${pct ? `<span class="disc-badge num" id="product-disc">${fa(pct)}٪ تخفیف</span><s class="old-price num" id="product-old-price">${fa(p.oldPrice)} تومان</s>` : ""}</div><span id="stock" class="stock${p.inStock ? (low ? " low" : "") : " no"}">${p.inStock ? (low ? `فقط ${fa(p.stock)} عدد باقی‌مانده` : "موجود در انبار") : "ناموجود"}</span></div>`;
   const msrBlock = msr
@@ -1749,6 +1774,8 @@ function product(ctx, p) {
         <button type="button" class="fav" data-id="${p.id}" aria-label="افزودن به علاقه‌مندی‌ها">${I.heart}</button>
         <button type="button" id="share" aria-label="اشتراک‌گذاری">${I.share}</button>
       </div>
+      <div style="display:flex;justify-content:center"><button type="button" class="qans-pill" data-copy-tpl="${copyPdpTplId}">کپی مشخصات، سایزها و قیمت روز (روبیکا و تلگرام)</button></div>
+      <template id="${copyPdpTplId}">${esc(copyPdpText)}</template>
     </div>
     <div class="perks"><div>${I.truck}ارسال سراسری</div><div>${I.shield}ضمانت باسلام</div><div>${I.camera}بررسی قبل از ارسال</div></div>
     ${vmeta ? `<div class="vid-note"><div class="vid-note-hd"><span class="vid-badge">${I.video}<span>ویدیوی واقعی حجره${vmeta.duration ? ` · <b class="num">${fa(vmeta.duration)}</b> ثانیه` : ""}</span></span><button type="button" class="vid-play-link" data-open-video>پخش ویدیو ←</button></div><p>${esc(vmeta.summary)}</p></div>` : ""}
@@ -3178,6 +3205,7 @@ ${compareTbl}
 ${qBox}
 ${compareTbl}
 <h2>۱. پیدا کردن سایز فقط با وزن و قد</h2>
+<figure class="edu-card"><img src="${ctx.BASE}/assets/img/infocard-gift-sizing.webp" alt="راهنمای تصویری انتخاب کم‌خطای سایز لباس هدیه مردانه با قد و وزن برای بالاتنه، شلوار کمرکش و کتانی در المارت" width="1200" height="675" loading="lazy" decoding="async"><figcaption><b>فرمول ۳ بخشی انتخاب سایز هدیه بدون متر:</b> ۱) در <b>بالاتنه (بافت، پولوشرت و دورس)</b> با قد و وزن حدودی پیش بروید (۷۵–۸۵ کیلو <bdi dir="ltr">XL</bdi>، ۸۵–۹۵ کیلو <bdi dir="ltr">2XL</bdi>، ۹۵–۱۰۵ کیلو <bdi dir="ltr">3XL</bdi> و اندام درشت تا {MAX})؛ ۲) در <b>پایین‌تنه</b> مدل‌های <b>کمرکش و بنددار</b> کمترین خطای سایز را برای هدیه دارند؛ ۳) در <b>کفش اسپرت دوردوخت (۴۱ تا ۴۵)</b> اگر شماره پا بین دو سایز است، یک شماره بزرگ‌تر انتخاب کنید.</figcaption></figure>
 <table><thead><tr><th>وزن تقریبی</th><th>قد معمول</th><th>سایز پیشنهادی</th></tr></thead><tbody>${SIZE_ROWS.map((r) => `<tr><td>${r[2]} کیلو</td><td>${r[1]} سانت</td><td style="direction:ltr;font-weight:800"><a href="${ctx.BASE}/size/${r[0].toLowerCase()}/">${r[0]}</a></td></tr>`).join("")}</tbody></table>
 <p>اگر فرد موردنظر شکم دارد یا لباس آزاد دوست دارد، یک سایز بالاتر بگیرید. همچنین می‌توانید دقیق‌تر در <a href="${ctx.BASE}/size-guide/">سایزیاب آنلاین المارت</a> عددها را بررسی کنید یا مدل‌های بالای 3XL را در <a href="${ctx.BASE}/big-size/">بخش سایز بزرگ</a> ببینید.</p>
 <h2>۲. کم‌ریسک‌ترین مدل‌ها برای هدیه</h2>
@@ -3617,6 +3645,7 @@ ${qBox}
 <h3>برای دوست یا همکار</h3>
 <p>برای دوست یا همکار معمولاً لباسی مناسب است که بودجه متعادل داشته باشد و به سلیقه بیشتر آقایان بخورد. ${a(54116388, "تیشرت یقه انگلیسی پارچه خارجی خنک و کشسان")}، ${a(54235165, "تیشرت مشکی مردانه پنبه ۲۸")} در دسته ${catLink("tshirt", "تیشرت مردانه")} و ${a(68414794, "شلوار کتان کشی اسپرت کمرکش")} یا ${a(44438413, "شلوار راحتی نخ و پنبه سه جیب زیپ‌دار")} انتخاب‌هایی کم‌ریسک و پرکاربردند.</p>
 <h2>۳. زمان سفارش و انتخاب سایز بدون حدس زدن</h2>
+<figure class="edu-card"><img src="${ctx.BASE}/assets/img/infocard-gift-sizing.webp" alt="راهنمای تصویری انتخاب سایز هدیه شب یلدا و روز پدر بدون متر برای بلوز، شلوار کمرکش و کفش اسپرت در المارت" width="1200" height="675" loading="lazy" decoding="async"><figcaption><b>انتخاب سریع سایز کادوی یلدا و روز پدر بدون متر:</b> برای <b>بلوز بافت، پولوشرت کبریتی و دورس</b> کافی است قد و وزن تقریبی را در سایزیاب بزنید (در مرز دو سایز یا شکم‌دار، یک سایز بالاتر تا {MAX})؛ برای <b>شلوار هدیه</b> سراغ مدل‌های کمرکش بنددار (مازراتی دبل یا کتان راسته تا {MAX:pants}) بروید و در <b>کتانی ۴۱ تا ۴۵</b> بین دو شماره، سایز بزرگ‌تر راحت‌تر است.</figcaption></figure>
 ${yaldaShippingSteps(ctx, "تحویل بسته به پست پیشتاز یا سفارشی در روز اول کاری از تبریز؛ ثبت زودتر سفارش در آذرماه برای پرهیز از ترافیک پستی منتهی به شب یلدا (۳۰ آذر) و روز مرد و پدر (چهارشنبه ۲ دی ۱۴۰۵).")}
 <p>چون شب یلدا (۳۰ آذر ۱۴۰۵) و روز مرد و پدر (چهارشنبه ۲ دی ۱۴۰۵) در یک هفته قرار می‌گیرند، سفارش‌هایی که حدود یک تا دو هفته پیش از یلدا ثبت شوند راحت‌تر پیش از شلوغی پستی آخر آذر به دستتان می‌رسند. سفارش‌ها از روز اول کاری از <a href="${ctx.BASE}/tabriz-bazaar/">بازار سرپوشیده تبریز</a> به سراسر ایران پست می‌شوند و در شهر تبریز امکان ارسال با پیک و مراجعه حضوری هم وجود دارد. خرید شما هم از طریق درگاه امن باسلام و هم با سفارش مستقیم و کد پیگیری ثبت می‌شود.</p>
 <p>برای انتخاب سایز بدون نگرانی، قد و وزن تقریبی فرد مقابل را در <a href="${ctx.BASE}/size-guide/">سایزیاب المارت</a> وارد کنید و جدول سانتی‌متری هر مدل را ببینید؛ روش کامل‌تر سایزگیری هدیه را در <a href="${ctx.BASE}/guide/gift-for-men-clothing/">راهنمای خرید لباس هدیه مردانه</a> و ایده رنگ‌بندی ویژه یلدا را در <a href="${ctx.BASE}/guide/yalda-outfit-men/">راهنمای لباس شب یلدا مردانه</a> نوشته‌ایم. همچنین اگر نیاز به تعویض سایز پیش آمد، شرایط آن در صفحه <a href="${ctx.BASE}/shipping-returns/">ارسال و مرجوعی</a> توضیح داده شده است.</p>`;
@@ -4868,16 +4897,35 @@ function buyerScenarios(ctx) {
       }];
     })(),
     ...(() => {
-      const fabPicks = [68948864, 68414794, 54125344, 36854712]
+      const fabPicks = [68948864, 70297648, 70301643, 70295080, 68414794]
         .map((id) => live.find((p) => p.id === id))
         .filter(Boolean);
       if (!fabPicks.length) return [];
       return [{
         id: "mazrati-katan-span-pants",
-        q: "تفاوت شلوار مازراتی دبل، کتان کشی و اسلش اسپان مردانه برای محل کار، مهمانی و روزمره چیست؟",
-        a: `برای محل کار نیمه‌رسمی و مهمانی، شلوار مازراتی دبل کم‌چروک با ریزش صاف، برای استفاده روزمره بیرون و سایز بزرگ تا {MAX:pants} شلوار کتان کشی، و برای خانه، باشگاه و سفر اسلش اسپان نخی بهترین گزینه است. مقایسه کامل ۹ مدل آماده ارسال در راهنمای ${ctx.SITE_URL}/guide/mazrati-vs-katan-slash-pants/ آمده است.`,
+        q: "تفاوت شلوار مازراتی دبل، کتان کشی راسته و اسلش اسپان یا نخی مردانه (تا {MAX:pants}) چیست؟",
+        a: `برای محل کار نیمه‌رسمی و مهمانی شلوار مازراتی دبل کم‌چروک با ریزش صاف، برای استفاده روزمره بیرون و سایز بزرگ تا {MAX:pants} شلوارهای کتان کشی راسته کمرکش (کتان راسته ۳ رنگ، اسلش کتان سبز زیتونی تا 5XL و اسپرت Sportive) و برای خانه، پیاده‌روی و سفر شلوار راحتی نخی خشتک‌دار قدبلند (۱۰۷ تا ۱۱۵ سانت) و اسلش اسپان نخی بهترین انتخاب‌اند. مقایسه مدل‌های آماده ارسال در راهنمای ${ctx.SITE_URL}/guide/mazrati-vs-katan-slash-pants/ آمده است.`,
         url: `${ctx.SITE_URL}/guide/mazrati-vs-katan-slash-pants/`,
         topProducts: fabPicks.map((p) => ({
+          id: p.id,
+          title: p.title,
+          priceToman: p.price,
+          ...(p.oldPrice && p.oldPrice > p.price ? { oldPriceToman: p.oldPrice, discountPercent: discountPct(p) } : {}),
+          url: `${ctx.SITE_URL}/p/${p.id}/`,
+        })),
+      }];
+    })(),
+    ...(() => {
+      const smartPicks = [68137613, 60467399, 60192679, 68948864, 70297648, 70301643, 43999644]
+        .map((id) => live.find((p) => p.id === id))
+        .filter(Boolean);
+      if (!smartPicks.length) return [];
+      return [{
+        id: "winter-work-smart-casual",
+        q: "برای استایل نیمه‌رسمی محیط کار، مهمانی زمستانی و کادوی روز پدر (تا سایز {MAX}) چه ترکیبی از بافت یقه اسکی، پولوشرت کبریتی و شلوار راسته پیشنهاد می‌شود؟",
+        a: `برای استایل نیمه‌رسمی زمستانی، ترکیب بلوز بافت یقه اسکی ۵ رنگ (قد ۶۵ تا ۷۵) زیر کت و کاپشن، پولوشرت کبریتی یقه سفید یا پولوشرت آستین‌بلند ۶ رنگ (تا 3XL) همراه شلوار مازراتی دبل کمرکش (تا 3XL) یا شلوارهای کتان کشی راسته سایز بزرگ تا {MAX:pants} و کتانی دوردوخت زیره PU (سایز ۴۱ تا ۴۵) ظاهری آراسته و راحت می‌سازد. جدول مقایسه کامل در ${ctx.SITE_URL}/guide/mens-winter-work-smart-casual-outfit/ آمده است.`,
+        url: `${ctx.SITE_URL}/guide/mens-winter-work-smart-casual-outfit/`,
+        topProducts: smartPicks.map((p) => ({
           id: p.id,
           title: p.title,
           priceToman: p.price,
@@ -4961,6 +5009,9 @@ function quickPickMatrix(ctx) {
     ["کادوی شب یلدا و روز پدر", pick((p) => [68137613, 60209573, 60467399, 68948864].includes(p.id))],
     ["پرفروش‌ترین مدل هفته در باسلام", pick((p) => (p.salesWeek || 0) > 0)],
     ["لباس سایز بزرگ واقعی (4XL تا {MAX})", pick((p) => isBig(p))],
+    ["شلوار کتان راسته سایز بزرگ (3XL تا {MAX:pants})", pick((p) => [70297648, 70301643, 54125344].includes(p.id))],
+    ["شلوار راحتی نخی و خانگی قدبلند (خشتک‌دار / کمرکش)", pick((p) => [70295080, 69808106, 65850316].includes(p.id))],
+    ["ست نیمه‌رسمی محیط کار و مهمانی زمستانی", pick((p) => [60467399, 68137613, 68948864, 60192679].includes(p.id))],
     ["هودی و بافت پاییزه/زمستانی", pick((p) => p.cat === "sweat")],
     ["شلوار بگ و کارگو اسپرت", pick((p) => p.cat === "pants" && /(?:^|\s)بگ(?:\s|$)|کارگو/.test(p.title))],
     ["شلوار کمرکش راحت (رانندگی، سفر و روز پدر)", pick((p) => p.cat === "pants" && /کمر\s*کش|بنددار/.test(`${p.title} ${p.basalamTitle || ""}`.replace(/\u200c/g, " ")))],
@@ -5012,9 +5063,9 @@ function fathersDayWinterMatrix(ctx) {
       budgetTier: "زیر ۱٫۵ میلیون تومان",
       maxBudgetToman: 1500000,
       bodyType: "تیپ روزمره بیرون و سایز بزرگ شلوار (L تا {MAX:pants})",
-      picks: pickList([54125344, 68414794, 50436324, 42719795], (p) => p.cat === "pants" && p.price <= 1500000),
+      picks: pickList([70295080, 54125344, 68414794, 50436324, 42719795], (p) => p.cat === "pants" && p.price <= 1500000),
       hubUrl: safeHub("/c/pants/under-1500k/", "/c/pants/"),
-      note: "شلوارهای کتان کشی و تمام‌نخ مناسب پیاده‌روی و استفاده روزانه",
+      note: "شلوار راحتی نخی خشتک‌دار ۳ جیب زیپ‌دار سایز بزرگ، کتان کشی و تمام‌نخ",
     },
     {
       id: "teen-winter-60-95",
@@ -5029,10 +5080,10 @@ function fathersDayWinterMatrix(ctx) {
       id: "mid-1500k-2m-smart-casual",
       budgetTier: "۱٫۵ تا ۲٫۱ میلیون تومان",
       maxBudgetToman: 2100000,
-      bodyType: "تیپ نیمه‌رسمی محیط کار و مهمانی (۷۵ تا ۱۰۵ کیلو · XL تا 3XL)",
-      picks: pickList([60467399, 60192679, 68948864, 60094668], (p) => p.price > 1500000 && p.price <= 2200000),
+      bodyType: "تیپ نیمه‌رسمی محیط کار و مهمانی (۷۵ تا ۱۳۵+ کیلو · XL تا {MAX:pants})",
+      picks: pickList([60467399, 68948864, 70297648, 70301643, 60192679], (p) => p.price > 1500000 && p.price <= 2200000),
       hubUrl: safeHub("/price/under-2m/"),
-      note: "پولوشرت کبریتی، آستین‌بلند یقه‌دار و شلوار مازراتی دبل کم‌چروک",
+      note: "پولوشرت کبریتی، شلوار مازراتی دبل کم‌چروک و کتان کشی راسته سایز بزرگ تا {MAX:pants}",
     },
     {
       id: "winter-layering-knit-fleece",
@@ -5057,9 +5108,9 @@ function fathersDayWinterMatrix(ctx) {
       budgetTier: "همه بودجه‌ها (تا ۳٫۳ میلیون)",
       maxBudgetToman: 3300000,
       bodyType: "آقایان درشت‌اندام و شکم‌دار (۹۵ تا ۱۵۰ کیلو · 3XL تا {MAX})",
-      picks: pickList([68950017, 68948864, 69805513, 54125344, 63645940], (p) => isBig(p) || has3XLPlus(p)),
+      picks: pickList([68950017, 70297648, 70301643, 70295080, 68948864, 69805513, 54125344], (p) => isBig(p) || has3XLPlus(p)),
       hubUrl: safeHub("/big-size/"),
-      note: "دورس لاکرا 4XL–5XL، جاگر ۵ جیب 3XL–4XL و شلوارهای کمرکش قد ۱۱۰ سانت",
+      note: "دورس لاکرا 4XL–5XL، کتان راسته کمرکش تا {MAX:pants} و شلوار نخی خشتک‌دار قد ۱۰۷ تا ۱۱۵ سانت",
     },
     {
       id: "top-discounted-gifts",

@@ -135,6 +135,18 @@ const upload = (rel) => { const f = rel && path.join(ROOT, rel); return f && fs.
     meta[id] = m;
   }
 
+  const ED_SRC = path.join(ROOT, "src-images/editorial");
+  const IMG_OUT = path.join(ROOT, "assets/img");
+  if (fs.existsSync(ED_SRC)) {
+    fs.mkdirSync(IMG_OUT, { recursive: true });
+    for (const file of fs.readdirSync(ED_SRC).sort()) {
+      if (!/\.(webp|png|jpe?g)$/i.test(file)) continue;
+      const esrc = path.join(ED_SRC, file);
+      const edst = path.join(IMG_OUT, `${file.replace(/\.[^.]+$/, "")}.webp`);
+      count(await build(esrc, edst, () => sharp(esrc).resize(1200, 675, { fit: "cover", position: "centre" }).webp({ quality: 80, effort: 5 }).toFile(edst)));
+    }
+  }
+
   // site-wide OG card
   await sharp({ create: { width: 1200, height: 630, channels: 3, background: "#F4F7FB" } })
     .composite([{ input: await sharp(logo, { density: 300 }).resize({ width: 960, height: 380, fit: "inside" }).png().toBuffer(), gravity: "center" }])

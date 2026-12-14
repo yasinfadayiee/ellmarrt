@@ -216,6 +216,9 @@ for (const g of pages.guides) {
   if (g.slug === "fabric-guide") {
     gImg.push({ loc: `${SITE_URL}/assets/img/infocard-fabric-macro.webp`, title: "مقایسه بافت دورس توکرک، دو نخ لاکرا، کتان کشی و مازراتی دبل — المارت" });
   }
+  if (g.slug === "yalda-fathers-day-gift-men" || g.slug === "gift-for-men-clothing") {
+    gImg.push({ loc: `${SITE_URL}/assets/img/infocard-gift-sizing.webp`, title: "راهنمای انتخاب سریع سایز هدیه مردانه بدون متر برای بالاتنه، شلوار کمرکش و کفش ۴۱ تا ۴۵ — المارت" });
+  }
   emit(`/guide/${g.slug}/`, pages.guide(ctx, g), { priority: 0.7, lastmod: toDate(g.updated || g.date) || gitDate("scripts/pages.js"), images: gImg });
 }
 const guideIndexImgs = [];

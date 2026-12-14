@@ -108,6 +108,22 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const shareTxt = fillSizes ? fillSizes(ctx, rawShareTxt) : rawShareTxt;
     const tgShare = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareTxt)}`;
     const waShare = `https://wa.me/?text=${encodeURIComponent(`${shareTxt} ${pageUrl}`)}`;
+    const copyWeightHubTplId = "copy-list-weight-hub";
+    const weightMapLines = weightPages.map((w) => `• وزن ${fa0(w)} کیلو: بالاتنه ${topFor(w).join(" / ")}${pantsFor(w).length ? ` | شلوار ${pantsFor(w).join(" / ")}` : ""}`).join("\n");
+    const copyWeightHubPickLines = picks.map((p, idx) => {
+      const dp = discountPct ? discountPct(p) : discPct(p);
+      const szText = compactLiveSizes ? compactLiveSizes(p) : liveSizes(p).join("، ");
+      const lbl = short ? short(p) : p.title.split(" | ")[0];
+      return `${fa(idx + 1)}) ${lbl} — سایز ${szText || "موجود"} — ${fa(p.price)} تومان${dp ? ` (${fa(dp)}٪ تخفیف از ${fa(p.oldPrice)})` : ""}\n${ctx.SITE_URL}/p/${p.id}/`;
+    }).join("\n");
+    const rawCopyWeightHubText = `⚖️ جدول سایز لباس مردانه بر اساس وزن و مدل‌های منتخب — المارت (${STORE.bazaar}):\n\n${weightMapLines}${copyWeightHubPickLines ? `\n\nنمونه مدل‌های آماده ارسال (${fa(inStockAll.length)} مدل از ${fa(minAllP)} تومان تا {MAX}):\n${copyWeightHubPickLines}` : ""}\n\nارسال روز اول کاری از بازار سرپوشیده تبریز و پیک تبریز\nجدول کامل وزن‌ها: ${pageUrl}`;
+    const copyWeightHubText = fillSizes ? fillSizes(ctx, rawCopyWeightHubText) : rawCopyWeightHubText;
+    const kidsUnder1500Live = (() => {
+      const kidsAll = ctx.products.filter((x) => x.inStock && x.cat === "kids");
+      const k1000 = kidsAll.filter((x) => x.price <= 1000000).length;
+      const k1500 = kidsAll.filter((x) => x.price <= 1500000).length;
+      return k1500 >= 3 && k1500 > k1000 && k1500 < kidsAll.length;
+    })();
     const compareRows = picks.map((p) => {
       const dp = discountPct ? discountPct(p) : discPct(p);
       const szText = compactLiveSizes ? compactLiveSizes(p) : liveSizes(p).join("، ");
@@ -131,7 +147,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       desc: `جدول سایز لباس مردانه بر اساس وزن: برای هر وزن از ${fa0(WEIGHTS[0])} تا ${fa0(WEIGHTS[WEIGHTS.length - 1])} کیلو سایز تیشرت، هودی و شلوار را ببینید؛ از L تا {MAX} با اندازه واقعی مدل‌های المارت.`,
       schema: [crumbSchema(ctx, items), faqSchema(qa), ...(picks.length ? [itemList(ctx, picks, { name: "مدل‌های منتخب سایز لباس مردانه بر اساس وزن", path })] : [])],
       body: `${crumbs(ctx, items)}
-<header class="wrap phead"><h1>سایز لباس مردانه بر اساس وزن</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>انتخاب فوری سایز تیشرت، هودی و شلوار برای وزن ۷۰ تا ۱۵۰ کیلوگرم</span></div><p>وزنتان را در جدول پایین انتخاب کنید تا سایز دقیق بالاتنه (<bdi dir="ltr"><b>L تا {MAX:tshirt}</b></bdi>) و شلوار (<bdi dir="ltr"><b>L تا {MAX}</b></bdi>) را همراه با اندازه‌های سانتی‌متری روی میز ببینید. هم‌اکنون <b>${fa(inStockAll.length)} مدل آماده ارسال</b> از <b class="num">${fa(minAllP)}</b> تومان${maxAllDisc ? ` (تا <b>${fa(maxAllDisc)}٪ تخفیف واقعی</b>)` : ""}${vidAllCount ? ` و <b>${fa(vidAllCount)} ویدیوی واقعی</b> حجره` : ""} موجود است.</p><div class="qans-pills"><a class="qans-pill" href="#weight-matrix">جدول کامل وزن‌ها ↓</a>${compareRows ? `<a class="qans-pill" href="#weight-compare">مقایسه مدل‌های پرفروش و تخفیف‌دار ↓</a>` : ""}${reviewsSec ? '<a class="qans-pill" href="#weight-reviews">نظر خریداران ↓</a>' : ""}<a class="qans-pill" href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند کادو</a>${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${ctx.BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div>${weightStrip(ctx, null)}</header>
+<header class="wrap phead"><h1>سایز لباس مردانه بر اساس وزن</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>انتخاب فوری سایز تیشرت، هودی و شلوار برای وزن ۷۰ تا ۱۵۰ کیلوگرم</span></div><p>وزنتان را در جدول پایین انتخاب کنید تا سایز دقیق بالاتنه (<bdi dir="ltr"><b>L تا {MAX:tshirt}</b></bdi>) و شلوار (<bdi dir="ltr"><b>L تا {MAX}</b></bdi>) را همراه با اندازه‌های سانتی‌متری روی میز ببینید. هم‌اکنون <b>${fa(inStockAll.length)} مدل آماده ارسال</b> از <b class="num">${fa(minAllP)}</b> تومان${maxAllDisc ? ` (تا <b>${fa(maxAllDisc)}٪ تخفیف واقعی</b>)` : ""}${vidAllCount ? ` و <b>${fa(vidAllCount)} ویدیوی واقعی</b> حجره` : ""} موجود است.</p><div class="qans-pills"><a class="qans-pill" href="#weight-matrix">جدول کامل وزن‌ها ↓</a>${compareRows ? `<a class="qans-pill" href="#weight-compare">مقایسه مدل‌های پرفروش و تخفیف‌دار ↓</a>` : ""}${reviewsSec ? '<a class="qans-pill" href="#weight-reviews">نظر خریداران ↓</a>' : ""}<a class="qans-pill" href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند کادو</a>${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${ctx.BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<button type="button" class="qans-pill" data-copy-tpl="${copyWeightHubTplId}">کپی جدول وزن و مدل‌ها برای تلگرام و روبیکا</button><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div><template id="${copyWeightHubTplId}">${esc(copyWeightHubText)}</template>${weightStrip(ctx, null)}</header>
 <section class="sec-sm" id="weight-matrix" style="padding-top:8px"><div class="wrap prose" style="max-width:860px">
 <div class="tbl-scroll"><table><thead><tr><th>وزن</th><th>تیشرت، هودی، پیراهن</th><th>شلوار</th><th>مدل‌های آماده ارسال</th></tr></thead><tbody>${weightPages.map((w) => {
   const wp = weightProducts(ctx, w);
@@ -139,7 +155,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
   const wpMaxDisc = wp.list.length ? Math.max(0, ...wp.list.map((p) => (discountPct ? discountPct(p) : discPct(p)))) : 0;
   return `<tr><td style="font-weight:800">${wLink(ctx, w)}</td><td style="direction:ltr;font-weight:700">${topFor(w).join(" / ")}</td><td style="direction:ltr;font-weight:700">${pantsFor(w).join(" / ") || "—"}</td><td>${wp.list.length ? `<a href="${ctx.BASE}/size/weight/${w}/"><span class="num">${fa(wp.list.length)}</span> مدل (از <span class="num">${fa(wpMin)}</span> تومان)</a>${wpMaxDisc ? ` <span class="disc-badge num">تا ${fa(wpMaxDisc)}٪ تخفیف</span>` : ""}` : "—"}</td></tr>`;
 }).join("")}</tbody></table></div>
-<p class="note-sm">برای نوجوانان و وزن زیر ۶۵ کیلوگرم (سایز عددی ۶۰ تا ۹۵): <a href="${ctx.BASE}/c/kids/slash/">شلوار اسلش پسرانه</a> و <a href="${ctx.BASE}/c/kids/under-1m/">پوشاک پسرانه زیر ۱ میلیون</a>${(() => {
+<p class="note-sm">برای نوجوانان و وزن زیر ۶۵ کیلوگرم (سایز عددی ۶۰ تا ۹۵): <a href="${ctx.BASE}/c/kids/slash/">شلوار اسلش پسرانه</a>، <a href="${ctx.BASE}/c/kids/under-1m/">پوشاک پسرانه زیر ۱ میلیون</a>${kidsUnder1500Live ? ` و <a href="${ctx.BASE}/c/kids/under-1500k/">پوشاک پسرانه زیر ۱٫۵ میلیون</a>` : ""}${(() => {
   const teenIds = [[50020130, "اسلش بغل‌نوار ۸۰ تا ۹۵"], [58203280, "اسلش نیم‌بگ تمام‌پنبه ۷۵ تا ۹۵"], [58203944, "راحتی نخی سبک"], [36616537, "اسلش کتان ۸۰ و ۹۰"], [64346408, "دورس حوله‌ای پسرانه"]]
     .map(([id, lbl]) => {
       const pr = ctx.products.find((x) => x.id === id && x.inStock);
@@ -309,6 +325,27 @@ ${reviewsSec}
       return pillarDimCell ? pillarDimCell(p) : "—";
     };
 
+    const matchedSizesLabel = (p) => {
+      const targetSet = new Set(LOW_CATS.includes(p.cat) ? pants : tops);
+      const allLive = liveSizes(p);
+      const matched = allLive.filter((z) => targetSet.has(z));
+      const matchSzTxt = matched.length > 1 ? matched.join(" / ") : (matched[0] || "—");
+      return { allLive, matched, matchSzTxt };
+    };
+    const copyWeightTplId = `copy-list-weight-${w}`;
+    const copyWeightModels = list.slice(0, 8).map((p, idx) => {
+      const dp = discountPct ? discountPct(p) : discPct(p);
+      const lbl = short ? short(p) : p.title.split(" | ")[0];
+      const { matched, matchSzTxt } = matchedSizesLabel(p);
+      const szLbl = matched.length ? matchSzTxt : (compactLiveSizes ? compactLiveSizes(p) : "موجود");
+      return `${fa(idx + 1)}) ${lbl} — سایز پیشنهادی ${szLbl} — ${fa(p.price)} تومان${dp ? ` (${fa(dp)}٪ تخفیف از ${fa(p.oldPrice)})` : ""}\n${ctx.SITE_URL}/p/${p.id}/`;
+    });
+    if (list.length > 8) {
+      copyWeightModels.push(`… و ${fa(list.length - 8)} مدل دیگر مناسب وزن ${fa0(w)} کیلو`);
+    }
+    const rawCopyWeightText = `⚖️ سایز پیشنهادی و مدل‌های آماده ارسال برای وزن ${fa0(w)} کیلوگرم — المارت (${STORE.bazaar}):\n\n• بالاتنه (تیشرت، پولوشرت، هودی و دورس): سایز ${topLabel} (عرض سینه حدود ${chText} سانت)${nextSz ? ` — شکم‌دار یا بین دو سایز: ${nextSz}` : ""}${pants.length ? `\n• شلوار اسلش، کتان و راحتی: سایز ${pantLabel} (قد حدود ${pantLenText} سانت${waistText ? ` · کمر کشسانی ${waistText} سانت` : ""})` : ""}${copyWeightModels.length ? `\n\nمدل‌های آماده ارسال هم‌سایز (${fa(list.length)} مدل از ${fa(minAll)} تومان):\n${copyWeightModels.join("\n")}` : ""}\n\nارسال روز اول کاری از بازار سرپوشیده تبریز و پیک تبریز\nمشاهده عکس، ابعاد سانتی‌متری و ویدیو: ${pageUrl}`;
+    const copyWeightText = fillSizes ? fillSizes(ctx, rawCopyWeightText) : rawCopyWeightText;
+
     const compareModelsRows = list.map((p) => {
       const dp = discountPct ? discountPct(p) : discPct(p);
       const lbl = short ? short(p) : p.title.split(" | ")[0];
@@ -318,10 +355,7 @@ ${reviewsSec}
         : "";
       const subTags = [p.salesWeek > 0 ? "پرفروش هفته" : "", p.video && p.video.url ? "ویدیوی واقعی" : ""].filter(Boolean).join(" · ");
       const catMat = `${ctx.CATEGORIES[p.cat] ? ctx.CATEGORIES[p.cat].name : ""}${p.material ? ` · ${p.material}` : ""}`;
-      const targetSet = new Set(LOW_CATS.includes(p.cat) ? pants : tops);
-      const allLive = liveSizes(p);
-      const matched = allLive.filter((z) => targetSet.has(z));
-      const matchSzTxt = matched.length > 1 ? matched.join(" / ") : (matched[0] || "—");
+      const { allLive, matched, matchSzTxt } = matchedSizesLabel(p);
       const fullSzTxt = compactLiveSizes ? compactLiveSizes(p) : allLive.join("، ");
       const hasMoreSz = allLive.length > matched.length;
       const discCell = dp
@@ -342,8 +376,9 @@ ${reviewsSec}
   <div class="qans" role="region" aria-label="پاسخ سریع">
     <div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>انتخاب سایز و مدل‌های موجود برای وزن ${fa0(w)} کیلوگرم</span></div>
     <p>${summaryLead}. ${list.length ? `هم‌اکنون <b>${fa(list.length)} مدل آماده ارسال</b> متناسب با این وزن از <b class="num">${fa(minAll)}</b> تومان${maxDisc ? ` (با تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>)` : ""}${vidCount ? ` و <b>${fa(vidCount)} ویدیوی واقعی</b> حجره` : ""} آماده سفارش است.` : ""}</p>
-    <div class="qans-pills">${list.length ? `<a class="qans-pill" href="#weight-products">دیدن ${fa(list.length)} مدل مناسب این وزن ↓</a><a class="qans-pill" href="#weight-models-compare">جدول مقایسه ابعاد و ویدیو (${fa(list.length)} مدل) ↓</a>` : ""}<a class="qans-pill" href="#weight-match-table">جدول تطبیق بالاتنه و شلوار ↓</a><a class="qans-pill" href="${BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند کادو</a><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div>
+    <div class="qans-pills">${list.length ? `<a class="qans-pill" href="#weight-products">دیدن ${fa(list.length)} مدل مناسب این وزن ↓</a><a class="qans-pill" href="#weight-models-compare">جدول مقایسه ابعاد و ویدیو (${fa(list.length)} مدل) ↓</a>` : ""}<a class="qans-pill" href="#weight-match-table">جدول تطبیق بالاتنه و شلوار ↓</a><a class="qans-pill" href="${BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند کادو</a>${list.length ? `<button type="button" class="qans-pill" data-copy-tpl="${copyWeightTplId}">کپی سایز پیشنهادی و فهرست مدل‌ها برای تلگرام و روبیکا</button>` : ""}<a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div>
   </div>
+  ${list.length ? `<template id="${copyWeightTplId}">${esc(copyWeightText)}</template>` : ""}
   ${weightStrip(ctx, w)}
 </header>
 ${list.length ? `<section class="sec-sm" id="weight-products" style="padding-top:10px"><div class="wrap"><div class="sec-head"><div><span class="kicker">موجود و آماده ارسال برای وزن ${fa0(w)} کیلو</span><h2>${topMatches.length ? `مدل‌های ${main}${lowMatches.length && mainPant !== main ? ` و شلوار ${mainPant}` : ""}` : `شلوار و شلوارک‌های سایز ${pantLabel}`}</h2></div><a class="link" href="${BASE}/shop/?size=${encodeURIComponent(topMatches.length ? main : mainPant)}&amp;stock=1">فیلتر در فروشگاه ←</a></div><div class="grid">${list.map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>` : ""}
