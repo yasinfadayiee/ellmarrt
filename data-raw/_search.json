@@ -421,11 +421,11 @@
   "price": 26500000,
   "stock": 195,
   "sales_count": 12,
-  "sales_count_week": 3,
+  "sales_count_week": 1,
   "rating": {
    "average": 4.2,
-   "count": 4,
-   "signals": 4
+   "count": 5,
+   "signals": 5
   },
   "categoryTitle": "سویشرت ، هودی و ژاکت مردانه",
   "video": null
