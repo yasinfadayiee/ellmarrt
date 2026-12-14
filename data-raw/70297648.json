@@ -192,11 +192,11 @@
    "slug": "شلوارک-مردانه"
   }
  ],
- "inventory": 26,
+ "inventory": 19,
  "net_weight": 300,
  "net_weight_decimal": 300,
  "created_at": "2026-12-09T22:09:48+03:30",
- "updated_at": "2026-12-10T11:39:27+03:30",
+ "updated_at": "2026-12-14T21:02:29+03:30",
  "description": "شلوار کتان کشی مردانه با قواره بزرگ، ترکیبی از ظاهر مرتب و شیک شلوار کتان و راحتی شلوارهای روزمره است. این مدل با کمر کشی پهن و بند تنظیم، برای آقایانی طراحی شده که در کنار ظاهر آراسته، به راحتی لباس هم اهمیت می‌دهند.\n\nمناسب استفاده روزمره، محل کار، بیرون‌پوش، رانندگی و مسافرت.\n\nدارای فرم راسته و دمپای آزاد، بدون کش تنگ در قسمت مچ پا؛ قابل ست کردن با کتانی و کفش کالج.",
  "is_saleable": true,
  "is_showable": true,
@@ -510,38 +510,10 @@
    }
   },
   {
-   "id": 100547497,
-   "price": 15635000,
-   "primary_price": 26500000,
-   "stock": 3,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 53,
-      "title": "سایز و رنگ",
-      "type": "text"
-     },
-     "value": {
-      "id": 233578,
-      "title": "طوسی4xl",
-      "value": "طوسی4xl",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": {
-    "discount_percent": 41,
-    "rollback_at": "2027-01-09T23:59:00+03:30",
-    "created_at": "2026-12-10T11:39:27+03:30"
-   }
-  },
-  {
    "id": 100547498,
    "price": 15635000,
    "primary_price": 26500000,
-   "stock": 3,
+   "stock": 1,
    "order": null,
    "properties": [
     {
@@ -566,10 +538,38 @@
    }
   },
   {
+   "id": 100547497,
+   "price": 15635000,
+   "primary_price": 26500000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 53,
+      "title": "سایز و رنگ",
+      "type": "text"
+     },
+     "value": {
+      "id": 233578,
+      "title": "طوسی4xl",
+      "value": "طوسی4xl",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 41,
+    "rollback_at": "2027-01-09T23:59:00+03:30",
+    "created_at": "2026-12-10T11:39:27+03:30"
+   }
+  },
+  {
    "id": 100547499,
    "price": 15635000,
    "primary_price": 26500000,
-   "stock": 2,
+   "stock": 0,
    "order": null,
    "properties": [
     {

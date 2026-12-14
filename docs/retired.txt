@@ -12,6 +12,7 @@
 /c/tshirt/nescafe/
 /c/tshirt/printed/
 /c/tshirt/under-1m/
+/p/39349528/
 /p/42719302/
 /p/42722666/
 /p/43995129/

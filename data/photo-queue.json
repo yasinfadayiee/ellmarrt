@@ -1,5 +1,112 @@
 {
-  "updatedAt": "2026-12-14T14:06:48.945Z",
-  "pendingCount": 0,
-  "items": []
+  "updatedAt": "2026-12-14T21:16:04.486Z",
+  "pendingCount": 5,
+  "items": [
+    {
+      "id": 70908714,
+      "title": "بلوز دورس دونخ لاکرا سنگشور مدل باکسی گلدوزی",
+      "cat": "sweat",
+      "inStock": true,
+      "origUrl": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/7297828a-98fe-403a-8b33-7fa83f41d2d7.jpg",
+      "origPath": "src-images/orig/70908714-0.jpg",
+      "targetPath": "src-images/gemini/70908714.webp",
+      "prompt": "Generate an image. Editorial mid-thigh-up 4:5 vertical menswear lookbook portrait of a well-groomed natural, well-proportioned Iranian male model build standing naturally outdoors on a historic sunlit cobblestone street with warm stone facades and soft pedestrian bokeh in the background, paired with clean dark charcoal trousers. The sweatshirt/hoodie from the attached reference photo is the central hero focus. CRITICAL GARMENT FIDELITY: Preserve 100% of the exact garment from the attached Basalam product photo — keep the exact color shade, fabric weave/texture, cut, waistband, drawstrings, pockets, zippers, cuffs, stripes, stitching, and any prints or logos completely faithful without inventing or removing details. Photorealistic 85mm editorial menswear photography, vertical 4:5 aspect ratio, warm natural daylight, shallow depth of field, no text, no watermark, no studio white backdrop.",
+      "missingColors": [
+        {
+          "index": 0,
+          "color": "ذغالی"
+        },
+        {
+          "index": 1,
+          "color": "آبی کاربنی"
+        },
+        {
+          "index": 2,
+          "color": "سبز یشمی"
+        },
+        {
+          "index": 3,
+          "color": "طوسی قهوه ای"
+        }
+      ]
+    },
+    {
+      "id": 70914889,
+      "title": "بلوز دورس مردانه پنبه دورو ورساچ اعلا درجه یک سایز بزرگ",
+      "cat": "sweat",
+      "inStock": true,
+      "origUrl": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/489f7d8d-f503-4dce-b121-cb5b22e14fbc.jpg",
+      "origPath": "src-images/orig/70914889-0.jpg",
+      "targetPath": "src-images/gemini/70914889.webp",
+      "prompt": "Generate an image. Editorial mid-thigh-up 4:5 vertical menswear lookbook portrait of a well-groomed sturdy, broad-shouldered realistic Iranian male model build so the big-size relaxed fit drapes authentically standing naturally outdoors on sunlit dark grey architectural stone steps surrounded by lush soft-focus greenery, paired with clean dark charcoal trousers. The sweatshirt/hoodie from the attached reference photo is the central hero focus. CRITICAL GARMENT FIDELITY: Preserve 100% of the exact garment from the attached Basalam product photo — keep the exact color shade, fabric weave/texture, cut, waistband, drawstrings, pockets, zippers, cuffs, stripes, stitching, and any prints or logos completely faithful without inventing or removing details. Photorealistic 85mm editorial menswear photography, vertical 4:5 aspect ratio, warm natural daylight, shallow depth of field, no text, no watermark, no studio white backdrop.",
+      "missingColors": [
+        {
+          "index": 0,
+          "color": "مشکی"
+        },
+        {
+          "index": 1,
+          "color": "خردلی"
+        },
+        {
+          "index": 2,
+          "color": "قهوای"
+        },
+        {
+          "index": 3,
+          "color": "فیلی"
+        },
+        {
+          "index": 4,
+          "color": "کرمی"
+        }
+      ]
+    },
+    {
+      "id": 70923642,
+      "title": "شلوار زیر بافت کرکی گرم زمستانی زنانه و مردانه با کشسانی بسیار بالا",
+      "cat": "pants",
+      "inStock": true,
+      "origUrl": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/c04c8742-784b-4c43-a3e5-f5ebece642e4.jpg",
+      "origPath": "src-images/orig/70923642-0.jpg",
+      "targetPath": "src-images/gemini/70923642.webp",
+      "prompt": "Generate an image. Editorial waist-down 4:5 vertical menswear lookbook photograph of a natural, well-proportioned Iranian male model build stepping naturally outdoors on a historic sunlit cobblestone street with warm stone facades and soft pedestrian bokeh in the background. He wears a clean plain warm cream/off-white top tucked or neatly layered at the waist and clean crisp white minimalist leather sneakers. The trousers from the attached reference photo are the central hero focus. CRITICAL GARMENT FIDELITY: Preserve 100% of the exact garment from the attached Basalam product photo — keep the exact color shade, fabric weave/texture, cut, waistband, drawstrings, pockets, zippers, cuffs, stripes, stitching, and any prints or logos completely faithful without inventing or removing details. Photorealistic 85mm editorial menswear photography, vertical 4:5 aspect ratio, warm natural daylight, shallow depth of field, no text, no watermark, no studio white backdrop.",
+      "missingColors": [
+        {
+          "index": 0,
+          "color": "سرمه‌ای"
+        },
+        {
+          "index": 1,
+          "color": "طوسی"
+        },
+        {
+          "index": 2,
+          "color": "مشکی"
+        }
+      ]
+    },
+    {
+      "id": 70924612,
+      "title": "شلوار راحتی مردانه خشتکدار دمپا آزاد طوسی",
+      "cat": "pants",
+      "inStock": true,
+      "origUrl": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/5d577c5e-5a16-429c-9d57-578a57509dd4.jpg",
+      "origPath": "src-images/orig/70924612-0.jpg",
+      "targetPath": "src-images/gemini/70924612.webp",
+      "prompt": "Generate an image. Editorial waist-down 4:5 vertical menswear lookbook photograph of a natural, well-proportioned Iranian male model build stepping naturally outdoors on minimalist warm architectural concrete outdoor stairs in soft morning daylight. He wears a clean plain warm cream/off-white top tucked or neatly layered at the waist and clean crisp white minimalist leather sneakers. The trousers from the attached reference photo are the central hero focus. CRITICAL GARMENT FIDELITY: Preserve 100% of the exact garment from the attached Basalam product photo — keep the exact color shade, fabric weave/texture, cut, waistband, drawstrings, pockets, zippers, cuffs, stripes, stitching, and any prints or logos completely faithful without inventing or removing details. Photorealistic 85mm editorial menswear photography, vertical 4:5 aspect ratio, warm natural daylight, shallow depth of field, no text, no watermark, no studio white backdrop.",
+      "missingColors": []
+    },
+    {
+      "id": 70925545,
+      "title": "شلوار راحتی پیژامهای مردانه مناسب زمستان و زیرشلواری گرم",
+      "cat": "pants",
+      "inStock": true,
+      "origUrl": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/143304df-bbd9-4351-9441-58c5ed4b76e8.jpg",
+      "origPath": "src-images/orig/70925545-0.jpg",
+      "targetPath": "src-images/gemini/70925545.webp",
+      "prompt": "Generate an image. Editorial waist-down 4:5 vertical menswear lookbook photograph of a natural, well-proportioned Iranian male model build stepping naturally outdoors on sunlit dark grey architectural stone steps surrounded by lush soft-focus greenery. He wears a clean plain warm cream/off-white top tucked or neatly layered at the waist and clean crisp white minimalist leather sneakers. The trousers from the attached reference photo are the central hero focus. CRITICAL GARMENT FIDELITY: Preserve 100% of the exact garment from the attached Basalam product photo — keep the exact color shade, fabric weave/texture, cut, waistband, drawstrings, pockets, zippers, cuffs, stripes, stitching, and any prints or logos completely faithful without inventing or removing details. Photorealistic 85mm editorial menswear photography, vertical 4:5 aspect ratio, warm natural daylight, shallow depth of field, no text, no watermark, no studio white backdrop.",
+      "missingColors": []
+    }
+  ]
 }

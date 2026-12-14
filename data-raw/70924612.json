@@ -1,0 +1,406 @@
+{
+ "id": 70924612,
+ "title": "شلوار راحتی مردانه خشتکدار دمپا آزاد طوسی",
+ "price": 17100000,
+ "photo": {
+  "id": 518087954,
+  "original": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/5d577c5e-5a16-429c-9d57-578a57509dd4.jpg",
+  "xs": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/5d577c5e-5a16-429c-9d57-578a57509dd4.jpg_50X50X70.jpg",
+  "sm": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/5d577c5e-5a16-429c-9d57-578a57509dd4.jpg_256X256X70.jpg",
+  "md": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/5d577c5e-5a16-429c-9d57-578a57509dd4.jpg_512X512X70.jpg",
+  "lg": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/5d577c5e-5a16-429c-9d57-578a57509dd4.jpg_800X800X70.jpg"
+ },
+ "photos": [
+  {
+   "id": 518088524,
+   "original": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/99be0f5c-861f-4310-8d49-4caf3def9f6e.jpg",
+   "xs": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/99be0f5c-861f-4310-8d49-4caf3def9f6e.jpg_50X50X70.jpg",
+   "sm": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/99be0f5c-861f-4310-8d49-4caf3def9f6e.jpg_256X256X70.jpg",
+   "md": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/99be0f5c-861f-4310-8d49-4caf3def9f6e.jpg_512X512X70.jpg",
+   "lg": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/99be0f5c-861f-4310-8d49-4caf3def9f6e.jpg_800X800X70.jpg"
+  },
+  {
+   "id": 518088567,
+   "original": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/5c530939-1cf4-44bc-ba33-b8f943f177b6.jpg",
+   "xs": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/5c530939-1cf4-44bc-ba33-b8f943f177b6.jpg_50X50X70.jpg",
+   "sm": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/5c530939-1cf4-44bc-ba33-b8f943f177b6.jpg_256X256X70.jpg",
+   "md": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/5c530939-1cf4-44bc-ba33-b8f943f177b6.jpg_512X512X70.jpg",
+   "lg": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/5c530939-1cf4-44bc-ba33-b8f943f177b6.jpg_800X800X70.jpg"
+  },
+  {
+   "id": 518088659,
+   "original": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/d9f3d8c5-853b-409c-aff0-5a210bfeaba8.jpg",
+   "xs": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/d9f3d8c5-853b-409c-aff0-5a210bfeaba8.jpg_50X50X70.jpg",
+   "sm": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/d9f3d8c5-853b-409c-aff0-5a210bfeaba8.jpg_256X256X70.jpg",
+   "md": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/d9f3d8c5-853b-409c-aff0-5a210bfeaba8.jpg_512X512X70.jpg",
+   "lg": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/d9f3d8c5-853b-409c-aff0-5a210bfeaba8.jpg_800X800X70.jpg"
+  },
+  {
+   "id": 518088675,
+   "original": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/7695e828-f23a-4086-8c2d-aab0274c0998.jpg",
+   "xs": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/7695e828-f23a-4086-8c2d-aab0274c0998.jpg",
+   "sm": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/7695e828-f23a-4086-8c2d-aab0274c0998.jpg",
+   "md": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/7695e828-f23a-4086-8c2d-aab0274c0998.jpg",
+   "lg": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/7695e828-f23a-4086-8c2d-aab0274c0998.jpg"
+  }
+ ],
+ "video": null,
+ "status": {
+  "name": "در دسترس",
+  "value": 2976,
+  "description": null
+ },
+ "summary": null,
+ "category": {
+  "id": 257,
+  "title": "شلوار و شلوارک مردانه",
+  "placeholder": null,
+  "parent": {
+   "id": 28,
+   "title": "مردانه",
+   "placeholder": null,
+   "parent": {
+    "id": 2,
+    "title": "مد و پوشاک",
+    "placeholder": null,
+    "parent": null,
+    "unit_type_id": null
+   },
+   "unit_type_id": null
+  },
+  "unit_type_id": null
+ },
+ "category_list": [
+  {
+   "id": 7640,
+   "title": "شلوار اسلش بنگال",
+   "slug": "شلوار-اسلش-بنگال"
+  },
+  {
+   "id": 1973,
+   "title": "شلوار چرم مردانه",
+   "slug": "شلوار-چرم-مردانه"
+  },
+  {
+   "id": 1968,
+   "title": "شلوار اسپرت مردانه",
+   "slug": "شلوار-اسپرت-مردانه"
+  },
+  {
+   "id": 1969,
+   "title": "شلوار اسلش مردانه",
+   "slug": "شلوار-اسلش-مردانه"
+  },
+  {
+   "id": 1970,
+   "title": "شلوار پارچه ای مردانه",
+   "slug": "شلوار-پارچه-ای-مردانه"
+  },
+  {
+   "id": 1971,
+   "title": "شلوار جین مردانه",
+   "slug": "شلوار-جین-مردانه"
+  },
+  {
+   "id": 1972,
+   "title": "شلوار جین مشکی مردانه",
+   "slug": "شلوار-جین-مشکی-مردانه"
+  },
+  {
+   "id": 1974,
+   "title": "شلوار زاپ دار مردانه",
+   "slug": "شلوار-زاپ-دار-مردانه"
+  },
+  {
+   "id": 1975,
+   "title": "شلوار شش جیب مردانه",
+   "slug": "شلوار-شش-جیب-مردانه"
+  },
+  {
+   "id": 1976,
+   "title": "شلوار غواصی مردانه",
+   "slug": "شلوار-غواصی-مردانه"
+  },
+  {
+   "id": 1977,
+   "title": "شلوار فاستونی",
+   "slug": "شلوار-فاستونی"
+  },
+  {
+   "id": 1978,
+   "title": "شلوار فاق بلند مردانه",
+   "slug": "شلوار-فاق-بلند-مردانه"
+  },
+  {
+   "id": 1979,
+   "title": "شلوار کبریتی مردانه",
+   "slug": "شلوار-کبریتی-مردانه"
+  },
+  {
+   "id": 1980,
+   "title": "شلوار کتان مردانه",
+   "slug": "شلوار-کتان-مردانه"
+  },
+  {
+   "id": 1981,
+   "title": "شلوار کوتاه مردانه",
+   "slug": "شلوار-کوتاه-مردانه"
+  },
+  {
+   "id": 1982,
+   "title": "شلوار گت مردانه",
+   "slug": "شلوار-گت-مردانه"
+  },
+  {
+   "id": 1983,
+   "title": "شلوار مام استایل مردانه",
+   "slug": "شلوار-مام-استایل-مردانه"
+  },
+  {
+   "id": 1984,
+   "title": "شلوار مشکی مردانه",
+   "slug": "شلوار-مشکی-مردانه"
+  },
+  {
+   "id": 1985,
+   "title": "شلوارک مردانه",
+   "slug": "شلوارک-مردانه"
+  }
+ ],
+ "inventory": 24,
+ "net_weight": 300,
+ "net_weight_decimal": 300,
+ "created_at": "2026-12-15T00:24:43+03:30",
+ "updated_at": "2026-12-15T00:39:53+03:30",
+ "description": "شلوار راحتی مردانه خشتک‌دار با طراحی دمپا آزاد و رنگ طوسی، انتخابی مناسب برای استفاده روزمره و منزل است. فرم راحت و آزاد شلوار در کنار کمر کشی، آزادی حرکت خوبی فراهم می‌کند و برای استفاده در روزهای سرد و فصل زمستان گزینه مناسبی است.",
+ "is_saleable": true,
+ "is_showable": true,
+ "is_available": true,
+ "primary_price": 19000000,
+ "shipping_area": null,
+ "packaged_weight": 900,
+ "preparation_day": 0,
+ "attribute_groups": [
+  {
+   "title": "عمومی",
+   "attributes": [
+    {
+     "id": 216,
+     "unit": "میلیمتر - مثال: 120*500",
+     "type": {
+      "name": "نویسه",
+      "value": 3011,
+      "description": null
+     },
+     "title": "ابعاد",
+     "value": "تمام اندازه‌ها بر حسب سانتی‌متر:قد: 100عرض کمر: 34 تا 58عرض ران: 32فاق: 34دمپا: 20",
+     "selected_values": null,
+     "required": false
+    },
+    {
+     "id": 219,
+     "unit": "",
+     "type": {
+      "name": "نویسه چند خطی",
+      "value": 3012,
+      "description": null
+     },
+     "title": "مناسب برای",
+     "value": "آقایان، مناسب علاقه‌مندان به شلوارهای راحتی و آزاد",
+     "selected_values": null,
+     "required": false
+    },
+    {
+     "id": 220,
+     "unit": "",
+     "type": {
+      "name": "نویسه چند خطی",
+      "value": 3012,
+      "description": null
+     },
+     "title": "سایر توضیحات",
+     "value": "- طراحی خشتک‌دار برای راحتی بیشتر هنگام حرکت\n- مدل دمپا ساده و باز\n- کمر کشی با قابلیت کشسانی\n- رنگ طوسی کاربردی و قابل ست کردن\n- دوخت تمیز و صنعتی\n- مناسب استفاده روزمره و راحتی در منزل",
+     "selected_values": null,
+     "required": false
+    },
+    {
+     "id": 221,
+     "unit": "",
+     "type": {
+      "name": "نویسه",
+      "value": 3011,
+      "description": null
+     },
+     "title": "جنس",
+     "value": "طبق جنس پارچه محصول",
+     "selected_values": null,
+     "required": false
+    },
+    {
+     "id": 276,
+     "unit": "سانتیمتر",
+     "type": {
+      "name": "نویسه",
+      "value": 3011,
+      "description": null
+     },
+     "title": "سایز",
+     "value": "قد شلوار: 100 سانتی‌مترعرض کمر: 34 تا 58 سانتی‌مترعرض ران: 32 سانتی‌مترارتفاع فاق: 34 سانتی‌مترعرض دمپا: 20 سانتی‌متر",
+     "selected_values": null,
+     "required": false
+    },
+    {
+     "id": 222,
+     "unit": "",
+     "type": {
+      "name": "نویسه",
+      "value": 3011,
+      "description": null
+     },
+     "title": "رنگ",
+     "value": "طوسی",
+     "selected_values": null,
+     "required": false
+    },
+    {
+     "id": 1751,
+     "unit": null,
+     "type": {
+      "name": "نویسه",
+      "value": 3011,
+      "description": null
+     },
+     "title": "برند",
+     "value": "المارت",
+     "selected_values": null,
+     "required": false
+    },
+    {
+     "id": 1319,
+     "unit": null,
+     "type": {
+      "name": "نویسه",
+      "value": 3011,
+      "description": null
+     },
+     "title": "نحوه ی نگهداری و شستشو",
+     "value": "با آب سرد یا حداکثر 30 درجه و شوینده ملایم شسته شود. از سفیدکننده استفاده نکنید و برای حفظ کیفیت پارچه در سایه خشک شود.",
+     "selected_values": null,
+     "required": false
+    },
+    {
+     "id": 1317,
+     "unit": null,
+     "type": {
+      "name": "نویسه",
+      "value": 3011,
+      "description": null
+     },
+     "title": "موارد استفاده",
+     "value": "استفاده در منزل، استراحت، استفاده روزمره و فصل پاییز و زمستان",
+     "selected_values": null,
+     "required": false
+    }
+   ]
+  }
+ ],
+ "is_free_shipping": false,
+ "location_deployment": {
+  "name": "ارسال توسط غرفه دار",
+  "value": 3017,
+  "description": null
+ },
+ "is_product_for_revision": false,
+ "has_selectable_variation": false,
+ "can_add_to_cart": true,
+ "review_count": 0,
+ "rating": 0,
+ "variants": null,
+ "variants_selected_index": null,
+ "shipping_data": {
+  "illegal_for_iran": false,
+  "illegal_for_same_city": false
+ },
+ "free_shipping": {
+  "result": false,
+  "meta_data": {
+   "illegals": {
+    "from_iran": false,
+    "from_same_city": false
+   },
+   "limits": {
+    "to_iran": null,
+    "to_same_city": null
+   }
+  }
+ },
+ "allow_category_change": null,
+ "unit_quantity": 1,
+ "unit_type": {
+  "name": "عددی",
+  "value": 6304,
+  "description": null
+ },
+ "sku": null,
+ "discount": {
+  "discount_percent": 10,
+  "rollback_at": "2027-01-14T23:59:00+03:30",
+  "created_at": "2026-12-15T00:39:53+03:30"
+ },
+ "packaging_dimensions": null,
+ "is_wholesale": false,
+ "is_service_variation": false,
+ "is_service_request_enabled": null,
+ "attributes": [
+  {
+   "id": 76220916,
+   "key": "برند",
+   "value": "المارت"
+  },
+  {
+   "id": 76220917,
+   "key": "موارد استفاده",
+   "value": "استفاده در منزل، استراحت، استفاده روزمره و فصل پاییز و زمستان"
+  },
+  {
+   "id": 76220918,
+   "key": "مناسب برای",
+   "value": "آقایان، مناسب علاقه‌مندان به شلوارهای راحتی و آزاد"
+  },
+  {
+   "id": 76220919,
+   "key": "سایر توضیحات",
+   "value": "- طراحی خشتک‌دار برای راحتی بیشتر هنگام حرکت\n- مدل دمپا ساده و باز\n- کمر کشی با قابلیت کشسانی\n- رنگ طوسی کاربردی و قابل ست کردن\n- دوخت تمیز و صنعتی\n- مناسب استفاده روزمره و راحتی در منزل"
+  },
+  {
+   "id": 76220920,
+   "key": "جنس",
+   "value": "طبق جنس پارچه محصول"
+  },
+  {
+   "id": 76220921,
+   "key": "رنگ",
+   "value": "طوسی"
+  },
+  {
+   "id": 76220922,
+   "key": "سایز",
+   "value": "قد شلوار: 100 سانتی‌مترعرض کمر: 34 تا 58 سانتی‌مترعرض ران: 32 سانتی‌مترارتفاع فاق: 34 سانتی‌مترعرض دمپا: 20 سانتی‌متر"
+  },
+  {
+   "id": 76220923,
+   "key": "ابعاد",
+   "value": "تمام اندازه‌ها بر حسب سانتی‌متر:قد: 100عرض کمر: 34 تا 58عرض ران: 32فاق: 34دمپا: 20"
+  },
+  {
+   "id": 76220924,
+   "key": "نحوه ی نگهداری و شستشو",
+   "value": "با آب سرد یا حداکثر 30 درجه و شوینده ملایم شسته شود. از سفیدکننده استفاده نکنید و برای حفظ کیفیت پارچه در سایه خشک شود."
+  }
+ ],
+ "barcode": null,
+ "kalabarg": {
+  "enable": false,
+  "is_bulk": false
+ }
+}

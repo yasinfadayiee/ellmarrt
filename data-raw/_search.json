@@ -111,23 +111,6 @@
   "video": null
  },
  {
-  "id": 39349528,
-  "name": "شلوار نخی راحتی مردانه L تا 5xl",
-  "price": 9500000,
-  "stock": 30,
-  "sales_count": 0,
-  "sales_count_week": 0,
-  "rating": {
-   "average": 0,
-   "count": 0,
-   "signals": 0
-  },
-  "categoryTitle": "شلوار و شلوارک مردانه",
-  "video": {
-   "PRIMARY": "https://statics.basalam.com/public-174/video/product/X6zxOW/03-04/ZaVzHT57aEYttp5aoDr6e4DNVo9QCVqvmA846iuZOCI3Us9IQa.mov"
-  }
- },
- {
   "id": 36616537,
   "name": "شلوار اسلش پسرانه بغل نوار کناف",
   "price": 6600000,
@@ -162,6 +145,81 @@
   }
  },
  {
+  "id": 70925545,
+  "name": "شلوار راحتی پیژامهای مردانه مناسب زمستان و زیرشلواری گرم",
+  "price": 19350000,
+  "stock": 24,
+  "sales_count": 0,
+  "sales_count_week": 0,
+  "rating": {
+   "average": 0,
+   "count": 0,
+   "signals": 0
+  },
+  "categoryTitle": "شلوار و شلوارک مردانه",
+  "video": null
+ },
+ {
+  "id": 70924612,
+  "name": "شلوار راحتی مردانه خشتکدار دمپا آزاد طوسی",
+  "price": 17100000,
+  "stock": 24,
+  "sales_count": 0,
+  "sales_count_week": 0,
+  "rating": {
+   "average": 0,
+   "count": 0,
+   "signals": 0
+  },
+  "categoryTitle": "شلوار و شلوارک مردانه",
+  "video": null
+ },
+ {
+  "id": 70923642,
+  "name": "شلوار زیر بافت کرکی گرم زمستانی زنانه و مردانه با کشسانی بسیار بالا",
+  "price": 24026000,
+  "stock": 52,
+  "sales_count": 0,
+  "sales_count_week": 0,
+  "rating": {
+   "average": 0,
+   "count": 0,
+   "signals": 0
+  },
+  "categoryTitle": "شلوار و سرهمی زنانه",
+  "video": null
+ },
+ {
+  "id": 70914889,
+  "name": "بلوز دورس مردانه پنبه دورو ورساچ اعلا درجه یک سایز بزرگ",
+  "price": 30750000,
+  "stock": 60,
+  "sales_count": 0,
+  "sales_count_week": 0,
+  "rating": {
+   "average": 0,
+   "count": 0,
+   "signals": 0
+  },
+  "categoryTitle": "بلوز و پیراهن مردانه",
+  "video": null
+ },
+ {
+  "id": 70908714,
+  "name": "بلوز دورس دونخ لاکرا سنگشور مدل باکسی گلدوزی",
+  "price": 31980000,
+  "stock": 36,
+  "sales_count": 0,
+  "sales_count_week": 0,
+  "rating": {
+   "average": 0,
+   "count": 0,
+   "signals": 0
+  },
+  "categoryTitle": "بلوز، پیراهن و شومیز زنانه",
+  "video": null
+ },
+ {
   "id": 70301643,
   "name": "شلوار اسلش کتان کشی اعلا مردانه سبز زیتونی سایز بزرگ",
   "price": 17110000,
@@ -182,9 +240,9 @@
   "id": 70297648,
   "name": "شلوار کتان کشی مردانه سایز بزرگ 4XL تا 6XL",
   "price": 15635000,
-  "stock": 26,
-  "sales_count": 0,
-  "sales_count_week": 0,
+  "stock": 19,
+  "sales_count": 1,
+  "sales_count_week": 1,
   "rating": {
    "average": 0,
    "count": 0,
@@ -246,7 +304,7 @@
   "id": 68950017,
   "name": "بلوز دورس مردانه دونخ لاکرا سایز بزرگ 4XL و 5XL قواره آزاد",
   "price": 33000000,
-  "stock": 14,
+  "stock": 13,
   "sales_count": 1,
   "sales_count_week": 0,
   "rating": {
@@ -342,7 +400,7 @@
   "id": 65850316,
   "name": "پیژامه تترون چهار خانه مردانه تولید اختصاصی المارت",
   "price": 6500000,
-  "stock": 120,
+  "stock": 119,
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
@@ -359,7 +417,7 @@
   "id": 65848769,
   "name": "شلوار اسلش کتان کشی مردانه گلدوزی پشت زیپ ",
   "price": 17500000,
-  "stock": 24,
+  "stock": 21,
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {

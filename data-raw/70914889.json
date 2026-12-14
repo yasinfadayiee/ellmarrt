@@ -1,0 +1,986 @@
+{
+ "id": 70914889,
+ "title": "بلوز دورس مردانه پنبه دورو ورساچ اعلا درجه یک سایز بزرگ",
+ "price": 30750000,
+ "photo": {
+  "id": 517956129,
+  "original": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/489f7d8d-f503-4dce-b121-cb5b22e14fbc.jpg",
+  "xs": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/489f7d8d-f503-4dce-b121-cb5b22e14fbc.jpg_50X50X70.jpg",
+  "sm": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/489f7d8d-f503-4dce-b121-cb5b22e14fbc.jpg_256X256X70.jpg",
+  "md": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/489f7d8d-f503-4dce-b121-cb5b22e14fbc.jpg_512X512X70.jpg",
+  "lg": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/489f7d8d-f503-4dce-b121-cb5b22e14fbc.jpg_800X800X70.jpg"
+ },
+ "photos": [
+  {
+   "id": 517956137,
+   "original": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/0a6d7a31-ecca-498d-bcda-fd34e3b2cc10.jpg",
+   "xs": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/0a6d7a31-ecca-498d-bcda-fd34e3b2cc10.jpg_50X50X70.jpg",
+   "sm": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/0a6d7a31-ecca-498d-bcda-fd34e3b2cc10.jpg_256X256X70.jpg",
+   "md": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/0a6d7a31-ecca-498d-bcda-fd34e3b2cc10.jpg_512X512X70.jpg",
+   "lg": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/0a6d7a31-ecca-498d-bcda-fd34e3b2cc10.jpg_800X800X70.jpg"
+  },
+  {
+   "id": 517955826,
+   "original": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/462ffbb1-d483-4fe0-a945-65ab7c89e9f8.jpg",
+   "xs": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/462ffbb1-d483-4fe0-a945-65ab7c89e9f8.jpg_50X50X70.jpg",
+   "sm": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/462ffbb1-d483-4fe0-a945-65ab7c89e9f8.jpg_256X256X70.jpg",
+   "md": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/462ffbb1-d483-4fe0-a945-65ab7c89e9f8.jpg_512X512X70.jpg",
+   "lg": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/462ffbb1-d483-4fe0-a945-65ab7c89e9f8.jpg_800X800X70.jpg"
+  },
+  {
+   "id": 517956138,
+   "original": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/f23d977c-b480-415d-8d25-6f9401df09ab.jpg",
+   "xs": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/f23d977c-b480-415d-8d25-6f9401df09ab.jpg_50X50X70.jpg",
+   "sm": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/f23d977c-b480-415d-8d25-6f9401df09ab.jpg_256X256X70.jpg",
+   "md": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/f23d977c-b480-415d-8d25-6f9401df09ab.jpg_512X512X70.jpg",
+   "lg": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/f23d977c-b480-415d-8d25-6f9401df09ab.jpg_800X800X70.jpg"
+  },
+  {
+   "id": 517956119,
+   "original": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/3cab8462-3b40-4c0b-9c02-3194dbf91313.jpg",
+   "xs": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/3cab8462-3b40-4c0b-9c02-3194dbf91313.jpg_50X50X70.jpg",
+   "sm": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/3cab8462-3b40-4c0b-9c02-3194dbf91313.jpg_256X256X70.jpg",
+   "md": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/3cab8462-3b40-4c0b-9c02-3194dbf91313.jpg_512X512X70.jpg",
+   "lg": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/3cab8462-3b40-4c0b-9c02-3194dbf91313.jpg_800X800X70.jpg"
+  },
+  {
+   "id": 517956450,
+   "original": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/120eee7f-bc65-4d54-9655-9416a49db87a.jpg",
+   "xs": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/120eee7f-bc65-4d54-9655-9416a49db87a.jpg_50X50X70.jpg",
+   "sm": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/120eee7f-bc65-4d54-9655-9416a49db87a.jpg_256X256X70.jpg",
+   "md": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/120eee7f-bc65-4d54-9655-9416a49db87a.jpg_512X512X70.jpg",
+   "lg": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/120eee7f-bc65-4d54-9655-9416a49db87a.jpg_800X800X70.jpg"
+  },
+  {
+   "id": 517956439,
+   "original": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/62f75cff-fb53-4628-be0d-71f8b8878154.jpg",
+   "xs": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/62f75cff-fb53-4628-be0d-71f8b8878154.jpg_50X50X70.jpg",
+   "sm": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/62f75cff-fb53-4628-be0d-71f8b8878154.jpg_256X256X70.jpg",
+   "md": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/62f75cff-fb53-4628-be0d-71f8b8878154.jpg_512X512X70.jpg",
+   "lg": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/62f75cff-fb53-4628-be0d-71f8b8878154.jpg_800X800X70.jpg"
+  },
+  {
+   "id": 517956485,
+   "original": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/45ab4385-40c6-4c7c-aab4-df4b7c75403e.jpg",
+   "xs": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/45ab4385-40c6-4c7c-aab4-df4b7c75403e.jpg_50X50X70.jpg",
+   "sm": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/45ab4385-40c6-4c7c-aab4-df4b7c75403e.jpg_256X256X70.jpg",
+   "md": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/45ab4385-40c6-4c7c-aab4-df4b7c75403e.jpg_512X512X70.jpg",
+   "lg": "https://statics.basalam.com/public-295/users/X6zxOW/12-14/45ab4385-40c6-4c7c-aab4-df4b7c75403e.jpg_800X800X70.jpg"
+  }
+ ],
+ "video": null,
+ "status": {
+  "name": "در دسترس",
+  "value": 2976,
+  "description": null
+ },
+ "summary": null,
+ "category": {
+  "id": 250,
+  "title": "بلوز و پیراهن مردانه",
+  "placeholder": null,
+  "parent": {
+   "id": 28,
+   "title": "مردانه",
+   "placeholder": null,
+   "parent": {
+    "id": 2,
+    "title": "مد و پوشاک",
+    "placeholder": null,
+    "parent": null,
+    "unit_type_id": null
+   },
+   "unit_type_id": null
+  },
+  "unit_type_id": null
+ },
+ "category_list": [
+  {
+   "id": 1877,
+   "title": "پیراهن لی مردانه",
+   "slug": "پیراهن-لی-و-جین-مردانه"
+  },
+  {
+   "id": 1867,
+   "title": "پیراهن پشمی مردانه",
+   "slug": "پیراهن-پشمی-مردانه"
+  },
+  {
+   "id": 1868,
+   "title": "پیراهن چهارخانه مردانه",
+   "slug": "پیراهن-چهارخانه-مردانه"
+  },
+  {
+   "id": 1869,
+   "title": "پیراهن زرشکی مردانه",
+   "slug": "پیراهن-زرشکی-مردانه"
+  },
+  {
+   "id": 1870,
+   "title": "پیراهن سبز مردانه",
+   "slug": "پیراهن-سبز-مردانه"
+  },
+  {
+   "id": 1871,
+   "title": "پیراهن سفید مردانه",
+   "slug": "پیراهن-سفید-مردانه"
+  },
+  {
+   "id": 1872,
+   "title": "پیراهن صورتی مردانه",
+   "slug": "پیراهن-صورتی-مردانه"
+  },
+  {
+   "id": 1873,
+   "title": "پیراهن طوسی مردانه",
+   "slug": "پیراهن-طوسی-مردانه"
+  },
+  {
+   "id": 1874,
+   "title": "پیراهن قرمز مردانه",
+   "slug": "پیراهن-قرمز-مردانه"
+  },
+  {
+   "id": 1875,
+   "title": "پیراهن کبریتی مردانه",
+   "slug": "پیراهن-کبریتی-مردانه"
+  },
+  {
+   "id": 1876,
+   "title": "پیراهن کتان مردانه",
+   "slug": "پیراهن-کتان-مردانه"
+  },
+  {
+   "id": 1878,
+   "title": "پیراهن مخمل مردانه",
+   "slug": "پیراهن-مخمل-مردانه"
+  },
+  {
+   "id": 1879,
+   "title": "پیراهن مردانه",
+   "slug": "پیراهن-مردانه"
+  },
+  {
+   "id": 1880,
+   "title": "پیراهن مردانه اسپرت",
+   "slug": "پیراهن-مردانه-اسپرت"
+  },
+  {
+   "id": 1881,
+   "title": "پیراهن مردانه پنبه ای",
+   "slug": "پیراهن-مردانه-پنبه-ای"
+  },
+  {
+   "id": 1882,
+   "title": "پیراهن مردانه پولو",
+   "slug": "پیراهن-مردانه-پولو"
+  },
+  {
+   "id": 1883,
+   "title": "پیراهن مردانه راه راه",
+   "slug": "پیراهن-مردانه-راه-راه"
+  },
+  {
+   "id": 1884,
+   "title": "پیراهن مردانه یقه دیپلمات",
+   "slug": "پیراهن-مردانه-یقه-دیپلمات"
+  },
+  {
+   "id": 1885,
+   "title": "پیراهن مشکی مردانه",
+   "slug": "پیراهن-مشکی-مردانه"
+  },
+  {
+   "id": 1886,
+   "title": "پیراهن نخی مردانه",
+   "slug": "پیراهن-نخی-مردانه"
+  },
+  {
+   "id": 1887,
+   "title": "پیراهن هاوایی مردانه",
+   "slug": "پیراهن-هاوایی-مردانه"
+  },
+  {
+   "id": 1888,
+   "title": "یقه اسکی مردانه",
+   "slug": "یقه-اسکی-مردانه"
+  }
+ ],
+ "inventory": 60,
+ "net_weight": 800,
+ "net_weight_decimal": 800,
+ "created_at": "2026-12-14T23:18:59+03:30",
+ "updated_at": "2026-12-15T00:42:10+03:30",
+ "description": "بلوز دورس مردانه ورساچ از جنس پنبه دورو اعلا درجه یک، با طراحی اسپرت و دوخت تمیز، انتخابی مناسب برای استایل روزمره و بیرون‌پوش است.\n\nاین مدل دارای طرح کوچک ورساچ در قسمت سینه و جزئیات طرح ژله‌ای روی سرشانه است. یقه، مچ آستین و پایین لباس کشبافت دارد که به ایستایی مرتب‌تر لباس کمک می‌کند.",
+ "is_saleable": true,
+ "is_showable": true,
+ "is_available": true,
+ "primary_price": 37500000,
+ "shipping_area": null,
+ "packaged_weight": 1000,
+ "preparation_day": 0,
+ "attribute_groups": [
+  {
+   "title": "عمومی",
+   "attributes": [
+    {
+     "id": 216,
+     "unit": "میلیمتر - مثال: 120*500",
+     "type": {
+      "name": "نویسه",
+      "value": 3011,
+      "description": null
+     },
+     "title": "ابعاد",
+     "value": "تمام اندازه‌ها بر حسب سانتی‌متر:XL: سرشانه 48، سینه 51، آستین 64، قد 732XL: سرشانه 51، سینه 54، آستین 64، قد 743XL: سرشانه 55، سینه 58، آستین 68، قد 784XL: سرشانه 58، سینه 62، آستین 71، قد 85برای انتخاب سایز، یک بلوز مناسب خود را روی سطح صاف پهن کنید و اندازه‌های آن را با جدول مقایسه کنید.",
+     "selected_values": null,
+     "required": false
+    },
+    {
+     "id": 219,
+     "unit": "",
+     "type": {
+      "name": "نویسه چند خطی",
+      "value": 3012,
+      "description": null
+     },
+     "title": "مناسب برای",
+     "value": "آقایان، در سایزهای XL تا 4XL",
+     "selected_values": null,
+     "required": false
+    },
+    {
+     "id": 220,
+     "unit": "",
+     "type": {
+      "name": "نویسه چند خطی",
+      "value": 3012,
+      "description": null
+     },
+     "title": "سایر توضیحات",
+     "value": "- جنس پنبه دورو اعلا درجه یک\n- طرح کوچک ورساچ روی سینه\n- جزئیات طرح ژله‌ای روی سرشانه\n- یقه، مچ آستین و پایین لباس کشبافت\n- دوخت صنعتی و تمیز\n- مناسب ست کردن با شلوار جین، اسلش و کتان",
+     "selected_values": null,
+     "required": false
+    },
+    {
+     "id": 221,
+     "unit": "",
+     "type": {
+      "name": "نویسه",
+      "value": 3011,
+      "description": null
+     },
+     "title": "جنس",
+     "value": "پنبه دورو اعلا درجه یک",
+     "selected_values": null,
+     "required": false
+    },
+    {
+     "id": 276,
+     "unit": "سانتیمتر",
+     "type": {
+      "name": "نویسه",
+      "value": 3011,
+      "description": null
+     },
+     "title": "سایز",
+     "value": "XL:عرض سرشانه: 48عرض سینه: 51قد آستین: 64قد لباس: 732XL:عرض سرشانه: 51عرض سینه: 54قد آستین: 64قد لباس: 743XL:عرض سرشانه: 55عرض سینه: 58قد آستین: 68قد لباس: 784XL:عرض سرشانه: 58عرض سینه: 62قد آستین: 71قد لباس: 85",
+     "selected_values": null,
+     "required": false
+    },
+    {
+     "id": 222,
+     "unit": "",
+     "type": {
+      "name": "نویسه",
+      "value": 3011,
+      "description": null
+     },
+     "title": "رنگ",
+     "value": "مشکی، خردلی، کرمی، فیلی ، قهوه",
+     "selected_values": null,
+     "required": false
+    },
+    {
+     "id": 1751,
+     "unit": null,
+     "type": {
+      "name": "نویسه",
+      "value": 3011,
+      "description": null
+     },
+     "title": "برند",
+     "value": "متفرقه",
+     "selected_values": null,
+     "required": false
+    },
+    {
+     "id": 1319,
+     "unit": null,
+     "type": {
+      "name": "نویسه",
+      "value": 3011,
+      "description": null
+     },
+     "title": "نحوه ی نگهداری و شستشو",
+     "value": "لباس را پشت‌ورو با آب سرد یا حداکثر 30 درجه و شوینده ملایم بشویید. از سفیدکننده استفاده نکنید و برای حفظ کیفیت پارچه و طرح ژله‌ای، از خشک‌کن با حرارت بالا خودداری کنید. بهتر است در سایه خشک شود.",
+     "selected_values": null,
+     "required": false
+    },
+    {
+     "id": 1317,
+     "unit": null,
+     "type": {
+      "name": "نویسه",
+      "value": 3011,
+      "description": null
+     },
+     "title": "موارد استفاده",
+     "value": "استفاده روزمره، محل کار، دانشگاه، دورهمی و بیرون‌پوش",
+     "selected_values": null,
+     "required": false
+    }
+   ]
+  }
+ ],
+ "is_free_shipping": false,
+ "location_deployment": {
+  "name": "ارسال توسط غرفه دار",
+  "value": 3017,
+  "description": null
+ },
+ "is_product_for_revision": false,
+ "has_selectable_variation": false,
+ "can_add_to_cart": true,
+ "review_count": 0,
+ "rating": 0,
+ "variants": [
+  {
+   "id": 102019618,
+   "price": 30750000,
+   "primary_price": 37500000,
+   "stock": 3,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 8629,
+      "title": "مشکی  L",
+      "value": "مشکی  L",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:42:10+03:30"
+   }
+  },
+  {
+   "id": 102019619,
+   "price": 30750000,
+   "primary_price": 37500000,
+   "stock": 3,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 8630,
+      "title": "مشکی  XL",
+      "value": "مشکی  XL",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:42:10+03:30"
+   }
+  },
+  {
+   "id": 102019620,
+   "price": 30750000,
+   "primary_price": 37500000,
+   "stock": 3,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 20257,
+      "title": "مشکی2XL",
+      "value": "مشکی2XL",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:42:10+03:30"
+   }
+  },
+  {
+   "id": 102019621,
+   "price": 30750000,
+   "primary_price": 37500000,
+   "stock": 3,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 69741,
+      "title": "مشکی3XL",
+      "value": "مشکی3XL",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:42:10+03:30"
+   }
+  },
+  {
+   "id": 102019622,
+   "price": 30750000,
+   "primary_price": 37500000,
+   "stock": 3,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 21661,
+      "title": "خردلی L",
+      "value": "خردلی L",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:42:10+03:30"
+   }
+  },
+  {
+   "id": 102019623,
+   "price": 30750000,
+   "primary_price": 37500000,
+   "stock": 3,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 104915,
+      "title": "خردلیXL",
+      "value": "خردلیXL",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:42:10+03:30"
+   }
+  },
+  {
+   "id": 102019624,
+   "price": 30750000,
+   "primary_price": 37500000,
+   "stock": 3,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 310748,
+      "title": "خردلی2XL",
+      "value": "خردلی2XL",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:42:10+03:30"
+   }
+  },
+  {
+   "id": 102019625,
+   "price": 30750000,
+   "primary_price": 37500000,
+   "stock": 3,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 211235,
+      "title": "خردلی3XL",
+      "value": "خردلی3XL",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:42:10+03:30"
+   }
+  },
+  {
+   "id": 102019626,
+   "price": 30750000,
+   "primary_price": 37500000,
+   "stock": 3,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 1364564,
+      "title": "Lقهوای",
+      "value": "Lقهوای",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:42:10+03:30"
+   }
+  },
+  {
+   "id": 102019627,
+   "price": 30750000,
+   "primary_price": 37500000,
+   "stock": 3,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 1986670,
+      "title": "قهوایXL",
+      "value": "قهوایXL",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:42:10+03:30"
+   }
+  },
+  {
+   "id": 102019628,
+   "price": 30750000,
+   "primary_price": 37500000,
+   "stock": 3,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 1986671,
+      "title": "قهوای2XL",
+      "value": "قهوای2XL",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:42:10+03:30"
+   }
+  },
+  {
+   "id": 102019629,
+   "price": 30750000,
+   "primary_price": 37500000,
+   "stock": 3,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 1690070,
+      "title": "قهوای3XL",
+      "value": "قهوای3XL",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:42:10+03:30"
+   }
+  },
+  {
+   "id": 102019630,
+   "price": 30750000,
+   "primary_price": 37500000,
+   "stock": 3,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 150224,
+      "title": "فیلی L",
+      "value": "فیلی L",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:42:10+03:30"
+   }
+  },
+  {
+   "id": 102019631,
+   "price": 30750000,
+   "primary_price": 37500000,
+   "stock": 3,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 128770,
+      "title": "فیلی XL",
+      "value": "فیلی XL",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:42:10+03:30"
+   }
+  },
+  {
+   "id": 102019632,
+   "price": 30750000,
+   "primary_price": 37500000,
+   "stock": 3,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 219809,
+      "title": "فیلی 2XL",
+      "value": "فیلی 2XL",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:42:10+03:30"
+   }
+  },
+  {
+   "id": 102019633,
+   "price": 37500000,
+   "primary_price": 37500000,
+   "stock": 3,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 219810,
+      "title": "فیلی 3XL",
+      "value": "فیلی 3XL",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": null
+  },
+  {
+   "id": 102019634,
+   "price": 37500000,
+   "primary_price": 37500000,
+   "stock": 3,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 33320,
+      "title": "کرمی L",
+      "value": "کرمی L",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": null
+  },
+  {
+   "id": 102019635,
+   "price": 37500000,
+   "primary_price": 37500000,
+   "stock": 3,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 282061,
+      "title": "کرمیXL",
+      "value": "کرمیXL",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": null
+  },
+  {
+   "id": 102019636,
+   "price": 30750000,
+   "primary_price": 37500000,
+   "stock": 3,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 244340,
+      "title": "کرمی2XL",
+      "value": "کرمی2XL",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:42:10+03:30"
+   }
+  },
+  {
+   "id": 102019637,
+   "price": 37500000,
+   "primary_price": 37500000,
+   "stock": 3,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 515628,
+      "title": "کرمی3XL",
+      "value": "کرمی3XL",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": null
+  }
+ ],
+ "variants_selected_index": 0,
+ "shipping_data": {
+  "illegal_for_iran": false,
+  "illegal_for_same_city": false
+ },
+ "free_shipping": {
+  "result": false,
+  "meta_data": {
+   "illegals": {
+    "from_iran": false,
+    "from_same_city": false
+   },
+   "limits": {
+    "to_iran": null,
+    "to_same_city": null
+   }
+  }
+ },
+ "allow_category_change": null,
+ "unit_quantity": 1,
+ "unit_type": {
+  "name": "عددی",
+  "value": 6304,
+  "description": null
+ },
+ "sku": null,
+ "discount": null,
+ "packaging_dimensions": null,
+ "is_wholesale": false,
+ "is_service_variation": false,
+ "is_service_request_enabled": null,
+ "attributes": [
+  {
+   "id": 76205475,
+   "key": "برند",
+   "value": "متفرقه"
+  },
+  {
+   "id": 76205476,
+   "key": "موارد استفاده",
+   "value": "استفاده روزمره، محل کار، دانشگاه، دورهمی و بیرون‌پوش"
+  },
+  {
+   "id": 76205477,
+   "key": "مناسب برای",
+   "value": "آقایان، در سایزهای XL تا 4XL"
+  },
+  {
+   "id": 76205478,
+   "key": "سایر توضیحات",
+   "value": "- جنس پنبه دورو اعلا درجه یک\n- طرح کوچک ورساچ روی سینه\n- جزئیات طرح ژله‌ای روی سرشانه\n- یقه، مچ آستین و پایین لباس کشبافت\n- دوخت صنعتی و تمیز\n- مناسب ست کردن با شلوار جین، اسلش و کتان"
+  },
+  {
+   "id": 76205479,
+   "key": "جنس",
+   "value": "پنبه دورو اعلا درجه یک"
+  },
+  {
+   "id": 76205480,
+   "key": "رنگ",
+   "value": "مشکی، خردلی، کرمی، فیلی ، قهوه"
+  },
+  {
+   "id": 76205481,
+   "key": "سایز",
+   "value": "XL:عرض سرشانه: 48عرض سینه: 51قد آستین: 64قد لباس: 732XL:عرض سرشانه: 51عرض سینه: 54قد آستین: 64قد لباس: 743XL:عرض سرشانه: 55عرض سینه: 58قد آستین: 68قد لباس: 784XL:عرض سرشانه: 58عرض سینه: 62قد آستین: 71قد لباس: 85"
+  },
+  {
+   "id": 76205482,
+   "key": "ابعاد",
+   "value": "تمام اندازه‌ها بر حسب سانتی‌متر:XL: سرشانه 48، سینه 51، آستین 64، قد 732XL: سرشانه 51، سینه 54، آستین 64، قد 743XL: سرشانه 55، سینه 58، آستین 68، قد 784XL: سرشانه 58، سینه 62، آستین 71، قد 85برای انتخاب سایز، یک بلوز مناسب خود را روی سطح صاف پهن کنید و اندازه‌های آن را با جدول مقایسه کنید."
+  },
+  {
+   "id": 76205483,
+   "key": "نحوه ی نگهداری و شستشو",
+   "value": "لباس را پشت‌ورو با آب سرد یا حداکثر 30 درجه و شوینده ملایم بشویید. از سفیدکننده استفاده نکنید و برای حفظ کیفیت پارچه و طرح ژله‌ای، از خشک‌کن با حرارت بالا خودداری کنید. بهتر است در سایه خشک شود."
+  }
+ ],
+ "barcode": null,
+ "kalabarg": {
+  "enable": false,
+  "is_bulk": false
+ }
+}
