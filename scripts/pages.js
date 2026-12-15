@@ -409,6 +409,12 @@ const offersList = (ctx) => ctx.products
   .filter((p) => p.inStock && discountPct(p) > 0)
   .sort((a, b) => discountPct(b) - discountPct(a) || (b.salesWeek || 0) - (a.salesWeek || 0) || (b.sales || 0) - (a.sales || 0) || a.price - b.price);
 const hasOffers = (ctx) => offersList(ctx).length >= 2;
+function isWarmWinterProduct(p) {
+  if (!p) return false;
+  if (p.cat === "sweat") return true;
+  const hay = `${p.title} ${p.keyword || ""} ${p.basalamTitle || ""} ${p.material || ""} ${(p.attrs || []).map((x) => x[1]).join(" ")}`.replace(/\u200c/g, " ");
+  return /کرکی|توکرک|فوتر|پشمی|زیر\s*بافت|حوله\s*ای|زمستان|دورس/.test(hay);
+}
 const fmtSize = (s) => (/^\d+$/.test(String(s)) ? fa0(s) : String(s));
 const sizeSpanText = (zs) => {
   const f = (zs || []).map(fmtSize);
@@ -444,6 +450,7 @@ function cardData(ctx, p) {
     id: p.id, t: short(p), c: p.cat, cn: catOf(ctx, p).name, p: p.price, op: dp ? p.oldPrice : null, dp, s: liveSizes(p), st: p.inStock, sales: p.sales, sw: p.salesWeek || 0, d: p.created, k: p.keyword, q: qMeta,
     msr: !!measures(p),
     hw: isHomewear,
+    warm: isWarmWinterProduct(p) ? 1 : 0,
     vid: hasVid,
     vdur,
     vurl: hasVid ? p.video.url : null,
@@ -459,7 +466,7 @@ function cardData(ctx, p) {
 function card(ctx, p, eager = false) {
   const d = cardData(ctx, p);
   const discHtml = d.dp ? `<span class="price-old"><s class="old-price num">${fa(d.op)}</s><span class="disc-badge num">${fa(d.dp)}٪ تخفیف</span></span>` : "";
-  return `<article class="card rv${d.st ? "" : " out"}" data-vid="${d.vid ? 1 : 0}" data-big="${isBig(p) || has3XLPlus(p) ? 1 : 0}">
+  return `<article class="card rv${d.st ? "" : " out"}" data-vid="${d.vid ? 1 : 0}" data-big="${isBig(p) || has3XLPlus(p) ? 1 : 0}" data-warm="${d.warm}">
 <div class="card-media"><img src="${d.img}" srcset="${d.img} 480w, ${d.img.replace(/-480\.webp$/, '-960.webp')} 960w" sizes="(max-width:600px) 50vw, 25vw" alt="${esc(d.imgAlt)}" width="480" height="600" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">${!d.real && d.alt ? `<img class="alt" src="${d.alt}" srcset="${d.alt} 480w, ${d.alt.replace(/-480\.webp$/, '-960.webp')} 960w" sizes="(max-width:600px) 50vw, 25vw" alt="${esc(d.altImgAlt || imgAlt(ctx, p, { suffix: "نمای دوم" }))}" width="480" height="600" loading="lazy" decoding="async">` : ""}
 <div class="card-tags">${d.tag ? `<span class="tag ${d.tagc}">${d.tag}</span>` : ""}${d.dp ? `<span class="tag tag-disc num">${fa(d.dp)}٪−</span>` : ""}</div>
 <button type="button" class="fav" data-id="${p.id}" aria-label="افزودن ${esc(p.title)} به علاقه‌مندی‌ها">${I.heart}</button>${d.real ? `<button type="button" class="real-tg" data-real="${d.real}" aria-pressed="false" aria-label="${esc(`نمایش عکس واقعی ${short(p)}`)}">${I.camera}<span>عکس واقعی</span></button>` : ""}${d.vid ? `<button type="button" class="vid-pill" data-qv="${p.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${short(p)}${d.vdur ? ` (${fa(d.vdur)} ثانیه)` : ""}`)}">${I.play}<span class="vid-pill-lbl">ویدیو</span>${d.vdur ? `<em class="vid-pill-dur num">${fa(d.vdur)} ثانیه</em>` : ""}</button>` : ""}</div>
@@ -817,6 +824,7 @@ function offers(ctx) {
   const sizeRange = letterSizes.length > 1 ? `${letterSizes[0]} تا ${letterSizes[letterSizes.length - 1]}` : (letterSizes[0] || "{MAX}");
   const vidOffers = list.filter((p) => p.video && p.video.url);
   const vidCount = vidOffers.length;
+  const warmOffers = list.filter(isWarmWinterProduct);
   const bigOffers = list.filter((p) => isBig(p) || has3XLPlus(p));
   const cats = [...new Set(list.map((p) => p.cat))].filter((k) => ctx.CATEGORIES[k]);
   const pctSpan = minPct === maxPct ? `${fa(maxPct)}٪` : `${fa(minPct)}٪ تا ${fa(maxPct)}٪`;
@@ -852,7 +860,7 @@ function offers(ctx) {
     const vidBtn = p.video && p.video.url
       ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${p.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${short(p)}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>پخش سریع ویدیو${vdur ? ` · ${fa(vdur)} ثانیه` : ""}</span></button></div>`
       : "";
-    return `<tr><td style="text-align:start;white-space:normal"><a href="${pUrl(ctx, p)}">${esc(short(p))}</a>${vidBtn}</td><td style="text-align:start;white-space:normal">${esc(catMat)}</td><td${isRtlSize ? ' style="font-weight:700"' : ' style="direction:ltr;font-weight:700"'}>${esc(szTxt)}</td><td><s class="old-price num">${fa(p.oldPrice)}</s> تومان</td><td><b class="num">${fa(p.price)}</b> تومان</td><td><span class="disc-badge num">${fa(dp)}٪</span> <small class="num">(${fa(save)} تومان سود)</small></td></tr>`;
+    return `<tr data-vid="${p.video && p.video.url ? 1 : 0}" data-big="${isBig(p) || has3XLPlus(p) ? 1 : 0}" data-warm="${isWarmWinterProduct(p) ? 1 : 0}"><td style="text-align:start;white-space:normal"><a href="${pUrl(ctx, p)}">${esc(short(p))}</a>${vidBtn}</td><td style="text-align:start;white-space:normal">${esc(catMat)}</td><td${isRtlSize ? ' style="font-weight:700"' : ' style="direction:ltr;font-weight:700"'}>${esc(szTxt)}</td><td><s class="old-price num">${fa(p.oldPrice)}</s> تومان</td><td><b class="num">${fa(p.price)}</b> تومان</td><td><span class="disc-badge num">${fa(dp)}٪</span> <small class="num">(${fa(save)} تومان سود)</small></td></tr>`;
   }).join("");
   const RV = ctx.storeReviews;
   const offersIds = new Set(list.map((p) => p.id));
@@ -901,9 +909,9 @@ function offers(ctx) {
 <header class="phead banner"><div class="wrap bt"><span class="kicker">فروش ویژه غرفه بازار تبریز · ${fa(list.length)} مدل</span><h1>تخفیف‌های ویژه پوشاک مردانه المارت</h1><p>مدل‌های تخفیف‌دار واقعی همگام با باسلام با ${pctSpan} تخفیف در سایز <bdi dir="ltr">${sizeRange}</bdi> (از <b class="num">${fa(minPrice)}</b> تومان).</p></div></header>
 <section class="qans-sec"><div class="wrap"><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>فهرست زنده حراج و تخفیف‌های واقعی غرفه المارت در بازار تبریز</span></div>
 <p>هم‌اکنون <b>${fa(list.length)} مدل</b> از پوشاک مردانه و پسرانه المارت با <b>${pctSpan} تخفیف واقعی</b> همگام با باسلام (صرفه‌جویی تا <b class="num">${fa(maxSave)}</b> تومان در هر کالا) در سایزهای <bdi dir="ltr"><b>${sizeRange}</b></bdi> و بازه قیمت <b class="num">${fa(minPrice)}</b> تا <b class="num">${fa(maxPrice)}</b> تومان آماده ارسال هستند${vidCount ? `؛ <b>${fa(vidCount)} مدل</b> همراه با ویدیوی واقعی حجره` : ""}.</p>
-<div class="qans-pills"><a class="qans-pill" href="#offers-compare">جدول مقایسه تخفیف‌ها ↓</a>${vidCount > 0 ? `<a class="qans-pill" href="#offers-grid" data-of-jump="video">پخش سریع ویدیودارها (${fa(vidCount)} مدل) ↓</a>` : ""}${offersReviewsSec ? '<a class="qans-pill" href="#offers-reviews">نظر خریداران ↓</a>' : ""}${budgetHubPills}<a class="qans-pill" href="${BASE}/size-guide/">سایزیاب با قد و وزن</a><a class="qans-pill" href="${BASE}/big-size/">سایز بزرگ تا {MAX}</a><a class="qans-pill" href="${BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر</a><button type="button" class="qans-pill" data-copy-tpl="copy-list-offers">کپی لیست حراج برای روبیکا و تلگرام</button><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></div></section>
+<div class="qans-pills"><a class="qans-pill" href="#offers-compare">جدول مقایسه تخفیف‌ها ↓</a>${warmOffers.length >= 2 ? `<a class="qans-pill" href="#offers-grid" data-of-jump="warm">گرم زمستانی و توکرکی (${fa(warmOffers.length)} مدل) ↓</a>` : ""}${vidCount > 0 ? `<a class="qans-pill" href="#offers-grid" data-of-jump="video">پخش سریع ویدیودارها (${fa(vidCount)} مدل) ↓</a>` : ""}${offersReviewsSec ? '<a class="qans-pill" href="#offers-reviews">نظر خریداران ↓</a>' : ""}${budgetHubPills}<a class="qans-pill" href="${BASE}/size-guide/">سایزیاب با قد و وزن</a><a class="qans-pill" href="${BASE}/big-size/">سایز بزرگ تا {MAX}</a><a class="qans-pill" href="${BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر</a><button type="button" class="qans-pill" data-copy-tpl="copy-list-offers">کپی لیست حراج برای روبیکا و تلگرام</button><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></div></section>
 <template id="copy-list-offers">${esc(copyOfferText)}</template>
-<section class="sec-sm" style="padding-top:8px"><div class="wrap">${vidOffers.length ? `<div class="home-tabs offers-tabs" id="offers-tabs" role="tablist" aria-label="فیلتر سریع تخفیف‌ها"><button type="button" class="htab" role="tab" data-of-tab="all" aria-selected="true">همه تخفیف‌دارها (${fa(list.length)})</button><button type="button" class="htab" role="tab" data-of-tab="video" aria-selected="false">دارای ویدیوی واقعی حجره (${fa(vidOffers.length)} مدل)</button>${bigOffers.length >= 2 ? `<button type="button" class="htab" role="tab" data-of-tab="big" aria-selected="false">سایز بزرگ حراج (${fa(bigOffers.length)})</button>` : ""}</div>` : ""}<div class="grid" id="offers-grid">${list.map((p, i) => card(ctx, p, i < 2)).join("")}</div></div></section>
+<section class="sec-sm" style="padding-top:8px"><div class="wrap">${(vidOffers.length || warmOffers.length >= 2 || bigOffers.length >= 2) ? `<div class="home-tabs offers-tabs" id="offers-tabs" role="tablist" aria-label="فیلتر سریع تخفیف‌ها"><button type="button" class="htab" role="tab" data-of-tab="all" aria-selected="true">همه تخفیف‌دارها (${fa(list.length)})</button>${warmOffers.length >= 2 ? `<button type="button" class="htab" role="tab" data-of-tab="warm" aria-selected="false">گرم زمستانی و توکرکی (${fa(warmOffers.length)})</button>` : ""}${vidOffers.length ? `<button type="button" class="htab" role="tab" data-of-tab="video" aria-selected="false">دارای ویدیوی واقعی حجره (${fa(vidOffers.length)} مدل)</button>` : ""}${bigOffers.length >= 2 ? `<button type="button" class="htab" role="tab" data-of-tab="big" aria-selected="false">سایز بزرگ حراج (${fa(bigOffers.length)})</button>` : ""}</div>` : ""}<div class="grid" id="offers-grid">${list.map((p, i) => card(ctx, p, i < 2)).join("")}</div></div></section>
 <section class="sec-sm"><div class="wrap prose">
 <h2 id="offers-compare">جدول مقایسه قیمت قبل، درصد تخفیف و سایز مدل‌های حراج</h2>
 <div class="tbl-scroll"><table><thead><tr><th>مدل</th><th>دسته و جنس</th><th>سایز موجود</th><th>قیمت قبل</th><th>قیمت با تخفیف</th><th>تخفیف و سود شما</th></tr></thead><tbody>${compareRows}</tbody></table></div>
@@ -1869,6 +1877,44 @@ function product(ctx, p) {
     `• مشاهده عکس‌ها${vmeta ? "، ویدیوی واقعی حجره" : ""} و خرید آنلاین:\n${SITE_URL}/p/${p.id}/`,
   ];
   const copyPdpText = fillSizes(ctx, copyPdpLines.join("\n"));
+  const singleDimsPdp = !msr && !sizes.length ? parseSingleSizeFlatDims(p) : null;
+  const pwFacts = pantTallAndWaistFacts(p, msr, singleDimsPdp);
+  const hayPdp = `${p.title} ${p.keyword || ""} ${p.basalamTitle || ""} ${p.material || ""} ${(p.attrs || []).map((x) => x[1]).join(" ")}`.replace(/\u200c/g, " ");
+  const tallMetaBadge = p.cat === "pants" && pwFacts.isTall
+    ? `<span class="pdp-tall-pill">${I.ruler} مناسب قدبلند · قد <b class="num">${pwFacts.tallSpanFa}</b> سانت</span>`
+    : "";
+  const tallCalloutHtml = p.cat === "pants" && pwFacts.isTall
+    ? (() => {
+        const lenPart = pwFacts.tallSizeNote
+          ? `در ${pwFacts.tallSizeNote} با قد بیرونی <b class="num">${pwFacts.tallSpanFa} سانتی‌متر</b> دوخته شده`
+          : `با قد بیرونی <b class="num">${pwFacts.tallSpanFa} سانتی‌متر</b> عرضه می‌شود`;
+        const risePart = pwFacts.riseSpanFa ? ` و ارتفاع فاق <b class="num">${pwFacts.riseSpanFa} سانتی‌متر</b>` : "";
+        const waistPart = pwFacts.waistInfo ? ` (معادل دور کامل کمر حدود <b class="num">${pwFacts.waistInfo.circumSpanFa} سانتی‌متر</b> روی میز)` : "";
+        return `<div class="pdp-fit-callout"><div class="pdp-callout-hd"><span class="pdp-callout-k">${I.ruler}<span>مناسب قدبلند (قد ${pwFacts.tallSpanFa} سانتی‌متر)</span></span><a class="pdp-callout-a" href="${BASE}/size/pants/">راهنمای قد و فاق شلوار ←</a></div><p>این مدل ${lenPart}${risePart}${waistPart} تا برای آقایان قدبلند (حدود ۱۸۵ به بالا) بدون کوتاه ایستادن روی مچ و کفش بنشیند.</p></div>`;
+      })()
+    : "";
+  const isThermalPantPdp = p.cat === "pants" && /کرکی|توکرک|فوتر|پشمی|زیر\s*بافت|مازراتی|کتان|بیسکویتی/.test(`${hayPdp}${p.id === 70924612 ? " پاییزه" : ""}`);
+  const layerCalloutHtml = isThermalPantPdp
+    ? (() => {
+        const thermalHubLive = isHubRouteLive(ctx, "/c/pants/thermal/");
+        const findLive = (id) => P.find((x) => x.id === id && x.inStock);
+        const layerTarget = p.id === 70923642
+          ? (findLive(70925545) || findLive(68948864))
+          : (findLive(70923642) || findLive(70925545) || findLive(69808106));
+        if (!layerTarget) return "";
+        const lDp = discountPct(layerTarget);
+        const isBaseLayer = layerTarget.id === 70923642;
+        const headLbl = isBaseLayer
+          ? "پیشنهاد لایه‌بندی زیرشلواری گرم دی‌ماه"
+          : "مکمل گرم زمستانی و بیرون‌پوش";
+        const noteTxt = isBaseLayer
+          ? "برای سرمای دی‌ماه می‌توانید این شلوار بافت کشی داخل کرکی (دمپای جمع ۱۴ سانت بدون پف، قد ۱۱۰ و کمر کشسانی تا ۶۸ سانت روی میز) را زیر شلوارهای کتان، مازراتی یا راحتی بپوشید."
+          : (layerTarget.id === 70925545
+            ? "در خانه یا سرمای شدید، شلوار راحتی پشمی نخی گرم با دمپای آزاد ۱۹ سانت روی زیرشلواری کرکی انتخاب سبک و گرمی است."
+            : "روی زیرشلواری کرکی می‌توانید برای محل کار یا بیرون از شلوار مازراتی دبل کم‌چروک استفاده کنید.");
+        return `<div class="pdp-layer-card"><div class="pdp-callout-hd"><span class="pdp-callout-k">${I.thread}<span>${headLbl}</span></span>${thermalHubLive ? `<a class="pdp-callout-a" href="${BASE}/c/pants/thermal/">همه شلوارهای گرم ←</a>` : `<a class="pdp-callout-a" href="${BASE}/size-guide/">سایزیاب المارت ←</a>`}</div><p>${noteTxt}</p><a class="pdp-layer-item" href="${pUrl(ctx, layerTarget)}"><img src="${BASE}/assets/p/${mainBase(layerTarget)}-480.webp" alt="${esc(imgAlt(ctx, layerTarget))}" width="48" height="60" loading="lazy" decoding="async"><div class="pdp-layer-in"><b>${esc(short(layerTarget))}</b><small>${esc(compactLiveSizes(layerTarget))}${layerTarget.material ? ` · ${esc(layerTarget.material)}` : ""}</small></div><div class="pdp-layer-pr"><b class="num">${fa(layerTarget.price)} تومان</b>${lDp ? `<span class="disc-badge num">${fa(lDp)}٪ تخفیف</span>` : ""}</div></a></div>`;
+      })()
+    : "";
   const data = { id: p.id, price: p.price, hero: true, oldPrice: pct ? p.oldPrice : null, variants: p.variants.map(({ color, size, stock, price }) => ({ color, size, stock, price })) };
   const priceBlock = `<div class="pprice" aria-live="polite"><div class="pprice-main"><span id="price-from"${new Set(p.variants.filter((v) => v.stock > 0).map((v) => v.price)).size > 1 ? "" : " hidden"}>از</span><b class="num" id="product-price">${fa(p.price)}</b><small>تومان</small>${pct ? `<span class="disc-badge num" id="product-disc">${fa(pct)}٪ تخفیف</span><s class="old-price num" id="product-old-price">${fa(p.oldPrice)} تومان</s>` : ""}</div><span id="stock" class="stock${p.inStock ? (low ? " low" : "") : " no"}">${p.inStock ? (low ? `فقط ${fa(p.stock)} عدد باقی‌مانده` : "موجود در انبار") : "ناموجود"}</span></div>`;
   const msrBlock = msr
@@ -1896,7 +1942,7 @@ function product(ctx, p) {
   <div class="pinfo">
     <a class="kicker" href="${BASE}/c/${c.slug}/">${c.name}</a>
     <h1>${esc(p.title)}</h1>
-    <div class="pmeta">${p.rating ? `<span class="stars">${I.star}<span class="num">${fa(p.rating.avg)}</span></span><span>${fa(p.rating.count)} نظر در باسلام</span>` : ""}${p.sales ? `<span>${fa(p.sales)} فروش موفق</span>` : ""}<span>کد کالا: <span class="num">${p.id}</span></span></div>
+    <div class="pmeta">${p.rating ? `<span class="stars">${I.star}<span class="num">${fa(p.rating.avg)}</span></span><span>${fa(p.rating.count)} نظر در باسلام</span>` : ""}${p.sales ? `<span>${fa(p.sales)} فروش موفق</span>` : ""}<span>کد کالا: <span class="num">${p.id}</span></span>${tallMetaBadge}</div>
     ${priceBlock}
     ${promoOn() ? `<div class="promo"><b>کد تخفیف ${esc(SITE.promo.code)}</b><span>${esc(SITE.promo.text || "هنگام پرداخت در باسلام وارد کنید")}</span><button type="button" data-copy="${esc(SITE.promo.code)}">کپی کد</button></div>` : ""}
     ${colors.length > 1 ? `<div class="opt"><div class="opt-h"><span class="opt-t"><i class="step num">${fa(1)}</i>رنگ: <span id="sel-color">انتخاب کنید</span></span></div><div class="opts">${colors.map((x, i) => `<button data-color="${esc(x)}"${colorImg(i) ? ` data-img="${colorImg(i)}" class="sw"` : ""}>${colorImg(i) ? `<img src="${BASE}/assets/p/${p.id}-k${i}-480.webp" alt="" width="28" height="35" loading="lazy" decoding="async">` : ""}${esc(x)}</button>`).join("")}</div></div>` : colors.length === 1 ? `<p><b>رنگ:</b> ${esc(colors[0])}</p>` : ""}
@@ -1916,6 +1962,8 @@ function product(ctx, p) {
       <template id="${copyPdpTplId}">${esc(copyPdpText)}</template>
     </div>
     <div class="perks"><div>${I.truck}ارسال سراسری</div><div>${I.shield}ضمانت باسلام</div><div>${I.camera}بررسی قبل از ارسال</div></div>
+    ${tallCalloutHtml}
+    ${layerCalloutHtml}
     ${vmeta ? `<div class="vid-note"><div class="vid-note-hd"><span class="vid-badge">${I.video}<span>ویدیوی واقعی حجره${vmeta.duration ? ` · <b class="num">${fa(vmeta.duration)}</b> ثانیه` : ""}</span></span><button type="button" class="vid-play-link" data-open-video>پخش ویدیو ←</button></div><p>${esc(vmeta.summary)}</p></div>` : ""}
     <div class="pbox">
       <details open><summary>توضیحات محصول</summary><div class="copy"><p class="lead">${esc(p.copy.lead)}</p><p>${esc(p.copy.paragraph)}</p>${p.copy.bullets.length ? `<ul class="ticks">${p.copy.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}</div></details>
@@ -2158,6 +2206,22 @@ function tabrizBazaar(ctx) {
   const rv = ctx.storeReviews && ctx.storeReviews.count ? ctx.storeReviews : null;
   const hotShoes = inStock.find((p) => p.id === 55720135);
   const warmPants = inStock.find((p) => p.id === 69808106);
+  const bazaarCatStats = categories.map(([key, c]) => {
+    const list = inStock.filter((p) => p.cat === key);
+    const prices = list.map((p) => p.price);
+    const minCat = Math.min(...prices), maxCat = Math.max(...prices);
+    const priceSpan = minCat === maxCat ? `${fa(minCat)} تومان` : `${fa(minCat)} تا ${fa(maxCat)} تومان`;
+    const bigList = list.filter((p) => isBig(p) || has3XLPlus(p));
+    const catBigSizes = BIG_3XL.filter((z) => bigList.some((p) => liveSizes(p).includes(z)));
+    const bigSpan = catBigSizes.length > 1 ? `${catBigSizes[0]} تا {MAX:${key}}` : (catBigSizes[0] || "");
+    const bigText = bigList.length ? `${fa(bigList.length)} مدل (${bigSpan})` : "سایز استاندارد / نوجوان";
+    const catVid = list.filter((p) => p.video && p.video.url).length;
+    const vidText = catVid ? `${fa(catVid)} مدل ویدیودار` : "عکس واقعی حجره";
+    return { key, c, list, priceSpan, bigList, bigText, catVid, vidText };
+  });
+  const bazaarCatSummary = bazaarCatStats
+    .map((s) => `${s.c.name} (${fa(s.list.length)} مدل)`)
+    .join("، ");
   const pageUrl = `${ctx.SITE_URL}/tabriz-bazaar/`;
   const shareTxt = `فروشگاه و تولیدی لباس مردانه المارت در بازار سرپوشیده تبریز (${fa(inStock.length)} مدل موجود${minP ? ` از ${fa(minP)} تومان` : ""} — خرید حضوری، پیک تبریز و ارسال سراسری):`;
   const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareTxt)}`;
@@ -2170,7 +2234,7 @@ function tabrizBazaar(ctx) {
     `• کانال روبیکا: ${STORE.rubika} | غرفه رسمی باسلام: ${STORE.basalam}`,
     "• پیک موتوری و خرید حضوری تبریز: مراجعه حضوری در ساعات کاری بازار سرپوشیده تبریز یا ارسال با پیک موتوری داخل تبریز با هماهنگی تلفنی",
     "• ارسال پستی سراسر ایران: ارسال از روز اول کاری با پست پیشتاز یا سفارشی (خرید امن باسلام یا سفارش مستقیم با کد پیگیری EL-XXXX)",
-    `• موجودی آماده ارسال: ${fa(inStock.length)} مدل پوشاک مردانه و سایز بزرگ تا {MAX}${minP ? ` (شروع قیمت از ${fa(minP)} تومان)` : ""}`,
+    `• موجودی آماده تحویل حجره: ${fa(inStock.length)} مدل در ${fa(categories.length)} دسته (${bazaarCatSummary}) — شامل ${fa(bigCount)} مدل سایز بزرگ تا {MAX} و ${fa(vidCount)} مدل با ویدیوی واقعی${minP ? ` (شروع قیمت از ${fa(minP)} تومان)` : ""}`,
     `• صفحه رسمی حجره بازار تبریز: ${pageUrl}`,
   ].join("\n");
   const bazaarDirectLinks = [
@@ -2180,6 +2244,16 @@ function tabrizBazaar(ctx) {
     ...col.colorPages(ctx)
       .filter((x) => (x.cat === "tshirt" && x.g === "یشمی") || (x.cat === "pants" && x.g === "سرمه‌ای") || (x.cat === "polo" && x.g === "مشکی"))
       .map((x) => `<a href="${ctx.BASE}${col.colorPath(ctx, x.cat, x.g)}">${col.colorTitle(x.cat, x.g)}</a>`),
+    ...["/c/sweatshirt/fleece/", "/c/polo/english-collar/", "/size/weight/85/"]
+      .filter((route) => isHubRouteLive(ctx, route))
+      .map((route) => {
+        const lbl = route === "/c/sweatshirt/fleece/"
+          ? "هودی و دورس توکرک"
+          : route === "/c/polo/english-collar/"
+            ? "پولوشرت یقه انگلیسی"
+            : "راهنمای سایز وزن ۸۵ کیلو";
+        return `<a href="${ctx.BASE}${route}">${lbl}</a>`;
+      }),
   ];
   const qa = [
     ["آدرس دقیق فروشگاه المارت در بازار تبریز کجاست و خرید حضوری دارد؟", `نشانی حجره المارت: ${STORE.address}. می‌توانید در ساعات کاری بازار سرپوشیده تبریز حضوری تشریف بیاورید، جنس پارچه را از نزدیک ببینید و سایز را امتحان کنید.`],
@@ -2194,7 +2268,7 @@ function tabrizBazaar(ctx) {
     body: `${crumbs(ctx, items)}
 <header class="wrap phead"><h1>فروشگاه لباس مردانه در تبریز؛ از دل بازار سرپوشیده</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>نشانی حجره، ساعات پاسخ‌گویی، پیک تبریز و سفارش مستقیم المارت</span></div>
 <p><b>${STORE.name}</b> با <b>${fa(STORE.years)} سال سابقه خانوادگی</b> در <b>${esc(STORE.address)}</b> (مستقل از فروشگاه‌های همنام در سایر شهرها) هم‌اکنون <b>${fa(inStock.length)} مدل</b> پوشاک مردانه و سایز بزرگ تا {MAX} (${fa(bigCount)} مدل سایز بزرگ) را${minP ? ` از <b class="num">${fa(minP)}</b> تومان` : ""}${maxDisc ? ` و تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی حجره</b>` : ""}${rv ? ` با امتیاز <b class="num">${fa0(rv.average)} از ۵</b> (${fa(rv.count)} نظر خریدار در باسلام)` : ""} عرضه می‌کند. مراجعه حضوری و پاسخ‌گویی تلفنی در <b>ساعات کاری بازار سرپوشیده تبریز</b>، ارسال داخل تبریز با <b>پیک موتوری</b> و ارسال سراسری با کد پیگیری <bdi dir="ltr">EL-XXXX</bdi> از <b>روز اول کاری</b> انجام می‌شود.</p>
-<div class="qans-pills"><a class="qans-pill" href="#bazaar-ways">ساعات پاسخ‌گویی و روش سفارش ↓</a><a class="qans-pill" href="#bazaar-hot">پرفروش‌های هفته تبریز ↓</a><button type="button" class="qans-pill" data-copy-tpl="copy-list-tabriz-bazaar">کپی آدرس حجره، تلفن و شرایط پیک تبریز و پست (تلگرام و روبیکا)</button><a class="qans-pill" href="${ctx.BASE}/big-size/tabriz/">سایز بزرگ در تبریز</a><a class="qans-pill" href="${ctx.BASE}/wholesale/">پخش عمده</a>${hasOffers(ctx) ? `<a class="qans-pill" href="${ctx.BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${ctx.BASE}/c/shoes/white/">کفش اسپرت سفید</a><a class="qans-pill" href="${ctx.BASE}/c/shoes/black/">کفش اسپرت مشکی</a><a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div>
+<div class="qans-pills"><a class="qans-pill" href="#bazaar-assortment">موجودی فعال حجره (${fa(inStock.length)} مدل) ↓</a><a class="qans-pill" href="#bazaar-pickup">مسیر راسته بازار و پیک فوری ↓</a><a class="qans-pill" href="#bazaar-ways">ساعات پاسخ‌گویی و روش سفارش ↓</a><a class="qans-pill" href="#bazaar-hot">پرفروش‌های هفته تبریز ↓</a><button type="button" class="qans-pill" data-copy-tpl="copy-list-tabriz-bazaar">کپی آدرس حجره، تلفن و شرایط پیک تبریز و پست (تلگرام و روبیکا)</button><a class="qans-pill" href="${ctx.BASE}/big-size/tabriz/">سایز بزرگ در تبریز</a><a class="qans-pill" href="${ctx.BASE}/wholesale/">پخش عمده</a>${hasOffers(ctx) ? `<a class="qans-pill" href="${ctx.BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<a class="qans-pill" href="${ctx.BASE}/c/shoes/white/">کفش اسپرت سفید</a><a class="qans-pill" href="${ctx.BASE}/c/shoes/black/">کفش اسپرت مشکی</a><a class="qans-pill" href="${tgUrl}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waUrl}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div>
 <template id="copy-list-tabriz-bazaar">${esc(copyBazaarText)}</template>
 </header>
 <section class="sec-sm" style="padding-top:8px"><div class="wrap prose">
@@ -2206,6 +2280,9 @@ function tabrizBazaar(ctx) {
 <li><b>ارسال از روز اول کاری:</b> سفارش‌ها با بسته‌بندی ایمن به سراسر ایران فرستاده می‌شوند.</li>
 <li><b>سایز بزرگ واقعی:</b> لباس برای آقایانی که پیدا کردن سایز مناسب برایشان آسان نیست؛ از تیشرت و شلوار تا ${hotShoes ? `<a href="${pUrl(ctx, hotShoes)}">کفش اسپرت سه‌خط دوردوخت</a>` : "کفش اسپرت"} و ${warmPants ? `<a href="${pUrl(ctx, warmPants)}">شلوار گرم داخل کرکی</a>` : "لباس زمستانی"}.</li>
 </ul>
+<h2 id="bazaar-assortment">خلاصه دسته‌بندی موجودی فعال حجره بازار سرپوشیده تبریز</h2>
+<p>هم‌اکنون <b>${fa(inStock.length)} مدل آماده تحویل</b> (شامل <b>${fa(bigCount)} مدل سایز بزرگ</b> تا {MAX} و <b>${fa(vidCount)} مدل دارای ویدیوی واقعی حجره</b>) در ${fa(categories.length)} دسته روی قفسه‌های حجره المارت در بازار تبریز آماده تحویل حضوری یا ارسال فوری هستند:</p>
+<div class="tbl-scroll"><table><thead><tr><th>دسته‌بندی</th><th>مدل آماده تحویل</th><th>پوشش سایز بزرگ</th><th>ویدیوی واقعی حجره</th><th>بازه قیمت روز</th></tr></thead><tbody>${bazaarCatStats.map((s) => `<tr><td style="text-align:start;font-weight:700"><a href="${ctx.BASE}/c/${s.c.slug}/">${esc(s.c.name)}</a></td><td class="num">${fa(s.list.length)} مدل</td><td>${s.bigText}</td><td>${s.vidText}</td><td class="num">${s.priceSpan}</td></tr>`).join("")}<tr><th style="text-align:start">مجموع موجودی فعال حجره</th><th class="num">${fa(inStock.length)} مدل آماده تحویل</th><th>${fa(bigCount)} مدل سایز بزرگ تا {MAX}</th><th>${fa(vidCount)} مدل دارای ویدیو</th><th class="num">شروع از ${fa(minP)} تومان</th></tr></tbody></table></div>
 <h2 id="bazaar-ways">جدول ساعت پاسخ‌گویی و راه‌های سفارش حضوری، پیک تبریز، شهرستان و عمده</h2>
 <div class="tbl-scroll"><table><thead><tr><th>روش خرید</th><th>ساعات پاسخ‌گویی</th><th>راه ثبت سفارش و هماهنگی</th><th>زمان تحویل / ارسال</th></tr></thead><tbody>
 <tr><td style="text-align:start;white-space:normal"><b>مراجعه حضوری در بازار تبریز</b></td><td style="text-align:start;white-space:normal">در ساعات کاری بازار سرپوشیده تبریز</td><td style="text-align:start;white-space:normal">${esc(STORE.address)} (بررسی جنس پارچه و پرو سایز)</td><td style="text-align:start;white-space:normal">تحویل فوری در حجره</td></tr>
@@ -2213,8 +2290,11 @@ function tabrizBazaar(ctx) {
 <tr><td style="text-align:start;white-space:normal"><b>ارسال پستی به سراسر ایران</b></td><td style="text-align:start;white-space:normal">ثبت آنلاین شبانه‌روزی · پاسخ تلفنی در ساعات کاری بازار</td><td style="text-align:start;white-space:normal"><a href="${STORE.basalam}" target="_blank" rel="noopener">غرفه المارت در باسلام</a> یا ثبت «سفارش مستقیم» در صفحه کالا با کد پیگیری <bdi dir="ltr">EL-XXXX</bdi></td><td style="text-align:start;white-space:normal">ارسال از روز اول کاری با پست پیشتاز یا سفارشی</td></tr>
 <tr><td style="text-align:start;white-space:normal"><b>خرید و استعلام عمده همکاران</b></td><td style="text-align:start;white-space:normal">ثبت پیام شبانه‌روزی · اعلام قیمت در ساعات کاری بازار</td><td style="text-align:start;white-space:normal"><a href="${ctx.BASE}/wholesale/">صفحه پخش عمده المارت</a>، شماره <a href="tel:${STORE.phones[1]}" class="num">${fa0(STORE.phones[1])}</a> یا روبیکا (<bdi dir="ltr">${RUBIKA_ORDER_HANDLE}</bdi>)</td><td style="text-align:start;white-space:normal">تأمین و ارسال مستقیم از تولیدی و حجره بازار تبریز</td></tr>
 </tbody></table></div>
-<h2>خرید حضوری و پیک در تبریز</h2>
-<p>اگر در تبریز هستید می‌توانید در ساعات کاری بازار به غرفه بیایید، جنس را از نزدیک ببینید و سایز را امتحان کنید. برای سفارش داخل شهر تبریز پیک موتوری هم داریم؛ مدل و سایز یا کد <bdi dir="ltr">EL-XXXX</bdi> را تلفنی یا پیامکی بگویید تا هماهنگ شود.</p>
+<h2 id="bazaar-pickup">راهنمای مسیر راسته بازار تبریز (روبروی بانک سپه) و تحویل پیک فوری تبریز</h2>
+<ul>
+<li><b>مراجعه حضوری و تحویل فوری در حجره:</b> نشانی دقیق حجره المارت <b>${esc(STORE.address)}</b> است. در ساعات کاری بازار سرپوشیده تبریز می‌توانید مستقیم به راسته بازار، روبروی بانک سپه بیایید، ضخامت و جنس پارچه را از نزدیک لمس کنید، سایز را (تا {MAX}) امتحان کنید و خریدتان را همان لحظه تحویل بگیرید.</li>
+<li><b>ارسال سریع با پیک موتوری داخل تبریز:</b> اگر داخل شهر تبریز هستید و زمان مراجعه حضوری ندارید، در صفحه کالا سایز و رنگ را انتخاب و روی «سفارش تلفنی / پیامکی» بزنید تا کد پیگیری <bdi dir="ltr">EL-XXXX</bdi> دریافت کنید؛ سپس کد را در ساعات کاری بازار از طریق شماره تماس (${STORE.phones.map((p) => `<a href="tel:${p}" class="num">${fa0(p)}</a>`).join(" یا ")}) یا روبیکا (<a href="${STORE.rubikaOrder}" target="_blank" rel="noopener"><bdi dir="ltr">${RUBIKA_ORDER_HANDLE}</bdi></a>) بفرستید تا موجودی حجره چک و بسته با پیک موتوری فوری ارسال شود.</li>
+</ul>
 <h2>نشانی غرفه المارت در بازار تبریز</h2>
 <p>${esc(STORE.address)}</p>
 <p><a class="btn btn-ink" href="https://neshan.org/maps/@38.0805,46.2940,17z" target="_blank" rel="noopener">مسیریابی نشان</a> <a class="btn btn-ghost" href="https://balad.ir/location?latitude=38.0805&longitude=46.2940&zoom=17" target="_blank" rel="noopener">مسیریابی بلد</a> <a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&query=38.0805,46.2940" target="_blank" rel="noopener">نقشه گوگل</a> <button type="button" class="btn btn-ghost" data-copy-tpl="copy-list-tabriz-bazaar">کپی آدرس حجره، تلفن و شرایط ارسال (تلگرام و روبیکا)</button></p>
@@ -6132,8 +6212,102 @@ function parseSingleSizeFlatDims(p) {
   if (mHem) out["دمپا"] = fmtSpan(mHem[1], mHem[2]);
 
   if (!Object.keys(out).length) return null;
+  if (Object.keys(out).length === 1 && out["قد"] && /قد(?:\s*(?:کار|شلوار))?\s*[:：]?\s*\d{2,3}\s*(?:و|[|،,/])\s*\d{2,3}/.test(src)) return null;
   const sizeLabel = /فری\s*سایز|freesize|free\s*size|فری/i.test(`${p.title} ${dimAttr} ${sizeAttr}`) ? "فری‌سایز" : "تک‌سایز کمرکشی";
   return { sizeLabel, cols: out, waistIsFlat };
+}
+
+function flatToCircumWaist(rawValues) {
+  const arr = Array.isArray(rawValues) ? rawValues : [rawValues];
+  const nums = arr
+    .flatMap((v) => String(v || "").replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776)).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632)).match(/\d+(?:\.\d+)?/g) || [])
+    .map(Number)
+    .filter(Number.isFinite);
+  if (!nums.length || !nums.every((n) => n >= 24 && n <= 75)) return null;
+  const flatLo = Math.min(...nums);
+  const flatHi = Math.max(...nums);
+  const circumLo = Math.round(flatLo * 2);
+  const circumHi = Math.round(flatHi * 2);
+  return {
+    flatSpanFa: flatLo === flatHi ? fa0(flatLo) : `${fa0(flatLo)} تا ${fa0(flatHi)}`,
+    circumSpanFa: circumLo === circumHi ? fa0(circumLo) : `${fa0(circumLo)} تا ${fa0(circumHi)}`,
+  };
+}
+
+function pantTallAndWaistFacts(p, m, singleDims) {
+  const res = {
+    waistInfo: null,
+    isTall: false,
+    tallSpanFa: "",
+    tallSizeNote: "",
+    riseSpanFa: "",
+  };
+  if (!p) return res;
+  const live = liveSizes(p);
+  if (m && ["pants", "shorts"].includes(p.cat)) {
+    const hit = live.length ? m.rows.filter(([z]) => live.includes(z)) : m.rows;
+    const rowsUsed = hit.length ? hit : m.rows;
+    res.waistInfo = flatToCircumWaist(rowsUsed.map(([, v]) => v["دور کمر"]).filter(Boolean));
+    res.riseSpanFa = measureColSpan(rowsUsed, "فاق");
+    if (p.cat === "pants") {
+      const tallRows = [];
+      for (const [z, vals] of rowsUsed) {
+        const nums = String(vals["قد"] || "").match(/\d+(?:\.\d+)?/g)?.map(Number).filter(Number.isFinite) || [];
+        const mx = nums.length ? Math.max(...nums) : 0;
+        if (mx >= 107) tallRows.push({ z, nums });
+      }
+      if (tallRows.length) {
+        const tallNums = tallRows.flatMap((r) => r.nums);
+        const lo = Math.min(...tallNums), hi = Math.max(...tallNums);
+        res.isTall = true;
+        res.tallSpanFa = lo === hi ? fa0(lo) : `${fa0(lo)} تا ${fa0(hi)}`;
+        const zs = tallRows.map((r) => fmtSize(r.z));
+        res.tallSizeNote = zs.length > 2 ? `سایز ${zs[0]} تا ${zs[zs.length - 1]}` : (zs.length === 2 ? `سایز ${zs[0]} و ${zs[1]}` : `سایز ${zs[0]}`);
+      }
+    }
+    return res;
+  }
+  if (singleDims && ["pants", "shorts"].includes(p.cat)) {
+    if (singleDims.waistIsFlat && singleDims.cols["عرض کمر"]) {
+      res.waistInfo = flatToCircumWaist(singleDims.cols["عرض کمر"]);
+    }
+    res.riseSpanFa = singleDims.cols["فاق"] ? fa0(singleDims.cols["فاق"]) : "";
+    if (p.cat === "pants" && singleDims.cols["قد"]) {
+      const nums = String(singleDims.cols["قد"]).match(/\d+(?:\.\d+)?/g)?.map(Number).filter(Number.isFinite) || [];
+      if (nums.length && Math.max(...nums) >= 107) {
+        const lo = Math.min(...nums), hi = Math.max(...nums);
+        res.isTall = true;
+        res.tallSpanFa = lo === hi ? fa0(lo) : `${fa0(lo)} تا ${fa0(hi)}`;
+        res.tallSizeNote = singleDims.sizeLabel;
+      }
+    }
+    return res;
+  }
+  if (p.cat === "pants") {
+    const toEn = (s) => String(s || "")
+      .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776))
+      .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
+      .replace(/\u200c/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    const sizeAttr = (p.attrs.find(([k]) => k === "سایز") || [])[1] || "";
+    const dimAttr = (p.attrs.find(([k]) => k === "ابعاد") || [])[1] || "";
+    const hay = toEn([sizeAttr, dimAttr, p.description || ""].join(" · "));
+    const ml = hay.match(/(?:قد(?:\s*(?:کار|شلوار))?)\s*[:：]?\s*(\d{3}(?:\s*(?:[،,|/]|و|تا)\s*\d{3})+)/);
+    if (ml) {
+      const nums = (ml[1].match(/\d{3}/g) || []).map(Number).filter((n) => n >= 95 && n <= 125);
+      const tallNums = nums.filter((n) => n >= 107);
+      if (tallNums.length) {
+        const lo = Math.min(...tallNums), hi = Math.max(...tallNums);
+        res.isTall = true;
+        res.tallSpanFa = lo === hi ? fa0(lo) : `${fa0(lo)} تا ${fa0(hi)}`;
+        res.tallSizeNote = nums.length > 1
+          ? `در قدهای ${nums.map(fa0).join(" و ")} سانت`
+          : "";
+      }
+    }
+  }
+  return res;
 }
 
 function productFeedMeta(ctx, p) {
@@ -6170,14 +6344,26 @@ function productFeedMeta(ctx, p) {
   let measurementsSummary = null;
   let riseCm = null;
   let elasticWaistCm = null;
+  let flatWaistCm = null;
+  let waistCircumferenceCm = null;
+  let isTallInseam = false;
+  let tallLengthCm = null;
+  let tallInseamTag = null;
   let singleSizeLabel = singleDims ? singleDims.sizeLabel : null;
   const bigFitDetails = [];
+  const pwFacts = pantTallAndWaistFacts(p, m, singleDims);
   if (m) {
     const hit = live.length ? m.rows.filter(([z]) => live.includes(z)) : m.rows;
     const rowsUsed = hit.length ? hit : m.rows;
     measureDetails = rowsUsed
       .map(([z, vals]) => {
-        const line = m.cols.filter((c) => vals[c]).map((c) => `${c} ${fa0(vals[c])}`).join("، ");
+        const line = m.cols.filter((c) => vals[c]).map((c) => {
+          if (["pants", "shorts"].includes(p.cat) && c === "دور کمر") {
+            const wEq = flatToCircumWaist(vals[c]);
+            if (wEq) return `پهنای کمر روی میز ${fa0(vals[c])} (دور کمر ~${wEq.circumSpanFa})`;
+          }
+          return `${c} ${fa0(vals[c])}`;
+        }).join("، ");
         return line ? { attrName: `سایز ${z}`, attrVal: `${line} سانتی‌متر` } : null;
       })
       .filter(Boolean);
@@ -6244,6 +6430,35 @@ function productFeedMeta(ctx, p) {
   }
   if (hasGusset) bigFitDetails.push({ section: "برش و کاربری فصلی", attrName: "برش فاق", attrVal: "دارای تکه خشتک آزاد برای نشستن راحت" });
   if (isThermalLayer) bigFitDetails.push({ section: "برش و کاربری فصلی", attrName: "عایق حرارتی", attrVal: "شلوار گرم زمستانی / زیرشلواری کرکی" });
+  if (pwFacts.waistInfo) {
+    flatWaistCm = `${pwFacts.waistInfo.flatSpanFa} سانتی‌متر`;
+    waistCircumferenceCm = `${pwFacts.waistInfo.circumSpanFa} سانتی‌متر`;
+    bigFitDetails.push({
+      section: isBigItem ? "قواره سایز بزرگ، فاق و کمر" : "معادل دور کامل کمر و قواره",
+      attrName: "معادل دور کامل کمر (×۲ پهنای مسطح)",
+      attrVal: `حدود ${waistCircumferenceCm} (۲ برابر پهنای روی میز ${flatWaistCm})`,
+    });
+  }
+  if (pwFacts.isTall) {
+    isTallInseam = true;
+    tallLengthCm = `${pwFacts.tallSpanFa} سانتی‌متر`;
+    tallInseamTag = pwFacts.tallSizeNote
+      ? `مناسب قدبلند — قد ${pwFacts.tallSpanFa} سانتی‌متر (${pwFacts.tallSizeNote})`
+      : `مناسب قدبلند — قد ${pwFacts.tallSpanFa} سانتی‌متر`;
+    bigFitDetails.push({
+      section: "قواره قدبلند (قد ۱۰۷ تا ۱۱۵ سانت)",
+      attrName: "بازه قد شلوار قدبلند",
+      attrVal: tallInseamTag,
+    });
+  }
+  const fitNotesForDesc = [
+    waistCircumferenceCm ? `معادل دور کامل کمر حدود ${waistCircumferenceCm} (×۲ پهنای مسطح ${flatWaistCm})` : "",
+    tallInseamTag || "",
+  ].filter(Boolean);
+  const plainBase = String((p.copy && p.copy.plain) || "").trim();
+  const feedDescription = fitNotesForDesc.length
+    ? `${plainBase} مشخصات تکمیلی قواره: ${fitNotesForDesc.join(" · ")}.`.slice(0, 1000)
+    : plainBase.slice(0, 1000);
   const fitSummary = bigFitDetails.map((d) => `${d.attrName}: ${d.attrVal}`).join(" · ") || null;
   let seasonCode = "all_season";
   let seasonFa = "چهارفصل";
@@ -6313,6 +6528,12 @@ function productFeedMeta(ctx, p) {
     warmthProfile,
     riseCm,
     elasticWaistCm,
+    flatWaistCm,
+    waistCircumferenceCm,
+    isTallInseam,
+    tallLengthCm,
+    tallInseamTag,
+    feedDescription,
     bigFitDetails,
     fitSummary,
     ageGroup: p.cat === "kids" ? "kids" : "adult",
@@ -6361,7 +6582,7 @@ function productsFeed(ctx) {
     return `<item>
 <g:id>${p.id}</g:id>
 <title>${xmlEsc(p.title)}</title>
-<description>${xmlEsc(p.copy.plain.slice(0, 1000))}</description>
+<description>${xmlEsc(meta.feedDescription)}</description>
 <link>${ctx.SITE_URL}/p/${p.id}/</link>
 <g:image_link>${meta.mainImg}</g:image_link>${meta.extraImageUrls.map((u) => `\n<g:additional_image_link>${xmlEsc(u)}</g:additional_image_link>`).join("")}
 <g:availability>${p.inStock ? "in_stock" : "out_of_stock"}</g:availability>
@@ -6402,6 +6623,7 @@ function torobFeed(ctx) {
         page_url: `${ctx.SITE_URL}/p/${p.id}/`,
         title: fillSizes(ctx, p.title),
         subtitle: fillSizes(ctx, p.keyword || catOf(ctx, p).name),
+        description: fillSizes(ctx, meta.feedDescription),
         current_price: p.price,
         old_price: p.oldPrice || null,
         discount_percent: discountPct(p),
@@ -6437,6 +6659,11 @@ function torobFeed(ctx) {
         has_elastic_waist: meta.hasElasticWaist,
         rise_cm: meta.riseCm,
         elastic_waist_cm: meta.elasticWaistCm,
+        flat_waist_cm: meta.flatWaistCm,
+        waist_circumference_cm: meta.waistCircumferenceCm,
+        is_tall_inseam: meta.isTallInseam,
+        tall_length_cm: meta.tallLengthCm,
+        tall_inseam_tag: meta.tallInseamTag,
         fit_details: meta.fitSummary ? fillSizes(ctx, meta.fitSummary) : null,
         sizes: liveSizes(p),
         colors: meta.inStockColors,

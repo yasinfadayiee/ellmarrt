@@ -108,7 +108,7 @@
   const camI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>';
   const sizeTags = (p) => { const z = p.s || []; return (z.length > 5 ? [z[0], "…", ...z.slice(-3)] : z).map((s) => (s === "…" ? "<i>…</i>" : `<span>${fmtSize(s)}</span>`)).join(""); };
   const escA = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  const card = (p) => `<article class="card rv${p.st ? "" : " out"}" data-vid="${p.vid ? 1 : 0}">
+  const card = (p) => `<article class="card rv${p.st ? "" : " out"}" data-vid="${p.vid ? 1 : 0}" data-big="${(p.s || []).some((z) => ["3XL", "4XL", "5XL", "6XL"].includes(z)) ? 1 : 0}" data-warm="${p.warm ? 1 : 0}">
     <div class="card-media"><img src="${p.img}" srcset="${p.img} 480w, ${p.img.replace(/-480\.webp$/, "-960.webp")} 960w" sizes="(max-width:600px) 50vw, 25vw" alt="${escA(p.imgAlt || p.t)}" width="480" height="600" loading="lazy" decoding="async">${!p.real && p.alt ? `<img class="alt" src="${p.alt}" alt="${escA(p.altImgAlt || "")}" width="480" height="600" loading="lazy" decoding="async">` : ""}
     <div class="card-tags">${p.tag ? `<span class="tag ${p.tagc}">${p.tag}</span>` : ""}${p.st && p.dp ? `<span class="tag tag-disc num">${fa(p.dp)}٪−</span>` : ""}</div>
     <button type="button" class="fav" data-id="${p.id}" aria-label="افزودن به علاقه‌مندی‌ها"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1 8 3.4 4.5 7 4.5c2 0 3.5 1.1 5 2.9 1.5-1.8 3-2.9 5-2.9 3.6 0 6 3.5 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg></button>${p.real ? `<button type="button" class="real-tg" data-real="${p.real}" aria-pressed="false" aria-label="نمایش عکس واقعی ${escA(p.t)}">${camI}<span>عکس واقعی</span></button>` : ""}${p.vid ? `<button type="button" class="vid-pill" data-qv="${p.id}" aria-label="پخش سریع ویدیوی واقعی ${escA(p.t)}${p.vdur ? ` (${fa(p.vdur)} ثانیه)` : ""}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg><span class="vid-pill-lbl">ویدیو</span>${p.vdur ? `<em class="vid-pill-dur num">${fa(p.vdur)} ثانیه</em>` : ""}</button>` : ""}</div>
@@ -376,12 +376,16 @@
   if (offersTabs && offersGrid) {
     const oBtns = $$("[data-of-tab]", offersTabs);
     const oCards = $$(".card", offersGrid);
+    const oRows = $$("#offers-compare tbody tr[data-warm]");
+    const matchOfferEl = (el, tab) => tab === "all"
+      || (tab === "warm" && el.dataset.warm === "1")
+      || (tab === "video" && el.dataset.vid === "1")
+      || (tab === "big" && el.dataset.big === "1");
     const applyOffersTab = (tab) => {
-      oBtns.forEach((b) => b.setAttribute("aria-selected", b.dataset.ofTab === tab));
-      oCards.forEach((c) => {
-        const show = tab === "all" || (tab === "video" && c.dataset.vid === "1") || (tab === "big" && c.dataset.big === "1");
-        c.hidden = !show;
-      });
+      const valid = oBtns.some((b) => b.dataset.ofTab === tab) ? tab : "all";
+      oBtns.forEach((b) => b.setAttribute("aria-selected", b.dataset.ofTab === valid));
+      oCards.forEach((c) => { c.hidden = !matchOfferEl(c, valid); });
+      oRows.forEach((r) => { r.hidden = !matchOfferEl(r, valid); });
       reveal(offersGrid); hydrateImgs(offersGrid);
     };
     oBtns.forEach((b) => b.addEventListener("click", () => applyOffersTab(b.dataset.ofTab)));
@@ -390,6 +394,8 @@
       applyOffersTab(a.dataset.ofJump || "video");
       offersTabs.scrollIntoView({ behavior: "smooth", block: "start" });
     }));
+    const initOfferTab = new URLSearchParams(location.search).get("tab");
+    if (initOfferTab && oBtns.some((b) => b.dataset.ofTab === initOfferTab)) applyOffersTab(initOfferTab);
   }
 
   /* guide directory topic filter tabs (/guide/) */
