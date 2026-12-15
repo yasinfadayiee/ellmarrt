@@ -1357,9 +1357,9 @@ const hubLink = (ctx, route, lbl) => (isHubRouteLive(ctx, route) ? `<a href="${c
 function categoryCrossHubLinks(ctx, key) {
   const MAP = {
     tshirt: [["/c/tshirt/jade/", "تیشرت سبز یشمی"], ["/c/tshirt/boxy/", "تیشرت باکسی"], ["/c/pants/under-1500k/", "شلوار زیر ۱٫۵ میلیون"], ["/c/pants/under-1m/", "شلوار زیر ۱ میلیون"], ["/c/pants/side-stripe/", "ست با شلوار بغل‌نوار"], ["/price/under-1m/", "پوشاک زیر ۱ میلیون"], ["/price/under-1500k/", "پوشاک زیر ۱٫۵ میلیون"]],
-    polo: [["/c/polo/black/", "پولوشرت مشکی"], ["/c/pants/navy/", "ست با شلوار سرمه‌ای"], ["/c/pants/under-1500k/", "شلوار زیر ۱٫۵ میلیون"], ["/price/under-1m/", "پوشاک زیر ۱ میلیون"], ["/price/under-1500k/", "پوشاک زیر ۱٫۵ میلیون"], ["/price/under-2m/", "پوشاک زیر ۲ میلیون"]],
-    sweat: [["/c/sweatshirt/burgundy/", "دورس و هودی زرشکی"], ["/c/sweatshirt/brown/", "دورس و هودی قهوه‌ای"], ["/c/sweatshirt/sky/", "دورس آبی هوایی"], ["/c/sweatshirt/two-thread/", "دورس دو نخ"], ["/c/sweatshirt/zip/", "سویشرت زیپ‌دار"], ["/price/under-2m/", "پوشاک زیر ۲ میلیون"], ["/c/kids/under-1500k/", "پسرانه زیر ۱٫۵ میلیون"]],
-    pants: [["/c/pants/under-1m/", "شلوار زیر ۱ میلیون"], ["/c/pants/under-1500k/", "شلوار زیر ۱٫۵ میلیون"], ["/c/pants/navy/", "شلوار سرمه‌ای"], ["/c/pants/side-stripe/", "شلوار بغل‌نوار"], ["/c/tshirt/jade/", "ست با تیشرت سبز یشمی"], ["/c/tshirt/boxy/", "ست با تیشرت باکسی"], ["/size/shoes/41/", "کفش سایز ۴۱"], ["/price/under-1500k/", "پوشاک زیر ۱٫۵ میلیون"]],
+    polo: [["/c/polo/black/", "پولوشرت مشکی"], ["/c/polo/gray/", "پولوشرت طوسی"], ["/c/pants/navy/", "ست با شلوار سرمه‌ای"], ["/c/pants/under-1500k/", "شلوار زیر ۱٫۵ میلیون"], ["/price/under-1m/", "پوشاک زیر ۱ میلیون"], ["/price/under-1500k/", "پوشاک زیر ۱٫۵ میلیون"], ["/price/under-2m/", "پوشاک زیر ۲ میلیون"]],
+    sweat: [["/c/sweatshirt/navy/", "هودی و دورس سرمه‌ای"], ["/c/sweatshirt/burgundy/", "دورس و هودی زرشکی"], ["/c/sweatshirt/brown/", "دورس و هودی قهوه‌ای"], ["/c/sweatshirt/sky/", "دورس آبی هوایی"], ["/c/sweatshirt/two-thread/", "دورس دو نخ"], ["/c/sweatshirt/zip/", "سویشرت زیپ‌دار"], ["/c/sweatshirt/set/", "ست بلوز و شلوار"], ["/price/under-2m/", "پوشاک زیر ۲ میلیون"], ["/c/kids/under-1500k/", "پسرانه زیر ۱٫۵ میلیون"]],
+    pants: [["/c/pants/under-1m/", "شلوار زیر ۱ میلیون"], ["/c/pants/under-1500k/", "شلوار زیر ۱٫۵ میلیون"], ["/c/pants/gusset/", "شلوار راحتی خشتک‌دار"], ["/c/pants/navy/", "شلوار سرمه‌ای"], ["/c/pants/side-stripe/", "شلوار بغل‌نوار"], ["/c/tshirt/jade/", "ست با تیشرت سبز یشمی"], ["/c/tshirt/boxy/", "ست با تیشرت باکسی"], ["/size/shoes/41/", "کفش سایز ۴۱"], ["/price/under-1500k/", "پوشاک زیر ۱٫۵ میلیون"]],
     shoes: [["/size/shoes/41/", "کفش اسپرت سایز ۴۱ (۲۵٫۵ سانت)"], ["/c/pants/side-stripe/", "ست با شلوار بغل‌نوار"], ["/c/pants/navy/", "ست با شلوار سرمه‌ای"], ["/c/polo/black/", "پولوشرت مشکی"], ["/price/under-2m/", "پوشاک زیر ۲ میلیون"]],
     shorts: [["/c/tshirt/jade/", "ست با تیشرت سبز یشمی"], ["/c/tshirt/boxy/", "ست با تیشرت باکسی"], ["/c/pants/under-1m/", "شلوار زیر ۱ میلیون"], ["/price/under-1m/", "پوشاک زیر ۱ میلیون"], ["/price/under-1500k/", "پوشاک زیر ۱٫۵ میلیون"]],
     kids: [["/c/kids/slash/", "شلوار اسلش پسرانه"], ["/c/kids/under-1500k/", "لباس پسرانه زیر ۱٫۵ میلیون"], ["/size/shoes/41/", "کفش سایز ۴۱ نوجوان"], ["/price/under-1m/", "پوشاک زیر ۱ میلیون"], ["/price/under-1500k/", "پوشاک زیر ۱٫۵ میلیون"]],
@@ -2009,6 +2009,14 @@ ${chartLine(["tshirt", "polo", "shirt", "sweat"])}
 <tr><td style="direction:ltr;font-weight:800">4XL</td><td>۱۰۵ تا ۱۲۰</td><td>۱۱۰</td></tr>
 <tr><td style="direction:ltr;font-weight:800">5XL – 6XL</td><td>۱۲۰ به بالا</td><td>۱۱۰</td></tr></tbody></table>
 ${chartLine(["pants", "shorts"])}
+<h2 id="rise-waist-flat-guide">راهنمای فاق، برش خشتک‌دار و پهنای کمر کشسانی روی میز</h2>
+<p>در انتخاب شلوار اسلش و راحتی سایز بزرگ یا تک‌سایز کمرکشی، <b>ارتفاع فاق</b> (در مدل‌های اندازه‌گیری‌شده المارت از <b>۳۰ تا ۳۹ سانتی‌متر</b>) و <b>پهنای کمر کشسانی روی میز</b> (از <b>۳۲ سانت</b> در حالت بسته تا <b>۷۰ سانت</b> در کشسانی کامل قواره‌های آزاد) تعیین می‌کنند که شلوار هنگام نشستن و چهارزانو زدن روی ران و شکم فشار می‌آورد یا نه. نکته کلیدی روی میز این است که عدد جدول محصولات، <b>پهنای مسطح از لبه تا لبه کمر</b> (نصف دور کمر) است و در کمرهای کشسانی به‌صورت دو عدد «عادی تا بیشینه کشیده» ثبت می‌شود.</p>
+<div class="tbl-scroll"><table><thead><tr><th>سبک برش و کمر شلوار</th><th>ارتفاع فاق روی میز</th><th>پهنای کمر مسطح (عادی تا کشیده)</th><th>پیشنهاد سریع</th></tr></thead><tbody>
+<tr><td style="font-weight:800">اسپرت و کتان دمپاکش/راسته (L تا 5XL)</td><td class="num">۳۰ تا ۳۷ سانت</td><td class="num">۳۲ تا ۶۰ سانت</td><td><a href="${ctx.BASE}/size/pants/#pants-rise-waist-guide">جدول فاق شلوار</a> · ${hubLink(ctx, "/c/pants/drawstring/", "کمرکش و بنددار")}</td></tr>
+<tr><td style="font-weight:800">راحتی نخی و مازراتی سایز بزرگ تا {MAX:pants}</td><td class="num">۳۳ تا ۳۷ سانت</td><td class="num">۳۸ تا ۷۰ سانت</td><td>${hubLink(ctx, "/big-size/pants/", "شلوار سایز بزرگ")} · ${hubLink(ctx, "/c/pants/gusset/", "شلوار خشتک‌دار")}</td></tr>
+<tr><td style="font-weight:800">تک‌سایز و فری‌سایز گرم/خانگی</td><td class="num">۳۴ تا ۳۹ سانت</td><td class="num">۳۴ تا ۶۸ سانت</td><td>${hubLink(ctx, "/c/pants/thermal/", "زیرشلواری کرکی و گرم")} · ${hubLink(ctx, "/c/pants/home/", "راحتی خانگی")}</td></tr>
+</tbody></table></div>
+<p class="note-sm">جزئیات کامل تطبیق فاق با دور ران و شکم در <a href="${ctx.BASE}/size/pants/#pants-rise-waist-guide">صفحه اختصاصی سایز شلوار</a>، <a href="${ctx.BASE}/size/weight/70/">سایز وزن ۷۰ کیلو</a>، <a href="${ctx.BASE}/size/weight/80/">۸۰ کیلو</a>، <a href="${ctx.BASE}/size/weight/90/">۹۰ کیلو</a>، <a href="${ctx.BASE}/size/weight/115/">۱۱۵ کیلو</a>، <a href="${ctx.BASE}/size/weight/125/">۱۲۵ کیلو</a>، <a href="${ctx.BASE}/size/weight/140/">۱۴۰ کیلو</a> و <a href="${ctx.BASE}/size/weight/150/">۱۵۰ کیلو</a> در دسترس است.</p>
 <h2>اندازه‌گیری درست در خانه</h2>
 <figure class="edu-card"><img src="${ctx.BASE}/assets/img/infocard-measure-flat.webp" alt="راهنمای تصویری اندازه‌گیری عرض سینه و قد بالاتنه و کمر، فاق و ران شلوار مردانه صاف روی میز در المارت" width="1200" height="675" loading="lazy" decoding="async"><figcaption><b>راهنمای اندازه‌گیری روی میز:</b> یک لباس خوش‌اندازه خودتان را بدون کشیدن روی سطح صاف پهن کنید؛ در بالاتنه فاصله <b>زیر بغل تا زیر بغل (عرض سینه)</b> و <b>سرشانه تا لبه پایین (قد لباس)</b> و در شلوار <b>پهنای کمر (عادی و کشیده)</b>، <b>فاق</b>، <b>عرض ران</b> و <b>قد</b> را با جدول سانتی‌متری صفحه محصول تطبیق دهید.</figcaption></figure>
 <ul><li><b>عرض سینه:</b> یک تیشرت که اندازه‌تان است را صاف روی زمین بگذارید و زیر بغل تا زیر بغل را اندازه بگیرید.</li><li><b>قد لباس:</b> از بالاترین نقطه شانه تا پایین لبه لباس.</li><li><b>قد شلوار:</b> از کمر تا پایین دمپا در کنار پا.</li></ul>
@@ -2884,7 +2892,7 @@ ${compareTbl}
 <p>اگر حوصله انتخاب ندارید، ${a(60209573, "ست بلوز و شلوار یقه‌دار")} بالا و پایین را از یک پارچه دارد و می‌توانید <a href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند ست و کادو</a> را امتحان کنید. در سرمای دی‌ماه برای زیر شلوار اصلی بیرون یا راحتی در خانه‌های سرد، بخش ${hubLink(ctx, "/c/pants/thermal/", "شلوار گرم زمستانی و زیرشلواری کرکی")} انتخاب‌های دقیقی دارد: ${a(70923642, "شلوار زیر بافت کرکی زمستانی")} (بافت کشی با داخل کرکی، طراحی خشتک‌دار و دمپای جمع ۱۴ سانت در ۳ رنگ سرمه‌ای، طوسی و مشکی)، ${a(70925545, "شلوار راحتی پیژامه‌ای پشمی نخی")} (فرم آزاد با فاق ۳۷ سانت)، ${a(69808106, "شلوار گرم داخل کرکی طرح نایک")}، ${a(70924612, "شلوار راحتی خشتک‌دار دمپا آزاد طوسی")} و برای سایز بزرگ قدبلند ${a(70295080, "شلوار راحتی نخی ۳ جیب زیپ‌دار (قد ۱۰۷ تا ۱۱۵)")}.</p>
 <h2>قاعده رنگ در فصل سرد</h2>
 <ul><li><b>مشکی، طوسی و سرمه‌ای</b> پایه‌اند؛ با هر رنگی ست می‌شوند.</li><li><b>کرمی و سفید</b> ست تیره را روشن‌تر و تمیزتر نشان می‌دهند.</li><li><b>یشمی، زرشکی و قهوه‌ای</b> رنگ‌های پاییزی‌اند؛ آن‌ها را با یک رنگ پایه بپوشید، نه با هم.</li></ul>
-<p>رنگ‌های هر کالکشن را در صفحه‌های <a href="${ctx.BASE}/c/sweatshirt/">هودی و دورس</a> (از جمله ${hubLink(ctx, "/c/sweatshirt/burgundy/", "زرشکی")}، ${hubLink(ctx, "/c/sweatshirt/brown/", "قهوه‌ای")}، ${hubLink(ctx, "/c/sweatshirt/sky/", "آبی هوایی")}، ${hubLink(ctx, "/c/sweatshirt/two-thread/", "دورس دو نخ")} و ${hubLink(ctx, "/c/sweatshirt/zip/", "سویشرت زیپ‌دار")})، <a href="${ctx.BASE}/c/pants/">شلوار مردانه</a> (از جمله ${hubLink(ctx, "/c/pants/navy/", "شلوار سرمه‌ای")}) و فهرست ${hubLink(ctx, "/price/under-2m/", "پوشاک زیر ۲ میلیون")} ببینید.</p>
+<p>رنگ‌های هر کالکشن را در صفحه‌های <a href="${ctx.BASE}/c/sweatshirt/">هودی و دورس</a> (از جمله ${hubLink(ctx, "/c/sweatshirt/navy/", "سرمه‌ای")}، ${hubLink(ctx, "/c/sweatshirt/burgundy/", "زرشکی")}، ${hubLink(ctx, "/c/sweatshirt/brown/", "قهوه‌ای")}، ${hubLink(ctx, "/c/sweatshirt/sky/", "آبی هوایی")}، ${hubLink(ctx, "/c/sweatshirt/two-thread/", "دورس دو نخ")}، ${hubLink(ctx, "/c/sweatshirt/zip/", "سویشرت زیپ‌دار")} و ${hubLink(ctx, "/c/sweatshirt/set/", "ست بلوز و شلوار")})، <a href="${ctx.BASE}/c/pants/">شلوار مردانه</a> (از جمله ${hubLink(ctx, "/c/pants/navy/", "شلوار سرمه‌ای")}) و فهرست ${hubLink(ctx, "/price/under-2m/", "پوشاک زیر ۲ میلیون")} ببینید.</p>
 <h2>سایز برای لایه‌پوشی</h2>
 <p>اگر هودی یا دورس را روی تیشرت یا بلوز دیگری می‌پوشید، عرض سینه همان مدل را در جدول اندازه صفحه محصول نگاه کنید و با لباسی که الان راحت تنتان است مقایسه کنید. اگر بین دو سایز هستید، برای زمستان سایز بزرگ‌تر معمولاً راحت‌تر است. برای پیدا کردن سایز با قد و وزن، <a href="${ctx.BASE}/size-guide/">سایزیاب</a> را امتحان کنید.</p>
 <h2>نگهداری لباس گرم</h2>
@@ -4059,11 +4067,12 @@ ${pantsCards.length ? `<section class="sec-sm bg-cream" id="big-pants"><div clas
       const minHomeP = homePool.length ? Math.min(...homePool.map((x) => x.price)) : 0;
       const maxHomeP = homePool.length ? Math.max(...homePool.map((x) => x.price)) : 0;
       const hasThermal = isHubRouteLive(ctx, "/c/pants/thermal/");
+      const hasGusset = isHubRouteLive(ctx, "/c/pants/gusset/");
       const qBox = guideQans(ctx, {
         slug: "mens-home-lounge-pants-pajama-guide",
         head: "انتخاب سریع شلوار راحتی خانگی، خشتک‌دار و پیژامه مردانه بر اساس دما و کاربرد",
-        body: `برای خواب و استفاده چهارفصل در منزل <b>پیژامه تترون چهارخانه</b> (${a(65850316, "تولید اختصاصی المارت با خشتک آزاد")})، برای راحتی آزاد و خشتک‌دار در خانه <b>شلوار راحتی خشتک‌دار</b> (${a(70924612, "طوسی دمپا آزاد ۲۰ سانت")}) یا <b>نخی دمپا ساده</b> (${a(39349528, "L تا 5XL")})، برای بیرون کوتاه و سایز بزرگ قدبلند <b>شلوار سه‌جیب زیپ‌دار</b> (${a(44438413, "نخ‌پنبه L تا 2XL")} و ${a(70295080, "نخی خشتک‌دار 3XL تا 5XL")}) و برای سرمای زمستان <b>شلوار پشمی نخی</b> (${a(70925545, "مدل پیژامه‌ای گرم طوسی")})، <b>شلوار زیر بافت کرکی</b> (${a(70923642, "کشسانی بالا در ۳ رنگ")}) یا <b>داخل کرکی فوتر</b> (${a(69808106, "طرح نایک فری‌سایز")}) بهترین انتخاب‌اند. همه مدل‌های منتخب بخش <a href="${ctx.BASE}/c/pants/home/">شلوار راحتی خانگی و پیژامه مردانه</a>${hasThermal ? ` و <a href="${ctx.BASE}/c/pants/thermal/">شلوار گرم زمستانی و زیرشلواری کرکی</a>` : ""}${minHomeP ? ` از <b class="num">${fa(minHomeP)}</b> تا <b class="num">${fa(maxHomeP)}</b> تومان` : ""} تا سایز <b>{MAX:pants}</b> آماده ارسال‌اند.`,
-        pills: `<a class="qans-pill" href="#home-pants-guide-compare">جدول مقایسه ۱۲ مدل ↓</a><a class="qans-pill" href="${ctx.BASE}/c/pants/home/">شلوار راحتی خانگی و پیژامه</a>${hasThermal ? `<a class="qans-pill" href="${ctx.BASE}/c/pants/thermal/">شلوار گرم و زیرشلواری کرکی</a>` : ""}<a class="qans-pill" href="${ctx.BASE}/c/pants/cotton/">شلوار راحتی نخی</a><a class="qans-pill" href="${ctx.BASE}/c/pants/span/">شلوار اسپان</a><a class="qans-pill" href="${ctx.BASE}/c/pants/black/">شلوار مشکی</a><a class="qans-pill" href="${ctx.BASE}/price/under-2m/">پوشاک زیر ۲ میلیون</a><a class="qans-pill" href="${ctx.BASE}/size/l/">سایز L</a><a class="qans-pill" href="${ctx.BASE}/big-size/pants/">سایز بزرگ تا {MAX:pants}</a>`,
+        body: `برای خواب و استفاده چهارفصل در منزل <b>پیژامه تترون چهارخانه</b> (${a(65850316, "تولید اختصاصی المارت با خشتک آزاد")})، برای راحتی آزاد و خشتک‌دار در خانه <b>شلوار راحتی خشتک‌دار</b> (${a(70924612, "طوسی دمپا آزاد ۲۰ سانت")}) یا <b>نخی دمپا ساده</b> (${a(39349528, "L تا 5XL")})، برای بیرون کوتاه و سایز بزرگ قدبلند <b>شلوار سه‌جیب زیپ‌دار</b> (${a(44438413, "نخ‌پنبه L تا 2XL")} و ${a(70295080, "نخی خشتک‌دار 3XL تا 5XL")}) و برای سرمای زمستان <b>شلوار پشمی نخی</b> (${a(70925545, "مدل پیژامه‌ای گرم طوسی")})، <b>شلوار زیر بافت کرکی</b> (${a(70923642, "کشسانی بالا در ۳ رنگ")}) یا <b>داخل کرکی فوتر</b> (${a(69808106, "طرح نایک فری‌سایز")}) بهترین انتخاب‌اند. همه مدل‌های منتخب بخش <a href="${ctx.BASE}/c/pants/home/">شلوار راحتی خانگی و پیژامه مردانه</a>${hasGusset ? `، <a href="${ctx.BASE}/c/pants/gusset/">شلوار راحتی خشتک‌دار</a>` : ""}${hasThermal ? ` و <a href="${ctx.BASE}/c/pants/thermal/">شلوار گرم زمستانی و زیرشلواری کرکی</a>` : ""}${minHomeP ? ` از <b class="num">${fa(minHomeP)}</b> تا <b class="num">${fa(maxHomeP)}</b> تومان` : ""} تا سایز <b>{MAX:pants}</b> آماده ارسال‌اند.`,
+        pills: `<a class="qans-pill" href="#home-pants-guide-compare">جدول مقایسه ۱۲ مدل ↓</a><a class="qans-pill" href="${ctx.BASE}/c/pants/home/">شلوار راحتی خانگی و پیژامه</a>${hasGusset ? `<a class="qans-pill" href="${ctx.BASE}/c/pants/gusset/">شلوار راحتی خشتک‌دار</a>` : ""}${hasThermal ? `<a class="qans-pill" href="${ctx.BASE}/c/pants/thermal/">شلوار گرم و زیرشلواری کرکی</a>` : ""}<a class="qans-pill" href="${ctx.BASE}/c/pants/cotton/">شلوار راحتی نخی</a><a class="qans-pill" href="${ctx.BASE}/c/pants/span/">شلوار اسپان</a><a class="qans-pill" href="${ctx.BASE}/c/pants/black/">شلوار مشکی</a><a class="qans-pill" href="${ctx.BASE}/price/under-2m/">پوشاک زیر ۲ میلیون</a><a class="qans-pill" href="${ctx.BASE}/size/l/">سایز L</a><a class="qans-pill" href="${ctx.BASE}/big-size/pants/">سایز بزرگ تا {MAX:pants}</a>`,
         share: `راهنمای خرید شلوار راحتی خانگی و پیژامه مردانه المارت (تترون خنک، نخی، پشمی نخی و زیر بافت کرکی${minHomeP ? ` از ${fa(minHomeP)} تومان` : ""}):`,
       });
       const compareTbl = guideModelTable(ctx, {
@@ -4090,7 +4099,7 @@ ${qBox}
 ${compareTbl}
 <h2>۱. مقایسه پارچه‌های اصلی شلوار راحتی خانگی و گرم زمستانی در بازار تبریز</h2>
 <ul>
-<li><b>پیژامه تترون چهارخانه و راحتی خشتک‌دار (سبک و آزاد):</b> ${a(65850316, "پیژامه تترون چهارخانه تولید اختصاصی المارت")} از پارچه سبک و خنک تترون دوخته شده و ${a(70924612, "شلوار راحتی خشتک‌دار دمپا آزاد طوسی")} با قد ۱۰۰، دمپای ۲۰ و کمر کشی ۳۴ تا ۵۸ سانت به لطف داشتن <b>خشتک آزاد</b> هنگام خواب، نشستن چهارزانو و استراحت طولانی در فاق فشار نمی‌آورند.</li>
+<li><b>پیژامه تترون چهارخانه و راحتی خشتک‌دار (سبک و آزاد):</b> در بخش ${hubLink(ctx, "/c/pants/gusset/", "شلوار راحتی خشتک‌دار مردانه")}، ${a(65850316, "پیژامه تترون چهارخانه تولید اختصاصی المارت")} از پارچه سبک و خنک تترون دوخته شده و ${a(70924612, "شلوار راحتی خشتک‌دار دمپا آزاد طوسی")} با قد ۱۰۰، دمپای ۲۰، فاق ۳۴ و کمر کشی ۳۴ تا ۵۸ سانت به لطف داشتن <b>خشتک آزاد</b> هنگام خواب، نشستن چهارزانو و استراحت طولانی در فاق فشار نمی‌آورند.</li>
 <li><b>شلوار تمام‌نخ و نخ‌پنبه (نرم، ضدحساسیت و دوکاره):</b> برای پوست‌های حساس و استفاده هم‌زمان در خانه و بیرون، ${a(39349528, "شلوار نخی راحتی دمپا ساده")} در رنگ‌های طوسی روشن و طوسی سیر و ${a(50436324, "شلوار اسلش تمام‌نخ جیب زیپ‌دار")} تنفس‌پذیری بالایی دارند؛ برای آقایان سایز بزرگ قدبلند ${a(70295080, "شلوار راحتی نخی ۳ جیب زیپ‌دار خشتک‌دار (3XL تا 5XL)")} با قد ۱۰۷ تا ۱۱۵ سانت و برای سایزهای L تا 2XL ${a(44438413, "شلوار راحتی نخ و پنبه سه جیب زیپ‌دار")} امنیت کامل گوشی و کلید را فراهم می‌کنند.</li>
 <li><b>شلوار اسپان نخی (کم‌چروک و سریع‌خشک):</b> مدل‌هایی مثل ${a(36854712, "شلوار اسپان دمپا ساده")} و ${a(42728145, "شلوار اسلش اسپان سایز بزرگ")} برای شست‌وشوی هفتگی بسیار مقاوم‌اند، سریع خشک می‌شوند و برای خانه، ورزش و سفر اتو نمی‌خواهند.</li>
 <li><b>شلوار پشمی نخی و داخل کرکی (زمستانی و زیرشلواری):</b> در سرمای دی‌ماه و بخش ${hubLink(ctx, "/c/pants/thermal/", "شلوار گرم زمستانی و زیرشلواری کرکی")}، ${a(70925545, "شلوار راحتی پیژامه‌ای پشمی نخی گرم")} (فرم آزاد، کمر ۳۴ تا ۶۰، فاق ۳۷ و قد ۱۰۵) برای خانه و زیرشلواری راحت، ${a(70923642, "شلوار زیر بافت کرکی زمستانی")} (بافت کشسان خشتک‌دار در ۳ رنگ با دمپای ۱۴ و قد ۱۱۰ سانت مخصوص زیر شلوار بیرون) و ${a(69808106, "شلوار گرم و ضخیم داخل کرکی طرح نایک")} (لایه فوتر ضخیم با تن‌خور کمی جمع و عرض ران ۲۷ سانت) گرمای بالایی ایجاد می‌کنند.</li>
@@ -4351,7 +4360,7 @@ ${compareTbl}
 </ul>
 <h2 id="tall-tops-match">۳. مکمل بالاتنه آقایان قدبلند (تیشرت و بلوز دورس با قد ۸۰ تا ۸۵ سانت)</h2>
 <p>وقتی شلوار قدبلند و فاق‌بلند می‌پوشید، بالاتنه کوتاه هنگام بالا بردن دست یا نشستن از روی کمر کنار می‌رود. برای حفظ تناسب بالاتنه با قد بالای ۱۸۵ سانت، مدل‌هایی با قد لباس ۸۰ تا ۸۵ سانت و آستین بلندتر انتخاب کنید: ${aPrice(53718702, "تیشرت نخ پنبه سایز بزرگ 4XL و 5XL")} با قد ۸۱ سانت در 4XL و قد ۸۴ سانت در 5XL (عرض سینه ۶۰ و ۶۳ سانت) و ${aPrice(68950017, "بلوز دورس دو نخ لاکرا سایز بزرگ 4XL و 5XL")} با قد ۸۰ سانت و آستین ۶۹ سانت در 4XL و قد ۸۵ سانت و آستین ۷۱ سانت در 5XL (عرض سینه ۶۱ و ۶۵ سانت) پوشش مطمئنی روی کمر ایجاد می‌کنند.</p>
-<p>برای چک کردن اندازه‌های میز و وزن هم‌زمان، <a href="${ctx.BASE}/size/pants/">جدول سایز شلوار اسلش مردانه</a> و <a href="${ctx.BASE}/size-guide/">سایزیاب آنلاین المارت</a> را ببینید؛ همچنین اگر معیار انتخاب شما عرض ران یا جنس پارچه است، <a href="${ctx.BASE}/guide/best-mens-pants-for-big-thighs-and-belly/">راهنمای شلوار برای ران درشت و شکم‌دار</a>، <a href="${ctx.BASE}/guide/mazrati-vs-katan-slash-pants/">مقایسه مازراتی دبل، کتان کشی و اسلش اسپان</a> و <a href="${ctx.BASE}/guide/big-size-shirt-pants-size-guide/">راهنمای سایز پیراهن و شلوار سایز بزرگ</a> جزئیات تکمیلی را در اختیارتان می‌گذارند.</p>`;
+<p>برای چک کردن اندازه‌های میز و وزن هم‌زمان، <a href="${ctx.BASE}/size/pants/">جدول سایز شلوار اسلش مردانه</a>، <a href="${ctx.BASE}/size/pants/#pants-rise-waist-guide">راهنمای فاق و کمر کشسانی</a>، صفحه‌های وزن (<a href="${ctx.BASE}/size/weight/70/">۷۰</a>، <a href="${ctx.BASE}/size/weight/80/">۸۰</a>، <a href="${ctx.BASE}/size/weight/90/">۹۰</a>، <a href="${ctx.BASE}/size/weight/115/">۱۱۵</a>، <a href="${ctx.BASE}/size/weight/125/">۱۲۵</a>، <a href="${ctx.BASE}/size/weight/140/">۱۴۰</a> و <a href="${ctx.BASE}/size/weight/150/">۱۵۰ کیلو</a>) و <a href="${ctx.BASE}/size-guide/">سایزیاب آنلاین المارت</a> را ببینید؛ برای آزادی حرکت در فاق نیز بخش ${hubLink(ctx, "/c/pants/gusset/", "شلوار راحتی خشتک‌دار")} کاربردی است. همچنین اگر معیار انتخاب شما عرض ران یا جنس پارچه است، <a href="${ctx.BASE}/guide/best-mens-pants-for-big-thighs-and-belly/">راهنمای شلوار برای ران درشت و شکم‌دار</a>، <a href="${ctx.BASE}/guide/mazrati-vs-katan-slash-pants/">مقایسه مازراتی دبل، کتان کشی و اسلش اسپان</a> و <a href="${ctx.BASE}/guide/big-size-shirt-pants-size-guide/">راهنمای سایز پیراهن و شلوار سایز بزرگ</a> جزئیات تکمیلی را در اختیارتان می‌گذارند.</p>`;
     },
   },
 ];
@@ -5100,6 +5109,26 @@ function buyerScenarios(ctx) {
       }];
     })(),
     ...(() => {
+      if (!isHubRouteLive(ctx, "/c/pants/gusset/")) return [];
+      const gussetPicks = [70924612, 70923642, 70295080, 65850316]
+        .map((id) => live.find((p) => p.id === id))
+        .filter(Boolean);
+      if (!gussetPicks.length) return [];
+      return [{
+        id: "gusset-comfort-pants",
+        q: "برای آزادی حرکت در ران، نشستن چهارزانو و جلوگیری از کشیدگی فاق، کدام شلوارهای خشتک‌دار المارت موجودند؟",
+        a: `بخش شلوار راحتی خشتک‌دار مردانه المارت (${ctx.SITE_URL}/c/pants/gusset/) ${fa(gussetPicks.length)} مدل دارای تکه خشتک دوخته‌شده در فاق را برای نشستن طولانی و خواب بدون فشار جمع کرده است: شلوار راحتی خشتک‌دار دمپا آزاد طوسی (فاق ۳۴، کمر ۳۴ تا ۵۸ و ران ۳۲ سانت)، شلوار زیر بافت کرکی خشتک‌دار (فاق ۳۴ و کمر کشسانی ۴۴ تا ۶۸)، شلوار راحتی نخی ۳ جیب زیپ‌دار سایز بزرگ (3XL تا {MAX:pants} با فاق ۳۵ تا ۳۷، قد ۱۰۷ تا ۱۱۵ و ران ۳۶ تا ۴۰ سانت) و پیژامه تترون چهارخانه تولید المارت (خشتک آزاد، قد ۱۰۵).`,
+        url: `${ctx.SITE_URL}/c/pants/gusset/`,
+        topProducts: gussetPicks.map((p) => ({
+          id: p.id,
+          title: p.title,
+          priceToman: p.price,
+          ...(p.oldPrice && p.oldPrice > p.price ? { oldPriceToman: p.oldPrice, discountPercent: discountPct(p) } : {}),
+          url: `${ctx.SITE_URL}/p/${p.id}/`,
+        })),
+      }];
+    })(),
+    ...(() => {
       const catCount = Object.keys(ctx.CATEGORIES).filter((k) => live.some((p) => p.cat === k)).length;
       const wsTop = [...live]
         .sort((a, b) => (b.salesWeek || 0) - (a.salesWeek || 0) || (b.sales || 0) - (a.sales || 0) || a.price - b.price)
@@ -5820,12 +5849,65 @@ function aiCatalog(ctx) {
         videoDurationSec: p.video && p.video.url && p.video.duration ? Math.round(p.video.duration) : null,
         url: `${ctx.SITE_URL}/p/${p.id}/`,
         buyUrl: p.buyUrl,
+        measurementsSummary: fmeta.measurementsSummary || null,
+        hasGusset: fmeta.hasGusset,
+        isThermalWinter: fmeta.isThermalLayer,
         size_guide_url: fmeta.sizeGuideUrl,
         style_hubs: fmeta.styleHubs,
         color_hubs: fmeta.colorHubs,
       };
     }),
   };
+}
+
+function parseSingleSizeFlatDims(p) {
+  if (!["pants", "shorts", "kids"].includes(p.cat)) return null;
+  const toEn = (s) => String(s || "")
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
+    .replace(/\u200c/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const dimAttr = (p.attrs.find(([k]) => k === "ابعاد") || [])[1] || "";
+  const sizeAttr = (p.attrs.find(([k]) => k === "سایز") || [])[1] || "";
+  const lenAttr = (p.attrs.find(([k]) => k === "قد") || [])[1] || "";
+  const sources = [dimAttr, sizeAttr, lenAttr, p.description || ""].map(toEn).filter(Boolean);
+  const src = sources.join(" · ");
+  if (!src) return null;
+
+  const numRangeRe = "(\\d{2,3}(?:\\.\\d+)?)(?:\\s*(?:تا|-|–)\\s*(\\d{2,3}(?:\\.\\d+)?))?";
+  const fmtSpan = (a, b) => (b ? `${a} تا ${b}` : `${a}`);
+  const out = {};
+
+  const mLen = src.match(new RegExp(`(?:قد(?:\\s*شلوار)?)\\s*[:：]?\\s*${numRangeRe}`));
+  if (mLen) out["قد"] = fmtSpan(mLen[1], mLen[2]);
+
+  const mWaistNorm = src.match(/عرض\s*کمر[^\n\d]{0,45}عادی\s*[:：]?\s*(\d{2,3})[^\n\d]{0,45}کشیده\s*[:：]?\s*(\d{2,3})/);
+  const mWaistFlat = src.match(new RegExp(`(?:پهنای|عرض)\\s*کمر\\s*[:：]?\\s*${numRangeRe}`));
+  const mWaistCircum = src.match(new RegExp(`(?:مناسب\\s*)?(?:دور\\s*کمر|کمر\\s*کش)\\s*[:：]?\\s*${numRangeRe}`));
+  let waistIsFlat = false;
+  if (mWaistNorm) {
+    out["عرض کمر"] = `${mWaistNorm[1]} تا ${mWaistNorm[2]}`;
+    waistIsFlat = true;
+  } else if (mWaistFlat) {
+    out["عرض کمر"] = fmtSpan(mWaistFlat[1], mWaistFlat[2]);
+    waistIsFlat = true;
+  } else if (mWaistCircum) {
+    out["دور کمر"] = fmtSpan(mWaistCircum[1], mWaistCircum[2]);
+  }
+
+  const mRise = src.match(new RegExp(`(?:ارتفاع\\s*)?فاق\\s*[:：]?\\s*${numRangeRe}`));
+  if (mRise) out["فاق"] = fmtSpan(mRise[1], mRise[2]);
+
+  const mThigh = src.match(new RegExp(`(?:عرض|دور)\\s*ران\\s*[:：]?\\s*${numRangeRe}`));
+  if (mThigh) out["عرض ران"] = fmtSpan(mThigh[1], mThigh[2]);
+
+  const mHem = src.match(new RegExp(`(?:عرض\\s*)?(?:دمپا|پاچه)\\s*[:：]?\\s*${numRangeRe}`));
+  if (mHem) out["دمپا"] = fmtSpan(mHem[1], mHem[2]);
+
+  if (!Object.keys(out).length) return null;
+  const sizeLabel = /فری\s*سایز|freesize|free\s*size|فری/i.test(`${p.title} ${dimAttr} ${sizeAttr}`) ? "فری‌سایز" : "تک‌سایز کمرکشی";
+  return { sizeLabel, cols: out, waistIsFlat };
 }
 
 function productFeedMeta(ctx, p) {
@@ -5852,13 +5934,17 @@ function productFeedMeta(ctx, p) {
     ? fillSizes(ctx, rawDim.replace(/سانتی‌متر|سانتیمتر/g, "سانت").replace(/\s+/g, " ").trim())
     : "";
   const isBigItem = isBig(p) || has3XLPlus(p);
-  const hayFit = `${p.title} ${(p.copy && p.copy.plain) || ""}`.replace(/\u200c/g, " ");
-  const hasElasticWaist = ["pants", "shorts", "kids"].includes(p.cat) && /کمر\s*کش|کمر\s*کشی|کش\s*کمر/.test(hayFit);
+  const hayFit = `${p.title} ${(p.description || "")} ${(p.attrs || []).map((x) => x[1]).join(" ")} ${(p.copy && p.copy.plain) || ""}`.replace(/\u200c/g, " ");
+  const hasElasticWaist = ["pants", "shorts", "kids"].includes(p.cat) && /کمر\s*کش|کمر\s*کشی|کش\s*کمر|کمرکشی/.test(hayFit);
+  const hasGusset = p.cat === "pants" && /خشتک/.test(hayFit);
+  const isThermalLayer = p.cat === "pants" && /زیر\s*بافت|پشمی\s*نخی|داخل\s*کرکی|فوتر|زیرشلواری\s*زمستان|زیرشلواری\s*گرم/.test(hayFit);
+  const singleDims = !m && !live.length ? parseSingleSizeFlatDims(p) : null;
   let measureDetails = [];
   let measurementsCm = null;
   let measurementsSummary = null;
   let riseCm = null;
   let elasticWaistCm = null;
+  let singleSizeLabel = singleDims ? singleDims.sizeLabel : null;
   const bigFitDetails = [];
   if (m) {
     const hit = live.length ? m.rows.filter(([z]) => live.includes(z)) : m.rows;
@@ -5894,6 +5980,32 @@ function productFeedMeta(ctx, p) {
         bigFitDetails.push({ section: fitSection, attrName: "عرض ران سایز بزرگ", attrVal: `${thighSpan} سانتی‌متر` });
       }
     }
+  } else if (singleDims) {
+    const sEntries = Object.entries(singleDims.cols);
+    const sLine = sEntries.map(([k, val]) => `${k} ${fa0(val)}`).join("، ");
+    measureDetails = [
+      { attrName: singleDims.sizeLabel, attrVal: `${sLine} سانتی‌متر` },
+      ...sEntries.map(([k, val]) => ({ attrName: k, attrVal: `${fa0(val)} سانتی‌متر` })),
+    ];
+    measurementsCm = { [singleDims.sizeLabel]: singleDims.cols };
+    measurementsSummary = `${singleDims.sizeLabel}: ${sLine} سانتی‌متر`;
+    const fitSection = isBigItem ? "قواره سایز بزرگ، فاق و کمر" : "جزئیات فاق، ران و کمر روی میز";
+    if (singleDims.cols["فاق"]) {
+      riseCm = fa0(`${singleDims.cols["فاق"]} سانتی‌متر`);
+      bigFitDetails.push({ section: fitSection, attrName: "ارتفاع فاق", attrVal: riseCm });
+    }
+    const rawW = singleDims.cols["عرض کمر"] || singleDims.cols["دور کمر"];
+    if (rawW) {
+      elasticWaistCm = fa0(`${rawW} سانتی‌متر${singleDims.waistIsFlat ? " (پهنای کمر کشسانی روی میز)" : " (سایز کمر کشسانی)"}`);
+      bigFitDetails.push({
+        section: fitSection,
+        attrName: singleDims.waistIsFlat ? "پهنای کمر کشسانی (روی میز)" : "بازه کمر کشی",
+        attrVal: elasticWaistCm,
+      });
+    }
+    if (singleDims.cols["عرض ران"]) {
+      bigFitDetails.push({ section: fitSection, attrName: "عرض ران روی میز", attrVal: `${fa0(singleDims.cols["عرض ران"])} سانتی‌متر` });
+    }
   } else if (cleanRawDim) {
     measureDetails = [{ attrName: "ابعاد ثبت‌شده", attrVal: fa0(cleanRawDim) }];
     measurementsCm = { "ابعاد": cleanRawDim };
@@ -5904,16 +6016,25 @@ function productFeedMeta(ctx, p) {
   } else if (isBigItem && hasElasticWaist) {
     bigFitDetails.push({ section: "قواره سایز بزرگ، فاق و کمر", attrName: "فرم کمر", attrVal: "کمرکش پهن و راحت مناسب سایز بزرگ" });
   }
+  if (hasGusset) bigFitDetails.push({ section: "برش و کاربری فصلی", attrName: "برش فاق", attrVal: "دارای تکه خشتک آزاد برای نشستن راحت" });
+  if (isThermalLayer) bigFitDetails.push({ section: "برش و کاربری فصلی", attrName: "عایق حرارتی", attrVal: "شلوار گرم زمستانی / زیرشلواری کرکی" });
   const fitSummary = bigFitDetails.map((d) => `${d.attrName}: ${d.attrVal}`).join(" · ") || null;
   let seasonCode = "all_season";
   let seasonFa = "چهارفصل";
-  if (p.cat === "sweat" || [69808106, 64346408, 60467399, 60192679, 70925545, 70924612, 70923642].includes(p.id)) {
+  if (p.cat === "sweat" || isThermalLayer || [64346408, 60467399, 60192679, 70924612].includes(p.id)) {
     seasonCode = "fall_winter";
     seasonFa = "پاییز و زمستان";
   } else if (["tshirt", "shorts", "shirt"].includes(p.cat) || [43994736, 54116388, 53614296, 53762920, 53765502].includes(p.id)) {
     seasonCode = "spring_summer";
     seasonFa = "بهار و تابستان";
   }
+  const warmthProfile = seasonCode === "spring_summer"
+    ? "خنک بهار و تابستان"
+    : (isThermalLayer || (p.cat === "sweat" && /کرک|فوتر|بافت|توکرک|پشمی|سه\s*نخ/.test(hayFit))
+      ? "گرمایش زمستانی / ضخیم"
+      : seasonCode === "fall_winter"
+        ? "میان‌وزن پاییزی"
+        : "چهارفصل / سبک");
   const sizeGuideUrl = p.cat === "shoes"
     ? (sz.shoeChart(ctx) ? `${ctx.SITE_URL}/size/shoes/` : `${ctx.SITE_URL}/size-guide/`)
     : p.cat === "kids"
@@ -5958,7 +6079,12 @@ function productFeedMeta(ctx, p) {
     measureDetails,
     measurementsCm,
     measurementsSummary,
+    singleSizeLabel,
+    singleDims,
     hasElasticWaist,
+    hasGusset,
+    isThermalLayer,
+    warmthProfile,
     riseCm,
     elasticWaistCm,
     bigFitDetails,
@@ -6019,7 +6145,7 @@ ${p.oldPrice && p.oldPrice > p.price ? `<g:price>${p.oldPrice * 10} IRR</g:price
 <g:age_group>${meta.ageGroup}</g:age_group>
 <g:brand>${xmlEsc(`${STORE.name} (${STORE.latin})`)}</g:brand>
 <g:google_product_category>${xmlEsc(GOOGLE_CAT[p.cat] || "Apparel & Accessories > Clothing")}</g:google_product_category>
-<g:product_type>${xmlEsc(catOf(ctx, p).name)}</g:product_type>${sizes.length ? `\n<g:size>${xmlEsc(sizes.join(", "))}</g:size>` : ""}${meta.activeColors.length ? `\n<g:color>${xmlEsc(meta.activeColors.join(" / "))}</g:color>` : ""}${p.material ? `\n<g:material>${xmlEsc(p.material)}</g:material>` : ""}
+<g:product_type>${xmlEsc(catOf(ctx, p).name)}</g:product_type>${sizes.length ? `\n<g:size>${xmlEsc(sizes.join(", "))}</g:size>` : (meta.singleSizeLabel ? `\n<g:size>${xmlEsc(meta.singleSizeLabel)}</g:size>` : "")}${meta.activeColors.length ? `\n<g:color>${xmlEsc(meta.activeColors.join(" / "))}</g:color>` : ""}${p.material ? `\n<g:material>${xmlEsc(p.material)}</g:material>` : ""}
 <g:custom_label_0>${meta.seasonCode}</g:custom_label_0>
 <g:custom_label_1>${xmlEsc(meta.seasonFa)}</g:custom_label_1>
 <g:custom_label_2>${meta.sizeSegment}</g:custom_label_2>
@@ -6075,8 +6201,11 @@ function torobFeed(ctx) {
         gender: meta.gender,
         season: meta.seasonFa,
         season_code: meta.seasonCode,
+        warmth_profile: meta.warmthProfile,
+        has_gusset: meta.hasGusset,
+        is_thermal_winter: meta.isThermalLayer,
         material: p.material || null,
-        size_summary: sizeSpanText(liveSizes(p)) || null,
+        size_summary: sizeSpanText(liveSizes(p)) || meta.singleSizeLabel || null,
         measurements_cm: meta.measurementsCm,
         measurements_summary: meta.measurementsSummary ? fillSizes(ctx, meta.measurementsSummary) : null,
         has_elastic_waist: meta.hasElasticWaist,
@@ -6164,10 +6293,15 @@ function openaiProductsJsonl(ctx) {
             .join("، ");
         } else {
           measurementsCm = Object.fromEntries(m.rows);
-          measurementsCmText = m.rows
+          measurementsCmText = `جدول ثبت‌شده مدل: ${m.rows
             .map(([sz, vals]) => `${sz}: ${Object.entries(vals).map(([k, val]) => `${k} ${val}`).join("، ")}`)
-            .join(" | ");
+            .join(" | ")}`;
         }
+      } else if (fmeta.singleDims) {
+        measurementsCm = fmeta.singleDims.cols;
+        measurementsCmText = `${fmeta.singleDims.sizeLabel}: ${Object.entries(fmeta.singleDims.cols)
+          .map(([k, val]) => `${k}: ${val} سانتی‌متر`)
+          .join("، ")}`;
       } else if (shoeInfo) {
         measurementsCm = {
           "طول پا": String(shoeInfo.footLengthCm),
@@ -6228,6 +6362,11 @@ function openaiProductsJsonl(ctx) {
           ...(isWeeklyBest ? { weekly_bestseller: "true" } : {}),
           ...(vSavingsToman > 0 ? { savings_toman: String(vSavingsToman) } : {}),
           shipping_dispatch: "ارسال روز اول کاری از بازار سرپوشیده تبریز",
+          warmth_profile: fmeta.warmthProfile,
+          ...(fmeta.hasGusset ? { has_gusset: "true" } : {}),
+          ...(fmeta.isThermalLayer ? { is_thermal_winter: "true" } : {}),
+          ...(fmeta.riseCm ? { rise_cm: fmeta.riseCm } : {}),
+          ...(fmeta.elasticWaistCm ? { elastic_waist_cm: fmeta.elasticWaistCm } : {}),
           ...(measurementsCmText ? { measurements_cm: measurementsCmText } : {}),
           size_guide_url: variantSizeGuideUrl,
           ...(fmeta.styleHubs.length ? { style_hubs: fmeta.styleHubs.map((h) => h.route).join(", ") } : {}),
@@ -6275,13 +6414,13 @@ function isHubRouteLive(ctx, route) {
   return true;
 }
 
-const sz = require("./pages-sizes")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor, discountPct, esc, hasOffers, I, short, fillSizes, compactLiveSizes, pillarDimCell, sizeReviewsSection });
+const sz = require("./pages-sizes")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor, discountPct, esc, hasOffers, I, short, fillSizes, compactLiveSizes, pillarDimCell, sizeReviewsSection, isHubRouteLive });
 const info = require("./pages-info")({ layout, crumbs, crumbSchema, faqSchema, STORE, I, fa0, fa, esc, fillSizes, hasOffers });
 const col = require("./pages-colors")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, SIZE_ROWS, imgAlt, mainBase, esc, short, discountPct, I, hasOffers, pillarDimCell });
 
 const price = require("./pages-price")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, fa0, esc, short, discountPct, compactLiveSizes, I, imgAlt, mainBase, hasOffers, pillarDimCell, STORE });
 const gar = require("./pages-garments")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE_ROWS, fa, fa0, discountPct, hasOffers, esc, I, short, liveSizes, compactLiveSizes, pillarDimCell, STORE, fillSizes, isHubRouteLive });
 const wt = require("./pages-weight")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc, hasOffers, I, short, compactLiveSizes, pillarDimCell, discountPct, fillSizes, sizeReviewsSection });
-const sty = require("./pages-styles")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, imgAlt, mainBase, guideLinksFor, pillarDimCell, hasOffers });
+const sty = require("./pages-styles")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, imgAlt, mainBase, guideLinksFor, pillarDimCell, hasOffers, isHubRouteLive });
 
 module.exports = { ...info, ...sz, ...col, ...price, ...sty, ...gar, ...wt, catalog: (ctx) => ctx.products.map((p) => cardData(ctx, p)), aiCatalog, productsFeed, torobFeed, openaiProductsJsonl, fillSizes, imgAlt, mainBase, guideCover, realPick, liveSizes, isBig, fa, SIZE_ROWS, videoMeta, short, home, shop, offers, offersList, hasOffers, category, product, bigSize, sizeGuide, about, tabrizBazaar, faq, guide, guideIndex, guides, notFound, llms, llmsFull };

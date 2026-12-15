@@ -5,7 +5,7 @@
 // measurements from measures() (the seller's own chart), products and prices from the live catalogue.
 const { measures } = require("./measures");
 
-module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor, discountPct, esc, hasOffers, I, short, fillSizes, compactLiveSizes, pillarDimCell, sizeReviewsSection }) => {
+module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor, discountPct, esc, hasOffers, I, short, fillSizes, compactLiveSizes, pillarDimCell, sizeReviewsSection, isHubRouteLive }) => {
   const SHOE_WIDTH_CM = { "41": "9.75", "42": "10.10", "43": "10.25", "44": "10.45", "45": "10.65" };
   const ORDER = SIZE_ROWS.map((r) => r[0]);
   const ALIAS = { L: ["لارج"], XL: ["ایکس لارج"], "2XL": ["XXL", "دو ایکس لارج"], "3XL": ["XXXL", "سه ایکس لارج"], "4XL": ["XXXXL", "چهار ایکس لارج"], "5XL": ["XXXXXL", "پنج ایکس لارج"], "6XL": ["XXXXXXL", "شش ایکس لارج"] };
@@ -44,7 +44,15 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       [`شلوار سایز ${s} برای چه وزنی است؟`, `شلوار اسلش و راحتی سایز ${s} برای وزن ${PANTS[s][0]} کیلوگرم است و قد آن حدود ${PANTS[s][1]} سانتی‌متر است.`],
       ...(alias.length ? [[`${s} همان ${alias[0]} است؟`, `بله. ${s}${alias[1] ? ` یا «${alias[1]}»` : ""} همان ${alias[0]} است؛ فروشگاه‌ها هر دو شکل را می‌نویسند.`]] : []),
     ];
-    const WEIGHT_MAP = { L: [70, 75], XL: [75, 80, 85], "2XL": [85, 90, 95], "3XL": [95, 100, 105], "4XL": [105, 110, 115], "5XL": [120, 125, 130], "6XL": [140, 150] };
+    const WEIGHT_MAP = {
+      L: [70, 75, 80],
+      XL: [70, 75, 80, 85],
+      "2XL": [80, 85, 90, 95],
+      "3XL": [90, 95, 100, 105, 115],
+      "4XL": [105, 110, 115, 125],
+      "5XL": [115, 120, 125, 130, 140],
+      "6XL": [125, 140, 150],
+    };
     const wLinks = (WEIGHT_MAP[s] || []).map((kg) => `<a class="link" href="${BASE}/size/weight/${kg}/">وزن ${fa0(kg)} کیلو</a>`).join(" · ");
     const minP = list.length ? Math.min(...list.map((p) => p.price)) : 0;
     const discItems = list.filter((p) => discountPct && discountPct(p) > 0);
@@ -56,15 +64,16 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareTxt)}`;
     const waUrl = `https://wa.me/?text=${encodeURIComponent(`${shareTxt} ${pageUrl}`)}`;
     const HUB_BY_SIZE = {
-      L: [["/c/tshirt/jade/", "تیشرت سبز یشمی"], ["/c/kids/slash/", "اسلش نوجوان ریزنقش"], ["/c/kids/under-1m/", "پسرانه زیر ۱ میلیون"], ["/price/under-1m/", "پوشاک زیر ۱ میلیون"], ...(shoeChart(ctx) ? [["/size/shoes/41/", "کفش سایز ۴۱ (۲۵٫۵ سانت)"]] : [])],
-      XL: [["/c/polo/english-collar/", "تیشرت یقه انگلیسی"], ["/c/tshirt/black/", "تیشرت مشکی"], ["/c/pants/gray/", "شلوار طوسی"], ["/c/pants/under-1500k/", "شلوار زیر ۱٫۵ میلیون"], ...(shoeChart(ctx) ? [["/size/shoes/43/", "کفش سایز ۴۳ (۲۷٫۵ سانت)"]] : [])],
-      "2XL": [["/c/polo/english-collar/", "تیشرت یقه انگلیسی"], ["/c/polo/cream/", "پولوشرت کرمی"], ["/c/pants/under-2m/", "شلوار زیر ۲ میلیون"], ["/price/under-1500k/", "پوشاک زیر ۱٫۵ میلیون"], ...(shoeChart(ctx) ? [["/size/shoes/", "جدول سایز کفش ۴۱ تا ۴۵"]] : [])],
-      "3XL": [["/big-size/tabriz/", "سایز بزرگ در تبریز"], ["/c/pants/jade/", "شلوار یشمی"], ["/c/pants/navy/", "شلوار سرمه‌ای"], ["/c/pants/under-2m/", "شلوار زیر ۲ میلیون"], ["/wholesale/", "پخش عمده المارت"]],
-      "4XL": [["/c/tshirt/white/", "تیشرت سفید 4XL"], ["/c/pants/stem-green/", "شلوار سبز ساقه‌ای"], ["/c/tshirt/black/", "تیشرت مشکی"], ["/price/under-2m/", "پوشاک زیر ۲ میلیون"], ["/wholesale/", "پخش عمده المارت"]],
+      L: [["/c/tshirt/jade/", "تیشرت سبز یشمی"], ["/c/sweatshirt/zip/", "سویشرت زیپ‌دار"], ["/c/sweatshirt/navy/", "دورس و هودی سرمه‌ای"], ["/c/kids/slash/", "اسلش نوجوان ریزنقش"], ["/c/kids/under-1m/", "پسرانه زیر ۱ میلیون"], ["/price/under-1m/", "پوشاک زیر ۱ میلیون"], ...(shoeChart(ctx) ? [["/size/shoes/41/", "کفش سایز ۴۱ (۲۵٫۵ سانت)"]] : [])],
+      XL: [["/c/polo/english-collar/", "تیشرت یقه انگلیسی"], ["/c/polo/gray/", "پولوشرت طوسی"], ["/c/sweatshirt/set/", "ست بلوز و شلوار"], ["/c/sweatshirt/zip/", "سویشرت زیپ‌دار"], ["/c/sweatshirt/navy/", "دورس و هودی سرمه‌ای"], ["/c/tshirt/black/", "تیشرت مشکی"], ["/c/pants/gray/", "شلوار طوسی"], ["/c/pants/under-1500k/", "شلوار زیر ۱٫۵ میلیون"], ...(shoeChart(ctx) ? [["/size/shoes/43/", "کفش سایز ۴۳ (۲۷٫۵ سانت)"]] : [])],
+      "2XL": [["/c/polo/english-collar/", "تیشرت یقه انگلیسی"], ["/c/polo/cream/", "پولوشرت کرمی"], ["/c/polo/gray/", "پولوشرت طوسی"], ["/c/sweatshirt/set/", "ست بلوز و شلوار"], ["/c/sweatshirt/zip/", "سویشرت زیپ‌دار"], ["/c/sweatshirt/navy/", "دورس و هودی سرمه‌ای"], ["/c/pants/under-2m/", "شلوار زیر ۲ میلیون"], ["/price/under-1500k/", "پوشاک زیر ۱٫۵ میلیون"], ...(shoeChart(ctx) ? [["/size/shoes/", "جدول سایز کفش ۴۱ تا ۴۵"]] : [])],
+      "3XL": [["/big-size/tabriz/", "سایز بزرگ در تبریز"], ["/c/polo/gray/", "پولوشرت طوسی"], ["/c/sweatshirt/set/", "ست بلوز و شلوار"], ["/c/sweatshirt/zip/", "سویشرت زیپ‌دار"], ["/c/sweatshirt/navy/", "دورس و هودی سرمه‌ای"], ["/c/pants/jade/", "شلوار یشمی"], ["/c/pants/navy/", "شلوار سرمه‌ای"], ["/c/pants/under-2m/", "شلوار زیر ۲ میلیون"], ["/wholesale/", "پخش عمده المارت"]],
+      "4XL": [["/c/tshirt/white/", "تیشرت سفید 4XL"], ["/c/sweatshirt/navy/", "دورس و هودی سرمه‌ای"], ["/c/pants/stem-green/", "شلوار سبز ساقه‌ای"], ["/c/tshirt/black/", "تیشرت مشکی"], ["/price/under-2m/", "پوشاک زیر ۲ میلیون"], ["/wholesale/", "پخش عمده المارت"]],
       "5XL": [["/c/tshirt/white/", "تیشرت سفید سایز بزرگ"], ["/c/pants/gray/", "شلوار طوسی"], ["/c/polo/black/", "پولوشرت مشکی"], ["/wholesale/", "پخش عمده المارت"]],
       "6XL": [["/big-size/pants/", "شلوار سایز بزرگ تا {MAX:pants}"], ["/c/pants/under-1m/", "شلوار زیر ۱ میلیون"], ["/tabriz-bazaar/", "حجره بازار تبریز"], ["/wholesale/", "پخش عمده المارت"]],
     };
     const extraHubPills = (HUB_BY_SIZE[s] || [])
+      .filter(([href]) => !isHubRouteLive || isHubRouteLive(ctx, href))
       .map(([href, lbl]) => `<a class="qans-pill" href="${BASE}${href}">${lbl}</a>`)
       .join("");
     const EXTRA_PRODS_BY_SIZE = {
@@ -320,7 +329,7 @@ ${reviewsSec}
 ${real.length ? `<section class="sec-sm" id="bigcat-real-cm"><div class="wrap prose"><h2>اندازه واقعی سایزهای بزرگ</h2><p>عددها از جدول سایز خود هر مدل است (سانتی‌متر). سایز هر ردیف کنار نام مدل آمده است.</p>${realTable(ctx, real.map((r) => ({ ...r, p: { ...r.p, title: `${r.p.title} — ${r.z}` } })), cols)}</div></section>` : ""}
 <section class="sec-sm" id="bigcat-weight"><div class="wrap prose"><h2>کدام سایز؟</h2><table><thead><tr><th>سایز</th><th>وزن (کیلوگرم)</th><th>قد (سانتی‌متر)</th></tr></thead><tbody>${sizes.map((z) => { const r = SIZE_ROWS[ORDER.indexOf(z)]; return `<tr><td style="direction:ltr;font-weight:800"><a href="${BASE}/size/${slug(z)}/">${z}</a></td><td>${r[2]}</td><td>${r[1]}</td></tr>`; }).join("")}</tbody></table></div></section>
 <section class="sec-sm bg-cream"><div class="wrap faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>
-<section class="sec-sm"><div class="wrap"><p class="note-sm">${bigCats(ctx).filter((k) => k !== cat).map((k) => `<a class="link" href="${BASE}/big-size/${CATEGORIES[k].slug}/">${BIG_CATS[k].h1}</a>`).join(" · ")} · <a class="link" href="${BASE}/big-size/">همه لباس‌های سایز بزرگ</a> · <a class="link" href="${BASE}/big-size/tabriz/">لباس سایز بزرگ در تبریز</a> · <a class="link" href="${BASE}/tabriz-bazaar/">حجره بازار تبریز</a> · <a class="link" href="${BASE}/wholesale/">پخش عمده</a> · <a class="link" href="${BASE}/c/${c.slug}/">همه ${c.plural}</a></p>${gLinks ? `<p class="note-sm">راهنماهای مرتبط: ${gLinks}</p>` : ""}</div></section>`,
+<section class="sec-sm"><div class="wrap"><p class="note-sm">${bigCats(ctx).filter((k) => k !== cat).map((k) => `<a class="link" href="${BASE}/big-size/${CATEGORIES[k].slug}/">${BIG_CATS[k].h1}</a>`).join(" · ")} · <a class="link" href="${BASE}/big-size/">همه لباس‌های سایز بزرگ</a> · <a class="link" href="${BASE}/big-size/tabriz/">لباس سایز بزرگ در تبریز</a> · <a class="link" href="${BASE}/tabriz-bazaar/">حجره بازار تبریز</a> · <a class="link" href="${BASE}/wholesale/">پخش عمده</a> · <a class="link" href="${BASE}/c/${c.slug}/">همه ${c.plural}</a></p><p class="note-sm">راهنمای سایز بر اساس وزن (سایز بزرگ): ${[115, 125, 140, 150].map((kg) => `<a class="link" href="${BASE}/size/weight/${kg}/">وزن ${fa0(kg)} کیلو</a>`).join(" · ")}</p>${gLinks ? `<p class="note-sm">راهنماهای مرتبط: ${gLinks}</p>` : ""}</div></section>`,
     });
   }
 
