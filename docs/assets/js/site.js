@@ -191,6 +191,13 @@
     if (/توکرک|داخل کرکی|کرکی|فوتر/.test(base)) tags.push("توکرک تو کرک داخل کرکی کرکی پشمی زمستانی گرم");
     if (p.c === "tshirt" || /تیشرت|تی شرت/.test(base)) tags.push("تیشرت تی شرت");
     if (p.c === "polo" || /یقه دار|پولوشرت|یقه انگلیسی/.test(base)) tags.push("پولوشرت پلو شرت پولو تیشرت یقه دار یقهدار");
+    if (/زیتونی/.test(base)) tags.push("زیتونی سبز زیتونی");
+    if (/سدری|ساقه/.test(base)) tags.push("سدری سبز ساقه ای");
+    if (/طوسی|خاکستری|فیلی|ملانژ/.test(base)) tags.push("ملانژ طوسی خاکستری فیلی");
+    if (/خشتک/.test(base)) tags.push("خشتک خشتکدار خشتک دار");
+    if (/زیرشلواری|شلوار زیر|زیر بافت/.test(base)) tags.push("زیرشلواری زیر شلواری شلوار زیر");
+    if (/مازراتی/.test(base)) tags.push("مازراتی مازاراتی");
+    if (/ورساچ/.test(base)) tags.push("ورساچ ورساچه");
     if ((p.s || []).some((z) => ["3XL", "4XL", "5XL", "6XL"].includes(z))) tags.push("سایز بزرگ سایزبزرگ قواره بزرگ درشت اندام");
     for (const z of (p.s || [])) if (SIZE_ALIASES[z]) tags.push(SIZE_ALIASES[z]);
     if (p.st && (p.dp || 0) > 0) tags.push("تخفیف حراج تخفیفدار");
@@ -203,6 +210,9 @@
     .replace(/خونگی/g, "خانگی")
     .replace(/کتونی|اسنیکرز/g, "کتانی")
     .replace(/سوییشرت/g, "سویشرت")
+    .replace(/مازاراتی/g, "مازراتی")
+    .replace(/خشتک\s*دار/g, "خشتکدار")
+    .replace(/زیر\s*شلواری/g, "زیرشلواری")
     .replace(/تو\s*کرک/g, "توکرک");
   const matchesQ = (p, q) => { const hay = searchHay(p); return normQuery(q).split(" ").filter(Boolean).every((w) => hay.includes(w)); };
   const smodal = $("#search-modal"), smq = $("#smodal-q"), smres = $("#smodal-res");
@@ -217,7 +227,7 @@
     const hits = pool.slice(0, val ? 8 : 6);
     const lbl = val ? `${fa(pool.length)} نتیجه برای «${escA(val)}»` : "پیشنهادهای پرفروش و تخفیف‌دار المارت";
     const tryBar = (!val || !hits.length)
-      ? `<div class="smodal-try"><span>جستجوی سریع:</span><button type="button" data-sq="یقه اسکی">یقه اسکی</button><button type="button" data-sq="پیژامه">پیژامه</button><button type="button" data-sq="جاگر">جاگر</button><button type="button" data-sq="کتانی">کتانی ۴۱–۴۵</button><button type="button" data-sq="4XL">سایز 4XL</button></div>`
+      ? `<div class="smodal-try"><span>جستجوی سریع:</span><button type="button" data-sq="یقه اسکی">یقه اسکی</button><button type="button" data-sq="پیژامه">پیژامه</button><button type="button" data-sq="مازراتی">مازراتی</button><button type="button" data-sq="زیتونی">زیتونی</button><button type="button" data-sq="جاگر">جاگر</button><button type="button" data-sq="کتانی">کتانی ۴۱–۴۵</button><button type="button" data-sq="4XL">سایز 4XL</button></div>`
       : "";
     smres.innerHTML = `${!val ? tryBar : ""}<div class="smodal-lbl">${lbl}</div>` + (hits.length
       ? hits.map((p) => `<a class="sres-item" href="${p.url}"><img src="${p.img}" alt="" width="52" height="65" loading="eager"><div class="sres-in"><b>${p.t}</b><small>${p.cn}${(p.s || []).length ? ` · سایز ${p.s.slice(0, 4).map(fmtSize).join("، ")}${p.s.length > 4 ? "…" : ""}` : ""}</small></div><div class="sres-p"><b class="num">${fa(p.p)} تومان</b>${p.st && p.dp ? `<span class="disc-badge num">${fa(p.dp)}٪ تخفیف</span>` : (!p.st ? `<small>ناموجود</small>` : "")}</div></a>`).join("")

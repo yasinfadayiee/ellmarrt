@@ -547,11 +547,19 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
           ? (pqSizeSpan ? `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${pqSizeSpan}</bdi> و فری‌سایز</span>` : `<span class="qans-pill">سایز موجود: فری‌سایز</span>`)
           : (pqSizeSpan ? (/[\u0600-\u06FF]/.test(pqSizeSpan) ? `<span class="qans-pill">سایز موجود: ${pqSizeSpan}</span>` : `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${pqSizeSpan}</bdi></span>`) : ""));
     const copyTplId = `copy-list-style-${cat}-${pg.slug}`;
+    const tidyRawSz = (raw) => {
+      if (!raw) return "تک‌سایز";
+      const s = String(raw).replace(/\*+/g, "").replace(/^سایز(?:بندی)?\s*:?\s*/g, "").replace(/(\d)(و\s)/g, "$1 $2").replace(/\s+/g, " ").trim();
+      if (s.length > 22 || /(?:قد|عرض|فاق|دمپا)\s*[:：]/.test(s)) {
+        return /فری/.test(s) ? "فری‌سایز" : (/کمر/.test(s) ? "تک‌سایز (کمر کشی)" : "تک‌سایز");
+      }
+      return fa0(s);
+    };
     const copyStyleLines = live.map((p, idx) => {
       const dp = discPctOf(p);
       const zs = liveSizes(p).map(fmtStySize);
-      const rawSz = !zs.length ? String((p.attrs.find(([k]) => k === "سایز") || [])[1] || "").replace(/\*+/g, "").replace(/(\d)(و\s)/g, "$1 $2").replace(/\s+/g, " ").trim() : "";
-      const szLbl = zs.length > 2 ? `${zs[0]} تا ${zs[zs.length - 1]}` : zs.length === 2 ? `${zs[0]} و ${zs[1]}` : (zs[0] || (rawSz ? fa0(rawSz) : "تک‌سایز"));
+      const rawSz = !zs.length ? tidyRawSz((p.attrs.find(([k]) => k === "سایز") || [])[1]) : "";
+      const szLbl = zs.length > 2 ? `${zs[0]} تا ${zs[zs.length - 1]}` : zs.length === 2 ? `${zs[0]} و ${zs[1]}` : (zs[0] || rawSz);
       return `${fa(idx + 1)}) ${p.title.split(" | ")[0]} — سایز ${szLbl} — ${fa(p.price)} تومان${dp ? ` (${fa(dp)}٪ تخفیف از ${fa(p.oldPrice)})` : ""}\n${ctx.SITE_URL}/p/${p.id}/`;
     }).join("\n");
     const copyStyleText = `🏷️ فهرست مدل‌ها و قیمت روز ${h1} — المارت (${STORE.bazaar}):\n\n${copyStyleLines}\n\nارسال از روز اول کاری به سراسر ایران و پیک تبریز\nمشاهده آنلاین: ${shareUrl}`;
@@ -655,8 +663,8 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
 <div class="tbl-scroll"><table><thead><tr><th>مدل</th><th>${compareMeta[2]}</th><th>سایزهای موجود</th><th>اندازه ثبت‌شده (سانت)</th><th>درصد تخفیف</th><th>قیمت روز</th></tr></thead><tbody>${live.map((p) => {
         const dp = discPctOf(p);
         const zs = liveSizes(p).map((s) => (/^\d+$/.test(String(s)) ? fa0(s) : String(s)));
-        const rawSz = !zs.length ? String((p.attrs.find(([k]) => k === "سایز") || [])[1] || "").replace(/(\d)(و\s)/g, "$1 $2").replace(/\s+/g, " ").trim() : "";
-        const szCell = zs.length > 2 ? `${zs[0]} تا ${zs[zs.length - 1]}` : zs.length === 2 ? `${zs[0]} و ${zs[1]}` : (zs[0] || (rawSz ? fa0(rawSz) : "تک‌سایز"));
+        const rawSz = !zs.length ? tidyRawSz((p.attrs.find(([k]) => k === "سایز") || [])[1]) : "";
+        const szCell = zs.length > 2 ? `${zs[0]} تا ${zs[zs.length - 1]}` : zs.length === 2 ? `${zs[0]} و ${zs[1]}` : (zs[0] || rawSz);
         const isRtlSz = /[\u0600-\u06FF]/.test(szCell) || szCell === "تک‌سایز";
         const szDirStyle = isRtlSz ? "font-weight:700" : "direction:ltr;font-weight:700";
         const subTags = [p.salesWeek > 0 ? "پرفروش هفته" : "", p.video && p.video.url ? "ویدیوی واقعی" : ""].filter(Boolean).join(" · ");

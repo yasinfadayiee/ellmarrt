@@ -38,11 +38,14 @@ const NOUN = {
 
 const group = (c) => {
   const s = String(c || "").replace(/‌/g, " ").trim();
-  if (/^خاکستری/.test(s) || /^طوسی/.test(s)) return "طوسی";
+  if (/^خاکستری/.test(s) || /^طوسی/.test(s) || /^فیلی/.test(s) || /ملانژ/.test(s)) return "طوسی";
+  if (/^[ذز]غالی/.test(s)) return "مشکی";
   if (/^سرمه/.test(s)) return "سرمه‌ای";
   if (/^بژ/.test(s) || /^کرمی/.test(s)) return "کرمی";
   if (/^آبی/.test(s)) return "آبی";
-  if (/^زیتونی/.test(s)) return "سبز";
+  if (/یشمی/.test(s)) return "یشمی";
+  if (/ساقه/.test(s) || /^سدری/.test(s)) return "سبز ساقه‌ای";
+  if (/زیتونی/.test(s)) return "سبز";
   return String(c || "").replace(/ (روشن|تیره)$/, "");
 };
 // other words people use for the same colour (Search Console queries: «دورس خاکستری»، «هودی سیاه»)
@@ -128,11 +131,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const isCtrColorBatch = (cat === "pants" && (g === "طوسی" || g === "سرمه‌ای"))
       || (cat === "polo" && g === "مشکی")
       || (cat === "sweat" && g === "نارنجی");
-    const isGeoColorTarget = (cat === "pants" && ["مشکی", "طوسی", "سرمه‌ای", "یشمی", "سبز ساقه‌ای"].includes(g))
-      || (cat === "polo" && ["مشکی", "سرمه‌ای", "کرمی", "طوسی", "نسکافه‌ای", "سفید"].includes(g))
-      || (cat === "sweat" && ["طوسی", "زرشکی", "یشمی", "کرمی", "قهوه‌ای", "سبز", "سرمه‌ای", "نارنجی", "هوایی"].includes(g))
-      || (cat === "tshirt" && ["مشکی", "سفید", "کرمی", "یشمی"].includes(g))
-      || (cat === "shoes" && ["مشکی", "سفید"].includes(g));
+    const isGeoColorTarget = !(isTargetCtr || isBlackSweat);
     const letterSizes = sizes.filter((s) => SIZE_ORDER.includes(s));
     const numSizes = sizes.filter((s) => !SIZE_ORDER.includes(s));
     const sizeTxt = sizes.length > 1 ? `از ${sizes[0]} تا ${sizes[sizes.length - 1]}` : sizes[0] || "";

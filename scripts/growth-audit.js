@@ -1,4 +1,4 @@
-// ELLMARRT Autonomous Growth Intelligence & Multi-Section Opportunity Scanner (v3).
+// ELLMARRT Autonomous Growth Intelligence & Multi-Section Opportunity Scanner (v3.1).
 // Usage:
 //   node scripts/growth-audit.js
 //   node scripts/growth-audit.js --json
@@ -181,7 +181,7 @@ function main() {
   const bigInStock = inStock.filter((p) => p.variants.some((v) => v.stock > 0 && bigSizes.has(v.size)));
   const withMeasures = inStock.filter((p) => Boolean(measures(p)));
   const unparsedWithCm = inStock
-    .filter((p) => !measures(p) && /(عرض\s*سینه|قد\s*کار|دور\s*کمر|عرض\s*ران|سانت)/.test(p.copy.plain || ""))
+    .filter((p) => p.sizes && p.sizes.length >= 2 && !measures(p) && /(عرض\s*سینه|قد\s*کار|دور\s*کمر|عرض\s*ران|سانت)/.test(p.copy.plain || ""))
     .map((p) => ({ id: p.id, title: p.title }));
 
   const trendingThisWeek = inStock
@@ -214,11 +214,15 @@ function main() {
     colorHubsMissingQansOrTable: [],
     priceHubsMissingQansOrTable: [],
     sizeAndBigHubsMissingQans: [],
+    sizeAndBigHubsMissingTable: [],
     guidesMissingQans: [],
+    guidesMissingTable: [],
     localAndB2bGaps: [],
+    commercialHubsMissingItemList: [],
   };
   let tablePages = 0;
   let faqSchemaPages = 0;
+  let itemListSchemaPages = 0;
   let pagesWithVideoSchema = 0;
 
   for (const file of htmlFiles) {
@@ -235,12 +239,18 @@ function main() {
     const mainHtml = mainM ? mainM[1] : html;
     const hasQans = mainHtml.includes('class="qans"');
     const hasTable = /<table\b/i.test(mainHtml);
+    const hasItemList = html.includes('"@type":"ItemList"') || html.includes('"@type": "ItemList"');
     if (hasTable) tablePages++;
+    if (hasItemList) itemListSchemaPages++;
     if (html.includes('"@type":"FAQPage"') || html.includes('"@type": "FAQPage"')) faqSchemaPages++;
     if (html.includes('"@type":"VideoObject"') || html.includes('"@type": "VideoObject"')) pagesWithVideoSchema++;
 
-    if (/^\/(c|big-size|size|price)\//.test(rel) || ["/offers/", "/tabriz-bazaar/", "/wholesale/"].includes(rel)) {
+    const isCommercial = /^\/(c|big-size|size|price)\//.test(rel) || ["/offers/", "/tabriz-bazaar/", "/wholesale/"].includes(rel);
+    if (isCommercial) {
       commercialRoutes.add(rel);
+      if (!hasItemList) sectionGaps.commercialHubsMissingItemList.push(rel);
+    } else if (rel === "/shop/" && !hasItemList) {
+      sectionGaps.commercialHubsMissingItemList.push(rel);
     }
 
     if (/^\/c\/[^/]+\/$/.test(rel)) {
@@ -254,11 +264,14 @@ function main() {
       } else {
         if (!hasQans || !hasTable) sectionGaps.styleHubsMissingQansOrTable.push({ rel, hasQans, hasTable });
       }
-    } else if ((/^\/size\/[^/]+\/$/.test(rel) && rel !== "/size/weight/") || /^\/big-size\/[^/]+\/$/.test(rel)) {
+    } else if (/^\/size\/[^/]+(?:\/[^/]+)?\/$/.test(rel) || /^\/big-size\/(?:[^/]+\/)?$/.test(rel)) {
       if (!hasQans) sectionGaps.sizeAndBigHubsMissingQans.push(rel);
+      if (!hasTable) sectionGaps.sizeAndBigHubsMissingTable.push(rel);
     } else if (/^\/guide\/[^/]+\/$/.test(rel)) {
       if (!hasQans) sectionGaps.guidesMissingQans.push(rel);
-    } else if (["/tabriz-bazaar/", "/big-size/tabriz/", "/wholesale/"].includes(rel)) {
+      if (!hasTable) sectionGaps.guidesMissingTable.push(rel);
+    }
+    if (["/tabriz-bazaar/", "/big-size/tabriz/", "/wholesale/"].includes(rel)) {
       if (!hasQans || !hasTable) sectionGaps.localAndB2bGaps.push({ rel, hasQans, hasTable });
     }
 
@@ -370,6 +383,7 @@ function main() {
     },
     geo: {
       faqSchemaPages,
+      itemListSchemaPages,
       htmlTablePages: tablePages,
       files: geoFiles,
     },
@@ -394,20 +408,23 @@ function main() {
     sectionGaps.colorHubsMissingQansOrTable.length +
     sectionGaps.priceHubsMissingQansOrTable.length +
     sectionGaps.sizeAndBigHubsMissingQans.length +
+    sectionGaps.sizeAndBigHubsMissingTable.length +
     sectionGaps.guidesMissingQans.length +
-    sectionGaps.localAndB2bGaps.length;
+    sectionGaps.guidesMissingTable.length +
+    sectionGaps.localAndB2bGaps.length +
+    sectionGaps.commercialHubsMissingItemList.length;
 
-  console.log("=== ELLMARRT Growth Engine Audit (v3 — Multi-Section Orchestrator) ===");
+  console.log("=== ELLMARRT Growth Engine Audit (v3.1 — Multi-Section Orchestrator) ===");
   console.log(`Catalog: ${report.catalog.inStock}/${report.catalog.totalProducts} in stock | Big Size (3XL-6XL): ${report.catalog.bigSizeInStock} | Size Charts: ${report.catalog.withSizeChart}`);
   console.log(`Missing studio lookbook photos: ${missingStudioPhotos.length}${missingStudioPhotos.length ? " -> " + missingStudioPhotos.map((x) => `${x.id}(${x.cat})`).join(", ") : " (all synced!)"}`);
   console.log(`Uncurated products: ${uncurated.length}${uncurated.length ? " -> " + uncurated.map((x) => `${x.id}(${x.title})`).join(", ") : ""}`);
   console.log(`Unparsed cm descriptions: ${unparsedWithCm.length}${unparsedWithCm.length ? " -> " + unparsedWithCm.map((x) => x.id).join(", ") : ""}`);
   console.log(`Commerce Goldmines: ${trendingThisWeek.length} hot weekly sellers | ${discountedInStock.length} discounted items (/offers/ exists: ${offersPageExists}) | Videos: ${pagesWithVideoSchema}/${productsWithVideoInBasalam} on site`);
   console.log(`Uncovered SEO clusters (>=2 items): ${uncoveredClusters.length ? uncoveredClusters.map((c) => `${c.name}(${c.inStockCount})`).join(", ") : "None"}`);
-  console.log(`Section Gaps (${totalSectionGaps} total): cats=${sectionGaps.categoriesMissingQansOrTable.length}, styles=${sectionGaps.styleHubsMissingQansOrTable.length}, colors=${sectionGaps.colorHubsMissingQansOrTable.length}, price=${sectionGaps.priceHubsMissingQansOrTable.length}, size/big=${sectionGaps.sizeAndBigHubsMissingQans.length}, guides=${sectionGaps.guidesMissingQans.length}, local/b2b=${sectionGaps.localAndB2bGaps.length}`);
+  console.log(`Section Gaps (${totalSectionGaps} total): cats=${sectionGaps.categoriesMissingQansOrTable.length}, styles=${sectionGaps.styleHubsMissingQansOrTable.length}, colors=${sectionGaps.colorHubsMissingQansOrTable.length}, price=${sectionGaps.priceHubsMissingQansOrTable.length}, size/big=${sectionGaps.sizeAndBigHubsMissingQans.length}, sizeTbl=${sectionGaps.sizeAndBigHubsMissingTable.length}, guides=${sectionGaps.guidesMissingQans.length}, guideTbl=${sectionGaps.guidesMissingTable.length}, local/b2b=${sectionGaps.localAndB2bGaps.length}, itemList=${sectionGaps.commercialHubsMissingItemList.length}`);
   console.log(`Feed Gaps: torob=${feedGaps.torobGaps.length ? feedGaps.torobGaps.join(",") : "OK"} | merchant=${feedGaps.merchGaps.length ? feedGaps.merchGaps.join(",") : "OK"}`);
   console.log(`Daily New-URL Quota (${todayIso}): ${newUrlsToday.length}/2 used (remaining: ${report.dailyQuotas.remainingNewUrlQuotaToday})`);
-  console.log(`GEO: ${faqSchemaPages} FAQPage schemas | ${tablePages} HTML <table> pages | Feeds OK: ${geoFiles.every((f) => f.exists)}`);
+  console.log(`GEO: ${faqSchemaPages} FAQPage | ${itemListSchemaPages} ItemList | ${tablePages} HTML <table> pages | Feeds OK: ${geoFiles.every((f) => f.exists)}`);
   console.log(`Underlinked in-stock products (min links): ${underlinkedProducts.slice(0, 4).map((x) => `${x.route}:${x.internalInLinks}`).join(" | ")}`);
   console.log(`Underlinked commercial hubs (min links): ${underlinkedCommercialHubs.slice(0, 4).map((x) => `${x.route}:${x.internalInLinks}`).join(" | ")}`);
   console.log(`Eligible CTR optimizations (not in cooldown): titleNearCap=${eligibleTitleNearCap.length}, descMissing=${eligibleDescMissingPriceOrSize.length}`);
