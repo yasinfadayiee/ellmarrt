@@ -62,6 +62,8 @@ const STYLES = [
     "شلوار اسپان پارچه‌ای نرم، سبک و کم‌چروک دارد که بعد از شستشو سریع خشک می‌شود و رنگش ثابت می‌ماند؛ برای خانه، باشگاه و سفرهای طولانی بسیار کاربردی است."],
   ["pants", "home", "شلوار راحتی خانگی و پیژامه مردانه", /پیژامه|داخل ?کرکی|شلوار (?:نخی )?راحتی/,
     "شلوار راحتی خانگی و پیژامه مردانه برای استراحت، خواب و استفاده روزمره در منزل طراحی می‌شود تا در کمر، فاق و ران فشاری ایجاد نکند؛ از پیژامه تترون خنک چهارخانه (تولید اختصاصی المارت با خشتک آزاد) و شلوار نخی راحتی تا مدل نخ‌پنبه جیب‌زیپ‌دار و شلوار گرم داخل کرکی فوتر برای روزهای سرد زمستان."],
+  ["pants", "thermal", "شلوار گرم زمستانی و زیرشلواری کرکی مردانه", /زیر ?شلواری|زیر ?بافت|داخل ?کرکی|پشمی/,
+    "شلوار گرم زمستانی و زیرشلواری کرکی مردانه برای حفظ گرمای پا در سرمای دی‌ماه، مسیرهای صبحگاهی، موتورسواری و خانه‌های سرد طراحی شده است؛ مدل زیر بافت کرکی کشسان با طراحی خشتک‌دار و دمپای جمع ۱۴ سانت بدون پف اضافه زیر شلوار جین، کتان یا پارچه‌ای می‌نشیند و مدل‌های پشمی نخی آزاد و داخل کرکی فوتر هم به‌عنوان زیرشلواری و هم شلوار گرم منزل کاربرد دارند."],
   ["polo", "english-collar", "تیشرت یقه انگلیسی مردانه", /یقه انگلیسی/,
     "تیشرت یقه انگلیسی یقه‌ای بازتر و پهن‌تر از پولوشرت دکمه‌دار کلاسیک دارد و ظاهر تابستانی و امروزی‌تری با شلوار کتان و شلوارک می‌سازد."],
   ["kids", "slash", "شلوار اسلش پسرانه", /اسلش/,
@@ -81,6 +83,7 @@ const ALT = {
   lycra: "کشسان و خوش‌فرم",
   knit: "بافت و یقه اسکی",
   home: "لباس راحتی منزل",
+  thermal: "زیرشلواری و داخل کرکی",
 };
 
 const STYLE_GUIDES = {
@@ -95,6 +98,7 @@ const STYLE_GUIDES = {
   "pants/zip-pocket": ["gym-and-walking-outfit-men", "slash-pants"],
   "pants/span": ["fabric-guide", "slash-pants"],
   "pants/home": ["mens-home-lounge-pants-pajama-guide", "fabric-guide", "slash-pants", "best-mens-pants-for-big-thighs-and-belly"],
+  "pants/thermal": ["winter-outfit-men", "mens-home-lounge-pants-pajama-guide", "turtleneck-selanik-vs-dorce-men", "tall-men-long-pants-size-guide"],
   "tshirt/boxy": ["tshirt-fit", "cargo-and-baggy-pants-men"],
   "tshirt/printed": ["tshirt-fit", "how-to-wash-hoodie-dorce-tshirt"],
   "tshirt/cotton": ["fabric-guide", "tshirt-fit"],
@@ -165,6 +169,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const isCottonPants = cat === "pants" && pg.slug === "cotton";
     const isSpanPants = cat === "pants" && pg.slug === "span";
     const isHomePants = cat === "pants" && pg.slug === "home";
+    const isThermalPants = cat === "pants" && pg.slug === "thermal";
     const isZipPocket = cat === "pants" && pg.slug === "zip-pocket";
     const isLycra = cat === "sweat" && pg.slug === "lycra";
     const isHoodie = cat === "sweat" && pg.slug === "hoodie";
@@ -220,12 +225,12 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
         if (!fallbackAttrRe) return [];
         const rawDim = (p.attrs.find(([k]) => k === "ابعاد") || [])[1] || "";
         return [...String(rawDim).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).matchAll(fallbackAttrRe)]
-          .map((x) => Number(x[1]))
+          .flatMap((x) => [Number(x[1]), x[2] ? Number(x[2]) : NaN])
           .filter(Number.isFinite);
       });
       return nums.length >= 2 ? `${fa0(Math.min(...nums))} تا ${fa0(Math.max(...nums))}` : "";
     };
-    const waistSpan = cat === "pants" ? pantsMeasureSpan("دور کمر", /(?:عرض|دور)\s*کمر[^0-9]{0,28}(\d{2,3}(?:\.\d+)?)/g) : "";
+    const waistSpan = cat === "pants" ? pantsMeasureSpan("دور کمر", /(?:عرض|دور)\s*کمر[^0-9]{0,28}(\d{2,3}(?:\.\d+)?)(?:\s*تا\s*(\d{2,3}(?:\.\d+)?))?/g) : "";
     const thighSpan = cat === "pants" ? pantsMeasureSpan("عرض ران") : "";
     const first = list[0];
     const others = stylePages(ctx).filter((x) => x.cat === cat && x.slug !== pg.slug);
@@ -243,6 +248,10 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       ...(isHomePants ? [
         ["برای استفاده روزمره در خانه پیژامه تترون بهتر است، شلوار نخی یا داخل کرکی فوتر؟", "پیژامه تترون چهارخانه (تولید اختصاصی المارت با خشتک آزاد) سبک‌ترین و خنک‌ترین انتخاب برای خواب و چهارفصل در منزل است؛ شلوار نخی دمپا ساده و مدل نخ‌پنبه سه‌جیب زیپ‌دار هم در خانه و هم برای خرید کوتاه اطراف منزل کاربرد دارند؛ و شلوار ضخیم داخل کرکی فوتر برای خانه‌های سرد و زمستان بهترین گرما را ایجاد می‌کند."],
         ["سایزبندی شلوارهای راحتی خانگی و مدل‌های فری‌سایز المارت چطور است؟", `مدل‌های سایزبندی‌شده هم‌اکنون در ${sizeSpan ? `سایز ${sizeSpan}` : "قواره راحت"} موجودند، پیژامه تترون فری‌سایز با کمر کشی مناسب سایز ۴۴ تا ۵۶ (قد ۱۰۵ سانتی‌متر) دوخته شده و شلوار گرم داخل کرکی فری‌سایز دارای پهنای کمر ۳۸ تا ۵۲ سانتی‌متر در حالت کشیده و قد ۱۰۸ سانتی‌متر است؛ برای قواره‌های بزرگ‌تر هم بخش شلوار سایز بزرگ تا {MAX:pants} در دسترس است.`],
+      ] : []),
+      ...(isThermalPants ? [
+        ["تفاوت زیرشلواری بافت کرکی، شلوار پشمی نخی پیژامه‌ای و شلوار داخل کرکی فوتر در چیست؟", "شلوار زیر بافت کرکی زمستانی با کشسانی بالا، طراحی خشتک‌دار و دمپای جمع ۱۴ سانت مخصوص پوشیدن زیر شلوار اصلی در سرمای شدید بیرون و موتورسواری است؛ شلوار پشمی نخی پیژامه‌ای با دمپای آزاد ۱۹ سانت و فاق ۳۷ برای خانه و زیرشلواری آزادتر استفاده می‌شود؛ و شلوار گرم داخل کرکی طرح نایک با پارچه ضخیم و آستر فوتر گرم مناسب خانه‌های سرد و لایه‌پوشی زمستانی است. برای مدل‌های خنک چهارفصل هم صفحه شلوار راحتی خانگی و پیژامه را ببینید."],
+        ["اندازه کمر کشی (۳۴ تا ۶۸ سانت) و قد شلوارهای گرم زمستانی المارت چطور خوانده می‌شود؟", `این مدل‌ها در قالب فری‌سایز و تک‌سایز کمرکشی عرضه می‌شوند: عدد کوچک‌تر پهنای کمر روی میز در حالت آزاد و عدد بزرگ‌تر بیشترین باز شدن کش (${waistSpan || "۳۴ تا ۶۸"} سانتی‌متر معادل دور کمر حدود ۶۸ تا ۱۳۶ سانتی‌متر) است و قد شلوارها بین ۱۰۵ تا ۱۱۰ سانتی‌متر است. اگر دنبال شلوار بیرونی کتان یا اسلش سایز بزرگ در سایزهای حرفی تا {MAX:pants} هستید، مجموعه شلوار سایز بزرگ مردانه را ببینید.`],
       ] : []),
       ...(isZipPocket ? [["تفاوت مدل‌های جیب زیپ‌دار کتان کشی و نخ‌پنبه المارت در چیست؟", "اسلش کتان کشی با جیب پشت زیپ‌دار برای بیرون رفتن و ظاهر مرتب‌تر مناسب است، در حالی که شلوار راحتی نخ‌پنبه سه‌جیب زیپ‌دار و اسلش پنبه جیب‌زیپ‌دار برای باشگاه، رانندگی و موتور امنیت کامل گوشی و کلید را فراهم می‌کنند."]] : []),
       ...(isDrawstring ? [
@@ -329,6 +338,13 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
                           `خرید شلوار راحتی خانگی و پیژامه مردانه`,
                         ]
                       : [`شلوار راحتی خانگی و پیژامه مردانه | موجودی`])
+                  : isThermalPants
+                    ? (nIn
+                        ? [
+                            `شلوار گرم زمستانی و زیرشلواری کرکی | از ${fa(min)} تومان`,
+                            `خرید شلوار گرم زمستانی و زیرشلواری کرکی`,
+                          ]
+                        : [`شلوار گرم زمستانی و زیرشلواری کرکی | موجودی`])
                   : (nIn
                       ? [
                           `خرید ${h1}${altTxt} | ${fa(nIn)} مدل از ${fa(min)} تومان`,
@@ -338,7 +354,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
                           `خرید ${h1}`,
                         ]
                       : [`${h1} | مدل‌ها و موجودی`]);
-    const pageTitle = titleOptions.find((t) => t.length + 9 <= ((isCargo || isCuffed || isKnit || isHomePants) ? 62 : (isCollar || isDrawstring || isLycra ? 65 : 68))) || titleOptions[titleOptions.length - 1];
+    const pageTitle = titleOptions.find((t) => t.length + 9 <= ((isCargo || isCuffed || isKnit || isHomePants || isThermalPants) ? 62 : (isCollar || isDrawstring || isLycra ? 65 : 68))) || titleOptions[titleOptions.length - 1];
     const collarLead = isCollar ? "تی‌شرت یقه‌دار و پولوشرت مردانه" : `${h1}${ALT[pg.slug] ? ` یا ${ALT[pg.slug]}` : ""}`;
     const rawDesc = isCollar
       ? (nIn
@@ -368,6 +384,10 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
                   ? (nIn
                       ? `خرید شلوار راحتی خانگی و پیژامه مردانه (${fa(nIn)} مدل تترون خنک، نخی، جیب‌زیپ‌دار و داخل کرکی${drawSizeSpan ? `؛ سایز ${drawSizeSpan}` : ""}) از ${fa(min)} تومان؛ ارسال فوری از بازار تبریز.`
                       : `مدل‌های شلوار راحتی خانگی و پیژامه مردانه المارت از بازار تبریز؛ موجودی و قیمت روز هر چند ساعت از باسلام به‌روز می‌شود.`)
+                  : isThermalPants
+                    ? (nIn
+                        ? `خرید شلوار گرم زمستانی و زیرشلواری کرکی مردانه (${fa(nIn)} مدل بافت کرکی، داخل کرکی فوتر و پشمی نخی؛ کمر کشی ${waistSpan || "۳۴ تا ۶۸"} سانت) از ${fa(min)} تومان؛ ارسال فوری از تبریز.`
+                        : `مدل‌های شلوار گرم زمستانی و زیرشلواری کرکی مردانه المارت از بازار تبریز؛ موجودی و قیمت روز هر چند ساعت از باسلام به‌روز می‌شود.`)
                   : (nIn
                       ? `${fa(nIn)} مدل ${collarLead}${sizeTxt ? `، سایز ${sizeTxt}` : ""} از بازار تبریز؛ قیمت از ${fa(min)} تومان، ارسال روز اول کاری و خرید از باسلام.`
                       : `مدل‌های ${h1} المارت فعلاً ناموجودند. جزئیات مدل‌ها و موجودی به‌روز را بررسی کنید.`);
@@ -386,10 +406,12 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
                     ? `${fa(nIn)} مدل بلوز بافت یقه اسکی و ست کبریتی مردانه${knitSizeSpan ? ` (${knitSizeSpan})` : ""} از ${fa(min)} تومان؛ ارسال فوری از بازار تبریز.`
                     : isHomePants
                       ? `${fa(nIn)} مدل شلوار راحتی خانگی و پیژامه مردانه${drawSizeSpan ? ` (${drawSizeSpan})` : ""} از ${fa(min)} تومان؛ ارسال فوری از بازار تبریز.`
-                      : `${fa(nIn)} مدل ${isCollar ? "تی‌شرت یقه‌دار مردانه" : h1}${sizeTxt ? `، سایز ${sizeTxt}` : ""}؛ قیمت از ${fa(min)} تومان، ارسال از بازار تبریز.`)
+                      : isThermalPants
+                        ? `${fa(nIn)} مدل شلوار گرم زمستانی و زیرشلواری کرکی (کمر کشی ${waistSpan || "۳۴ تا ۶۸"} سانت) از ${fa(min)} تومان؛ ارسال فوری از تبریز.`
+                        : `${fa(nIn)} مدل ${isCollar ? "تی‌شرت یقه‌دار مردانه" : h1}${sizeTxt ? `، سایز ${sizeTxt}` : ""}؛ قیمت از ${fa(min)} تومان، ارسال از بازار تبریز.`)
       : rawDesc;
     const shareUrl = `${ctx.SITE_URL}${path}`;
-    const shareSizeTxt = (isDrawstring || isHomePants) ? drawSizeSpan : (isKnit ? knitSizeSpan : sizeSpan);
+    const shareSizeTxt = (isDrawstring || isHomePants) ? drawSizeSpan : (isKnit ? knitSizeSpan : (isThermalPants && !sizeSpan ? "فری‌سایز و تک‌سایز کمرکشی" : sizeSpan));
     const shareLabel = `${h1} المارت (${fa(nIn)} مدل آماده ارسال${shareSizeTxt ? ` سایز ${shareSizeTxt}` : ""} از ${fa(min)} تومان${maxDisc ? ` با تا ${fa(maxDisc)}٪ تخفیف` : ""}):`;
     const tgShare = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareLabel)}`;
     const waShare = `https://wa.me/?text=${encodeURIComponent(`${shareLabel} ${shareUrl}`)}`;
@@ -485,6 +507,12 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
         dimNote: ' (قد <b class="num">۱۰۵ تا ۱۱۰</b> سانتی‌متر با کمر کشی راحت)',
         pills: `<a class="qans-pill" href="${BASE}/guide/mens-home-lounge-pants-pajama-guide/">راهنمای شلوار خانگی و پیژامه ←</a><a class="qans-pill" href="${BASE}/c/pants/cotton/">شلوار راحتی نخی</a><a class="qans-pill" href="${BASE}/c/pants/drawstring/">شلوار کمرکش و بنددار</a><a class="qans-pill" href="${BASE}/c/pants/under-1m/">شلوار زیر ۱ میلیون</a><a class="qans-pill" href="${BASE}/big-size/pants/">شلوار سایز بزرگ تا {MAX:pants}</a><a class="qans-pill" href="${BASE}/size/pants/">جدول سایز شلوار</a>`,
       },
+      "pants/thermal": {
+        id: "thermal-pants-compare",
+        sub: "زیرشلواری بافت کرکی کشسان خشتک‌دار، شلوار پشمی نخی گرم و شلوار داخل کرکی فوتر",
+        dimNote: ` (${waistSpan ? `کمر کشسانی <b class="num">${waistSpan}</b> سانتی‌متر · ` : ""}قد <b class="num">۱۰۵ تا ۱۱۰</b> سانتی‌متر)`,
+        pills: `<a class="qans-pill" href="${BASE}/guide/winter-outfit-men/">راهنمای ست زمستانی ←</a><a class="qans-pill" href="${BASE}/guide/mens-home-lounge-pants-pajama-guide/">مقایسه پارچه شلوار خانگی</a>${hasHomePants ? `<a class="qans-pill" href="${BASE}/c/pants/home/">شلوار راحتی خانگی و پیژامه</a>` : ""}<a class="qans-pill" href="${BASE}/c/sweatshirt/fleece/">هودی و دورس توکرک</a><a class="qans-pill" href="${BASE}/big-size/pants/">شلوار سایز بزرگ تا {MAX:pants}</a>`,
+      },
       "pants/span": {
         id: "span-pants-compare",
         sub: "اسپان نخی نرم، سبک و کم‌چروک در مدل‌های دمپا ساده و قواره آزاد",
@@ -540,12 +568,16 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       ? `<bdi dir="ltr"><b>${letterSpan}</b></bdi> و قد <b>${numSpanFa}</b>`
       : (isHomePants && hasFreeSize
           ? (pqSizeSpan ? `<bdi dir="ltr"><b>${pqSizeSpan}</b></bdi> و <b>فری‌سایز</b>` : "<b>فری‌سایز</b>")
-          : (pqSizeSpan ? (/[\u0600-\u06FF]/.test(pqSizeSpan) ? `<b>${pqSizeSpan}</b>` : `<bdi dir="ltr"><b>${pqSizeSpan}</b></bdi>`) : ""));
+          : (isThermalPants && !pqSizeSpan
+              ? "<b>فری‌سایز و تک‌سایز کمرکشی</b>"
+              : (pqSizeSpan ? (/[\u0600-\u06FF]/.test(pqSizeSpan) ? `<b>${pqSizeSpan}</b>` : `<bdi dir="ltr"><b>${pqSizeSpan}</b></bdi>`) : "")));
     const pqSizePill = isKnit && letterSpan && numSpanFa
       ? `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${letterSpan}</bdi> · قد ${numSpanFa}</span>`
       : (isHomePants && hasFreeSize
           ? (pqSizeSpan ? `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${pqSizeSpan}</bdi> و فری‌سایز</span>` : `<span class="qans-pill">سایز موجود: فری‌سایز</span>`)
-          : (pqSizeSpan ? (/[\u0600-\u06FF]/.test(pqSizeSpan) ? `<span class="qans-pill">سایز موجود: ${pqSizeSpan}</span>` : `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${pqSizeSpan}</bdi></span>`) : ""));
+          : (isThermalPants && !pqSizeSpan
+              ? `<span class="qans-pill">سایز موجود: فری‌سایز و تک‌سایز کمرکشی</span>`
+              : (pqSizeSpan ? (/[\u0600-\u06FF]/.test(pqSizeSpan) ? `<span class="qans-pill">سایز موجود: ${pqSizeSpan}</span>` : `<span class="qans-pill">سایز موجود: <bdi dir="ltr">${pqSizeSpan}</bdi></span>`) : "")));
     const copyTplId = `copy-list-style-${cat}-${pg.slug}`;
     const tidyRawSz = (raw) => {
       if (!raw) return "تک‌سایز";
@@ -652,6 +684,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       "pants/straight": ["straight-compare", "جدول مقایسه مدل‌های موجود شلوار راسته و دمپا ساده مردانه", "جنس پارچه و کمر"],
       "pants/cotton": ["cotton-pants-compare", "جدول مقایسه سایز، قد و قیمت شلوار راحتی نخی مردانه", "جنس پارچه و دمپا"],
       "pants/home": ["home-pants-compare", "جدول مقایسه جنس، سایز، ابعاد و قیمت شلوار راحتی خانگی و پیژامه مردانه", "جنس پارچه و کاربرد خانگی"],
+      "pants/thermal": ["thermal-pants-compare", "جدول مقایسه کشسانی کمر، فاق، قد و قیمت شلوار گرم زمستانی و زیرشلواری کرکی", "جنس بافت و کاربرد زمستانی"],
       "pants/span": ["span-pants-compare", "جدول مقایسه سایز، قد و قیمت شلوار اسپان مردانه", "جنس پارچه و فرم دمپا"],
       "pants/zip-pocket": ["zip-pocket-compare", "جدول مقایسه سایز، پارچه و قیمت شلوار جیب زیپ‌دار مردانه", "جنس پارچه و جیب"],
       "kids/slash": ["kids-slash-compare", "جدول مقایسه قد، دور کمر و قیمت شلوار اسلش پسرانه", "جنس پارچه و مدل"],
