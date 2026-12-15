@@ -64,6 +64,7 @@ const I = {
   play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
   video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3z"/></svg>',
   chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.7 8.7 0 0 1-3.8-.9L3 20.5l1.6-4.9a8.3 8.3 0 0 1-1.1-4.1 8.5 8.5 0 0 1 8.5-8.5h.5a8.4 8.4 0 0 1 8.5 8v.5z"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
 };
 
 
@@ -1482,18 +1483,23 @@ function pdpFallbackSizeGuide(ctx, p) {
   const sz = p.sizes || [];
   const rawSz = String((p.attrs.find(([k]) => k === "سایز") || [])[1] || "").trim();
   const rawDim = String((p.attrs.find(([k]) => k === "ابعاد") || [])[1] || "").trim();
-  const dimNote = rawDim && !/توضیح|جدول|اندازه\s*گیری/.test(rawDim) ? ` ابعاد ثبت‌شده غرفه: ${esc(fa0(rawDim))}.` : "";
+  const validDim = rawDim && !/توضیح|جدول|اندازه\s*گیری/.test(rawDim) ? rawDim : "";
+  const dimNote = validDim ? ` ابعاد ثبت‌شده غرفه: ${esc(fa0(validDim))}.` : "";
 
   if (!sz.length) {
     if (!rawSz && !dimNote) return "";
+    const isMultiDimSz = /(?:عرض|فاق|دمپا)\s*[:：]/.test(rawSz);
     let note = "";
     if (/فری/.test(rawSz)) {
       note = `این مدل فری‌سایز است.${dimNote} برای تطبیق دقیق‌تر با قد و وزنتان، <a href="${BASE}/size-guide/">سایزیاب آنلاین المارت</a>${p.cat === "pants" ? ` و <a href="${BASE}/size/pants/">راهنمای سایز شلوار</a>` : ""} را ببینید.`;
+    } else if (isMultiDimSz) {
+      const singleSpec = fa0(validDim || rawSz);
+      note = `این مدل به‌صورت تک‌سایز (کمر کشی) عرضه می‌شود. ابعاد ثبت‌شده روی میز (سانتی‌متر): ${esc(singleSpec)}. در جدول المارت قد ۱۰۰ تا ۱۰۵ سانت با سایزهای L تا 2XL و قد ۱۰۸ تا ۱۱۰ سانت با قواره‌های بلندتر و 3XL به بالا مطابقت دارد؛ از <a href="${BASE}/size-guide/">سایزیاب المارت</a>${p.cat === "pants" ? ` و <a href="${BASE}/size/pants/">راهنمای سایز شلوار</a>` : ""} هم کمک بگیرید.`;
     } else if (/قد/.test(rawSz)) {
       const cleanSz = fa0(rawSz).replace(/(\d)(و\s)/g, "$1 $2");
-      note = `سایز این مدل بر اساس قد شلوار (${esc(cleanSz)}) عرضه می‌شود.${dimNote} در جدول المارت قد ۱۰۰ سانت با سایزهای L و XL (وزن حدود ۶۵ تا ۸۵ کیلو) و قد ۱۱۰ سانت با قواره‌های 3XL به بالا (وزن ۹۰ کیلو به بالا) مطابقت دارد؛ از <a href="${BASE}/size-guide/">سایزیاب المارت</a> هم کمک بگیرید.`;
+      note = `سایز این مدل بر اساس قد شلوار (${esc(cleanSz)}) عرضه می‌شود.${validDim && validDim !== rawSz ? dimNote : ""} در جدول المارت قد ۱۰۰ سانت با سایزهای L و XL (وزن حدود ۶۵ تا ۸۵ کیلو) و قد ۱۱۰ سانت با قواره‌های 3XL به بالا (وزن ۹۰ کیلو به بالا) مطابقت دارد؛ از <a href="${BASE}/size-guide/">سایزیاب المارت</a> هم کمک بگیرید.`;
     } else {
-      note = `${rawSz ? `سایزبندی ثبت‌شده: ${esc(fa0(rawSz))}.` : ""}${dimNote} برای انتخاب سایز متناسب قد و وزنتان از <a href="${BASE}/size-guide/">سایزیاب آنلاین المارت</a> استفاده کنید.`;
+      note = `${rawSz ? `سایزبندی ثبت‌شده: ${esc(fa0(rawSz))}.` : ""}${validDim && validDim !== rawSz ? dimNote : ""} برای انتخاب سایز متناسب قد و وزنتان از <a href="${BASE}/size-guide/">سایزیاب آنلاین المارت</a> استفاده کنید.`;
     }
     return `<div class="opt"><details class="msr" data-msr-kind="fit"><summary>راهنمای انتخاب سایز این مدل با قد و وزن</summary><p>${note}</p></details></div>`;
   }
@@ -1757,6 +1763,15 @@ function product(ctx, p) {
   } : null;
   const pct = discountPct(p);
   const copyPdpTplId = `copy-pdp-spec-${p.id}`;
+  const rawAttrDim = String((p.attrs.find(([k]) => k === "ابعاد") || [])[1] || "").trim();
+  const rawAttrSz = String((p.attrs.find(([k]) => k === "سایز") || [])[1] || "").trim();
+  const singleFlatDim = !msr && !sizes.length
+    ? (rawAttrDim && !/توضیح|جدول|اندازه\s*گیری/.test(rawAttrDim)
+        ? rawAttrDim
+        : /(?:عرض|فاق|دمپا)\s*[:：]/.test(rawAttrSz)
+          ? rawAttrSz
+          : "")
+    : "";
   const copyPdpLines = [
     `🛍️ ${p.title} (کد کالا: ${fa0(p.id)}) — ${STORE.name} (${STORE.bazaar})`,
     p.copy.lead,
@@ -1771,7 +1786,9 @@ function product(ctx, p) {
             .map(([s, v]) => `${s} (${msr.cols.map((k) => (v[k] ? `${k} ${fa0(v[k])}` : "")).filter(Boolean).join("، ")})`)
             .join(" | ")}`,
         ]
-      : []),
+      : singleFlatDim
+        ? [`• اندازه ثبت‌شده روی میز (سانتی‌متر): ${fa0(singleFlatDim)}`]
+        : []),
     ...(p.inStock && p.price > 0
       ? [
           `• قیمت روز: ${fa(p.price)} تومان${pct ? ` (${fa(pct)}٪ تخفیف واقعی از ${fa(p.oldPrice)} تومان — ${fa(p.oldPrice - p.price)} تومان سود خریدار)` : ""}`,
@@ -1821,10 +1838,10 @@ function product(ctx, p) {
       <div class="buy-more">
         <a href="${STORE.rubikaOrder}" target="_blank" rel="noopener" aria-label="مشاوره سایز و خرید در پیام‌رسان روبیکا">${I.chat} مشاوره سایز در روبیکا</a>
         <a href="${STORE.igDm}" target="_blank" rel="noopener" aria-label="سوال قبل از خرید در اینستاگرام المارت">${I.ig} پیام اینستاگرام</a>
+        <button type="button" class="buy-copy" data-copy-tpl="${copyPdpTplId}" aria-label="کپی مشخصات، سایزها و قیمت روز برای روبیکا و تلگرام">${I.copy} کپی مشخصات</button>
         <button type="button" class="fav" data-id="${p.id}" aria-label="افزودن به علاقه‌مندی‌ها">${I.heart}</button>
         <button type="button" id="share" aria-label="اشتراک‌گذاری">${I.share}</button>
       </div>
-      <div style="display:flex;justify-content:center"><button type="button" class="qans-pill" data-copy-tpl="${copyPdpTplId}">کپی مشخصات، سایزها و قیمت روز (روبیکا و تلگرام)</button></div>
       <template id="${copyPdpTplId}">${esc(copyPdpText)}</template>
     </div>
     <div class="perks"><div>${I.truck}ارسال سراسری</div><div>${I.shield}ضمانت باسلام</div><div>${I.camera}بررسی قبل از ارسال</div></div>
@@ -1837,9 +1854,21 @@ function product(ctx, p) {
 </div>
 ${(() => {
   const keys = new Set(p.copy.facts.map(([k]) => k));
-  const rows = [...p.copy.facts, ...p.attrs.filter(([k]) => !["سایز", "رنگ", "برند", "سایر توضیحات"].includes(k) && !keys.has(k))];
+  const rawRows = [...p.copy.facts, ...p.attrs.filter(([k]) => !["سایز", "رنگ", "برند", "سایر توضیحات"].includes(k) && !keys.has(k))];
+  const normSpecVal = (v) => String(v || "").replace(/پیژامهای/g, "پیژامه‌ای").replace(/خشتکدار/g, "خشتک‌دار");
+  const rows = rawRows
+    .map(([k, v]) => {
+      const label = k === "نحوه ی نگهداری و شستشو" ? "نگهداری و شست‌وشو" : k;
+      let val = normSpecVal(v);
+      if (k === "مناسب برای" && p.sizes.length) {
+        val = val.replace(/[،,]?\s*در\s+سایز(?:های)?\s+[A-Za-z0-9\sتا\-–]+$/i, "").trim();
+      }
+      return [label, val];
+    })
+    .filter(([, val]) => val);
+  const hasAttrCare = rows.some(([k]) => /نگهداری/.test(k));
   return `<section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">پیش از خرید</span><h2>مشخصات و نگهداری</h2></div></div>
-<div class="copy">${rows.length ? `<table class="spec">${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>` : ""}<p class="note-sm"><b>نکته سایز:</b> ${esc(p.copy.sizeNote)}</p><p class="note-sm"><b>نگهداری:</b> ${esc(p.copy.care)}</p><p class="note-sm"><a class="link" href="${BASE}/size-guide/">سایزیاب و جدول سایز</a>${Object.entries(gar.GARMENTS).filter(([k, G]) => G.cats.includes(p.cat) && gar.garmentKinds(ctx).includes(k)).map(([k, G]) => ` · <a class="link" href="${BASE}/size/${k}/">${G.h1}</a>`).join("")}${(() => { if (p.cat === "shoes" && sz.shoeChart(ctx)) return ` · <a class="link" href="${BASE}/size/shoes/">جدول سایز کفش به سانتی‌متر</a>`; const z = liveSizes(p).filter((x) => sz.sizePages.includes(x)).pop(); return z ? ` · <a class="link" href="${BASE}/size/${z.toLowerCase()}/">سایز ${z} چند کیلو است؟</a>` : ""; })()} · <a class="link" href="${BASE}/c/${c.slug}/">همه ${c.plural}</a>${col.colorPages(ctx).filter((x) => x.cat === p.cat && x.list.includes(p) && p.colors.some((k, i) => p.colorInStock.includes(i) && col.colorGroup(k) === x.g)).map((x) => ` · <a class="link" href="${BASE}${col.colorPath(ctx, x.cat, x.g)}">${x.g === "" ? "" : col.colorTitle(x.cat, x.g)}</a>`).join("")}${sty.stylesOf(ctx, p).map((x) => ` · <a class="link" href="${BASE}${sty.stylePath(ctx, x)}">${x.h1}</a>`).join("")}${pGuides.map((g) => ` · <a class="link" href="${BASE}/guide/${g.slug}/">${g.title}</a>`).join("")}</p></div></div></section>`;
+<div class="copy">${rows.length ? `<table class="spec">${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>` : ""}<p class="note-sm"><b>نکته سایز:</b> ${esc(p.copy.sizeNote)}</p>${hasAttrCare ? "" : `<p class="note-sm"><b>نگهداری:</b> ${esc(p.copy.care)}</p>`}<p class="note-sm"><a class="link" href="${BASE}/size-guide/">سایزیاب و جدول سایز</a>${Object.entries(gar.GARMENTS).filter(([k, G]) => G.cats.includes(p.cat) && gar.garmentKinds(ctx).includes(k)).map(([k, G]) => ` · <a class="link" href="${BASE}/size/${k}/">${G.h1}</a>`).join("")}${(() => { if (p.cat === "shoes" && sz.shoeChart(ctx)) return ` · <a class="link" href="${BASE}/size/shoes/">جدول سایز کفش به سانتی‌متر</a>`; const z = liveSizes(p).filter((x) => sz.sizePages.includes(x)).pop(); return z ? ` · <a class="link" href="${BASE}/size/${z.toLowerCase()}/">سایز ${z} چند کیلو است؟</a>` : ""; })()} · <a class="link" href="${BASE}/c/${c.slug}/">همه ${c.plural}</a>${col.colorPages(ctx).filter((x) => x.cat === p.cat && x.list.includes(p) && p.colors.some((k, i) => p.colorInStock.includes(i) && col.colorGroup(k) === x.g)).map((x) => ` · <a class="link" href="${BASE}${col.colorPath(ctx, x.cat, x.g)}">${x.g === "" ? "" : col.colorTitle(x.cat, x.g)}</a>`).join("")}${sty.stylesOf(ctx, p).map((x) => ` · <a class="link" href="${BASE}${sty.stylePath(ctx, x)}">${x.h1}</a>`).join("")}${pGuides.map((g) => ` · <a class="link" href="${BASE}/guide/${g.slug}/">${g.title}</a>`).join("")}</p></div></div></section>`;
 })()}
 ${real.length ? `<section class="sec-sm real"><div class="wrap"><div class="sec-head"><div><span class="kicker">بدون روتوش</span><h2>عکس‌های واقعی از غرفه</h2><p>همین کالا، عکاسی‌شده در حجره المارت در بازار تبریز؛ برای دیدن رنگ‌ها و جزئیات بزنید.</p></div></div>
 <div class="real-g">${real.map((src, i) => `<button class="real-i" data-real="${i}" aria-label="عکس واقعی ${fa(i + 1)}"><img src="${src}" alt="${esc(imgAlt(ctx, p, { color: "", suffix: `عکس واقعی ${fa(i + 1)}` }))}" loading="lazy" width="${p.images.gallery[i].w}" height="${p.images.gallery[i].h}" decoding="async"></button>`).join("")}</div></div></section>` : ""}

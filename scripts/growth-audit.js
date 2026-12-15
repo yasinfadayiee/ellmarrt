@@ -60,13 +60,16 @@ function scanClusters(inStock) {
     { name: "دورس و پولوشرت نیم‌زیپ مردانه", cat: "sweat", slug: "/c/sweatshirt/half-zip/", re: /نیم\s*زیپ/ },
     { name: "شلوار اسلش مچ‌دار و جاگر مردانه", cat: "pants", slug: "/c/pants/cuffed/", re: /مچ\s*دار|دمپا\s*کش|مچی|جاگر/ },
     { name: "شلوار راحتی خانگی و پیژامه مردانه", cat: "pants", slug: "/c/pants/home/", re: /پیژامه|راحتی|داخل\s*کرکی/ },
+    { name: "شلوار گرم زمستانی و زیرشلواری کرکی مردانه", cat: "pants", slug: "/c/pants/thermal/", re: /زیر\s*شلواری|زیر\s*بافت|داخل\s*کرکی|پشمی/ },
+    { name: "شلوار راحتی خشتک‌دار مردانه", cat: "pants", slug: "/c/pants/gusset/", re: /خشتک/, includeDesc: true },
+    { name: "دورس و بلوز طرح‌دار و گلدوزی مردانه", cat: "sweat", slug: "/c/sweatshirt/printed/", re: /طرح\s*ورساچ|گلدوزی|چاپی|پشت\s*چاپ|طرح‌دار/ },
     { name: "پیراهن و ست مراکشی مردانه", cat: "tshirt", slug: "/c/tshirt/moroccan/", re: /مراکشی/ },
   ];
   const out = [];
   for (const c of candidates) {
     const matches = inStock.filter((p) => {
       if (c.cat && p.cat !== c.cat) return false;
-      const hay = `${p.title} ${p.keyword || ""} ${p.basalamTitle || ""}`.replace(/\u200c/g, " ");
+      const hay = `${p.title} ${p.keyword || ""} ${p.basalamTitle || ""} ${p.material || ""} ${c.includeDesc ? `${p.hook || ""} ${p.description || ""}` : ""}`.replace(/\u200c/g, " ");
       return c.re.test(hay);
     });
     if (matches.length >= 2 && !sitemap.includes(`https://ellmarrt.ir${c.slug}`)) {
@@ -181,7 +184,7 @@ function main() {
   const bigInStock = inStock.filter((p) => p.variants.some((v) => v.stock > 0 && bigSizes.has(v.size)));
   const withMeasures = inStock.filter((p) => Boolean(measures(p)));
   const unparsedWithCm = inStock
-    .filter((p) => p.sizes && p.sizes.length >= 2 && !measures(p) && /(عرض\s*سینه|قد\s*کار|دور\s*کمر|عرض\s*ران|سانت)/.test(p.copy.plain || ""))
+    .filter((p) => p.sizes && p.sizes.length >= 2 && !measures(p) && /(?:\b(?:XS|S|M|L|XL|2XL|3XL)\b\s*[:：]?\s*(?:عرض\s*سینه|عرض\s*شانه|سر\s*شانه|قد\s*آستین|قد\s*لباس|دور\s*کمر|عرض\s*ران)|(?:عرض\s*سینه|عرض\s*شانه|سر\s*شانه|دور\s*کمر|عرض\s*ران)\s*[:：]?\s*\d{2,3}[\s\S]{0,60}(?:2XL|XXL|3XL))/i.test([p.copy.plain || "", ...(p.sizeText || [])].join(" ")))
     .map((p) => ({ id: p.id, title: p.title }));
 
   const trendingThisWeek = inStock

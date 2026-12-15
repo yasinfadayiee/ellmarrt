@@ -13,22 +13,27 @@ const digits = (s) => s.replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexO
 function parse(raw, want) {
   const text = digits(raw)
     .replace(/[*•▪📏✅✔|_️]/g, " ").replace(/‌/g, " ")
+    .replace(/(1[0-3]\d|[2-9]\d)(?=(?:[2-6]\s*XL|X{1,3}L|XS)\b)/gi, "$1 ")
+    .replace(/(\d)(?=[؀-ۿ])/g, "$1 ")
     .replace(/سانتی\s*متر|سانتیمتر|سانت|cm/gi, " ");
-  // Segments start at a size token («سایز XL», «XL:», «41:») the product really sells.
+  // Segments start at a size token («سایز XL», «XL:», «41:»); record unlisted size headers too as segment stop boundaries.
   const tok = /(سایز\s*)?(?<![A-Za-z0-9])(\d?X{0,3}L|XS|S|M|\d{2,3})(?![A-Za-z0-9])\s*[:：]?/gi;
   const hits = [];
   for (let m; (m = tok.exec(text));) {
-    if (!want.has(norm(m[2]))) continue;
+    const key = norm(m[2]);
+    const isLetterSize = /^(?:\d?X{0,3}L|XS|S|M)$/.test(key);
+    if (!want.has(key) && !isLetterSize) continue;
     if (!m[1] && /^\d+$/.test(m[2])) {
       const pw = text.slice(Math.max(0, m.index - 24), m.index).split(/[:：\s]+/).filter(Boolean);
       const cand = [pw.slice(-2).join(" "), pw.slice(-1).join(" ")];
       if (LABELS.some(([, rx]) => cand.some((c) => rx.test(c)))) continue;
     }
-    hits.push({ size: want.get(norm(m[2])), at: m.index, end: tok.lastIndex });
+    hits.push({ size: want.get(key) || null, at: m.index, end: tok.lastIndex });
   }
   const rows = new Map();
   const re = new RegExp(`([${FA}][${FA}\\s]{0,14}?)\\s*[:：]?\\s*(\\d{2,3}(?:\\.\\d+)?)(?:\\s*تا\\s*(\\d{2,3}))?`, "g");
   for (let i = 0; i < hits.length; i++) {
+    if (!hits[i].size) continue;
     const seg = text.slice(hits[i].end, i + 1 < hits.length ? hits[i + 1].at : hits[i].end + 160).slice(0, 160);
     const vals = {};
     for (let m; (m = re.exec(seg));) {

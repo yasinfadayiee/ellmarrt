@@ -769,7 +769,7 @@ p{margin:0 0 1em}
 .buy .btn-ink:hover,.buy .btn-gold:hover{background:var(--accent-2);border-color:var(--accent-2)}
 .buy-note{font-size:12.5px;color:var(--muted);text-align:center;margin:2px 0 0}
 .buy-more{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-size:13.5px;font-weight:700;color:var(--ink-2)}
-.buy-more a{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:var(--r)}
+.buy-more a,.buy-more .buy-copy{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:var(--r);color:inherit;font:inherit}
 .buy-more a svg,.buy-more button svg{width:18px;height:18px}
 .buy-more .fav,.buy-more #share{position:static;width:42px;height:42px;border-radius:var(--r);background:none;border:1px solid transparent;display:grid;place-items:center}
 .buy-more a:hover,.buy-more button:hover{background:var(--stone)}
@@ -824,7 +824,7 @@ p{margin:0 0 1em}
   .perks div{background:none;border:0;padding:0;display:flex;align-items:center;gap:4px}
   .perks svg{margin:0;width:16px;height:16px}
   .buy-more{gap:4px;font-size:12.5px}
-  .buy-more a{padding:7px 9px;gap:5px;white-space:nowrap}
+  .buy-more a,.buy-more .buy-copy{padding:7px 9px;gap:5px;white-space:nowrap}
   .buy-more a svg,.buy-more button svg{width:16px;height:16px}
   .buy-more .fav,.buy-more #share{width:38px;height:38px}
   .mbar{display:flex;visibility:hidden;opacity:0;position:fixed;inset-inline:0;bottom:0;z-index:46;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 24px -10px rgba(15,23,42,.18);padding:8px 14px calc(8px + env(safe-area-inset-bottom));gap:8px;align-items:center;transform:translateY(10px);transition:transform .12s var(--ease),opacity .12s}
@@ -1035,9 +1035,10 @@ button.qans-pill{cursor:pointer;font-family:inherit}
 .qans p b{color:var(--ink);font-weight:800}
 .qans-pills{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:9px}
 .qans-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--ink)}
+button.qans-pill{cursor:pointer;transition:border-color .2s,color .2s,background .2s}
 a.qans-pill,.prose a.qans-pill{text-decoration:none;color:var(--ink);font-weight:700;transition:border-color .2s,color .2s,background .2s}
-a.qans-pill:hover,.prose a.qans-pill:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
-[data-theme=shab] a.qans-pill:hover,[data-theme=shab] .prose a.qans-pill:hover{border-color:var(--brand-2);color:var(--brand-2)}
+button.qans-pill:hover,a.qans-pill:hover,.prose a.qans-pill:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+[data-theme=shab] button.qans-pill:hover,[data-theme=shab] a.qans-pill:hover,[data-theme=shab] .prose a.qans-pill:hover{border-color:var(--brand-2);color:var(--brand-2)}
 @media (max-width:760px){
   .qans{padding:11px 12px;border-radius:12px}
   .phead .qans p,.qans p{font-size:13px;line-height:1.68}
@@ -1057,7 +1058,7 @@ a.qans-pill:hover,.prose a.qans-pill:hover{border-color:var(--brand);color:var(-
 .tbl-sub{display:block;font-size:11.5px;color:var(--muted);font-weight:500;margin-top:2px}
 .tbl-dim-ref{color:var(--muted);font-size:12.5px}
 .tbl-nodisc{color:var(--muted);font-size:12px}
-[data-theme=shab] .rv-card figcaption a,[data-theme=shab] .prose a:not(.btn){color:var(--brand-2)}
+[data-theme=shab] .rv-card figcaption a,[data-theme=shab] .prose a:not(.btn):not(.qans-pill):not(.wt-pill){color:var(--brand-2)}
 .smodal[hidden]{display:none!important}
 .smodal{position:fixed;inset:0;z-index:94;background:rgba(8,13,28,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:flex-start;justify-content:center;padding:min(9vh,68px) 14px 16px}
 .smodal-c{width:min(100%,620px);max-height:82vh;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-modal);overflow:hidden}
