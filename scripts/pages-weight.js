@@ -15,7 +15,7 @@ const num = (s) => Number(String(s).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷
 const discPct = (p) => (p && p.inStock && p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0);
 const joinOr = (a) => (a.length > 2 ? `${a.slice(0, -1).join("، ")} یا ${a[a.length - 1]}` : a.length === 2 ? `${a[0]} یا ${a[1]}` : (a[0] || "—"));
 
-module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc, hasOffers, I, short, compactLiveSizes, pillarDimCell, discountPct, fillSizes, sizeReviewsSection }) => {
+module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc, hasOffers, I, short, compactLiveSizes, pillarDimCell, discountPct, fillSizes, sizeReviewsSection, isHubRouteLive }) => {
   const rank = (a, b) => (b.salesWeek || 0) - (a.salesWeek || 0) || discPct(b) - discPct(a) || (b.sales || 0) - (a.sales || 0) || a.price - b.price;
   const rankFor = (prefSize) => (a, b) => {
     const hasPrefA = prefSize && liveSizes(a).includes(prefSize) ? 1 : 0;
@@ -233,7 +233,12 @@ ${reviewsSec}
       ...(pants.some((z) => ["L", "XL", "2XL"].includes(z)) ? [pLink(65848769, "شلوار اسلش کتان کشی جیب‌پشت زیپ‌دار")] : []),
       ...(pants.some((z) => ["2XL", "3XL"].includes(z)) ? [pLink(65848172, "شلوار اسلش کتان کشی راسته نایک")] : []),
       ...(pants.some((z) => ["4XL", "5XL", "6XL"].includes(z)) ? [pLink(54125344, "شلوار اسلش کتان کشی سایز بزرگ تا {MAX:pants}")] : []),
-      ...(w >= 70 && w <= 105 ? [pLink(65850316, "پیژامه تترون چهارخانه تولید المارت")] : []),
+      ...(w >= 70 && w <= 105 ? [
+        pLink(70924612, "شلوار راحتی خشتک‌دار دمپا آزاد طوسی"),
+        pLink(70925545, "شلوار پیژامه‌ای پشمی نخی گرم"),
+        pLink(65850316, "پیژامه تترون چهارخانه تولید المارت"),
+      ] : []),
+      ...(w >= 85 && w <= 130 ? [pLink(70923642, "زیرشلواری بافت کرکی زمستانی ۳ رنگ")] : []),
       ...(w <= 75 ? [
         pLink(58203944, "شلوار راحتی نخی نوجوان (زیر ۶۵ کیلو)"),
         pLink(58203280, "اسلش نیم‌بگ تمام‌پنبه نوجوان"),
@@ -243,22 +248,35 @@ ${reviewsSec}
       ] : []),
     ].filter(Boolean);
     const hubMap = new Map();
-    const addHub = (href, lbl) => { if (!hubMap.has(href)) hubMap.set(href, `<a href="${BASE}${href}">${lbl}</a>`); };
+    const addHub = (href, lbl) => { if (!hubMap.has(href) && (!isHubRouteLive || isHubRouteLive(ctx, href))) hubMap.set(href, `<a href="${BASE}${href}">${lbl}</a>`); };
     if (w <= 75) {
+      addHub("/size/l/", "راهنمای سایز L");
       addHub("/c/kids/slash/", "شلوار اسلش پسرانه زیر ۶۵ کیلو");
       addHub("/c/kids/under-1m/", "پوشاک پسرانه زیر ۱ میلیون");
+      addHub("/c/tshirt/cotton/", "تیشرت نخ پنبه");
+      addHub("/c/tshirt/jade/", "تیشرت سبز یشمی");
+      addHub("/c/tshirt/white/", "تیشرت سفید");
       addHub("/c/tshirt/black/", "تیشرت مشکی");
+      addHub("/c/sweatshirt/long-sleeve/", "بلوز آستین‌بلند");
       addHub("/c/pants/gray/", "شلوار طوسی");
       addHub("/size/shoes/41/", "کفش سایز ۴۱");
       addHub("/size/shoes/42/", "کفش سایز ۴۲");
     }
     if (w >= 75 && w <= 95) {
+      if (w <= 80) addHub("/size/l/", "راهنمای سایز L");
       addHub("/c/polo/white/", "پولوشرت سفید");
       addHub("/c/polo/cream/", "پولوشرت کرمی");
       addHub("/c/polo/gray/", "پولوشرت طوسی");
       addHub("/c/polo/navy/", "پولوشرت سرمه‌ای");
       addHub("/c/polo/nescafe/", "پولوشرت نسکافه‌ای");
+      addHub("/c/tshirt/cotton/", "تیشرت نخ پنبه");
+      addHub("/c/tshirt/jade/", "تیشرت سبز یشمی");
+      addHub("/c/tshirt/white/", "تیشرت سفید");
       addHub("/c/tshirt/black/", "تیشرت مشکی");
+      addHub("/c/sweatshirt/long-sleeve/", "بلوز آستین‌بلند");
+      addHub("/c/sweatshirt/green/", "دورس و هودی سبز");
+      addHub("/c/sweatshirt/orange/", "دورس و هودی نارنجی");
+      addHub("/c/sweatshirt/sky/", "دورس آبی هوایی");
       addHub("/c/pants/gray/", "شلوار طوسی");
       addHub("/c/pants/jade/", "شلوار یشمی");
       addHub("/c/pants/under-2m/", "شلوار زیر ۲ میلیون");
@@ -266,6 +284,7 @@ ${reviewsSec}
       addHub("/size/shoes/43/", "کفش سایز ۴۳");
     }
     if (w >= 95 && w <= 115) {
+      addHub("/c/shorts/", "شلوارک کتان سایز بزرگ");
       addHub("/c/polo/white/", "پولوشرت سفید");
       addHub("/c/polo/cream/", "پولوشرت کرمی");
       addHub("/c/polo/navy/", "پولوشرت سرمه‌ای");
@@ -278,6 +297,7 @@ ${reviewsSec}
       addHub("/size/shoes/44/", "کفش سایز ۴۴");
     }
     if (w >= 105 && w <= 130) {
+      addHub("/c/shorts/", "شلوارک کتان سایز بزرگ");
       addHub("/c/tshirt/white/", "تیشرت سفید سایز بزرگ");
       addHub("/c/tshirt/black/", "تیشرت مشکی");
       addHub("/c/tshirt/cream/", "تیشرت کرمی");
@@ -288,6 +308,7 @@ ${reviewsSec}
       addHub("/size/shoes/45/", "کفش سایز ۴۵");
     }
     if (w >= 140) {
+      addHub("/c/shorts/", "شلوارک کتان سایز بزرگ");
       addHub("/c/tshirt/black/", "تیشرت مشکی");
       addHub("/tabriz-bazaar/", "حجره بازار تبریز");
       addHub("/wholesale/", "پخش عمده");

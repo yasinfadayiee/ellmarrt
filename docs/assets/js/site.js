@@ -699,22 +699,75 @@
   }
 
   /* size finder */
+  const TALL_META = {
+    70295080: "قد ۱۰۷ تا ۱۱۵ · خشتک‌دار",
+    70301643: "قد ۱۰۵ تا ۱۱۰ · کتان راسته",
+    44438413: "قد ۱۰۵ تا ۱۱۵ · ۳ جیب زیپ‌دار",
+    68950017: "قد ۸۰ تا ۸۵ · دورس لاکرا",
+  };
+  const THERMAL_META = {
+    70923642: "زیرشلواری کرکی · قد ۱۱۰",
+    70925545: "پشمی نخی گرم · قد ۱۰۵",
+    69808106: "داخل کرکی فوتر · قد ۱۰۸",
+  };
   $$(".sizer").forEach((root) => {
-    const h = $("[name=h]", root), w = $("[name=w]", root), out = $(".sizer-out", root);
-    let fit = "regular";
+    const h = $("[name=h]", root), w = $("[name=w]", root), out = $(".sizer-out", root), picksBox = $(".sizer-picks", root);
+    let fit = "regular", calcSeq = 0;
     $$(".seg button", root).forEach((b) => b.addEventListener("click", () => { fit = b.dataset.fit; $$(".seg button", root).forEach((x) => x.setAttribute("aria-pressed", x === b)); calc(); }));
     const SZ = ["S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "6XL"];
+    const renderPickItem = (p, note) => `<a class="sizer-pick" href="${p.url}"><img src="${p.img}" width="40" height="50" alt="${escA(p.t)}" loading="lazy"><div class="sizer-pick-in"><b>${escA(p.t)}</b><small>${escA(note)}</small></div><span class="sizer-pick-pr num">${fa(p.p)} تومان</span></a>`;
     function calc() {
       const H = +String(h.value).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)), W = +String(w.value).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
-      if (!H || !W || H < 140 || W < 40) { out.innerHTML = `<b>—</b><span>قد و وزن را وارد کنید تا سایز مناسب شما را پیشنهاد بدهیم.</span>`; return; }
+      if (!H || !W || H < 140 || W < 40) {
+        out.innerHTML = `<b>—</b><span>قد و وزن را وارد کنید تا سایز مناسب شما را پیشنهاد بدهیم.</span>`;
+        if (picksBox) { picksBox.hidden = true; picksBox.innerHTML = ""; }
+        return;
+      }
       let i = W < 58 ? 0 : W < 66 ? 1 : W < 75 ? 2 : W < 85 ? 3 : W < 95 ? 4 : W < 105 ? 5 : W < 118 ? 6 : W < 132 ? 7 : 8;
       if (H >= 188 && i < 8) i++;
       if (H < 165 && W < 95 && i > 0) i--;
       if (fit === "loose" && i < 8) i++;
       if (fit === "slim" && i > 0) i--;
       const s = SZ[i];
-      out.innerHTML = `<b>${s}</b><span>سایز پیشنهادی برای قد ${fa(H)} و وزن ${fa(W)} کیلو. ${i >= 5 ? "مناسب قواره درشت" : ""}<br><a class="sizer-go" href="${BASE}/shop/?size=${encodeURIComponent(s)}&stock=1">مشاهده مدل‌های سایز ${s} ←</a></span>`;
+      const tallNote = H >= 186 ? `<small class="sizer-tall-note">قد بلند (${fa(H)} سانت): مدل‌های شلوار قد ۱۰۷ تا ۱۱۵ و بالاتنه قدبلند پیشنهاد شدند.</small>` : "";
+      out.innerHTML = `<b>${s}</b><span>سایز پیشنهادی برای قد ${fa(H)} و وزن ${fa(W)} کیلو. ${i >= 5 ? "مناسب قواره درشت" : ""}${tallNote}<br><a class="sizer-go" href="${BASE}/shop/?size=${encodeURIComponent(s)}&stock=1">مشاهده مدل‌های سایز ${s} ←</a></span>`;
       store.set("elm-size", { H, W, fit, s });
+      if (picksBox) {
+        const isSizeGuide = location.pathname.includes("/size-guide/");
+        if (H < 186 && !isSizeGuide) {
+          picksBox.hidden = true;
+          picksBox.innerHTML = "";
+        } else {
+          const seq = ++calcSeq;
+          const nearSet = new Set([s, SZ[i - 1], SZ[i + 1]].filter(Boolean));
+          catReady().then(() => {
+            if (seq !== calcSeq || !picksBox) return;
+            const tallIds = [70295080, 70301643, 44438413, 68950017];
+            const thermalOrder = W >= 95 ? [70923642, 70925545, 69808106] : [69808106, 70923642, 70925545];
+            const findLive = (id) => CAT.find((x) => x.id === id && x.st);
+            if (H >= 186) {
+              const tallPicks = tallIds
+                .map(findLive)
+                .filter(Boolean)
+                .sort((a, b) => ((b.s || []).includes(s) - (a.s || []).includes(s)) || ((b.s || []).some((z) => nearSet.has(z)) - (a.s || []).some((z) => nearSet.has(z))))
+                .slice(0, 2);
+              const thermalPick = [70923642, 70925545, 69808106].map(findLive).find(Boolean);
+              const cards = [
+                ...tallPicks.map((p) => renderPickItem(p, TALL_META[p.id])),
+                ...(thermalPick ? [renderPickItem(thermalPick, THERMAL_META[thermalPick.id])] : []),
+              ];
+              if (!cards.length) { picksBox.hidden = true; picksBox.innerHTML = ""; return; }
+              picksBox.innerHTML = `<div class="sizer-picks-hd">پیشنهاد هوشمند قد بلند (${fa(H)} سانت) و زیرشلواری گرم دی‌ماه</div><div class="sizer-pick-list">${cards.join("")}</div><div class="sizer-picks-ft"><a class="link" href="${BASE}/guide/tall-men-long-pants-size-guide/">راهنمای شلوار قدبلند ←</a><a class="link" href="${BASE}/c/pants/thermal/">شلوار گرم و زیرشلواری کرکی ←</a></div>`;
+              picksBox.hidden = false;
+            } else {
+              const thermalPick = thermalOrder.map(findLive).find(Boolean);
+              if (!thermalPick) { picksBox.hidden = true; picksBox.innerHTML = ""; return; }
+              picksBox.innerHTML = `<div class="sizer-picks-hd">پیشنهاد لایه زیرین گرم دی‌ماه (تک‌سایز کمرکشی)</div><div class="sizer-pick-list">${renderPickItem(thermalPick, THERMAL_META[thermalPick.id])}</div><div class="sizer-picks-ft"><a class="link" href="${BASE}/c/pants/thermal/">همه مدل‌های گرم و زیرشلواری کرکی ←</a></div>`;
+              picksBox.hidden = false;
+            }
+          });
+        }
+      }
     }
     [h, w].forEach((el) => el.addEventListener("input", calc));
     $$("[data-preset-h]", root).forEach((btn) => btn.addEventListener("click", () => {
@@ -764,6 +817,7 @@
       const W = numVal($("#sz-w")?.value) || (saved && saved.W) || 0;
       const targetShoe = gfShoe !== "auto" ? gfShoe : (H < 171 ? "41" : H < 176 ? "42" : H < 182 ? "43" : H < 187 ? "44" : "45");
       const allLive = CAT.filter((p) => p.st && p.c !== "kids" && matchCat(p) && matchBudget(p));
+      const TALL_IDS = new Set([70295080, 70301643, 44438413, 68950017, 70923642]);
       const matchLevel = (p) => {
         const zs = p.s || [];
         if (p.c === "shoes") {
@@ -772,6 +826,7 @@
           return nearShoe ? { tier: 1, badge: `سایز ${fmtSize(nearShoe)}` } : { tier: 0, badge: "" };
         }
         if (p.c === "pants" && !zs.length) {
+          if (H >= 186 && p.id === 70923642 && ["L", "XL", "2XL", "3XL", "4XL", "5XL"].includes(s)) return { tier: 2, badge: "قد ۱۱۰ کرکی" };
           return ["L", "XL", "2XL"].includes(s) ? { tier: 2, badge: "فری‌سایز" } : { tier: 0, badge: "" };
         }
         if (p.c === "sweat" && zs.length && zs.every((z) => /^\d+$/.test(z))) {
@@ -787,7 +842,7 @@
       const ranked = allLive
         .map((p) => ({ p, m: matchLevel(p) }))
         .filter((x) => x.m.tier > 0)
-        .sort((a, b) => (b.m.tier - a.m.tier) || ((b.p.sw || 0) - (a.p.sw || 0)) || (b.p.dp - a.p.dp) || ((b.p.sales || 0) - (a.p.sales || 0)) || (a.p.p - b.p.p))
+        .sort((a, b) => (b.m.tier - a.m.tier) || (H >= 186 ? (TALL_IDS.has(b.p.id) - TALL_IDS.has(a.p.id)) : 0) || ((b.p.sw || 0) - (a.p.sw || 0)) || (b.p.dp - a.p.dp) || ((b.p.sales || 0) - (a.p.sales || 0)) || (a.p.p - b.p.p))
         .slice(0, 3);
       const origin = location.origin.startsWith("http") ? location.origin : "https://ellmarrt.ir";
       const shareUrl = `${origin}${BASE}/size-guide/#gift-finder`;

@@ -522,6 +522,28 @@ p{margin:0 0 1em}
 .sizer-out span{font-size:13px;color:var(--ink-2);line-height:1.65}
 .sizer-go{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:4px 12px;border-radius:999px;background:var(--brand);color:#FFFFFF;font-weight:700;font-size:12px;transition:background .2s}
 .sizer-go:hover{background:var(--accent);color:#FFFFFF}
+.sizer-tall-note{display:block;margin-top:4px;font-size:12px;font-weight:700;color:var(--brand)}
+[data-theme=shab] .sizer-tall-note{color:var(--brand-2)}
+.sizer-picks{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--band);border:1px solid var(--line)}
+.sizer-picks[hidden]{display:none}
+.sizer-picks-hd{font-size:12px;font-weight:800;color:var(--brand);margin-bottom:7px}
+[data-theme=shab] .sizer-picks-hd{color:var(--brand-2)}
+.sizer-pick-list{display:grid;gap:6px}
+.sizer-pick{display:grid;grid-template-columns:40px 1fr auto;gap:9px;align-items:center;padding:6px 8px;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:var(--ink);transition:border-color .15s}
+.sizer-pick:hover{border-color:var(--brand)}
+[data-theme=shab] .sizer-pick:hover{border-color:var(--brand-2)}
+.sizer-pick img{width:40px;height:50px;object-fit:cover;border-radius:7px;background:var(--band)}
+.sizer-pick-in{min-width:0;display:flex;flex-direction:column;gap:2px}
+.sizer-pick-in b{font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sizer-pick-in small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sizer-pick-pr{font-size:12px;font-weight:900;color:var(--brand);white-space:nowrap}
+[data-theme=shab] .sizer-pick-pr{color:var(--brand-2)}
+.sizer-picks-ft{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:8px;padding-top:7px;border-top:1px solid var(--line-2);font-size:12px;font-weight:700}
+@media (max-width:720px){
+  .sizer-picks{padding:9px 10px}
+  .sizer-pick{padding:6px;gap:8px}
+  .sizer-pick-pr{font-size:11.5px}
+}
 
 /* ---------- reviews ---------- */
 .rv-wrap{display:grid;grid-template-columns:280px 1fr;gap:20px;align-items:start}
