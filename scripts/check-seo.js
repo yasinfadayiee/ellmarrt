@@ -251,6 +251,27 @@ for (const file of htmlFiles) {
           obj.additionalProperty.some((ap) => ap && ap["@type"] === "PropertyValue" && ap.name === "گروه مخاطب" && ap.value),
         `Missing audience PropertyValue in Product.additionalProperty on ${rel}`
       );
+      for (const ap of obj.additionalProperty) {
+        assert(
+          ap &&
+            ap["@type"] === "PropertyValue" &&
+            typeof ap.name === "string" &&
+            ap.name.trim().length > 0 &&
+            typeof ap.value === "string" &&
+            ap.value.trim().length > 0 &&
+            !/\{MAX(?::\w+)?\}|\{YEARS\}/.test(`${ap.name} ${ap.value}`),
+          `Invalid PropertyValue entry in Product.additionalProperty on ${rel}: ${JSON.stringify(ap)}`
+        );
+      }
+      if (["/p/70925545/", "/p/70924612/", "/p/70923642/", "/p/69808106/", "/p/65850316/"].includes(rel)) {
+        const propNames = new Set(obj.additionalProperty.map((ap) => ap.name));
+        assert(propNames.has("نوع سایزبندی"), `Missing single-size type PropertyValue on ${rel}`);
+        assert(propNames.has("قد شلوار (روی میز)"), `Missing single-size length PropertyValue on ${rel}`);
+        assert(
+          propNames.has("پهنای کمر کشسانی (روی میز)") || propNames.has("بازه کمر کشسانی"),
+          `Missing single-size elastic waist PropertyValue on ${rel}`
+        );
+      }
       assert(typeof obj.size === "string" && obj.size.trim().length > 0, `Missing Product.size on ${rel}`);
       if (mainHtml.includes('data-color="') || mainHtml.includes("<b>رنگ:</b>")) {
         assert(typeof obj.color === "string" && obj.color.trim().length > 0, `Missing Product.color on ${rel}`);
