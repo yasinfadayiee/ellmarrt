@@ -134,7 +134,9 @@ ${o.noindex ? '<meta name="robots" content="noindex">' : `<meta name="robots" co
 <link rel="alternate" type="application/rss+xml" href="${SITE_URL}/products-feed.xml" title="${STORE.name} — خوراک محصولات فروشگاهی">
 <link rel="alternate" type="application/json" href="${SITE_URL}/assets/ai-catalog.json" title="AI Product Catalog — ELLMARRT">
 <link rel="alternate" type="application/x-ndjson" href="${SITE_URL}/assets/openai-products.jsonl" title="OpenAI ChatGPT Shopping Feed — ELLMARRT">
-<meta name="theme-color" content="#1D4ED8">
+<meta name="color-scheme" content="light dark">
+<meta name="view-transition" content="same-origin">
+<meta name="theme-color" content="#162B4D">
 <meta name="google-site-verification" content="uXxAD7CF1q8Fo0xZpy1_uE84WzXJWtndZYkGuYqUT9A">
 <meta name="msvalidate.01" content="E832DBD41A08E553E3013637AB159DEE">
 <meta property="og:type" content="${o.ogType || "website"}">
@@ -533,7 +535,6 @@ const HOME_FAQ = (SITE.faq || []).filter((x) => x && x[0] && x[1]).length ? SITE
 /* ---------------- pages ---------------- */
 function home(ctx) {
   const { products: P, CATEGORIES: C, BASE } = ctx;
-  const syncedLabel = ctx.syncedAt ? new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Tehran" }).format(new Date(ctx.syncedAt)) : "";
   const pNow = +String(new Intl.DateTimeFormat("en-u-ca-persian", { year: "numeric" }).format(new Date())).replace(/\D/g, "") || 1405;
   const startYear = fa0(pNow - STORE.years);
   const cold = [8, 9, 10, 11, 0, 1].includes(new Date().getMonth());
@@ -548,20 +549,22 @@ function home(ctx) {
     ((b.sales || 0) - (a.sales || 0)) ||
     (discountPct(b) - discountPct(a)) ||
     (a.price - b.price);
-  const best = [...P].filter((p) => p.inStock).sort(rankHomeBest).slice(0, 8);
+  const studioStock = P.filter((p) => p.inStock && p.hasStudioPhoto);
+  const homePool = studioStock.length >= 8 ? studioStock : P.filter((p) => p.inStock);
+  const best = [...homePool].sort(rankHomeBest).slice(0, 8);
   const usedBest = new Set(best);
   const WINTER_PICKS = [60937967, 63645940, 62560754, 58897534, 60191258];
-  const winterExtra = P.filter((p) => p.cat === "sweat" && p.inStock && !usedBest.has(p) && !WINTER_PICKS.includes(p.id)).sort((a, b) => (b.featured - a.featured) || (b.sales - a.sales));
-  const winterGrid = cold ? [...WINTER_PICKS.map((id) => P.find((p) => p.id === id && p.inStock && !usedBest.has(p))).filter(Boolean), ...winterExtra].slice(0, 4) : [];
+  const winterExtra = homePool.filter((p) => p.cat === "sweat" && !usedBest.has(p) && !WINTER_PICKS.includes(p.id)).sort((a, b) => (b.featured - a.featured) || (b.sales - a.sales));
+  const winterGrid = cold ? [...WINTER_PICKS.map((id) => homePool.find((p) => p.id === id && !usedBest.has(p))).filter(Boolean), ...winterExtra].slice(0, 4) : [];
   const usedWinter = new Set(winterGrid);
-  const big = P.filter((p) => isBig(p) && p.inStock).slice(0, 4);
+  const big = homePool.filter((p) => isBig(p)).slice(0, 4);
 
   const CAT_PICK = { tshirt: 46295449, polo: 53765502, shirt: 47475290, sweat: 60937967, pants: 54126455, shorts: 42724724, shoes: 43999644, kids: 36616537 };
   const cats = Object.entries(C).map(([k, c]) => {
     const list = P.filter((p) => p.cat === k);
     if (!list.length) return null;
     const minP = Math.min(...list.map((p) => p.price));
-    const pick = P.find((p) => p.id === CAT_PICK[k]) || list[0];
+    const pick = P.find((p) => p.id === CAT_PICK[k]) || list.find((p) => p.hasStudioPhoto) || list[0];
     return { k, c, n: list.length, minP, imgBase: mainBase(pick) };
   }).filter(Boolean);
 
@@ -569,75 +572,69 @@ function home(ctx) {
   const allColors = col.colorPages(ctx).sort((x, y) => y.list.length - x.list.length);
   const mustColors = allColors.filter((x) => (x.cat === "pants" && x.g === "طوسی") || (x.cat === "tshirt" && x.g === "کرمی"));
   const colorList = [...new Map([...allColors.slice(0, 22), ...mustColors].map((x) => [`${x.cat}:${x.g}`, x])).values()];
-  const heroFloats = [43999644, 42719795].map((id) => P.find((p) => p.id === id && p.inStock)).filter(Boolean);
-  if (heroFloats.length < 2) {
-    for (const p of best) if (heroFloats.length < 2 && !heroFloats.includes(p)) heroFloats.push(p);
-  }
   const heroPreload = `${BASE}/assets/img/hero-campaign-1600.webp`;
   const heroPreloadSet = `${BASE}/assets/img/hero-campaign-800.webp 800w, ${BASE}/assets/img/hero-campaign-1600.webp 1600w`;
-  const heroPreloadSizes = "(max-width:980px) 100vw, 1320px";
+  const heroPreloadSizes = "100vw";
 
   const now = new Date();
   const yaldaWindow = (now.getMonth() === 10 && now.getDate() >= 20) || (now.getMonth() === 11 && now.getDate() <= 26);
   const giftIds = [70914889, 68137613, 70908714, 70923642, 60094668, 68950017, 68414794, 60209573, 60467399];
-  const giftPicks = yaldaWindow ? giftIds.map((id) => P.find((p) => p.id === id && p.inStock && !usedBest.has(p) && !usedWinter.has(p))).filter(Boolean).slice(0, 3) : [];
+  const giftPicks = yaldaWindow ? giftIds.map((id) => homePool.find((p) => p.id === id && !usedBest.has(p) && !usedWinter.has(p))).filter(Boolean).slice(0, 3) : [];
   const usedGift = new Set(giftPicks);
-  const fresh = [...P].filter((p) => p.inStock && !usedBest.has(p) && !usedWinter.has(p) && !usedGift.has(p)).sort((a, b) => b.created.localeCompare(a.created)).slice(0, 4);
+  const fresh = [...homePool].filter((p) => !usedBest.has(p) && !usedWinter.has(p) && !usedGift.has(p)).sort((a, b) => String(b.created).localeCompare(String(a.created))).slice(0, 4);
   const offList = offersList(ctx);
   const vidList = P.filter((p) => p.inStock && p.video && p.video.url);
   const maxOffPct = offList.length ? discountPct(offList[0]) : 0;
-  const hasWeeklyBest = P.some((p) => p.inStock && (p.salesWeek || 0) > 0);
 
   const body = `
-<section class="hero-sec"><div class="wrap">
-  <div class="hero-stage">
-    <img class="hero-bg" src="${heroPreload}" srcset="${heroPreloadSet}" sizes="${heroPreloadSizes}" width="1600" height="1000" fetchpriority="high" decoding="async" alt="کالکشن پوشاک مردانه المارت">
-    <div class="hero-copy">
-      <div class="hero-meta">${ctx.syncedAt ? `<span class="live" data-synced="${esc(ctx.syncedAt)}"><i class="live-dot" aria-hidden="true"></i><span>موجودی به‌روز باسلام</span></span>` : ""}${storeRating(ctx, "#reviews")}</div>
-      <h1>${esc(hero("line1", "شیک بپوش،"))} <br>${esc(hero("pre", "مثل"))} <em>${esc(hero("em", "بازاری‌ها"))}</em> ${esc(hero("post", "بخر."))}</h1>
-      <p class="hero-lead">${hero("lead", "") ? esc(hero("lead", "")) : `پوشاک روزمره مردانه با پارچه نخ‌پنبه و کتان کشی اعلا، سایزبندی واقعی تا <b class="num">{MAX}</b> و ارسال از روز اول.`}</p>
-      <div class="hero-cta"><a class="btn btn-accent" href="${BASE}/shop/">${esc(hero("cta1", "مشاهده و خرید"))} ${I.arrow}</a><a class="btn btn-glass" href="${BASE}/size-guide/">${esc(hero("cta2", "سایزیاب ۱۰ ثانیه‌ای"))}</a></div>
-      <div class="hero-kpis d-only"><span><b class="num">{YEARS}+</b> سال بازار تبریز</span><span><b class="num">${fa(P.filter((p) => p.inStock).length)}</b> مدل آماده ارسال</span><span>تا <b class="num">{MAX}</b> واقعی</span></div>
+<section class="v2-hero">
+  <img class="v2-hero-bg" src="${heroPreload}" srcset="${heroPreloadSet}" sizes="${heroPreloadSizes}" width="1600" height="1000" fetchpriority="high" decoding="async" alt="کالکشن پوشاک مردانه المارت از بازار سرپوشیده تبریز">
+  <div class="wrap v2-hero-in">
+    <div class="v2-hero-copy">
+      <h1>${esc(hero("v2Title", "اصالت پوشاک مردانه از قلب بازار سرپوشیده تبریز"))}</h1>
+      <p class="v2-hero-lead">${hero("lead", "") ? esc(hero("lead", "")) : "نخ‌پنبه، دورس و کتان کشی اعلا با الگوی استاندارد تا {MAX} و ارسال روز اول به سراسر ایران."}</p>
+      <div class="v2-hero-act">
+        <a class="btn btn-accent" href="${BASE}/shop/">${esc(hero("cta1", "مشاهده کلکسیون و خرید"))} ${I.arrow}</a>
+        <a class="v2-hero-link" href="#sizer-stage">${esc(hero("cta2", "انتخاب دقیق سایز در ۱۰ ثانیه"))}</a>
+      </div>
     </div>
-    ${heroFloats.length ? `<div class="hero-floats d-only">${heroFloats.map((fp) => `<a class="hero-float" href="${pUrl(ctx, fp)}"><img src="${BASE}/assets/p/${mainBase(fp)}-480.webp" width="480" height="600" loading="lazy" decoding="async" alt="${esc(imgAlt(ctx, fp))}"><div class="hero-float-in"><small>${catOf(ctx, fp).name}</small><b>${esc(short(fp))}</b><span><i class="num">${fa(fp.price)}</i> تومان ${I.arrow}</span></div></a>`).join("")}</div>` : ""}
   </div>
-</div></section>
+</section>
 
 <section class="qcats-sec story-cats-sec" aria-label="دسته‌بندی‌های سریع"><div class="wrap"><div class="qcats story-cats">
-  <a class="qcat qcat-all" href="${BASE}/shop/"><span class="qcat-ring"><span class="qcat-img qcat-ico">${I.bag}</span></span><span class="qcat-txt"><b>همه</b><small class="num">${fa(P.length)} مدل</small></span></a>
-  ${cats.map(({ c, n, imgBase }) => `<a class="qcat" href="${BASE}/c/${c.slug}/"><span class="qcat-ring"><span class="qcat-img"><img src="${BASE}/assets/p/${imgBase}-480.webp" width="480" height="600" loading="lazy" decoding="async" alt="${esc(c.name)}"></span></span><span class="qcat-txt"><b>${c.name}</b><small class="num">${fa(n)} مدل</small></span></a>`).join("")}
-  <a class="qcat qcat-big" href="${BASE}/big-size/"><span class="qcat-ring qcat-ring-coral"><span class="qcat-img qcat-ico qcat-ico-coral">${I.ruler}</span></span><span class="qcat-txt"><b>سایز بزرگ</b><small class="num">تا {MAX}</small></span></a>
+  <a class="qcat qcat-all" href="${BASE}/shop/"><span class="qcat-ring"><span class="qcat-img qcat-ico">${I.bag}</span></span><span class="qcat-txt"><b>همه محصولات</b><small class="num">${fa(P.length)} مدل</small></span></a>
+  ${cats.map(({ c, n, imgBase }) => `<a class="qcat" href="${BASE}/c/${c.slug}/"><span class="qcat-ring"><span class="qcat-img"><img src="${BASE}/assets/p/${imgBase}-480.webp" width="480" height="600" loading="eager" decoding="async" alt="${esc(c.name)}"></span></span><span class="qcat-txt"><b>${c.name}</b><small class="num">${fa(n)} مدل</small></span></a>`).join("")}
+  <a class="qcat qcat-big" href="${BASE}/big-size/"><span class="qcat-ring qcat-ring-coral"><span class="qcat-img qcat-ico qcat-ico-coral">${I.ruler}</span></span><span class="qcat-txt"><b>سایز بزرگ تا {MAX}</b><small class="num">تا {MAX}</small></span></a>
 </div></div></section>
 
 <section class="sec sec-first" id="best"><div class="wrap">
-  <div class="sec-head"><div><span class="kicker">${hasWeeklyBest ? "پرفروش‌های این هفته و منتخب غرفه" : "پرفروش‌ترین‌های المارت"}</span><h2>انتخاب مشتری‌های همیشگی</h2></div><a class="link" id="best-more" href="${BASE}/shop/">همه (${fa(P.length)})</a></div>
+  <div class="sec-head"><div><h2>انتخاب خریداران همیشگی المارت</h2></div><a class="link" id="best-more" href="${BASE}/shop/">مشاهده همه (${fa(P.length)} مدل)</a></div>
   <div class="home-tabs" role="tablist" aria-label="فیلتر سریع محصولات">
     <button type="button" class="htab" role="tab" data-htab="best" aria-selected="true">پرفروش‌ها</button>
     ${offList.length >= 2 ? `<button type="button" class="htab" role="tab" data-htab="offers" aria-selected="false">تخفیف‌دارها (${fa(offList.length)})</button>` : ""}
-    ${vidList.length >= 2 ? `<button type="button" class="htab" role="tab" data-htab="video" aria-selected="false">مدل‌های دارای ویدیوی واقعی (${fa(vidList.length)})</button>` : ""}
+    ${vidList.length >= 2 ? `<button type="button" class="htab" role="tab" data-htab="video" aria-selected="false">دارای ویدیوی حجره (${fa(vidList.length)})</button>` : ""}
     <button type="button" class="htab" role="tab" data-htab="tops" aria-selected="false">تیشرت و پولوشرت</button>
     <button type="button" class="htab" role="tab" data-htab="pants" aria-selected="false">شلوار و اسلش</button>
     <button type="button" class="htab" role="tab" data-htab="sweat" aria-selected="false">هودی و دورس</button>
     <button type="button" class="htab" role="tab" data-htab="big" aria-selected="false">سایز بزرگ تا {MAX}</button>
     <button type="button" class="htab" role="tab" data-htab="shoes" aria-selected="false">کفش اسپرت</button>
   </div>
-  <div class="grid">${best.map((p) => card(ctx, p)).join("")}</div>
+  <div class="grid">${best.map((p, i) => card(ctx, p, i < 4)).join("")}</div>
 </div></section>
 
-<section class="sec-sm home-trust" aria-label="ضمانت خرید از المارت"><div class="wrap"><div class="trust">
-  <div>${I.truck}<p style="margin:0"><em>ارسال روز اول</em><b>تحویل فوری به کل ایران</b><span>پست پیشتاز، سفارشی و پیک تبریز</span></p></div>
-  <div>${I.shield}<p style="margin:0"><em>خرید امن باسلام</em><b>پرداخت مطمئن و بازگشت وجه</b><span>دارای نماد اعتماد دامنه ۲۵۳۹۴۵۷۵</span></p></div>
-  <div>${I.ruler}<p style="margin:0"><em>تا {MAX} واقعی</em><b>الگوی استاندارد و سایزیاب دقیق</b><span>اندازه دقیق هر مدل در سانتی‌متر</span></p></div>
-  <div>${I.camera}<p style="margin:0"><em>کنترل کیفیت حجره</em><b>تصاویر واقعی و دوخت مطمئن</b><span>بررسی تک‌به‌تک پیش از بسته‌بندی</span></p></div>
+<section class="home-trust" aria-label="تضمین خرید از المارت"><div class="wrap"><div class="trust">
+  <div>${I.truck}<p style="margin:0"><em>ارسال روز اول</em><b>ارسال از روز اول کاری</b><span>پست پیشتاز سراسر ایران و پیک فوری تبریز</span></p></div>
+  <div>${I.shield}<p style="margin:0"><em>خرید امن باسلام</em><b>پرداخت امن باسلام و اینماد</b><span>ضمانت اصالت و کد دامنه ۲۵۳۹۴۵۷۵</span></p></div>
+  <div>${I.ruler}<p style="margin:0"><em>تا {MAX} واقعی</em><b>الگوی استاندارد تا {MAX}</b><span>اندازه دقیق سینه، کمر و قد به سانتی‌متر</span></p></div>
+  <div>${I.camera}<p style="margin:0"><em>کنترل کیفیت حجره</em><b>تصویر و ویدیوی واقعی حجره</b><span>بررسی دوخت و پارچه پیش از بسته‌بندی</span></p></div>
 </div></div></section>
 
 ${yaldaWindow ? `<section class="sec-sm" aria-label="پیشنهاد ویژه شب یلدا و روز مرد"><div class="wrap"><div class="season-box rv">
   <div class="season-art"><img src="${BASE}/assets/img/campaign-yalda.webp" width="1200" height="900" loading="lazy" decoding="async" alt="پیشنهاد ست شب یلدا و کادوی روز پدر از پوشاک مردانه المارت"><span class="season-date-badge">۳۰ آذر یلدا · ۲ دی روز پدر</span></div>
   <div class="season-copy">
-    <span class="kicker">ویژه آذر و دی ۱۴۰۵ · شب یلدا و روز مرد</span>
     <h2>پیشنهاد ویژه شب یلدا و روز مرد: راهنمای ست و هدیه</h2>
     <p>از ست‌های زرشکی، یشمی و مشکی برای شب یلدا (۳۰ آذر) تا دورس پنبه دورو ورساچ، دورس باکسی سنگ‌شور، زیرشلواری بافت کرکی و پولوشرت کبریتی برای کادوی روز مرد و پدر (چهارشنبه ۲ دی ۱۴۰۵ — ۱۳ رجب) با سایزبندی دقیق تا {MAX}.</p>
-    <ul class="campaign-specs" style="margin:0 0 14px"><li>آخرین بازه مطمئن پست پیشتاز شهرستان‌ها: ارسال روز اول کاری از تبریز (۲ تا ۵ روز کاری زمان پست)</li><li>تبریز: پیک موتوری فوری همان‌روز و تحویل حضوری بازار سرپوشیده تا ۳۰ آذر و ۲ دی</li><li>سایزبندی L تا {MAX}</li></ul>
+    <ul class="campaign-specs" style="margin:0 0 14px"><li>ارسال روز اول کاری از تبریز (۲ تا ۵ روز کاری زمان پست)</li><li>تبریز: پیک موتوری فوری همان‌روز و تحویل حضوری بازار سرپوشیده</li><li>سایزبندی L تا {MAX}</li></ul>
     <div class="season-actions">
       <a class="btn btn-ink" href="${BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی یلدا و روز پدر ${I.arrow}</a>
       <a class="btn btn-ghost" href="${BASE}/guide/yalda-outfit-men/">ست لباس شب یلدا ۱۴۰۵</a>
@@ -652,32 +649,20 @@ ${yaldaWindow ? `<section class="sec-sm" aria-label="پیشنهاد ویژه ش�
   }).join("")}</div>` : ""}
 </div></div></section>` : ""}
 
-${winterGrid.length ? `<section class="sec lookbook-sec"><div class="wrap">
-  <div class="lookbook-box rv">
-    <div class="lookbook-grid">
-      <div class="lookbook-poster">
-        <img src="${BASE}/assets/img/campaign-winter.webp" alt="کالکشن پاییز و زمستان المارت" width="1200" height="900" loading="lazy" decoding="async">
-        <div class="lookbook-copy">
-          <span class="kicker">لوک‌بوک پاییز و زمستان</span>
-          <h2>گرم، خوش‌فرم و مناسب هوای سرد</h2>
-          <p>هودی‌های دورس سه‌نخ توکرک و سویشرت‌های تمام‌زیپ با پارچه متراکم و قواره استاندارد بازار تبریز.</p>
-          <ul class="campaign-specs"><li>دورس دو نخ و سه نخ اعلا</li><li>سایزبندی تا {MAX:sweat}</li><li>ارسال فوری</li></ul>
-          <a class="btn btn-accent" href="${BASE}/c/${C.sweat.slug}/">مشاهده همه ${C.sweat.plural} ${I.arrow}</a>
-        </div>
-      </div>
-      <div class="lookbook-cards">
-        <div class="lookbook-cards-head"><b>منتخب فضای باز پاییزه</b><a href="${BASE}/c/${C.sweat.slug}/">همه مدل‌ها ${I.arrow}</a></div>
-        <div class="grid">${winterGrid.map((p) => card(ctx, p)).join("")}</div>
-      </div>
-    </div>
+${winterGrid.length ? `<section class="v2-winter"><div class="wrap v2-winter-grid">
+  <div class="v2-winter-lead">
+    <div class="v2-winter-art"><img src="${BASE}/assets/img/campaign-winter.webp" alt="کالکشن پاییز و زمستان المارت" width="1200" height="900" loading="lazy" decoding="async"></div>
+    <h2>گرم، خوش‌ایست و آماده روزهای سرد</h2>
+    <p>هودی‌های دورس سه‌نخ توکرک، بلوزهای بافت یقه اسکی و سویشرت‌های تمام‌زیپ با پارچه متراکم و قواره استاندارد بازار تبریز تا {MAX:sweat}.</p>
+    <a class="btn btn-accent" href="${BASE}/c/${C.sweat.slug}/">مشاهده همه ${C.sweat.plural} ${I.arrow}</a>
   </div>
+  <div class="v2-winter-cards"><div class="grid">${winterGrid.map((p) => card(ctx, p)).join("")}</div></div>
 </div></section>` : ""}
 
-<section class="sec-sm"><div class="wrap"><div class="fit rv">
+<section class="sec-sm" id="sizer-stage"><div class="wrap"><div class="fit rv">
   <div class="fit-copy">
-    <span class="kicker">سایزیاب هوشمند المارت</span>
-    <h2>سایزت رو در ۱۰ ثانیه پیدا کن.</h2>
-    <p>قد و وزن خودت را وارد کن تا بر اساس الگوی دوخت المارت، سایز دقیق را از <b>S</b> تا <b>{MAX}</b> پیشنهاد بدهیم و مدل‌های موجود همان سایز را ببینی.</p>
+    <h2>سایز دقیق خود را در ۱۰ ثانیه پیدا کنید</h2>
+    <p>قد و وزن را وارد کنید تا بر اساس الگوی دوخت المارت، سایز مناسب از S تا {MAX} و مدل‌های آماده ارسال هم‌سایز پیشنهاد شوند.</p>
     <a class="link" href="${BASE}/size-guide/">جدول کامل اندازه‌های سانتی‌متری</a>
   </div>
   ${sizer()}
@@ -687,59 +672,57 @@ ${winterGrid.length ? `<section class="sec lookbook-sec"><div class="wrap">
   <div class="campaign-wrap"><div class="campaign rv">
     <div class="campaign-media"><img src="${BASE}/assets/img/campaign-bigsize.webp" alt="لباس سایز بزرگ مردانه المارت" width="1200" height="900" loading="lazy" decoding="async"></div>
     <div class="campaign-body">
-      <span class="kicker">تخصص سایز بزرگ</span>
-      <h2>لباس سایز بزرگ مردانه؛ با قواره واقعی.</h2>
-      <p>پیدا کردن لباسی که هم راحت باشد و هم روی شانه و سینه شیک بایستد نباید سخت باشد. الگوی اختصاصی از 3XL تا {MAX} با قد استاندارد.</p>
+      <h2>لباس سایز بزرگ مردانه با قواره واقعی</h2>
+      <p>لباسی که روی شانه و سینه آزاد بایستد و در قد کوتاه نیاید؛ الگوی اختصاصی المارت از 3XL تا {MAX} با جدول سانتی‌متری هر مدل.</p>
       <ul class="campaign-specs"><li>از 3XL تا {MAX}</li><li>قد شلوار ۱۱۰ سانت</li><li>عرض سینه تا ۶۸ سانت</li></ul>
-      <a class="btn btn-ink" href="${BASE}/big-size/">کالکشن سایز بزرگ ${I.arrow}</a>
+      <a class="btn btn-ink" href="${BASE}/big-size/">مشاهده کلکشن سایز بزرگ ${I.arrow}</a>
     </div>
   </div></div>
   <div class="grid">${big.map((p) => card(ctx, p)).join("")}</div>
 </div></section>
 
 <section class="sec bg-cream"><div class="wrap">
-  <div class="sec-head rv"><div><span class="kicker">تازه‌های کالکشن</span><h2>تازه رسیده‌ها</h2></div><a class="link" href="${BASE}/shop/?sort=new">همه جدیدها</a></div>
+  <div class="sec-head rv"><div><h2>تازه‌رسیده‌های غرفه تبریز</h2></div><a class="link" href="${BASE}/shop/?sort=new">همه مدل‌های جدید</a></div>
   <div class="grid">${fresh.map((p) => card(ctx, p)).join("")}</div>
 </div></section>
 
 ${(() => { const RV = ctx.storeReviews; if (!RV || !RV.count) return ""; const good = RV.reviews.filter((r) => r.text && r.star >= 4).sort((a, b) => (b.text.length >= 25) - (a.text.length >= 25) || b.star - a.star || Math.min(b.text.length, 180) - Math.min(a.text.length, 180)).slice(0, 6); const total = Object.values(RV.groups).reduce((a, b) => a + b, 0) || 1;
 return `<section class="sec reviews" id="reviews"><div class="wrap">
-  <div class="sec-head rv"><div><span class="kicker">بازخورد خریداران</span><h2>نظر خریداران واقعی در باسلام</h2><p>دیدگاه‌های ثبت‌شده پس از تحویل سفارش در غرفه رسمی المارت؛ بدون ویرایش.</p></div><a class="link" href="${STORE.basalam}" target="_blank" rel="noopener">همه نظرها در باسلام</a></div>
+  <div class="sec-head rv"><div><h2>دیدگاه خریداران تاییدشده در باسلام</h2><p>ثبت‌شده پس از تحویل واقعی سفارش در غرفه رسمی المارت.</p></div><a class="link" href="${STORE.basalam}" target="_blank" rel="noopener">همه نظرها در باسلام</a></div>
   <div class="rv-wrap">
     <div class="rv-score rv"><b class="num">${fa(RV.average)}</b>${stars(RV.average)}<span>از ${fa(RV.count)} امتیاز خریداران</span>
       <ul>${[5, 4, 3, 2, 1].map((n) => `<li><span>${fa(n)} ★</span><i><em style="width:${Math.round(((RV.groups[n] || 0) / total) * 100)}%"></em></i><small class="num">${fa(RV.groups[n] || 0)}</small></li>`).join("")}</ul>
-      <a class="btn btn-glass btn-block rv-score-btn" href="${STORE.basalam}" target="_blank" rel="noopener">مشاهده همه نظرات در باسلام ${I.arrow}</a></div>
+      <a class="btn btn-glass btn-block rv-score-btn" href="${STORE.basalam}" target="_blank" rel="noopener">مشاهده نظرات باسلام ${I.arrow}</a></div>
     <div class="rv-grid">${good.map((r) => reviewCard(ctx, r, true)).join("")}</div>
   </div></div></section>`; })()}
 
 <section class="sec bg-cream"><div class="wrap story">
   <div class="story-media rv">
-    <div class="arch arch-landscape"><img src="${BASE}/assets/img/campaign-craft.webp" alt="انتخاب پارچه و کیفیت دوخت المارت" width="1200" height="900" loading="lazy" decoding="async"></div>
+    <div class="arch"><img src="/assets/img/campaign-craft.webp" alt="انتخاب پارچه و کیفیت دوخت المارت" width="1200" height="900" loading="lazy" decoding="async"></div>
     <div class="badge-yr"><b class="num">{YEARS}</b>سال تجربه · از ${startYear}</div>
   </div>
   <div class="rv">
-    <span class="kicker">کیفیت و اصالت</span>
-    <h2>${SITE.story && SITE.story.title ? esc(SITE.story.title) : `تجربه ${fa(STORE.years)} ساله،<br>برای کمد امروز شما.`}</h2>
-    <p>${SITE.story && SITE.story.text ? esc(SITE.story.text) : `المارت حاصل بیش از ${fa(STORE.years)} سال تجربه خانوادگی در انتخاب پارچه، دوخت و عرضه پوشاک مردانه از تبریز است. هر مدل را پیش از ارسال بررسی می‌کنیم تا با خیال راحت خرید کنید.`}</p>
+    <h2>${SITE.story && SITE.story.title ? esc(SITE.story.title) : `شصت سال تجربه دوخت و عرضه در بازار سرپوشیده تبریز`}</h2>
+    <p>${SITE.story && SITE.story.text ? esc(SITE.story.text) : `المارت حاصل بیش از ${fa(STORE.years)} سال تجربه خانوادگی در انتخاب پارچه، کنترل دوخت و عرضه پوشاک مردانه از راسته بازار تبریز است. هر مدل پیش از بسته‌بندی از نظر جنس و سایز بررسی می‌شود.`}</p>
     <div class="feat">
       <div><i>${I.thread}</i><p style="margin:0"><b>پارچه انتخابی</b><span>نخ پنبه، کتان کشی، اسپان و دورس اعلا</span></p></div>
-      <div><i>${I.arch}</i><p style="margin:0"><b>ریشه در بازار تبریز</b><span>${fa(STORE.years)} سال فعالیت مستمر و خرید حضوری</span></p></div>
-      <div><i>${I.ruler}</i><p style="margin:0"><b>تخصص سایز بزرگ</b><span>تن‌خور درست برای هیکل‌های درشت تا {MAX}</span></p></div>
-      <div><i>${I.box}</i><p style="margin:0"><b>بسته‌بندی و ارسال سریع</b><span>تحویل به پست از روز اول کاری</span></p></div>
+      <div><i>${I.arch}</i><p style="margin:0"><b>حجره فعال بازار تبریز</b><span>امکان خرید حضوری و ارسال مستقیم</span></p></div>
+      <div><i>${I.ruler}</i><p style="margin:0"><b>تخصص قواره درشت</b><span>سایزبندی استاندارد تا {MAX}</span></p></div>
+      <div><i>${I.box}</i><p style="margin:0"><b>ارسال سریع از روز اول</b><span>بسته‌بندی مطمئن به سراسر کشور</span></p></div>
     </div>
     <p style="margin-top:24px"><a class="btn btn-ink" href="${BASE}/about/">آشنایی با داستان المارت ${I.arrow}</a></p>
   </div>
 </div></section>
 
 <section class="sec"><div class="wrap">
-  <div class="sec-head rv"><div><span class="kicker">سوالات پرتکرار و راهنما</span><h2>قبل از خرید بدانید</h2></div><a class="link" href="${BASE}/guide/">همه راهنماهای خرید</a></div>
+  <div class="sec-head rv"><div><h2>قبل از خرید بدانید</h2></div><a class="link" href="${BASE}/guide/">همه راهنماهای خرید</a></div>
   <div class="faq rv">${HOME_FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
   <div class="gcards rv" style="margin-top:36px">${homeGuides.map((g) => gcard(ctx, g)).join("")}</div>
   <p style="text-align:center;margin-top:24px"><a class="btn btn-ghost" href="${STORE.igDm}" target="_blank" rel="noopener">${I.ig} سوال دیگری دارید؟ در اینستاگرام بپرسید</a></p>
 </div></section>
 
 <section class="sec-sm bg-cream seo-dir"><div class="wrap">
-  <div class="sec-head"><div><span class="kicker">راهنمای مسیرها</span><h2>پوشاک مردانه از بازار سرپوشیده تبریز</h2></div></div>
+  <div class="sec-head"><div><h2>پوشاک مردانه از بازار سرپوشیده تبریز</h2></div></div>
   <p class="seo-intro">فروشگاه و تولیدی پوشاک مردانه المارت (<bdi dir="ltr">ellmarrt.ir</bdi>) در بازار سرپوشیده تبریز با ${fa(STORE.years)} سال سابقه خانوادگی فعالیت می‌کند و مستقل از فروشگاه‌های همنام در سایر شهرها است. هر مدل را پیش از ارسال از نظر جنس، دوخت و سایز بررسی می‌کنیم و سفارش‌ها از روز اول کاری به سراسر ایران ارسال می‌شوند.</p>
   <div class="dir-grid">
     <div><h3>دسته‌بندی و مدل‌ها</h3><p class="dir-links">${inStockCategories.map(([, c]) => `<a class="link" href="${BASE}/c/${c.slug}/">${c.name}</a>`).join(" · ")}</p>${sty.styleLinks(ctx, null)}</div>
@@ -749,6 +732,7 @@ return `<section class="sec reviews" id="reviews"><div class="wrap">
 </div></section>`;
   return layout(ctx, {
     path: "/",
+    bodyClass: "is-home",
     title: `${STORE.name} | پوشاک مردانه بازار تبریز و سایز بزرگ تا {MAX}`,
     desc: `خرید پوشاک مردانه از ${STORE.name} در بازار تبریز ({YEARS} سال سابقه): تیشرت، شلوار اسلش، هودی و سایز بزرگ تا {MAX} با ارسال به سراسر ایران.`,
     preload: heroPreload,

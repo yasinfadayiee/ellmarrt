@@ -104,12 +104,13 @@ function readProductRaw(id) {
 }
 
 function findMissingPhotos({ includeOutOfStock = false, idFilter = null } = {}) {
-  const { products } = load();
+  const { products, all } = load();
+  const scanList = (all || products).filter((p) => !p.hidden);
   const ovProducts = (overrides && overrides.products) || {};
   const missingHero = [];
   const missingColors = [];
 
-  for (const p of products) {
+  for (const p of scanList) {
     if (idFilter && Number(p.id) !== Number(idFilter)) continue;
     if (!includeOutOfStock && !p.inStock) continue;
 

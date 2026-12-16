@@ -149,6 +149,10 @@ function load() {
     const price = Math.round(d.price / 10);
     const primary = Math.round((d.primary_price || d.price) / 10);
     const rating = s.rating && s.rating.count > 0 && s.rating.average ? { avg: s.rating.average, count: s.rating.count } : null;
+    const hasMainOverride = Boolean(O.images && O.images.main && fs.existsSync(path.join(ROOT, O.images.main)));
+    const hasGeminiHero = fs.existsSync(path.join(ROOT, "src-images/gemini", `${s.id}.webp`));
+    const hasStudioPhoto = hasMainOverride || hasGeminiHero;
+    const pendingStudioPhoto = !hasStudioPhoto && !curated[s.id];
     products.push({
       id: s.id,
       title,
@@ -163,6 +167,8 @@ function load() {
       variants,
       stock: stockTotal,
       inStock: stockTotal > 0,
+      hasStudioPhoto,
+      pendingStudioPhoto,
       material,
       attrs,
       description: clean(d.description),
@@ -206,7 +212,7 @@ function load() {
   }
   const copy = require("./copy");
   for (const p of products) p.copy = copy.build(p);
-  const visible = products.filter((p) => !p.hidden);
+  const visible = products.filter((p) => !p.hidden && !p.pendingStudioPhoto);
   return { products: visible, all: products, CATEGORIES, SIZE_ORDER, storeReviews: { ...RV, reviews: visibleRv } , allReviews: RV.reviews };
 }
 
