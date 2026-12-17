@@ -17,25 +17,7 @@
    "productId": 68948864,
    "product": "شلوار اسلش مردانه مازراتی دبل کمر کشی بنددار سایز بزرگ",
    "name": "محمود احسانی زاده",
-   "variant": [
-    {
-     "id": 606274170,
-     "properties": [
-      {
-       "property": {
-        "id": 53,
-        "title": "سایز و رنگ",
-        "type": ""
-       },
-       "value": {
-        "id": 27558,
-        "title": "مشکی 2xl",
-        "value": ""
-       }
-      }
-     ]
-    }
-   ],
+   "variant": [],
    "photos": []
   },
   {
@@ -46,25 +28,7 @@
    "productId": 60209573,
    "product": "ست دو دکمه یقه دار مردانه",
    "name": "sh",
-   "variant": [
-    {
-     "id": 608030871,
-     "properties": [
-      {
-       "property": {
-        "id": 59,
-        "title": "رنگ و سایز",
-        "type": ""
-       },
-       "value": {
-        "id": 283986,
-        "title": "طوسی تیرهxl",
-        "value": ""
-       }
-      }
-     ]
-    }
-   ],
+   "variant": [],
    "photos": []
   },
   {
