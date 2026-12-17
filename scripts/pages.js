@@ -18,6 +18,8 @@ const STORE = {
   basalam: "https://basalam.com/piraysh",
   rubika: "https://rubika.ir/ellmarrt",
   rubikaOrder: "https://rubika.ir/aliegbal",
+  telegram: "https://t.me/ellmarrt",
+  bale: "https://ble.ir/ellmarrt",
   phones: ["09228167268", "09935291942"],
   address: "تبریز، بازار سرپوشیده، راسته بازار، روبروی بانک سپه",
   years: 60,
@@ -64,6 +66,7 @@ const I = {
   play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
   video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3z"/></svg>',
   chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.7 8.7 0 0 1-3.8-.9L3 20.5l1.6-4.9a8.3 8.3 0 0 1-1.1-4.1 8.5 8.5 0 0 1 8.5-8.5h.5a8.4 8.4 0 0 1 8.5 8v.5z"/></svg>',
+  tg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5 2 12.5l7 2.2M21 5l-3.5 15-5.5-4.3M21 5 9 14.7v5.3l3-3.3"/></svg>',
   copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
 };
 
@@ -217,11 +220,11 @@ ${o.body}
       <div>
         <div class="ftr-brand"><img src="${BASE}/assets/img/mark-light.svg" alt="${STORE.latin} — ${STORE.name}" width="48" height="48" loading="lazy" decoding="async"><div><span class="brand-fa"><b>${STORE.name}</b><i class="brand-dot" aria-hidden="true"></i></span><small class="brand-en">ELLMARRT <span>·</span> EST. TABRIZ</small></div></div>
         <p>${SITE.footer && SITE.footer.blurb ? esc(SITE.footer.blurb) : `${STORE.full}؛ بیش از ${fa(STORE.years)} سال فعالیت در ${STORE.bazaar}.`} پوشاک روزمره مردانه با پارچه انتخابی، قیمت بازار و سایزبندی واقعی تا {MAX}.</p>
-        <div class="social"><a href="${STORE.instagram}" target="_blank" rel="noopener" aria-label="اینستاگرام المارت">${I.ig}</a><a href="${STORE.basalam}" target="_blank" rel="noopener" aria-label="غرفه باسلام">${I.store}</a><a href="${STORE.rubika}" target="_blank" rel="noopener" aria-label="کانال روبیکا">${I.share}</a></div>
+        <div class="social"><a href="${STORE.instagram}" target="_blank" rel="noopener" aria-label="اینستاگرام المارت">${I.ig}</a><a href="${STORE.basalam}" target="_blank" rel="noopener" aria-label="غرفه باسلام">${I.store}</a><a href="${STORE.rubika}" target="_blank" rel="noopener" aria-label="کانال روبیکا">${I.share}</a><a href="${STORE.telegram}" target="_blank" rel="noopener" aria-label="کانال تلگرام المارت">${I.tg}</a><a href="${STORE.bale}" target="_blank" rel="noopener" aria-label="کانال بله المارت">${I.chat}</a></div>
       </div>
       <div><h2>فروشگاه</h2><ul>${hasOffers(ctx) ? `<li><a href="${BASE}/offers/">تخفیف‌های ویژه</a></li>` : ""}${Object.values(ctx.CATEGORIES).map((c) => `<li><a href="${BASE}/c/${c.slug}/">${c.name}</a></li>`).join("")}${col.colorPages(ctx).sort((x, y) => y.list.length - x.list.length).slice(0, 2).map((x) => `<li><a href="${BASE}${col.colorPath(ctx, x.cat, x.g)}">${col.colorTitle(x.cat, x.g)}</a></li>`).join("")}${price.pricePages(ctx).filter((x) => !x.cat).slice(0, 1).map((x) => `<li><a href="${BASE}${price.pricePath(ctx, x)}">${price.priceTitle(x)}</a></li>`).join("")}</ul></div>
       <div><h2>راهنما</h2><ul><li><a href="${BASE}/size-guide/">سایزیاب و جدول سایز</a></li><li><a href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a></li><li><a href="${BASE}/guide/">راهنمای خرید</a></li><li><a href="${BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر</a></li><li><a href="${BASE}/faq/">سوالات متداول</a></li><li><a href="${BASE}/shipping-returns/">ارسال و مرجوعی</a></li><li><a href="${BASE}/terms/">قوانین و مقررات</a></li><li><a href="${BASE}/privacy/">حریم خصوصی</a></li><li><a href="${BASE}/contact/">تماس با ما</a></li></ul></div>
-      <div><h2>المارت</h2><ul><li><a href="${BASE}/about/">داستان ما</a></li><li><a href="${BASE}/tabriz-bazaar/">حجره بازار تبریز</a></li><li><a href="${BASE}/wholesale/">خرید عمده</a></li><li><a href="${STORE.instagram}" target="_blank" rel="noopener">اینستاگرام <bdi dir="ltr" class="handle">@${STORE.igHandle}</bdi></a></li><li><a href="${STORE.basalam}" target="_blank" rel="noopener">غرفه در باسلام</a></li><li><a href="${STORE.rubika}" target="_blank" rel="noopener">کانال روبیکا</a></li>${STORE.phones.map((p)=>`<li><a href="tel:${p}" class="num">${fa0(p)}</a></li>`).join("")}<li>${STORE.address}</li></ul></div>
+      <div><h2>المارت</h2><ul><li><a href="${BASE}/about/">داستان ما</a></li><li><a href="${BASE}/tabriz-bazaar/">حجره بازار تبریز</a></li><li><a href="${BASE}/wholesale/">خرید عمده</a></li><li><a href="${STORE.instagram}" target="_blank" rel="noopener">اینستاگرام <bdi dir="ltr" class="handle">@${STORE.igHandle}</bdi></a></li><li><a href="${STORE.basalam}" target="_blank" rel="noopener">غرفه در باسلام</a></li><li><a href="${STORE.rubika}" target="_blank" rel="noopener">کانال روبیکا</a></li><li><a href="${STORE.telegram}" target="_blank" rel="noopener">کانال تلگرام</a></li><li><a href="${STORE.bale}" target="_blank" rel="noopener">کانال بله</a></li>${STORE.phones.map((p)=>`<li><a href="tel:${p}" class="num">${fa0(p)}</a></li>`).join("")}<li>${STORE.address}</li></ul></div>
     </div>
     <div class="ftr-wordmark" aria-hidden="true">ELLMARRT</div>
     <div class="ftr-enamad"><a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=8231857&Code=ZQzntmutXA6bnrpxEt6ENwwiuT1SjqJ3'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=8231857&Code=ZQzntmutXA6bnrpxEt6ENwwiuT1SjqJ3' alt='' width='96' height='96' loading='lazy' decoding='async' style='cursor:pointer' code='ZQzntmutXA6bnrpxEt6ENwwiuT1SjqJ3'></a></div>
@@ -492,7 +495,7 @@ const orgRef = (ctx) => ({
   name: `${STORE.name} (${STORE.latin})`,
   url: `${ctx.SITE_URL}/`,
   logo: orgLogo(ctx),
-  sameAs: [STORE.instagram, STORE.basalam, STORE.rubika],
+  sameAs: [STORE.instagram, STORE.basalam, STORE.rubika, STORE.telegram, STORE.bale],
 });
 const orgSchema = (ctx) => ({
   "@context": "https://schema.org", "@type": ["ClothingStore", "LocalBusiness", "Organization"], "@id": `${ctx.SITE_URL}/#store`,
@@ -507,7 +510,7 @@ const orgSchema = (ctx) => ({
   foundingDate: String(new Date().getFullYear() - STORE.years),
   knowsAbout: ["پوشاک مردانه", "لباس سایز بزرگ مردانه تا {MAX}", "شلوار اسلش مردانه", "تیشرت نخ پنبه مردانه", "هودی و دورس مردانه", "بازار سرپوشیده تبریز", "پخش عمده پوشاک مردانه"],
   identifier: { "@type": "PropertyValue", name: "کد تأیید دامنه اینماد", value: "25394575" },
-  sameAs: [STORE.instagram, STORE.basalam, STORE.rubika],
+  sameAs: [STORE.instagram, STORE.basalam, STORE.rubika, STORE.telegram, STORE.bale],
   telephone: "+98" + STORE.phones[0].slice(1),
   contactPoint: STORE.phones.map((p) => ({ "@type": "ContactPoint", telephone: "+98" + p.slice(1), contactType: "sales", areaServed: "IR", availableLanguage: ["fa", "az"] })),
   ...(ctx.storeReviews && ctx.storeReviews.count ? { aggregateRating: { "@type": "AggregateRating", ratingValue: ctx.storeReviews.average, ratingCount: ctx.storeReviews.count, bestRating: 5, worstRating: 1 } } : {}),

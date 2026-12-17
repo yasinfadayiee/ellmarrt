@@ -21,7 +21,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, STORE, I, fa0, fa, e
       `• تلفن تماس و پیامک سفارش: ${STORE.phones.map(fa0).join(" / ")}`,
       `• ثبت سفارش مستقیم و عمده در روبیکا: ${rubikaOrderHandle} (${STORE.rubikaOrder})`,
       `• خرید امن آنلاین با ضمانت باسلام: ${STORE.basalam}`,
-      `• کانال روبیکا: ${STORE.rubika} | اینستاگرام: ${STORE.instagram}`,
+      `• کانال روبیکا: ${STORE.rubika} | تلگرام: ${STORE.telegram} | بله: ${STORE.bale} | اینستاگرام: ${STORE.instagram}`,
       `• نشانی حضوری (${fa(STORE.years)} سال سابقه در ${STORE.bazaar}): ${STORE.address}`,
       "• پاسخ‌گویی و خرید حضوری: در ساعات کاری بازار سرپوشیده تبریز (سفارش آنلاین و ثبت پیام شبانه‌روزی)",
       "• زمان ارسال: ارسال روز اول کاری به سراسر ایران با پست پیشتاز/سفارشی و پیک موتوری داخل شهر تبریز",
@@ -47,6 +47,8 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, STORE, I, fa0, fa, e
     ${STORE.phones.map((p, i) => `<a class="ccard" href="tel:${p}">${I.phone}<span><b class="num">${fa0(p)}</b><small>${i === 0 ? "ثبت سفارش و مشاوره" : "ثبت سفارش و خرید عمده"}</small></span></a>`).join("")}
     <a class="ccard" href="${STORE.rubikaOrder}" target="_blank" rel="noopener">${I.store}<span><b>روبیکا <bdi dir="ltr" class="handle">@aliegbal</bdi></b><small>ثبت سفارش در پیام‌رسان</small></span></a>
     <a class="ccard" href="${STORE.rubika}" target="_blank" rel="noopener">${I.share}<span><b>کانال روبیکا <bdi dir="ltr" class="handle">@ellmarrt</bdi></b><small>جدیدترین مدل‌ها و موجودی</small></span></a>
+    <a class="ccard" href="${STORE.telegram}" target="_blank" rel="noopener">${I.tg}<span><b>کانال تلگرام <bdi dir="ltr" class="handle">@ellmarrt</bdi></b><small>مدل‌های جدید و تخفیف‌ها</small></span></a>
+    <a class="ccard" href="${STORE.bale}" target="_blank" rel="noopener">${I.chat}<span><b>کانال بله <bdi dir="ltr" class="handle">@ellmarrt</bdi></b><small>کاتالوگ و اطلاع‌رسانی سریع</small></span></a>
     <a class="ccard" href="${STORE.instagram}" target="_blank" rel="noopener">${I.ig}<span><b>اینستاگرام <bdi dir="ltr" class="handle">@${STORE.igHandle}</bdi></b><small>عکس‌ها و استوری محصولات</small></span></a>
     <a class="ccard" href="${STORE.basalam}" target="_blank" rel="noopener">${I.bag}<span><b>غرفه باسلام</b><small>خرید امن آنلاین</small></span></a>
   </div>
