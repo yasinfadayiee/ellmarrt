@@ -110,6 +110,8 @@ function parseArgs(argv) {
     requireFreshPhoto: false,
     retryRubika: false,
     refreshCaptions: false,
+    autoPlan: false,
+    autoPublish: false,
     ids: [],
     limit: 0,
     platform: "all",
@@ -122,6 +124,8 @@ function parseArgs(argv) {
     else if (a === "--require-fresh-photo") args.requireFreshPhoto = true;
     else if (a === "--retry-rubika") args.retryRubika = true;
     else if (a === "--refresh-captions") args.refreshCaptions = true;
+    else if (a === "--auto-plan") args.autoPlan = true;
+    else if (a === "--auto-publish") args.autoPublish = true;
     else if (a === "--normalize-photo" && argv[i + 1]) args.normalizePhoto = argv[++i];
     else if (a === "--out" && argv[i + 1]) args.out = argv[++i];
     else if (a === "--slot" && argv[i + 1]) args.slot = String(argv[++i]).toLowerCase();
@@ -528,6 +532,21 @@ function buildWelcomePayload(products, maxLetter) {
         [{ text: "خرید امن از غرفه باسلام", url: "https://basalam.com/piraysh" }],
       ],
     },
+    rubikaKeypad: {
+      rows: [
+        {
+          buttons: [
+            { id: "shop_btn", type: "Link", button_text: "مشاهده کلکسیون در سایت", url: `${SITE_URL}/shop/` },
+            { id: "size_btn", type: "Link", button_text: "سایزیاب ۱۰ ثانیه‌ای", url: `${SITE_URL}/size-guide/` },
+          ],
+        },
+        {
+          buttons: [
+            { id: "basalam_btn", type: "Link", button_text: "خرید امن از غرفه باسلام", url: "https://basalam.com/piraysh" },
+          ],
+        },
+      ],
+    },
   };
 }
 
@@ -655,6 +674,16 @@ function buildProductPayload(p, CATEGORIES, opts = {}) {
           { text: "جدول سایز و جزئیات سایت", url: productUrl },
           { text: "خرید امن از باسلام", url: p.buyUrl },
         ],
+      ],
+    },
+    rubikaKeypad: {
+      rows: [
+        {
+          buttons: [
+            { id: "size_btn", type: "Link", button_text: "جدول سایز و جزئیات سایت", url: productUrl },
+            { id: "buy_btn", type: "Link", button_text: "خرید امن از باسلام", url: p.buyUrl },
+          ],
+        },
       ],
     },
   };
@@ -951,7 +980,7 @@ async function editBaleCaption(token, chatId, messageId, payload) {
   };
 }
 
-function uploadRubikaWithCurl(uploadUrl, jpegBuf, maxTimeSec = 30) {
+function uploadRubikaWithCurl(uploadUrl, jpegBuf, maxTimeSec = 15, connectTimeoutSec = 6) {
   const tmpPath = path.join(os.tmpdir(), `ellmarrt-rubika-${process.pid}-${Date.now()}.jpg`);
   fs.writeFileSync(tmpPath, jpegBuf);
   try {
@@ -961,7 +990,7 @@ function uploadRubikaWithCurl(uploadUrl, jpegBuf, maxTimeSec = 30) {
         "-4",
         "-sS",
         "--connect-timeout",
-        "10",
+        String(connectTimeoutSec),
         "--max-time",
         String(maxTimeSec),
         "-F",
@@ -1003,8 +1032,8 @@ async function sendRubika(token, chatId, jpegBuf, payload, opts = {}) {
     (upRes.data && upRes.data.file_id) ||
     (upRes.data && upRes.data.data && upRes.data.data.file_id);
   let curlFallback = null;
-  if (!fileId && (opts.retryMode || upRes.status !== 0 || (process.platform === "win32" && upRes.phase !== "connect"))) {
-    curlFallback = uploadRubikaWithCurl(uploadUrl, jpegBuf, opts.retryMode ? 35 : 15);
+  if (!fileId && (opts.retryMode || upRes.status !== 0 || process.platform === "win32")) {
+    curlFallback = uploadRubikaWithCurl(uploadUrl, jpegBuf, opts.retryMode ? 35 : 15, opts.retryMode ? 10 : 6);
     fileId =
       (curlFallback.data && curlFallback.data.file_id) ||
       (curlFallback.data && curlFallback.data.data && curlFallback.data.data.file_id) ||
@@ -1026,25 +1055,157 @@ async function sendRubika(token, chatId, jpegBuf, payload, opts = {}) {
       curlFallback,
     };
   }
-  let sendRes = await httpsJson(`${base}/sendFile`, "POST", {
-    chat_id: chatId,
-    file_id: fileId,
-    text: payload.plainCaption,
-  });
-  if (!(sendRes.data && sendRes.data.status === "OK")) {
-    sendRes = await httpsJson(`${base}/sendMessage`, "POST", {
+  let usedInlineKeypadDirect = false;
+  let sendRes = payload.rubikaKeypad
+    ? await httpsJson(`${base}/sendFile`, "POST", {
+        chat_id: chatId,
+        file_id: fileId,
+        text: payload.plainCaption,
+        inline_keypad: payload.rubikaKeypad,
+      })
+    : null;
+  if (sendRes && sendRes.data && sendRes.data.status === "OK") {
+    usedInlineKeypadDirect = true;
+  } else {
+    sendRes = await httpsJson(`${base}/sendFile`, "POST", {
       chat_id: chatId,
       file_id: fileId,
       text: payload.plainCaption,
     });
+    if (!(sendRes.data && sendRes.data.status === "OK")) {
+      sendRes = await httpsJson(`${base}/sendMessage`, "POST", {
+        chat_id: chatId,
+        file_id: fileId,
+        text: payload.plainCaption,
+      });
+    }
   }
   const ok = Boolean(sendRes.data && sendRes.data.status === "OK");
+  const messageId = (sendRes.data && sendRes.data.data && sendRes.data.data.message_id) || null;
+  let keypadAttached = usedInlineKeypadDirect;
+  if (ok && messageId && !usedInlineKeypadDirect && payload.rubikaKeypad) {
+    const kpRes = await httpsJson(`${base}/editMessageKeypad`, "POST", {
+      chat_id: chatId,
+      message_id: String(messageId),
+      inline_keypad: payload.rubikaKeypad,
+    });
+    keypadAttached = Boolean(kpRes.data && kpRes.data.status === "OK");
+  }
   return {
     ok,
-    messageId: (sendRes.data && sendRes.data.data && sendRes.data.data.message_id) || null,
+    messageId,
     fileId,
+    keypadAttached,
     error: ok ? null : sendRes,
   };
+}
+
+async function editRubikaMessage(token, chatId, messageId, payload) {
+  const base = `https://botapi.rubika.ir/v3/${token}`;
+  const txtRes = await httpsJson(`${base}/editMessageText`, "POST", {
+    chat_id: chatId,
+    message_id: String(messageId),
+    text: payload.plainCaption,
+  });
+  let kpRes = null;
+  if (payload.rubikaKeypad) {
+    kpRes = await httpsJson(`${base}/editMessageKeypad`, "POST", {
+      chat_id: chatId,
+      message_id: String(messageId),
+      inline_keypad: payload.rubikaKeypad,
+    });
+  }
+  const ok = Boolean(txtRes.data && txtRes.data.status === "OK");
+  return {
+    ok,
+    keypadOk: Boolean(kpRes && kpRes.data && kpRes.data.status === "OK"),
+    messageId,
+    error: ok ? null : txtRes,
+    keypadResp: kpRes,
+  };
+}
+
+function syncRepoForChannels() {
+  const git = (args, opts = {}) => execFileSync("git", args, { cwd: ROOT, encoding: "utf8", ...opts });
+  git(["fetch", "origin", "main"]);
+  const localHead = git(["rev-parse", "HEAD"]).trim();
+  const remoteHead = git(["rev-parse", "origin/main"]).trim();
+  if (localHead === remoteHead) return { synced: true, action: "up_to_date", head: localHead.slice(0, 8) };
+  const dirty = git(["status", "--porcelain"])
+    .split(/\r?\n/)
+    .filter(Boolean)
+    .map((l) => l.slice(3).trim().replace(/^"|"$/g, ""));
+  const nonDocs = dirty.filter((p) => !p.startsWith("docs/"));
+  if (nonDocs.length > 0) {
+    return { synced: false, action: "skipped_dirty_non_docs", dirty: nonDocs };
+  }
+  if (dirty.length > 0) {
+    git(["checkout", "--", "docs"]);
+  }
+  git(["pull", "--ff-only", "origin", "main"]);
+  return { synced: true, action: "pulled", head: git(["rev-parse", "HEAD"]).trim().slice(0, 8) };
+}
+
+function commitAndPushChannelState(productId) {
+  const git = (args, opts = {}) => execFileSync("git", args, { cwd: ROOT, encoding: "utf8", ...opts });
+  const changed = git(["status", "--porcelain", "--", "data/channel-posted.json"]).trim();
+  if (!changed) return { committed: false, pushed: false };
+  git(["add", "data/channel-posted.json"]);
+  git([
+    "-c",
+    "user.name=yasinfadayiee",
+    "-c",
+    "user.email=yasinfadayiee@users.noreply.github.com",
+    "commit",
+    "-m",
+    `chore(channels): post daily fresh lookbook ${productId}`,
+  ]);
+  git(["push", "origin", "main"]);
+  return { committed: true, pushed: true, head: git(["rev-parse", "HEAD"]).trim().slice(0, 8) };
+}
+
+async function flushRubikaRetries(cfg, state, products, CATEGORIES, maxLetter, dryRun = false) {
+  const retryReport = { action: "retry-rubika", dryRun, attempted: [] };
+  if (!(state.welcome.rubika && state.welcome.rubika.ok)) {
+    const wp = buildWelcomePayload(products, maxLetter);
+    if (fs.existsSync(wp.photoPath)) {
+      const res = dryRun
+        ? { ok: true, dryRun: true }
+        : await sendRubika(cfg.rubika.token, cfg.rubika.chatId, await encodeJpeg(wp.photoPath), wp, { retryMode: true });
+      retryReport.attempted.push({ kind: "welcome", result: res });
+      if (res.ok && !dryRun) {
+        state.welcome.rubika = { ok: true, messageId: res.messageId || null, at: new Date().toISOString() };
+        saveState(state);
+      }
+      if (res.vpnHint) {
+        return { ...retryReport, abortedEarly: "rubika_upload_timeout_vpn" };
+      }
+    }
+  }
+  for (const [idStr, entry] of Object.entries(state.products)) {
+    const p = products.find((x) => x.id === Number(idStr));
+    if (!p || !p.inStock) continue;
+    const looks = Array.isArray(entry.looks) && entry.looks.length ? entry.looks : [entry];
+    for (const look of looks) {
+      if (look.rubika && look.rubika.ok) continue;
+      const pp = buildProductPayload(p, CATEGORIES, { photoPath: look.photoFile || null });
+      if (!fs.existsSync(pp.photoPath)) continue;
+      const res = dryRun
+        ? { ok: true, dryRun: true, photo: pp.photoPath }
+        : await sendRubika(cfg.rubika.token, cfg.rubika.chatId, await encodeJpeg(pp.photoPath), pp, { retryMode: true });
+      retryReport.attempted.push({ id: p.id, comboKey: look.comboKey || null, result: res });
+      if (res.ok && !dryRun) {
+        look.rubika = { ok: true, messageId: res.messageId || null, at: new Date().toISOString() };
+        if (look !== entry) entry.rubika = look.rubika;
+        saveState(state);
+      }
+      if (res.vpnHint) {
+        return { ...retryReport, abortedEarly: "rubika_upload_timeout_vpn" };
+      }
+      await sleep(1200);
+    }
+  }
+  return retryReport;
 }
 
 function validateFreshPhoto(p, photoPath, state, requireFresh) {
@@ -1074,9 +1235,49 @@ function validateFreshPhoto(p, photoPath, state, requireFresh) {
 (async () => {
   loadExternalEnv();
   const args = parseArgs(process.argv.slice(2));
+
+  if (args.autoPlan) {
+    let syncRes = null;
+    try {
+      syncRes = syncRepoForChannels();
+    } catch (err) {
+      syncRes = { synced: false, error: err.message };
+    }
+    const { products, CATEGORIES } = load();
+    const state = readState();
+    const plan = planNext(products, CATEGORIES, state, { forcedId: args.ids.length ? args.ids[0] : null, slot: args.slot });
+    plan.pendingImageJsonRel = ".cache/channel-looks/pending-image.json";
+    plan.sync = syncRes;
+    const outPath = path.resolve(ROOT, args.out || ".cache/channel-looks/pending-plan.json");
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, JSON.stringify(plan, null, 2) + "\n", "utf8");
+    console.log(JSON.stringify(plan, null, 2));
+    return;
+  }
+
   const { products, CATEGORIES } = load();
   const maxLetter = maxLetterOf(products);
   const state = readState();
+
+  if (args.autoPublish) {
+    const planFile = path.join(LOOKS_DIR, "pending-plan.json");
+    const imgFile = path.join(LOOKS_DIR, "pending-image.json");
+    if (!fs.existsSync(planFile) || !fs.existsSync(imgFile)) {
+      throw new Error("Missing .cache/channel-looks/pending-plan.json or pending-image.json");
+    }
+    const plan = JSON.parse(fs.readFileSync(planFile, "utf8"));
+    const imgInfo = JSON.parse(fs.readFileSync(imgFile, "utf8"));
+    const genPath = imgInfo.generatedImagePath;
+    if (!genPath || !fs.existsSync(genPath)) {
+      throw new Error(`Generated image not found: ${genPath}`);
+    }
+    await normalizeLookPhoto(genPath, plan.suggestedOutputPathRel);
+    args.ids = [Number(plan.id)];
+    args.photo = plan.suggestedOutputPathRel;
+    args.combo = plan.comboKey;
+    args.requireFreshPhoto = true;
+    args.platform = "all";
+  }
 
   if (args.normalizePhoto) {
     if (!args.out) {
@@ -1137,20 +1338,22 @@ function validateFreshPhoto(p, photoPath, state, requireFresh) {
     const refreshReport = { action: "refresh-captions", dryRun: args.dryRun, platforms: targets, welcome: {}, products: [] };
     const wp = buildWelcomePayload(products, maxLetter);
     for (const t of targets) {
-      if (t !== "telegram" && t !== "bale") continue;
+      if (t !== "telegram" && t !== "bale" && t !== "rubika") continue;
       const wEntry = state.welcome[t];
       if (!wEntry || !wEntry.ok || !wEntry.messageId) continue;
       if (args.dryRun) {
         refreshReport.welcome[t] = {
           messageId: wEntry.messageId,
-          length: t === "telegram" ? wp.htmlCaption.length : wp.baleCaption.length,
-          caption: t === "telegram" ? wp.htmlCaption : wp.baleCaption,
+          length: t === "telegram" ? wp.htmlCaption.length : t === "bale" ? wp.baleCaption.length : wp.plainCaption.length,
+          caption: t === "telegram" ? wp.htmlCaption : t === "bale" ? wp.baleCaption : wp.plainCaption,
         };
       } else {
         const res =
           t === "telegram"
             ? await editTelegramCaption(cfg.telegram.token, cfg.telegram.chatId, wEntry.messageId, wp)
-            : await editBaleCaption(cfg.bale.token, cfg.bale.chatId, wEntry.messageId, wp);
+            : t === "bale"
+              ? await editBaleCaption(cfg.bale.token, cfg.bale.chatId, wEntry.messageId, wp)
+              : await editRubikaMessage(cfg.rubika.token, cfg.rubika.chatId, wEntry.messageId, wp);
         refreshReport.welcome[t] = res;
         await sleep(500);
       }
@@ -1165,7 +1368,7 @@ function validateFreshPhoto(p, photoPath, state, requireFresh) {
       const pp = buildProductPayload(p, CATEGORIES, {});
       const row = { id: p.id, title: shortTitle(p), results: {} };
       for (const t of targets) {
-        if (t !== "telegram" && t !== "bale") continue;
+        if (t !== "telegram" && t !== "bale" && t !== "rubika") continue;
         const msgIds = new Set();
         const looks = Array.isArray(entry.looks) ? entry.looks : [];
         for (const look of looks) {
@@ -1177,8 +1380,8 @@ function validateFreshPhoto(p, photoPath, state, requireFresh) {
         if (args.dryRun) {
           row.results[t] = {
             messageIds: [...msgIds],
-            length: t === "telegram" ? pp.htmlCaption.length : pp.baleCaption.length,
-            caption: t === "telegram" ? pp.htmlCaption : pp.baleCaption,
+            length: t === "telegram" ? pp.htmlCaption.length : t === "bale" ? pp.baleCaption.length : pp.plainCaption.length,
+            caption: t === "telegram" ? pp.htmlCaption : t === "bale" ? pp.baleCaption : pp.plainCaption,
           };
         } else {
           row.results[t] = [];
@@ -1186,7 +1389,9 @@ function validateFreshPhoto(p, photoPath, state, requireFresh) {
             const res =
               t === "telegram"
                 ? await editTelegramCaption(cfg.telegram.token, cfg.telegram.chatId, msgId, pp)
-                : await editBaleCaption(cfg.bale.token, cfg.bale.chatId, msgId, pp);
+                : t === "bale"
+                  ? await editBaleCaption(cfg.bale.token, cfg.bale.chatId, msgId, pp)
+                  : await editRubikaMessage(cfg.rubika.token, cfg.rubika.chatId, msgId, pp);
             row.results[t].push(res);
             await sleep(500);
           }
@@ -1203,52 +1408,12 @@ function validateFreshPhoto(p, photoPath, state, requireFresh) {
       console.error("Missing RUBIKA_BOT_TOKEN");
       process.exit(1);
     }
-    const retryReport = { action: "retry-rubika", dryRun: args.dryRun, attempted: [] };
-    if (!(state.welcome.rubika && state.welcome.rubika.ok)) {
-      const wp = buildWelcomePayload(products, maxLetter);
-      if (fs.existsSync(wp.photoPath)) {
-        const res = args.dryRun
-          ? { ok: true, dryRun: true }
-          : await sendRubika(cfg.rubika.token, cfg.rubika.chatId, await encodeJpeg(wp.photoPath), wp, { retryMode: true });
-        retryReport.attempted.push({ kind: "welcome", result: res });
-        if (res.ok && !args.dryRun) {
-          state.welcome.rubika = { ok: true, messageId: res.messageId || null, at: new Date().toISOString() };
-          saveState(state);
-        }
-        if (res.vpnHint) {
-          console.log(JSON.stringify({ ...retryReport, abortedEarly: "rubika_upload_timeout_vpn" }, null, 2));
-          process.exitCode = 1;
-          return;
-        }
-      }
-    }
-    for (const [idStr, entry] of Object.entries(state.products)) {
-      const p = products.find((x) => x.id === Number(idStr));
-      if (!p || !p.inStock) continue;
-      const looks = Array.isArray(entry.looks) && entry.looks.length ? entry.looks : [entry];
-      for (const look of looks) {
-        if (look.rubika && look.rubika.ok) continue;
-        const pp = buildProductPayload(p, CATEGORIES, { photoPath: look.photoFile || null });
-        if (!fs.existsSync(pp.photoPath)) continue;
-        const res = args.dryRun
-          ? { ok: true, dryRun: true, photo: pp.photoPath }
-          : await sendRubika(cfg.rubika.token, cfg.rubika.chatId, await encodeJpeg(pp.photoPath), pp, { retryMode: true });
-        retryReport.attempted.push({ id: p.id, comboKey: look.comboKey || null, result: res });
-        if (res.ok && !args.dryRun) {
-          look.rubika = { ok: true, messageId: res.messageId || null, at: new Date().toISOString() };
-          if (look !== entry) entry.rubika = look.rubika;
-          saveState(state);
-        }
-        if (res.vpnHint) {
-          console.log(JSON.stringify({ ...retryReport, abortedEarly: "rubika_upload_timeout_vpn" }, null, 2));
-          process.exitCode = 1;
-          return;
-        }
-        await sleep(1200);
-      }
-    }
+    const retryReport = await flushRubikaRetries(cfg, state, products, CATEGORIES, maxLetter, args.dryRun);
     console.log(JSON.stringify(retryReport, null, 2));
-    if (retryReport.attempted.length > 0 && !retryReport.attempted.some((a) => a.result && a.result.ok)) {
+    if (
+      retryReport.abortedEarly ||
+      (retryReport.attempted.length > 0 && !retryReport.attempted.some((a) => a.result && a.result.ok))
+    ) {
       process.exitCode = 1;
     }
     return;
@@ -1409,6 +1574,17 @@ function validateFreshPhoto(p, photoPath, state, requireFresh) {
       if (idx < selected.length - 1) await sleep(1800);
     }
     report.products.push(row);
+  }
+
+  if (args.autoPublish && !args.dryRun) {
+    if (report.products[0] && report.products[0].results && report.products[0].results.rubika && report.products[0].results.rubika.ok) {
+      report.rubikaFlush = await flushRubikaRetries(cfg, state, products, CATEGORIES, maxLetter, false);
+    }
+    try {
+      report.git = commitAndPushChannelState(args.ids[0]);
+    } catch (err) {
+      report.git = { committed: false, error: err.message };
+    }
   }
 
   console.log(JSON.stringify(report, null, 2));
