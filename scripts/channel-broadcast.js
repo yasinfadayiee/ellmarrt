@@ -110,6 +110,7 @@ function parseArgs(argv) {
     requireFreshPhoto: false,
     retryRubika: false,
     refreshCaptions: false,
+    syncBios: false,
     autoPlan: false,
     autoPublish: false,
     ids: [],
@@ -124,6 +125,7 @@ function parseArgs(argv) {
     else if (a === "--require-fresh-photo") args.requireFreshPhoto = true;
     else if (a === "--retry-rubika") args.retryRubika = true;
     else if (a === "--refresh-captions") args.refreshCaptions = true;
+    else if (a === "--sync-bios") args.syncBios = true;
     else if (a === "--auto-plan") args.autoPlan = true;
     else if (a === "--auto-publish") args.autoPublish = true;
     else if (a === "--normalize-photo" && argv[i + 1]) args.normalizePhoto = argv[++i];
@@ -198,6 +200,39 @@ function maxLetterOf(products) {
       .filter((s) => ORDER.includes(s))
       .sort((a, b) => ORDER.indexOf(b) - ORDER.indexOf(a))[0] || "6XL"
   );
+}
+
+function catEmoji(p) {
+  if (p.cat === "shorts" || /شلوارک/.test(String(p.title || ""))) return "🩳";
+  if (p.cat === "pants" || /شلوار/.test(String(p.title || ""))) return "👖";
+  if (p.cat === "polo") return "👔";
+  if (p.cat === "tshirt") return "👕";
+  return "🧥";
+}
+
+function compactMeasureLine(p) {
+  const m = measures(p);
+  if (!m || !Array.isArray(m.rows) || !m.rows.length) return null;
+  const active = new Set(liveSizes(p));
+  const candidates = active.size ? m.rows.filter(([sz]) => active.has(sz)) : m.rows;
+  const rows = candidates.length ? candidates : m.rows;
+  const picked = rows.length <= 2 ? rows : [rows[0], rows[rows.length - 1]];
+  const colPriority = ["عرض سینه", "دور کمر", "قد", "عرض شانه", "قد آستین", "فاق", "عرض ران"];
+  const cols = [...new Set([...colPriority, ...(m.cols || [])])];
+  const shortCol = { "عرض سینه": "سینه", "دور کمر": "کمر", "عرض شانه": "شانه", "قد آستین": "آستین", "عرض ران": "ران" };
+
+  return picked
+    .map(([sz, obj]) => {
+      const items = [];
+      for (const c of cols) {
+        if (obj[c] && items.length < 2) {
+          items.push(`${shortCol[c] || c} ${toFaDigits(obj[c])}`);
+        }
+      }
+      return items.length ? `${LRM}${sz}${RLM} (${items.join("، ")})` : null;
+    })
+    .filter(Boolean)
+    .join(" | ");
 }
 
 function summarizeMeasures(p) {
@@ -472,50 +507,84 @@ function saveState(state) {
   fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2) + "\n", "utf8");
 }
 
+function buildChannelBios(products, maxLetter) {
+  const years = (overrides && overrides.site && Number(overrides.site.years)) || 23;
+  const buildBio = (handle) =>
+    [
+      `🏛 ${fa(years)} سال تولید و پخش مستقیم از بازار سرپوشیده تبریز`,
+      "👕 تیشرت، پولوشرت، هودی، دورس و شلوار کتان و اسلش",
+      `📏 سایز ${LRM}L${RLM} تا ${LRM}${maxLetter} با جدول سانتی‌متری | ارسال روز اول`,
+      `🌐 سایت و سایزیاب: ${SITE_URL}`,
+      `💬 سفارش: ${LRM}${handle}${RLM} | 📞 ۰۹۲۲۸۱۶۷۲۶۸`,
+    ].join("\n");
+
+  const telegramBotShortDesc = `🏛 پوشاک مردانه المارت | بازار سرپوشیده تبریز • سایز ${LRM}L${RLM} تا ${LRM}${maxLetter} با سایزیاب دقیق • 🌐 ellmarrt.ir`;
+  const telegramBotDesc = [
+    "✨ به دستیار رسمی فروشگاه پوشاک مردانه «المارت» خوش آمدید",
+    "",
+    `🏛 ${fa(years)} سال تجربه تولید و پخش مستقیم از بازار سرپوشیده تبریز (راسته بازار، روبروی بانک سپه)`,
+    "",
+    "👕 تیشرت، پولوشرت، هودی، دورس و شلوار اسلش و کتان",
+    `📏 سایزبندی واقعی ${LRM}L${RLM} تا ${LRM}${maxLetter} با جدول دقیق سانتی‌متری`,
+    "🚀 ارسال روز اول کاری به سراسر کشور + ضمانت باسلام و اینماد",
+    "",
+    `🌐 سایت و سایزیاب ۱۰ ثانیه‌ای: ${SITE_URL}`,
+    `💬 مشاوره و سفارش: ${LRM}${TELEGRAM_ORDER_HANDLE}${RLM} | 📞 ۰۹۲۲۸۱۶۷۲۶۸`,
+  ].join("\n");
+
+  return {
+    telegramChannelDesc: buildBio(TELEGRAM_ORDER_HANDLE),
+    baleChannelDesc: buildBio(RUBIKA_ORDER_HANDLE),
+    rubikaChannelDesc: buildBio(RUBIKA_ORDER_HANDLE),
+    telegramBotShortDesc,
+    telegramBotDesc,
+  };
+}
+
 function buildWelcomePayload(products, maxLetter) {
   const inStockCount = products.filter((p) => p.inStock).length;
   const years = (overrides && overrides.site && Number(overrides.site.years)) || 23;
   const htmlCaption = [
-    "<b>پوشاک مردانه المارت | بازار سرپوشیده تبریز</b>",
-    `${fa(years)} سال تجربه تولید و عرضه مستقیم پوشاک مردانه و سایز بزرگ (راسته بازار، روبروی بانک سپه).`,
+    "🏛 <b>پوشاک مردانه المارت | بازار سرپوشیده تبریز</b>",
+    `✨ ${fa(years)} سال تجربه تولید و عرضه مستقیم پوشاک مردانه و سایز بزرگ (راسته بازار، روبروی بانک سپه).`,
     "",
-    `• بیش از ${fa(inStockCount)} مدل تیشرت، پولوشرت، هودی، دورس و شلوار`,
-    `• سایزبندی واقعی از ${LRM}L${RLM} تا <b>${LRM}${maxLetter}</b> با جدول دقیق سانتی‌متری`,
-    "• ارسال روز اول کاری به سراسر کشور و پیک فوری تبریز",
-    "• خرید امن با ضمانت باسلام و نماد اعتماد الکترونیکی",
+    `👕 بیش از ${fa(inStockCount)} مدل تیشرت، پولوشرت، هودی، دورس و شلوار`,
+    `📏 سایزبندی واقعی از ${LRM}L${RLM} تا <b>${LRM}${maxLetter}</b> با جدول دقیق سانتی‌متری`,
+    "🚀 ارسال روز اول کاری به سراسر کشور و پیک فوری تبریز",
+    "🛡 خرید امن با ضمانت باسلام و نماد اعتماد الکترونیکی",
     "",
-    `مشاوره و سفارش: ${LRM}${TELEGRAM_ORDER_HANDLE}`,
-    `تماس: ${LRM}${PHONE_PRIMARY}${RLM} — ${LRM}${PHONE_SECONDARY}`,
-    `کانال رسمی: ${LRM}${CHANNEL_HANDLE}`,
+    `💬 مشاوره و سفارش: ${LRM}${TELEGRAM_ORDER_HANDLE}`,
+    `📞 تماس: ${LRM}${PHONE_PRIMARY}${RLM} — ${LRM}${PHONE_SECONDARY}`,
+    `📣 کانال رسمی: ${LRM}${CHANNEL_HANDLE}`,
   ].join("\n");
 
   const baleCaption = [
-    "پوشاک مردانه المارت | بازار سرپوشیده تبریز",
-    `${fa(years)} سال تجربه تولید و عرضه مستقیم پوشاک مردانه و سایز بزرگ (راسته بازار، روبروی بانک سپه).`,
+    "🏛 پوشاک مردانه المارت | بازار سرپوشیده تبریز",
+    `✨ ${fa(years)} سال تجربه تولید و عرضه مستقیم پوشاک مردانه و سایز بزرگ (راسته بازار، روبروی بانک سپه).`,
     "",
-    `• بیش از ${fa(inStockCount)} مدل تیشرت، پولوشرت، هودی، دورس و شلوار`,
-    `• سایزبندی واقعی از ${LRM}L${RLM} تا ${LRM}${maxLetter} با جدول دقیق سانتی‌متری`,
-    "• ارسال روز اول کاری به سراسر کشور و پیک فوری تبریز",
-    "• خرید امن با ضمانت باسلام و نماد اعتماد الکترونیکی",
+    `👕 بیش از ${fa(inStockCount)} مدل تیشرت، پولوشرت، هودی، دورس و شلوار`,
+    `📏 سایزبندی واقعی از ${LRM}L${RLM} تا ${LRM}${maxLetter} با جدول دقیق سانتی‌متری`,
+    "🚀 ارسال روز اول کاری به سراسر کشور و پیک فوری تبریز",
+    "🛡 خرید امن با ضمانت باسلام و نماد اعتماد الکترونیکی",
     "",
-    `تماس و سفارش: ${LRM}${PHONE_PRIMARY}${RLM} — ${LRM}${PHONE_SECONDARY}`,
-    `کانال رسمی: ${LRM}${CHANNEL_HANDLE}`,
+    `📞 تماس و سفارش: ${LRM}${PHONE_PRIMARY}${RLM} — ${LRM}${PHONE_SECONDARY}`,
+    `📣 کانال رسمی: ${LRM}${CHANNEL_HANDLE}`,
   ].join("\n");
 
   const plainCaption = [
-    "پوشاک مردانه المارت | بازار سرپوشیده تبریز",
-    `${fa(years)} سال تجربه تولید و عرضه مستقیم پوشاک مردانه و سایز بزرگ (راسته بازار، روبروی بانک سپه).`,
+    "🏛 پوشاک مردانه المارت | بازار سرپوشیده تبریز",
+    `✨ ${fa(years)} سال تجربه تولید و عرضه مستقیم پوشاک مردانه و سایز بزرگ (راسته بازار، روبروی بانک سپه).`,
     "",
-    `• بیش از ${fa(inStockCount)} مدل تیشرت، پولوشرت، هودی، دورس و شلوار`,
-    `• سایزبندی واقعی از ${LRM}L${RLM} تا ${LRM}${maxLetter} با جدول دقیق سانتی‌متری`,
-    "• ارسال روز اول کاری به سراسر کشور و پیک فوری تبریز",
-    "• خرید امن با ضمانت باسلام و نماد اعتماد الکترونیکی",
+    `👕 بیش از ${fa(inStockCount)} مدل تیشرت، پولوشرت، هودی، دورس و شلوار`,
+    `📏 سایزبندی واقعی از ${LRM}L${RLM} تا ${LRM}${maxLetter} با جدول دقیق سانتی‌متری`,
+    "🚀 ارسال روز اول کاری به سراسر کشور و پیک فوری تبریز",
+    "🛡 خرید امن با ضمانت باسلام و نماد اعتماد الکترونیکی",
     "",
-    `سایت و سایزیاب:\n${SITE_URL}/size-guide/`,
-    `غرفه رسمی در باسلام:\nhttps://basalam.com/piraysh`,
-    `سفارش در روبیکا: ${LRM}${RUBIKA_ORDER_HANDLE}`,
-    `تماس: ${LRM}${PHONE_PRIMARY}${RLM} — ${LRM}${PHONE_SECONDARY}`,
-    `کانال رسمی: ${LRM}${CHANNEL_HANDLE}`,
+    `🌐 سایت و سایزیاب ۱۰ ثانیه‌ای:\n${SITE_URL}/size-guide/`,
+    `🛒 غرفه رسمی در باسلام:\nhttps://basalam.com/piraysh`,
+    `💬 سفارش در روبیکا: ${LRM}${RUBIKA_ORDER_HANDLE}`,
+    `📞 تماس: ${LRM}${PHONE_PRIMARY}${RLM} — ${LRM}${PHONE_SECONDARY}`,
+    `📣 کانال رسمی: ${LRM}${CHANNEL_HANDLE}`,
   ].join("\n");
 
   return {
@@ -526,10 +595,10 @@ function buildWelcomePayload(products, maxLetter) {
     replyMarkup: {
       inline_keyboard: [
         [
-          { text: "مشاهده محصولات در سایت", url: `${SITE_URL}/shop/` },
-          { text: "سایزیاب ۱۰ ثانیه‌ای", url: `${SITE_URL}/size-guide/` },
+          { text: "🛍 مشاهده محصولات در سایت", url: `${SITE_URL}/shop/` },
+          { text: "📏 سایزیاب ۱۰ ثانیه‌ای", url: `${SITE_URL}/size-guide/` },
         ],
-        [{ text: "خرید امن از غرفه باسلام", url: "https://basalam.com/piraysh" }],
+        [{ text: "🛒 خرید امن از غرفه باسلام", url: "https://basalam.com/piraysh" }],
       ],
     },
     rubikaKeypad: {
@@ -552,11 +621,13 @@ function buildWelcomePayload(products, maxLetter) {
 
 function buildProductPayload(p, CATEGORIES, opts = {}) {
   const title = shortTitle(p);
+  const emoji = catEmoji(p);
   const matLabel = cleanMaterialLabel(p.material);
   const hook = cleanEditorialHook(p, title, matLabel);
 
   const sizes = liveSizes(p);
   const sizeText = formatSizeLabel(sizes, p);
+  const measLine = compactMeasureLine(p);
 
   const activeColors = (p.colors || []).filter((_, idx) => (p.colorInStock || []).includes(idx));
   const attrColor = ((p.attrs || []).find(([k]) => k === "رنگ") || [])[1];
@@ -564,57 +635,69 @@ function buildProductPayload(p, CATEGORIES, opts = {}) {
     ? String(attrColor).replace(/\d+\.\s*/g, "").replace(/\s*\.\s*/g, "، ").replace(/\s+/g, " ").trim()
     : "";
   const colorLine = activeColors.length ? activeColors.join("، ") : cleanAttrColor;
+  const ratingText =
+    p.rating && p.rating.avg && p.rating.count > 0
+      ? `⭐️ امتیاز خریداران: ${toFaDigits(p.rating.avg)} از ۵ (${fa(p.rating.count)} نظر ثبت‌شده)`
+      : null;
 
   const dp = discountPct(p);
+  const savings = dp && p.oldPrice > p.price ? p.oldPrice - p.price : 0;
   const productUrl = `${SITE_URL}/p/${p.id}/`;
 
   const priceHtml = dp
-    ? [`قیمت اصلی: <s>${fa(p.oldPrice)} تومان</s>`, `<b>قیمت با ${fa(dp)}٪ تخفیف: ${fa(p.price)} تومان</b>`].join("\n")
-    : `<b>قیمت: ${fa(p.price)} تومان</b>`;
+    ? [
+        `🔥 <b>حراج ویژه (${fa(dp)}٪ تخفیف): ${fa(p.price)} تومان</b>`,
+        `🏷 قیمت قبل: <s>${fa(p.oldPrice)} تومان</s> (${fa(savings)} تومان سود خرید)`,
+      ].join("\n")
+    : `💰 <b>قیمت: ${fa(p.price)} تومان</b>`;
 
   const pricePlain = dp
-    ? [`قیمت اصلی: ${fa(p.oldPrice)} تومان`, `قیمت با ${fa(dp)}٪ تخفیف: ${fa(p.price)} تومان`].join("\n")
-    : `قیمت: ${fa(p.price)} تومان`;
+    ? [
+        `🔥 حراج ویژه (${fa(dp)}٪ تخفیف): ${fa(p.price)} تومان`,
+        `🏷 قیمت قبل: ${fa(p.oldPrice)} تومان (${fa(savings)} تومان سود خرید)`,
+      ].join("\n")
+    : `💰 قیمت: ${fa(p.price)} تومان`;
 
-  const htmlSpecs = [
-    matLabel ? `• جنس: ${escHtml(matLabel)}` : null,
-    `• سایز: ${escHtml(sizeText)}`,
-    colorLine ? `• رنگ: ${escHtml(colorLine)}` : null,
-  ]
-    .filter(Boolean)
-    .join("\n");
+  const buildSpecLines = (isHtml, includeMeasures = true) =>
+    [
+      matLabel ? (isHtml ? `🧵 جنس: <b>${escHtml(matLabel)}</b>` : `🧵 جنس: ${matLabel}`) : null,
+      `📏 سایز موجود: ${isHtml ? escHtml(sizeText) : sizeText}`,
+      includeMeasures && measLine ? `📐 قواره واقعی (سانتی‌متر): ${isHtml ? escHtml(measLine) : measLine}` : null,
+      colorLine ? `🎨 رنگ‌بندی: ${isHtml ? escHtml(colorLine) : colorLine}` : null,
+      ratingText ? (isHtml ? escHtml(ratingText) : ratingText) : null,
+    ]
+      .filter(Boolean)
+      .join("\n");
 
-  const plainSpecs = [
-    matLabel ? `• جنس: ${matLabel}` : null,
-    `• سایز: ${sizeText}`,
-    colorLine ? `• رنگ: ${colorLine}` : null,
-  ]
-    .filter(Boolean)
-    .join("\n");
+  const htmlSpecs = buildSpecLines(true, true);
+  const plainSpecs = buildSpecLines(false, true);
 
   const htmlFooter = [
-    "ارسال روز اول از بازار تبریز",
-    `سفارش تلگرام: ${LRM}${TELEGRAM_ORDER_HANDLE}`,
-    `تماس: ${LRM}${PHONE_PRIMARY}`,
+    "🚀 ارسال روز اول کاری از بازار سرپوشیده تبریز",
+    "🛡 ضمانت خرید امن باسلام و نماد اعتماد",
+    `💬 سفارش سریع تلگرام: ${LRM}${TELEGRAM_ORDER_HANDLE}`,
+    `📞 تماس و مشاوره: ${LRM}${PHONE_PRIMARY}`,
   ].join("\n");
 
   const baleFooter = [
-    "ارسال روز اول از بازار تبریز",
-    `تماس و سفارش: ${LRM}${PHONE_PRIMARY}`,
-    `کانال: ${LRM}${CHANNEL_HANDLE}`,
+    "🚀 ارسال روز اول کاری از بازار سرپوشیده تبریز",
+    "🛡 ضمانت خرید امن باسلام و نماد اعتماد",
+    `📞 تماس و سفارش: ${LRM}${PHONE_PRIMARY}`,
+    `📣 کانال رسمی: ${LRM}${CHANNEL_HANDLE}`,
   ].join("\n");
 
   const plainFooter = [
-    "ارسال روز اول از بازار تبریز",
-    `سفارش در روبیکا: ${LRM}${RUBIKA_ORDER_HANDLE}`,
-    `تماس: ${LRM}${PHONE_PRIMARY}`,
+    "🚀 ارسال روز اول کاری از بازار سرپوشیده تبریز",
+    "🛡 ضمانت خرید امن باسلام و نماد اعتماد",
+    `💬 سفارش در روبیکا: ${LRM}${RUBIKA_ORDER_HANDLE}`,
+    `📞 تماس و مشاوره: ${LRM}${PHONE_PRIMARY}`,
     "",
-    `جدول سایز و جزئیات:\n${productUrl}`,
-    `خرید امن از باسلام:\n${p.buyUrl}`,
+    `🌐 جدول سایز و جزئیات سایت:\n${productUrl}`,
+    `🛒 خرید امن از باسلام:\n${p.buyUrl}`,
   ].join("\n");
 
   let htmlCaption = [
-    [`<b>${escHtml(title)}</b>`, hook ? escHtml(hook) : null].filter(Boolean).join("\n"),
+    [`${emoji} <b>${escHtml(title)}</b>`, hook ? `✨ ${escHtml(hook)}` : null].filter(Boolean).join("\n"),
     htmlSpecs,
     priceHtml,
     htmlFooter,
@@ -622,12 +705,24 @@ function buildProductPayload(p, CATEGORIES, opts = {}) {
     .filter(Boolean)
     .join("\n\n");
 
-  if (htmlCaption.length > 1000) {
-    htmlCaption = [`<b>${escHtml(title)}</b>`, htmlSpecs, priceHtml, htmlFooter].filter(Boolean).join("\n\n");
+  if (htmlCaption.length > 980) {
+    htmlCaption = [
+      [`${emoji} <b>${escHtml(title)}</b>`, hook ? `✨ ${escHtml(hook)}` : null].filter(Boolean).join("\n"),
+      buildSpecLines(true, false),
+      priceHtml,
+      htmlFooter,
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+  }
+  if (htmlCaption.length > 980) {
+    htmlCaption = [`${emoji} <b>${escHtml(title)}</b>`, buildSpecLines(true, false), priceHtml, htmlFooter]
+      .filter(Boolean)
+      .join("\n\n");
   }
 
   let baleCaption = [
-    [title, hook || null].filter(Boolean).join("\n"),
+    [`${emoji} ${title}`, hook ? `✨ ${hook}` : null].filter(Boolean).join("\n"),
     plainSpecs,
     pricePlain,
     baleFooter,
@@ -636,7 +731,7 @@ function buildProductPayload(p, CATEGORIES, opts = {}) {
     .join("\n\n");
 
   let plainCaption = [
-    [title, hook || null].filter(Boolean).join("\n"),
+    [`${emoji} ${title}`, hook ? `✨ ${hook}` : null].filter(Boolean).join("\n"),
     plainSpecs,
     pricePlain,
     plainFooter,
@@ -671,8 +766,8 @@ function buildProductPayload(p, CATEGORIES, opts = {}) {
     replyMarkup: {
       inline_keyboard: [
         [
-          { text: "جدول سایز و جزئیات سایت", url: productUrl },
-          { text: "خرید امن از باسلام", url: p.buyUrl },
+          { text: "📏 جدول سایز و جزئیات سایت", url: productUrl },
+          { text: "🛒 خرید امن از باسلام", url: p.buyUrl },
         ],
       ],
     },
@@ -1332,6 +1427,51 @@ function validateFreshPhoto(p, photoPath, state, requireFresh) {
         process.exit(1);
       }
     }
+  }
+
+  if (args.syncBios) {
+    const bios = buildChannelBios(products, maxLetter);
+    const lengths = {
+      telegramChannelDesc: bios.telegramChannelDesc.length,
+      baleChannelDesc: bios.baleChannelDesc.length,
+      rubikaChannelDesc: bios.rubikaChannelDesc.length,
+      telegramBotShortDesc: bios.telegramBotShortDesc.length,
+      telegramBotDesc: bios.telegramBotDesc.length,
+    };
+    if (args.dryRun) {
+      console.log(JSON.stringify({ action: "sync-bios", dryRun: true, lengths, bios }, null, 2));
+      return;
+    }
+    const results = {};
+    if (targets.includes("telegram")) {
+      results.telegramChannel = await httpsJson(
+        `https://api.telegram.org/bot${cfg.telegram.token}/setChatDescription`,
+        "POST",
+        { chat_id: cfg.telegram.chatId, description: bios.telegramChannelDesc }
+      );
+      results.telegramBotShort = await httpsJson(
+        `https://api.telegram.org/bot${cfg.telegram.token}/setMyShortDescription`,
+        "POST",
+        { short_description: bios.telegramBotShortDesc }
+      );
+      results.telegramBotDesc = await httpsJson(
+        `https://api.telegram.org/bot${cfg.telegram.token}/setMyDescription`,
+        "POST",
+        { description: bios.telegramBotDesc }
+      );
+    }
+    if (targets.includes("bale")) {
+      results.baleChannel = await httpsJson(
+        `https://tapi.bale.ai/bot${cfg.bale.token}/setChatDescription`,
+        "POST",
+        { chat_id: cfg.bale.chatId, description: bios.baleChannelDesc }
+      );
+    }
+    if (targets.includes("rubika")) {
+      results.rubikaNote = "manual_in_app_required (Rubika Bot API v3 does not expose setChatDescription)";
+    }
+    console.log(JSON.stringify({ action: "sync-bios", dryRun: false, lengths, results, rubikaChannelDesc: bios.rubikaChannelDesc }, null, 2));
+    return;
   }
 
   if (args.refreshCaptions) {
