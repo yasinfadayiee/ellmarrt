@@ -522,7 +522,7 @@ function buildChannelBios(products, maxLetter) {
       "👕 تیشرت، پولوشرت، هودی، دورس و شلوار کتان و اسلش",
       `📏 سایز ${LRM}L${RLM} تا ${LRM}${maxLetter} با جدول سانتی‌متری | ارسال روز اول`,
       `🌐 سایت و سایزیاب: ${SITE_URL}`,
-      `💬 سفارش: ${LRM}${handle}${RLM} | 📞 ۰۹۲۲۸۱۶۷۲۶۸`,
+      `💬 سفارش: ${handle} | 📞 ۰۹۲۲۸۱۶۷۲۶۸`,
     ].join("\n");
 
   const telegramBotShortDesc = `🏛 پوشاک مردانه المارت | بازار سرپوشیده تبریز • سایز ${LRM}L${RLM} تا ${LRM}${maxLetter} با سایزیاب دقیق • 🌐 ellmarrt.ir`;
@@ -536,7 +536,7 @@ function buildChannelBios(products, maxLetter) {
     "🚀 ارسال روز اول کاری به سراسر کشور + ضمانت باسلام و اینماد",
     "",
     `🌐 سایت و سایزیاب ۱۰ ثانیه‌ای: ${SITE_URL}`,
-    `💬 مشاوره و سفارش: ${LRM}${TELEGRAM_ORDER_HANDLE}${RLM} | 📞 ۰۹۲۲۸۱۶۷۲۶۸`,
+    `💬 مشاوره و سفارش: ${TELEGRAM_ORDER_HANDLE} | 📞 ۰۹۲۲۸۱۶۷۲۶۸`,
   ].join("\n");
 
   return {
@@ -556,7 +556,7 @@ function buildWelcomePayload(products, maxLetter) {
     "👕 تیشرت، پولوشرت، هودی، دورس و شلوار",
     `📏 سایزبندی واقعی از ${LRM}L${RLM} تا <b>${LRM}${maxLetter}</b>`,
     "🚚 ارسال سریع به سراسر کشور + ضمانت باسلام",
-    `💬 سفارش: ${LRM}${TELEGRAM_ORDER_HANDLE}\n📞 تماس: ${LRM}${PHONE_PRIMARY}`,
+    `💬 سفارش: ${TELEGRAM_ORDER_HANDLE}\n📞 تماس: ${PHONE_PRIMARY}`,
   ].join("\n\n");
 
   const baleCaption = [
@@ -565,7 +565,16 @@ function buildWelcomePayload(products, maxLetter) {
     "👕 تیشرت، پولوشرت، هودی، دورس و شلوار",
     `📏 سایزبندی واقعی از ${LRM}L${RLM} تا ${LRM}${maxLetter}`,
     "🚚 ارسال سریع به سراسر کشور + ضمانت باسلام",
-    `💬 سفارش: ${LRM}${RUBIKA_ORDER_HANDLE}\n📞 تماس: ${LRM}${PHONE_PRIMARY}`,
+    `💬 سفارش: ${RUBIKA_ORDER_HANDLE}\n📞 تماس: ${PHONE_PRIMARY}`,
+  ].join("\n\n");
+
+  const baleHtmlCaption = [
+    "🏛 <b>پوشاک مردانه المارت | بازار تبریز</b>",
+    `✨ ${fa(years)} سال تولید و پخش مستقیم پوشاک مردانه`,
+    "👕 تیشرت، پولوشرت، هودی، دورس و شلوار",
+    `📏 سایزبندی واقعی از ${LRM}L${RLM} تا <b>${LRM}${maxLetter}</b>`,
+    "🚚 ارسال سریع به سراسر کشور + ضمانت باسلام",
+    `💬 سفارش: <a href="https://ble.ir/aliegbal">${RUBIKA_ORDER_HANDLE}</a>\n📞 تماس: ${PHONE_PRIMARY}`,
   ].join("\n\n");
 
   const plainCaption = [
@@ -574,7 +583,7 @@ function buildWelcomePayload(products, maxLetter) {
     "👕 تیشرت، پولوشرت، هودی، دورس و شلوار",
     `📏 سایزبندی واقعی از ${LRM}L${RLM} تا ${LRM}${maxLetter}`,
     "🚚 ارسال سریع به سراسر کشور + ضمانت باسلام",
-    `💬 سفارش: ${LRM}${RUBIKA_ORDER_HANDLE}\n📞 تماس: ${LRM}${PHONE_PRIMARY}`,
+    `💬 سفارش: ${RUBIKA_ORDER_HANDLE}\n📞 تماس: ${PHONE_PRIMARY}`,
     `🌐 مشاهده محصولات و سایزیاب:\n${SITE_URL}`,
   ].join("\n\n");
 
@@ -582,6 +591,7 @@ function buildWelcomePayload(products, maxLetter) {
     photoPath: path.join(ROOT, "assets", "img", "hero-campaign-1600.webp"),
     htmlCaption,
     baleCaption,
+    baleHtmlCaption,
     plainCaption,
     replyMarkup: {
       inline_keyboard: [
@@ -590,6 +600,18 @@ function buildWelcomePayload(products, maxLetter) {
           { text: "📏 سایزیاب ۱۰ ثانیه‌ای", url: `${SITE_URL}/size-guide/` },
         ],
         [{ text: "🛒 خرید امن از غرفه باسلام", url: "https://basalam.com/piraysh" }],
+      ],
+    },
+    baleReplyMarkup: {
+      inline_keyboard: [
+        [
+          { text: "🛍 مشاهده محصولات در سایت", url: `${SITE_URL}/shop/` },
+          { text: "📏 سایزیاب ۱۰ ثانیه‌ای", url: `${SITE_URL}/size-guide/` },
+        ],
+        [
+          { text: "🛒 خرید از باسلام", url: "https://basalam.com/piraysh" },
+          { text: "💬 پیام مستقیم سفارش (@aliegbal)", url: "https://ble.ir/aliegbal" },
+        ],
       ],
     },
     rubikaKeypad: {
@@ -642,7 +664,7 @@ function buildProductPayload(p, CATEGORIES, opts = {}) {
       ? `💰 <b>قیمت با تخفیف: ${fa(p.price)} تومان</b>\n<s>قیمت قبل: ${fa(p.oldPrice)} تومان</s>`
       : `💰 <b>قیمت: ${fa(p.price)} تومان</b>`,
     "🚚 ارسال سریع از بازار تبریز",
-    `💬 سفارش: ${LRM}${TELEGRAM_ORDER_HANDLE}\n📞 تماس: ${LRM}${PHONE_PRIMARY}`,
+    `💬 سفارش: ${TELEGRAM_ORDER_HANDLE}\n📞 تماس: ${PHONE_PRIMARY}`,
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -656,7 +678,21 @@ function buildProductPayload(p, CATEGORIES, opts = {}) {
       ? `💰 قیمت با تخفیف: ${fa(p.price)} تومان\n(قیمت قبل: ${fa(p.oldPrice)} تومان)`
       : `💰 قیمت: ${fa(p.price)} تومان`,
     "🚚 ارسال سریع از بازار تبریز",
-    `💬 سفارش: ${LRM}${RUBIKA_ORDER_HANDLE}\n📞 تماس: ${LRM}${PHONE_PRIMARY}`,
+    `💬 سفارش: ${RUBIKA_ORDER_HANDLE}\n📞 تماس: ${PHONE_PRIMARY}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+
+  let baleHtmlCaption = [
+    `${emoji} <b>${escHtml(title)}</b>`,
+    matLabel ? `🧵 جنس: ${escHtml(matLabel)}` : null,
+    `📏 سایز: ${escHtml(sizeText)}`,
+    colorLine ? `🎨 رنگ: ${escHtml(colorLine)}` : null,
+    dp
+      ? `💰 <b>قیمت با تخفیف: ${fa(p.price)} تومان</b>\n<s>قیمت قبل: ${fa(p.oldPrice)} تومان</s>`
+      : `💰 <b>قیمت: ${fa(p.price)} تومان</b>`,
+    "🚚 ارسال سریع از بازار تبریز",
+    `💬 سفارش: <a href="https://ble.ir/aliegbal">${RUBIKA_ORDER_HANDLE}</a>\n📞 تماس: ${PHONE_PRIMARY}`,
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -670,7 +706,7 @@ function buildProductPayload(p, CATEGORIES, opts = {}) {
       ? `💰 قیمت با تخفیف: ${fa(p.price)} تومان\n(قیمت قبل: ${fa(p.oldPrice)} تومان)`
       : `💰 قیمت: ${fa(p.price)} تومان`,
     "🚚 ارسال سریع از بازار تبریز",
-    `💬 سفارش: ${LRM}${RUBIKA_ORDER_HANDLE}\n📞 تماس: ${LRM}${PHONE_PRIMARY}`,
+    `💬 سفارش: ${RUBIKA_ORDER_HANDLE}\n📞 تماس: ${PHONE_PRIMARY}`,
     `🌐 جدول سایز و خرید آنلاین:\n${productUrl}`,
   ]
     .filter(Boolean)
@@ -679,6 +715,7 @@ function buildProductPayload(p, CATEGORIES, opts = {}) {
   if (opts.captionPlain) {
     plainCaption = opts.captionPlain.trim();
     baleCaption = opts.captionPlain.trim();
+    baleHtmlCaption = escHtml(plainCaption);
     htmlCaption = opts.captionHtml ? opts.captionHtml.trim() : escHtml(plainCaption);
   } else if (opts.captionHtml) {
     htmlCaption = opts.captionHtml.trim();
@@ -699,6 +736,7 @@ function buildProductPayload(p, CATEGORIES, opts = {}) {
     photoPath,
     htmlCaption,
     baleCaption,
+    baleHtmlCaption,
     plainCaption,
     replyMarkup: {
       inline_keyboard: [
@@ -706,6 +744,15 @@ function buildProductPayload(p, CATEGORIES, opts = {}) {
           { text: "📏 جدول سایز و جزئیات سایت", url: productUrl },
           { text: "🛒 خرید امن از باسلام", url: p.buyUrl },
         ],
+      ],
+    },
+    baleReplyMarkup: {
+      inline_keyboard: [
+        [
+          { text: "📏 جدول سایز و جزئیات سایت", url: productUrl },
+          { text: "🛒 خرید امن از باسلام", url: p.buyUrl },
+        ],
+        [{ text: "💬 پیام مستقیم سفارش (@aliegbal)", url: "https://ble.ir/aliegbal" }],
       ],
     },
     rubikaKeypad: {
@@ -931,23 +978,66 @@ async function sendTelegram(token, chatId, jpegBuf, payload, pin = false) {
   };
 }
 
+function buildRubikaMetadata(text) {
+  const parts = [];
+  const firstNewline = text.indexOf("\n");
+  const firstSpace = text.indexOf(" ");
+  if (firstSpace > 0 && firstNewline > firstSpace + 1) {
+    parts.push({
+      type: "Bold",
+      from_index: firstSpace + 1,
+      length: firstNewline - (firstSpace + 1),
+    });
+  }
+  const hIdx = text.indexOf(RUBIKA_ORDER_HANDLE);
+  if (hIdx >= 0) {
+    parts.push({
+      type: "Link",
+      from_index: hIdx,
+      length: RUBIKA_ORDER_HANDLE.length,
+      link_url: "https://rubika.ir/aliegbal",
+    });
+  }
+  parts.sort((a, b) => a.from_index - b.from_index);
+  return { meta_data_parts: parts };
+}
+
 async function sendBale(token, chatId, jpegBuf, payload, pin = false) {
-  const caption = payload.baleCaption || payload.plainCaption;
-  let res = await httpsMultipart(
-    `https://tapi.bale.ai/bot${token}/sendPhoto`,
-    {
-      chat_id: chatId,
-      caption,
-      reply_markup: JSON.stringify(payload.replyMarkup),
-    },
-    { photo: { buffer: jpegBuf, filename: "ellmarrt.jpg", contentType: "image/jpeg" } }
-  );
+  const plainCaption = payload.baleCaption || payload.plainCaption;
+  const htmlCaption = payload.baleHtmlCaption || null;
+  const markup = payload.baleReplyMarkup || payload.replyMarkup;
+  let htmlModeOk = false;
+  let res = null;
+  if (htmlCaption) {
+    res = await httpsMultipart(
+      `https://tapi.bale.ai/bot${token}/sendPhoto`,
+      {
+        chat_id: chatId,
+        caption: htmlCaption,
+        parse_mode: "HTML",
+        reply_markup: JSON.stringify(markup),
+      },
+      { photo: { buffer: jpegBuf, filename: "ellmarrt.jpg", contentType: "image/jpeg" } }
+    );
+    htmlModeOk = Boolean(res.data && res.data.ok);
+  }
+  if (!res || !res.data || !res.data.ok) {
+    res = await httpsMultipart(
+      `https://tapi.bale.ai/bot${token}/sendPhoto`,
+      {
+        chat_id: chatId,
+        caption: plainCaption,
+        reply_markup: JSON.stringify(markup),
+      },
+      { photo: { buffer: jpegBuf, filename: "ellmarrt.jpg", contentType: "image/jpeg" } }
+    );
+  }
   if (!res.data || !res.data.ok) {
     res = await httpsMultipart(
       `https://tapi.bale.ai/bot${token}/sendPhoto`,
       {
         chat_id: chatId,
-        caption,
+        caption: plainCaption,
       },
       { photo: { buffer: jpegBuf, filename: "ellmarrt.jpg", contentType: "image/jpeg" } }
     );
@@ -963,6 +1053,7 @@ async function sendBale(token, chatId, jpegBuf, payload, pin = false) {
   }
   return {
     ok,
+    htmlModeOk,
     messageId: ok ? res.data.result.message_id : null,
     pinned: Boolean(pinRes && pinRes.data && pinRes.data.ok),
     error: ok ? null : res,
@@ -990,23 +1081,40 @@ async function editTelegramCaption(token, chatId, messageId, payload) {
 }
 
 async function editBaleCaption(token, chatId, messageId, payload) {
-  const caption = payload.baleCaption || payload.plainCaption;
-  let res = await httpsJson(`https://tapi.bale.ai/bot${token}/editMessageCaption`, "POST", {
-    chat_id: chatId,
-    message_id: messageId,
-    caption,
-    reply_markup: payload.replyMarkup,
-  });
+  const plainCaption = payload.baleCaption || payload.plainCaption;
+  const htmlCaption = payload.baleHtmlCaption || null;
+  const markup = payload.baleReplyMarkup || payload.replyMarkup;
+  let htmlModeOk = false;
+  let res = null;
+  if (htmlCaption) {
+    res = await httpsJson(`https://tapi.bale.ai/bot${token}/editMessageCaption`, "POST", {
+      chat_id: chatId,
+      message_id: messageId,
+      caption: htmlCaption,
+      parse_mode: "HTML",
+      reply_markup: markup,
+    });
+    htmlModeOk = Boolean(res.data && res.data.ok);
+  }
+  if (!res || !res.data || !res.data.ok) {
+    res = await httpsJson(`https://tapi.bale.ai/bot${token}/editMessageCaption`, "POST", {
+      chat_id: chatId,
+      message_id: messageId,
+      caption: plainCaption,
+      reply_markup: markup,
+    });
+  }
   if (!res.data || !res.data.ok) {
     res = await httpsJson(`https://tapi.bale.ai/bot${token}/editMessageCaption`, "POST", {
       chat_id: chatId,
       message_id: messageId,
-      caption,
+      caption: plainCaption,
     });
   }
   const ok = Boolean(res.data && res.data.ok);
   return {
     ok,
+    htmlModeOk,
     messageId,
     error: ok ? null : res,
   };
@@ -1087,17 +1195,16 @@ async function sendRubika(token, chatId, jpegBuf, payload, opts = {}) {
       curlFallback,
     };
   }
-  let usedInlineKeypadDirect = false;
-  let sendRes = payload.rubikaKeypad
-    ? await httpsJson(`${base}/sendFile`, "POST", {
-        chat_id: chatId,
-        file_id: fileId,
-        text: payload.plainCaption,
-        inline_keypad: payload.rubikaKeypad,
-      })
-    : null;
-  if (sendRes && sendRes.data && sendRes.data.status === "OK") {
-    usedInlineKeypadDirect = true;
+  const metadata = buildRubikaMetadata(payload.plainCaption);
+  let metadataOk = false;
+  let sendRes = await httpsJson(`${base}/sendFile`, "POST", {
+    chat_id: chatId,
+    file_id: fileId,
+    text: payload.plainCaption,
+    metadata,
+  });
+  if (sendRes.data && sendRes.data.status === "OK") {
+    metadataOk = true;
   } else {
     sendRes = await httpsJson(`${base}/sendFile`, "POST", {
       chat_id: chatId,
@@ -1109,51 +1216,55 @@ async function sendRubika(token, chatId, jpegBuf, payload, opts = {}) {
         chat_id: chatId,
         file_id: fileId,
         text: payload.plainCaption,
+        metadata,
       });
+      if (sendRes.data && sendRes.data.status === "OK") {
+        metadataOk = true;
+      } else {
+        sendRes = await httpsJson(`${base}/sendMessage`, "POST", {
+          chat_id: chatId,
+          file_id: fileId,
+          text: payload.plainCaption,
+        });
+      }
     }
   }
   const ok = Boolean(sendRes.data && sendRes.data.status === "OK");
   const messageId = (sendRes.data && sendRes.data.data && sendRes.data.data.message_id) || null;
-  let keypadAttached = usedInlineKeypadDirect;
-  if (ok && messageId && !usedInlineKeypadDirect && payload.rubikaKeypad) {
-    const kpRes = await httpsJson(`${base}/editMessageKeypad`, "POST", {
-      chat_id: chatId,
-      message_id: String(messageId),
-      inline_keypad: payload.rubikaKeypad,
-    });
-    keypadAttached = Boolean(kpRes.data && kpRes.data.status === "OK");
-  }
   return {
     ok,
+    metadataOk,
     messageId,
     fileId,
-    keypadAttached,
     error: ok ? null : sendRes,
   };
 }
 
 async function editRubikaMessage(token, chatId, messageId, payload) {
   const base = `https://botapi.rubika.ir/v3/${token}`;
-  const txtRes = await httpsJson(`${base}/editMessageText`, "POST", {
+  const metadata = buildRubikaMetadata(payload.plainCaption);
+  let metadataOk = false;
+  let txtRes = await httpsJson(`${base}/editMessageText`, "POST", {
     chat_id: chatId,
     message_id: String(messageId),
     text: payload.plainCaption,
+    metadata,
   });
-  let kpRes = null;
-  if (payload.rubikaKeypad) {
-    kpRes = await httpsJson(`${base}/editMessageKeypad`, "POST", {
+  if (txtRes.data && txtRes.data.status === "OK") {
+    metadataOk = true;
+  } else {
+    txtRes = await httpsJson(`${base}/editMessageText`, "POST", {
       chat_id: chatId,
       message_id: String(messageId),
-      inline_keypad: payload.rubikaKeypad,
+      text: payload.plainCaption,
     });
   }
   const ok = Boolean(txtRes.data && txtRes.data.status === "OK");
   return {
     ok,
-    keypadOk: Boolean(kpRes && kpRes.data && kpRes.data.status === "OK"),
+    metadataOk,
     messageId,
     error: ok ? null : txtRes,
-    keypadResp: kpRes,
   };
 }
 
