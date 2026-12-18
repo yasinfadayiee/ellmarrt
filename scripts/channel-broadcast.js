@@ -3,21 +3,76 @@
 // NEVER commit credentials into the repository.
 //
 // Usage:
+//   node scripts/channel-broadcast.js --plan-next [--id 60937967] [--slot morning] [--out .cache/channel-looks/pending-plan.json]
+//   node scripts/channel-broadcast.js --normalize-photo src.png --out .cache/channel-looks/60937967-2026-12-18-morning.webp
+//   node scripts/channel-broadcast.js --id 60937967 --photo .cache/channel-looks/60937967-2026-12-18-morning.webp --combo "..." --require-fresh-photo
+//   node scripts/channel-broadcast.js --retry-rubika
 //   node scripts/channel-broadcast.js --dry-run --welcome --limit 4
-//   node scripts/channel-broadcast.js --welcome
-//   node scripts/channel-broadcast.js --ids 70914889,70908714,70923642,70925545
-//   node scripts/channel-broadcast.js --limit 2 --platform all
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const https = require("node:https");
+const crypto = require("node:crypto");
 const sharp = require("sharp");
 const { load } = require("./catalog");
+const { measures } = require("./measures");
+const { build: buildCopy } = require("./copy");
 
 const ROOT = path.join(__dirname, "..");
 const STATE_FILE = path.join(ROOT, "data", "channel-posted.json");
+const LOOKS_DIR = path.join(ROOT, ".cache", "channel-looks");
 const SITE_URL = "https://ellmarrt.ir";
 const ENV_FALLBACK = path.join(os.homedir(), ".gemini", "config", "ellmarrt-channels.env");
+
+const SCENES = [
+  { id: "valiasr-boutique-terrace", desc: "Minimalist walnut wood and travertine terrace outside a quiet menswear boutique in Tabriz Valiasr" },
+  { id: "tabriz-brick-arch", desc: "Sunlit aged Persian brick archway courtyard in historic Tabriz with clean natural daylight" },
+  { id: "travertine-gallery-steps", desc: "Modern cream travertine architectural gallery steps with soft shadows and calm neutral stone" },
+  { id: "walnut-espresso-lounge", desc: "Refined indoor walnut and warm lime-plaster menswear lounge beside a tall north window" },
+  { id: "concrete-loft-daylight", desc: "Clean architectural raw concrete loft balcony overlooking soft overcast city rooftops" },
+  { id: "elgoli-stone-balustrade", desc: "Quiet morning carved stone balustrade beside a park reflection walkway with bare trees in soft bokeh" },
+  { id: "atelier-cutting-window", desc: "Tailor atelier corner beside tall steel-mullioned windows with soft directional daylight" },
+  { id: "autumn-boulevard-bench", desc: "Clean metropolitan stone promenade beside mature cypress and plane trees in crisp daylight" },
+  { id: "warm-plaster-showroom", desc: "Understated menswear studio alcove with textured warm chalk plaster and brushed dark steel" },
+  { id: "mountain-overlook-road", desc: "Scenic high-altitude mountain overlook asphalt pull-off overlooking misty ridges before dusk" },
+  { id: "limestone-campus-stairs", desc: "Wide pale limestone architectural staircase with clean geometric shadow lines" },
+  { id: "dark-slate-studio", desc: "Minimalist textured charcoal Venetian plaster corner lit softly from one side by natural daylight" },
+  { id: "cedar-dressing-alcove", desc: "Modern cedar and dark bronze dressing corridor with soft indirect natural light" },
+  { id: "rainy-granite-sidewalk", desc: "Clean dark granite city sidewalk after light rain with soft distant warm shopfront bokeh" },
+  { id: "classic-sedan-garden-wall", desc: "Quiet residential stone garden wall beside a parked dark metallic sedan under soft overcast sky" },
+  { id: "carpet-gallery-hall", desc: "Quiet Tabriz artisan showroom corner with travertine floor, pale plaster wall, and soft gallery light" },
+  { id: "botanical-glass-corridor", desc: "Minimalist conservatory walkway with dark steel window mullions and muted green foliage behind" },
+  { id: "brick-patio-winter-sun", desc: "Handmade Persian brick patio terrace catching low warm afternoon sunlight" },
+  { id: "cobblestone-tabriz-alley", desc: "Clean historic cobblestone walkway beside a carved dark oak doorway in Tabriz" },
+  { id: "library-atrium-stone", desc: "Modern cultural center granite atrium landing with tall glass facade daylight" },
+  { id: "marble-stair-landing", desc: "Sleek vein-cut warm marble stair landing with bronze handrail and diffused skylight" },
+  { id: "pine-grove-walkway", desc: "Clean stone park walkway bordered by dark pine trunks in crisp outdoor air" },
+  { id: "terracotta-rooftop-corner", desc: "Calm terracotta-and-stone apartment balcony overlooking muted urban skyline" },
+  { id: "espresso-bar-outdoor", desc: "Minimalist outdoor stone coffee counter with matte black steel accents in morning light" },
+];
+
+const FRAMINGS = [
+  { id: "three-quarter-standing", desc: "Three-quarter length natural standing lookbook portrait showing fit, drape, collar/waist, and hem clearly" },
+  { id: "candid-walking", desc: "Mid-stride candid lifestyle walking shot at a gentle three-quarter angle showing fabric movement and natural silhouette" },
+  { id: "relaxed-seated", desc: "Relaxed seated or leaning architectural pose highlighting fabric weave, pocket/stitch details, and comfortable cut" },
+  { id: "mid-shot-detail", desc: "Clean waist-up or knee-up editorial mid-shot emphasizing texture, stitching, cuffs/hem, and tailoring proportion" },
+];
+
+const LIGHTINGS = [
+  { id: "crisp-morning-daylight", desc: "Crisp morning natural sunlight with soft clean shadows and accurate fabric color" },
+  { id: "soft-overcast-diffused", desc: "Soft overcast diffused outdoor light bringing out rich true-to-life textile tone without harsh glare" },
+  { id: "warm-late-afternoon", desc: "Warm golden late-afternoon side daylight with natural depth and gentle highlights" },
+  { id: "north-window-editorial", desc: "Clean directional north-window editorial daylight with balanced contrast and fine texture clarity" },
+];
+
+const CAT_HASHTAGS = {
+  sweat: "#سویشرت_مردانه #دورس_مردانه",
+  pants: "#شلوار_مردانه #شلوار_کتان",
+  polo: "#پولوشرت_مردانه #تیشرت_یقه_دار",
+  tshirt: "#تیشرت_مردانه #تیشرت_نخی",
+  shorts: "#شلوارک_مردانه",
+  underwear: "#لباس_راحتی_مردانه",
+};
 
 function loadExternalEnv() {
   if (!fs.existsSync(ENV_FALLBACK)) return;
@@ -37,6 +92,16 @@ function parseArgs(argv) {
   const args = {
     dryRun: false,
     welcome: false,
+    planNext: false,
+    normalizePhoto: null,
+    out: null,
+    slot: null,
+    photo: null,
+    combo: null,
+    captionFile: null,
+    htmlCaptionFile: null,
+    requireFreshPhoto: false,
+    retryRubika: false,
     ids: [],
     limit: 0,
     platform: "all",
@@ -45,11 +110,24 @@ function parseArgs(argv) {
     const a = argv[i];
     if (a === "--dry-run") args.dryRun = true;
     else if (a === "--welcome") args.welcome = true;
-    else if (a === "--ids" && argv[i + 1]) {
-      args.ids = argv[++i]
-        .split(",")
-        .map((x) => Number(x.trim()))
-        .filter((x) => Number.isFinite(x) && x > 0);
+    else if (a === "--plan-next") args.planNext = true;
+    else if (a === "--require-fresh-photo") args.requireFreshPhoto = true;
+    else if (a === "--retry-rubika") args.retryRubika = true;
+    else if (a === "--normalize-photo" && argv[i + 1]) args.normalizePhoto = argv[++i];
+    else if (a === "--out" && argv[i + 1]) args.out = argv[++i];
+    else if (a === "--slot" && argv[i + 1]) args.slot = String(argv[++i]).toLowerCase();
+    else if (a === "--photo" && argv[i + 1]) args.photo = argv[++i];
+    else if (a === "--combo" && argv[i + 1]) args.combo = argv[++i];
+    else if (a === "--caption-file" && argv[i + 1]) args.captionFile = argv[++i];
+    else if (a === "--html-caption-file" && argv[i + 1]) args.htmlCaptionFile = argv[++i];
+    else if (a === "--id" && argv[i + 1]) {
+      const n = Number(argv[++i]);
+      if (Number.isFinite(n) && n > 0) args.ids.push(n);
+    } else if (a === "--ids" && argv[i + 1]) {
+      for (const part of argv[++i].split(",")) {
+        const n = Number(part.trim());
+        if (Number.isFinite(n) && n > 0) args.ids.push(n);
+      }
     } else if (a === "--limit" && argv[i + 1]) {
       args.limit = Math.max(0, Number(argv[++i]) || 0);
     } else if (a === "--platform" && argv[i + 1]) {
@@ -61,9 +139,28 @@ function parseArgs(argv) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fa = (n) => Number(n).toLocaleString("fa-IR");
+const toFaDigits = (s) => String(s ?? "").replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
 const escHtml = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const shortTitle = (p) => String(p.title || "").split(" | ")[0].trim();
 const mainBase = (p) => (p.mainColor != null ? `${p.id}-k${p.mainColor}` : `${p.id}`);
+const sha256File = (filePath) => crypto.createHash("sha256").update(fs.readFileSync(filePath)).digest("hex");
+
+function tehranDateAndSlot(explicitSlot) {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Tehran",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    hour12: false,
+  }).formatToParts(now);
+  const get = (t) => (parts.find((x) => x.type === t) || {}).value || "";
+  const dateStr = `${get("year")}-${get("month")}-${get("day")}`;
+  const hour = Number(get("hour")) || 12;
+  const slot = explicitSlot || (hour < 15 ? "morning" : hour < 19 ? "afternoon" : "evening");
+  return { dateStr, slot };
+}
 
 function liveSizes(p) {
   if (!p.inStock) return p.sizes || [];
@@ -85,6 +182,27 @@ function maxLetterOf(products) {
       .filter((s) => ORDER.includes(s))
       .sort((a, b) => ORDER.indexOf(b) - ORDER.indexOf(a))[0] || "6XL"
   );
+}
+
+function summarizeMeasures(p) {
+  const m = measures(p);
+  if (!m || !Array.isArray(m.rows) || !m.rows.length) return [];
+  const active = new Set(liveSizes(p));
+  const candidates = active.size ? m.rows.filter(([sz]) => active.has(sz)) : m.rows;
+  const rows = candidates.length ? candidates : m.rows;
+  const picked = rows.length <= 2 ? rows : [rows[0], rows[rows.length - 1]];
+  const colPriority = ["عرض سینه", "دور کمر", "قد", "عرض شانه", "قد آستین", "فاق", "عرض ران"];
+  const cols = [...new Set([...colPriority, ...(m.cols || [])])];
+
+  return picked.map(([sz, obj]) => {
+    const items = [];
+    for (const c of cols) {
+      if (obj[c] && items.length < 3) {
+        items.push(`${c} ${toFaDigits(obj[c])}`);
+      }
+    }
+    return { size: sz, summary: items.join(" · ") };
+  });
 }
 
 function httpsJson(urlStr, method = "POST", bodyObj = null, timeoutMs = 20000) {
@@ -129,7 +247,7 @@ function httpsJson(urlStr, method = "POST", bodyObj = null, timeoutMs = 20000) {
   });
 }
 
-function httpsMultipart(urlStr, fields = {}, files = {}, timeoutMs = 30000) {
+function httpsMultipart(urlStr, fields = {}, files = {}, timeoutMs = 25000) {
   return new Promise((resolve) => {
     const u = new URL(urlStr);
     const boundary = "----EllmarrtCast" + Math.random().toString(16).slice(2);
@@ -195,7 +313,14 @@ function httpsMultipart(urlStr, fields = {}, files = {}, timeoutMs = 30000) {
 
 function readState() {
   if (!fs.existsSync(STATE_FILE)) {
-    return { updatedAt: null, welcome: {}, products: {} };
+    return {
+      updatedAt: null,
+      welcome: {},
+      products: {},
+      postedImageHashes: [],
+      usedCombos: [],
+      recentPosts: [],
+    };
   }
   try {
     const parsed = JSON.parse(fs.readFileSync(STATE_FILE, "utf8"));
@@ -203,9 +328,19 @@ function readState() {
       updatedAt: parsed.updatedAt || null,
       welcome: parsed.welcome || {},
       products: parsed.products || {},
+      postedImageHashes: Array.isArray(parsed.postedImageHashes) ? parsed.postedImageHashes : [],
+      usedCombos: Array.isArray(parsed.usedCombos) ? parsed.usedCombos : [],
+      recentPosts: Array.isArray(parsed.recentPosts) ? parsed.recentPosts : [],
     };
   } catch {
-    return { updatedAt: null, welcome: {}, products: {} };
+    return {
+      updatedAt: null,
+      welcome: {},
+      products: {},
+      postedImageHashes: [],
+      usedCombos: [],
+      recentPosts: [],
+    };
   }
 }
 
@@ -262,61 +397,139 @@ function buildWelcomePayload(products, maxLetter) {
   };
 }
 
-function buildProductPayload(p, CATEGORIES) {
+function fitTelegramHtmlBlocks({ header, specs, rating, price, ship, footer, tags }, maxLen = 1000) {
+  const assemble = (parts) => parts.filter(Boolean).join("\n\n");
+  let candidate = assemble([header, specs.join("\n"), rating, price, ship, footer, tags]);
+  if (candidate.length <= maxLen) return candidate;
+
+  // Step 1: Drop hashtags
+  candidate = assemble([header, specs.join("\n"), rating, price, ship, footer]);
+  if (candidate.length <= maxLen) return candidate;
+
+  // Step 2: Drop second measurement line if present
+  const trimmedSpecs = specs.map((line) =>
+    line.startsWith("📐 ") && line.includes(" | ") ? line.split(" | ")[0] : line
+  );
+  candidate = assemble([header, trimmedSpecs.join("\n"), rating, price, ship, footer]);
+  if (candidate.length <= maxLen) return candidate;
+
+  // Step 3: Drop rating line if still over
+  candidate = assemble([header, trimmedSpecs.join("\n"), price, ship, footer]);
+  if (candidate.length <= maxLen) return candidate;
+
+  // Step 4: Drop hook sentence
+  const titleOnly = header.split("\n")[0];
+  return assemble([titleOnly, trimmedSpecs.join("\n"), price, ship, footer]);
+}
+
+function buildProductPayload(p, CATEGORIES, opts = {}) {
   const title = shortTitle(p);
   const catName = (CATEGORIES[p.cat] && CATEGORIES[p.cat].name) || "پوشاک مردانه";
+  const copy = buildCopy(p);
+  const rawHook = String(p.hook || copy.lead || "").trim();
+  const hook = rawHook.length > 220 ? rawHook.slice(0, 217).trim() + "…" : rawHook;
+
   const sizes = liveSizes(p);
   const attrSize = ((p.attrs || []).find(([k]) => k === "ابعاد") || (p.attrs || []).find(([k]) => k === "سایز") || [])[1];
   const sizeLine = sizes.length
     ? sizes.join(" · ")
     : attrSize
-      ? `تک‌سایز کمرکشی (${attrSize.slice(0, 120)}${attrSize.length > 120 ? "…" : ""})`
+      ? `تک‌سایز کمرکشی (${attrSize.slice(0, 95)}${attrSize.length > 95 ? "…" : ""})`
       : "تک‌سایز (جزئیات سانتی‌متری در سایت)";
   const sizeIsLtr = sizes.length > 0 && !/[\u0600-\u06FF]/.test(sizeLine);
+
   const activeColors = (p.colors || []).filter((_, idx) => (p.colorInStock || []).includes(idx));
   const attrColor = ((p.attrs || []).find(([k]) => k === "رنگ") || [])[1];
   const colorLine = activeColors.length ? activeColors.join("، ") : attrColor || "مطابق تصویر";
+
   const dp = discountPct(p);
+  const savings = dp && p.oldPrice > p.price ? p.oldPrice - p.price : 0;
   const productUrl = `${SITE_URL}/p/${p.id}/`;
-  const priceText = dp
-    ? `${fa(p.price)} تومان (${fa(dp)}٪ تخفیف — قیمت قبل: ${fa(p.oldPrice)} تومان)`
-    : `${fa(p.price)} تومان`;
 
-  const htmlSize = sizeIsLtr ? `<code>${escHtml(sizeLine)}</code>` : escHtml(sizeLine);
-  const lines = [
-    `🧥 <b>${escHtml(title)}</b>`,
-    `دسته: ${escHtml(catName)}${p.material ? ` · جنس: ${escHtml(p.material)}` : ""}`,
-    "",
-    `💰 قیمت: <b>${escHtml(priceText)}</b>`,
-    `📏 سایز موجود: ${htmlSize}`,
-    `🎨 رنگ‌های آماده ارسال: ${escHtml(colorLine)}`,
-    "",
-    "🚚 ارسال روز اول کاری از بازار سرپوشیده تبریز به سراسر ایران",
-  ];
+  const measList = summarizeMeasures(p);
+  const measPlain = measList.map((m) => `${m.size}: ${m.summary} سانت`).join(" | ");
+  const measHtml = measList.map((m) => `<code>${escHtml(m.size)}</code>: ${escHtml(m.summary)} سانت`).join(" | ");
 
-  const htmlCaption = [
-    ...lines,
-    `🌐 جدول سایز و خرید: ${productUrl}`,
-    "💬 سفارش مستقیم: @aliegbal | ۰۹۲۲۸۱۶۷۲۶۸",
-  ].join("\n");
+  const hasVerifiedRating = Boolean(p.rating && p.rating.avg && p.rating.count > 0);
+  const ratingText = hasVerifiedRating
+    ? `⭐ امتیاز خریداران: ${toFaDigits(p.rating.avg)} از ۵ (${fa(p.rating.count)} نظر ثبت‌شده در باسلام)`
+    : null;
 
-  const plainCaption = [
-    `🧥 ${title}`,
-    `دسته: ${catName}${p.material ? ` · جنس: ${p.material}` : ""}`,
-    "",
-    `💰 قیمت: ${priceText}`,
+  const catTag = CAT_HASHTAGS[p.cat] || "#پوشاک_مردانه";
+  const bigTag = sizes.some((s) => ["4XL", "5XL", "6XL"].includes(s)) ? " #سایز_بزرگ" : "";
+  const tagsLine = `#المارت #بازار_تبریز ${catTag}${bigTag}`;
+
+  const priceHtml = dp
+    ? `💰 قیمت حراج: <b>${fa(p.price)} تومان</b> (<s>${fa(p.oldPrice)}</s> · <b>${fa(dp)}٪ تخفیف</b> — ${fa(savings)} تومان صرفه‌جویی)`
+    : `💰 قیمت: <b>${fa(p.price)} تومان</b>`;
+
+  const pricePlain = dp
+    ? `💰 قیمت حراج: ${fa(p.price)} تومان (قیمت قبل: ${fa(p.oldPrice)} تومان · ${fa(dp)}٪ تخفیف — ${fa(savings)} تومان صرفه‌جویی)`
+    : `💰 قیمت: ${fa(p.price)} تومان`;
+
+  const htmlSpecs = [
+    `🧵 دسته: ${escHtml(catName)}${p.material ? ` · جنس: <b>${escHtml(p.material)}</b>` : ""}`,
+    `📏 سایز موجود: ${sizeIsLtr ? `<code>${escHtml(sizeLine)}</code>` : escHtml(sizeLine)}`,
+    measHtml ? `📐 اندازه واقعی: ${measHtml}` : null,
+    `🎨 رنگ آماده ارسال: ${escHtml(colorLine)}`,
+  ].filter(Boolean);
+
+  const plainSpecs = [
+    `🧵 دسته: ${catName}${p.material ? ` · جنس: ${p.material}` : ""}`,
     `📏 سایز موجود: ${sizeLine}`,
-    `🎨 رنگ‌های آماده ارسال: ${colorLine}`,
-    "",
-    "🚚 ارسال روز اول کاری از بازار سرپوشیده تبریز به سراسر ایران",
-    `🌐 جدول سایز دقیق و خرید:\n${productUrl}`,
+    measPlain ? `📐 اندازه واقعی: ${measPlain}` : null,
+    `🎨 رنگ آماده ارسال: ${colorLine}`,
+  ].filter(Boolean);
+
+  const shipLine = "🚚 ارسال روز اول کاری از بازار سرپوشیده تبریز · ضمانت خرید باسلام";
+  const htmlFooter = [
+    `🌐 جدول سایز کامل: ${productUrl}`,
+    "💬 مشاوره و سفارش مستقیم: @aliegbal | ۰۹۲۲۸۱۶۷۲۶۸",
+  ].join("\n");
+  const plainFooter = [
+    `🌐 جدول سایز کامل و خرید:\n${productUrl}`,
     `🛒 خرید امن در باسلام:\n${p.buyUrl}`,
-    "💬 سفارش مستقیم: @aliegbal | ۰۹۲۲۸۱۶۷۲۶۸",
+    "💬 مشاوره و سفارش مستقیم: @aliegbal | ۰۹۲۲۸۱۶۷۲۶۸",
   ].join("\n");
 
-  const img960 = path.join(ROOT, "assets", "p", `${mainBase(p)}-960.webp`);
-  const img480 = path.join(ROOT, "assets", "p", `${mainBase(p)}-480.webp`);
-  const photoPath = fs.existsSync(img960) ? img960 : img480;
+  let htmlCaption = fitTelegramHtmlBlocks(
+    {
+      header: [`🧥 <b>${escHtml(title)}</b>`, hook ? `<i>${escHtml(hook)}</i>` : null].filter(Boolean).join("\n"),
+      specs: htmlSpecs,
+      rating: ratingText ? escHtml(ratingText) : null,
+      price: priceHtml,
+      ship: shipLine,
+      footer: htmlFooter,
+      tags: tagsLine,
+    },
+    1000
+  );
+
+  let plainCaption = [
+    [`🧥 ${title}`, hook || null].filter(Boolean).join("\n"),
+    plainSpecs.join("\n"),
+    ratingText,
+    pricePlain,
+    shipLine,
+    plainFooter,
+    tagsLine,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+
+  if (opts.captionPlain) {
+    plainCaption = opts.captionPlain.trim();
+    htmlCaption = opts.captionHtml ? opts.captionHtml.trim() : escHtml(plainCaption);
+  } else if (opts.captionHtml) {
+    htmlCaption = opts.captionHtml.trim();
+  }
+
+  let photoPath = opts.photoPath ? path.resolve(ROOT, opts.photoPath) : null;
+  if (!photoPath) {
+    const img960 = path.join(ROOT, "assets", "p", `${mainBase(p)}-960.webp`);
+    const img480 = path.join(ROOT, "assets", "p", `${mainBase(p)}-480.webp`);
+    photoPath = fs.existsSync(img960) ? img960 : img480;
+  }
 
   return {
     photoPath,
@@ -333,9 +546,184 @@ function buildProductPayload(p, CATEGORIES) {
   };
 }
 
-async function encodeJpeg(webpPath) {
-  return sharp(webpPath)
-    .resize(1280, 1280, { fit: "inside", withoutEnlargement: true })
+function planNext(products, CATEGORIES, state, opts = {}) {
+  const pool = products.filter((p) => p.inStock && p.hasStudioPhoto);
+  if (!pool.length) throw new Error("No in-stock products with studio photos available.");
+
+  const recent = state.recentPosts || [];
+  const lastCat = recent.length ? recent[recent.length - 1].cat : null;
+  const recentIds = new Set(recent.slice(-12).map((r) => Number(r.id)));
+  const recentScenes = new Set(
+    recent
+      .slice(-5)
+      .map((r) => (r.comboKey ? String(r.comboKey).split("|")[1] : null))
+      .filter(Boolean)
+  );
+
+  const hasEverPosted = (p) => {
+    const e = state.products[String(p.id)];
+    if (!e) return false;
+    return Boolean((e.telegram && e.telegram.ok) || (e.bale && e.bale.ok) || (Array.isArray(e.looks) && e.looks.length));
+  };
+
+  const lookCount = (p) => {
+    const e = state.products[String(p.id)];
+    if (!e) return 0;
+    const looksLen = Array.isArray(e.looks) ? e.looks.length : 0;
+    return looksLen > 0 ? looksLen : hasEverPosted(p) ? 1 : 0;
+  };
+
+  const lastPostedTime = (p) => {
+    const e = state.products[String(p.id)];
+    if (!e) return "";
+    if (Array.isArray(e.looks) && e.looks.length) {
+      return e.looks[e.looks.length - 1].at || e.postedAt || "";
+    }
+    return e.postedAt || "";
+  };
+
+  let chosen = null;
+  if (opts.forcedId) {
+    chosen = pool.find((p) => p.id === opts.forcedId);
+    if (!chosen) throw new Error(`Product ${opts.forcedId} not found among in-stock studio products.`);
+  } else {
+    const scored = [...pool].sort((a, b) => {
+      const aNever = hasEverPosted(a) ? 1 : 0;
+      const bNever = hasEverPosted(b) ? 1 : 0;
+      if (aNever !== bNever) return aNever - bNever;
+
+      const aSameCat = a.cat === lastCat ? 1 : 0;
+      const bSameCat = b.cat === lastCat ? 1 : 0;
+      if (aSameCat !== bSameCat) return aSameCat - bSameCat;
+
+      const aRec = recentIds.has(a.id) ? 1 : 0;
+      const bRec = recentIds.has(b.id) ? 1 : 0;
+      if (aRec !== bRec) return aRec - bRec;
+
+      const aCnt = lookCount(a);
+      const bCnt = lookCount(b);
+      if (aCnt !== bCnt) return aCnt - bCnt;
+
+      if (aNever === 0) {
+        const aScore = (summarizeMeasures(a).length ? 15 : 0) + (discountPct(a) > 0 ? 10 : 0) + (a.sales || 0) * 3 + ((a.rating && a.rating.count) || 0) * 2;
+        const bScore = (summarizeMeasures(b).length ? 15 : 0) + (discountPct(b) > 0 ? 10 : 0) + (b.sales || 0) * 3 + ((b.rating && b.rating.count) || 0) * 2;
+        if (bScore !== aScore) return bScore - aScore;
+        return String(b.created || "").localeCompare(String(a.created || ""));
+      }
+      return String(lastPostedTime(a)).localeCompare(String(lastPostedTime(b)));
+    });
+    chosen = scored[0];
+  }
+
+  const usedSet = new Set(state.usedCombos || []);
+  const { dateStr, slot } = tehranDateAndSlot(opts.slot);
+  const slotIdx = slot === "afternoon" ? 1 : slot === "evening" ? 2 : 0;
+  const recentLen = (state.recentPosts || []).length;
+  const hashA = ((chosen.id * 2654435761) ^ (recentLen * 2246822519) ^ (slotIdx * 3266489917)) >>> 0;
+  const hashB = ((chosen.id * 1597334677) ^ (slotIdx * 668265263)) >>> 0;
+  const hashC = ((chosen.id * 374761393) ^ (slotIdx * 1103515245)) >>> 0;
+  let pickedScene = SCENES[hashA % SCENES.length];
+  let pickedFraming = FRAMINGS[hashB % FRAMINGS.length];
+  let pickedLighting = LIGHTINGS[hashC % LIGHTINGS.length];
+  let comboKey = `${chosen.id}|${pickedScene.id}|${pickedFraming.id}|${pickedLighting.id}`;
+
+  outer: for (let sIdx = 0; sIdx < SCENES.length; sIdx++) {
+    const sc = SCENES[(hashA + sIdx * 7) % SCENES.length];
+    if (recentScenes.has(sc.id) && sIdx < SCENES.length - 5) continue;
+    for (let fIdx = 0; fIdx < FRAMINGS.length; fIdx++) {
+      const fr = FRAMINGS[(hashB + fIdx) % FRAMINGS.length];
+      for (let lIdx = 0; lIdx < LIGHTINGS.length; lIdx++) {
+        const li = LIGHTINGS[(hashC + lIdx) % LIGHTINGS.length];
+        const key = `${chosen.id}|${sc.id}|${fr.id}|${li.id}`;
+        if (!usedSet.has(key)) {
+          pickedScene = sc;
+          pickedFraming = fr;
+          pickedLighting = li;
+          comboKey = key;
+          break outer;
+        }
+      }
+    }
+  }
+
+  const refPath = path.join(ROOT, "src-images", "gemini", `${chosen.id}.webp`);
+  const refRel = fs.existsSync(refPath) ? `src-images/gemini/${chosen.id}.webp` : `assets/p/${mainBase(chosen)}-960.webp`;
+  const suggestedRel = `.cache/channel-looks/${chosen.id}-${dateStr}-${slot}.webp`;
+  const sizes = liveSizes(chosen);
+  const isBigSize = sizes.some((s) => ["4XL", "5XL", "6XL"].includes(s));
+  const activeColors = (chosen.colors || []).filter((_, idx) => (chosen.colorInStock || []).includes(idx));
+  const buildNote = isBigSize
+    ? "Broad-shouldered, tall athletic-heavy Iranian male build matching the garment's authentic big-size tailored cut and drape."
+    : "Natural fit Iranian male build matching the exact garment cut.";
+
+  const imagePrompt = [
+    `Create a brand-new, natural 4:5 vertical DSLR lifestyle menswear lookbook photograph (85mm lens look, realistic fabric grain and skin texture) featuring the EXACT garment shown in the attached reference image (${refRel}).`,
+    `Product: ${shortTitle(chosen)} (${chosen.material || "natural menswear fabric"}; available tones: ${activeColors.join(", ") || "as shown in reference"}).`,
+    "CRITICAL FIDELITY: Preserve 100% of the exact garment design, exact color(s), collar/hood, zipper/buttons, pockets, seam lines, fabric weave, and any subtle prints/stripes from the reference photo. Do NOT copy the website hero pose or background — place him in a completely NEW real-world pose, camera angle, and setting.",
+    `Setting: ${pickedScene.desc}.`,
+    `Framing & Pose: ${pickedFraming.desc}. ${buildNote} Keep neutral understated lower garment/footwear that harmonize effortlessly without stealing focus from the featured piece.`,
+    `Lighting: ${pickedLighting.desc}.`,
+    "STRICT EXCLUSIONS: ZERO text overlays, ZERO Persian or English typography, ZERO watermarks, ZERO borders, ZERO collage grids, ZERO invented chest logos or extra pockets.",
+  ].join(" ");
+
+  const payload = buildProductPayload(chosen, CATEGORIES, {});
+  return {
+    id: chosen.id,
+    title: shortTitle(chosen),
+    cat: chosen.cat,
+    slot,
+    date: dateStr,
+    price: chosen.price,
+    oldPrice: chosen.oldPrice || null,
+    discountPct: discountPct(chosen),
+    sizes,
+    colors: activeColors,
+    material: chosen.material || null,
+    hook: chosen.hook || null,
+    rating: chosen.rating || null,
+    measures: summarizeMeasures(chosen),
+    referencePhoto: path.resolve(ROOT, refRel),
+    referencePhotoRel: refRel,
+    suggestedOutputPath: path.resolve(ROOT, suggestedRel),
+    suggestedOutputPathRel: suggestedRel,
+    comboKey,
+    scene: pickedScene,
+    framing: pickedFraming,
+    lighting: pickedLighting,
+    imagePrompt,
+    previewHtmlCaption: payload.htmlCaption,
+    previewPlainCaption: payload.plainCaption,
+  };
+}
+
+async function normalizeLookPhoto(srcPath, outPath) {
+  const absSrc = path.resolve(ROOT, srcPath);
+  const absOut = path.resolve(ROOT, outPath);
+  if (!fs.existsSync(absSrc)) throw new Error(`Source photo not found: ${absSrc}`);
+  fs.mkdirSync(path.dirname(absOut), { recursive: true });
+  await sharp(absSrc)
+    .rotate()
+    .resize(1080, 1350, { fit: "cover", position: "top" })
+    .webp({ quality: 90 })
+    .toFile(absOut);
+  const meta = await sharp(absOut).metadata();
+  const hash = sha256File(absOut);
+  return {
+    ok: true,
+    src: absSrc,
+    out: absOut,
+    outRel: path.relative(ROOT, absOut).replace(/\\/g, "/"),
+    width: meta.width,
+    height: meta.height,
+    bytes: fs.statSync(absOut).size,
+    sha256: hash,
+  };
+}
+
+async function encodeJpeg(imgPath) {
+  return sharp(imgPath)
+    .rotate()
+    .resize(1280, 1350, { fit: "inside", withoutEnlargement: true })
     .jpeg({ quality: 92, mozjpeg: true })
     .toBuffer();
 }
@@ -407,7 +795,7 @@ async function sendBale(token, chatId, jpegBuf, payload, pin = false) {
 
 async function sendRubika(token, chatId, jpegBuf, payload) {
   const base = `https://botapi.rubika.ir/v3/${token}`;
-  const reqUpload = await httpsJson(`${base}/requestSendFile`, "POST", { type: "Image" });
+  const reqUpload = await httpsJson(`${base}/requestSendFile`, "POST", { type: "Image" }, 12000);
   const uploadUrl = reqUpload.data && reqUpload.data.data && reqUpload.data.data.upload_url;
   if (!uploadUrl) {
     return { ok: false, step: "requestSendFile", error: reqUpload };
@@ -415,19 +803,28 @@ async function sendRubika(token, chatId, jpegBuf, payload) {
   const upRes = await httpsMultipart(
     uploadUrl,
     {},
-    { file: { buffer: jpegBuf, filename: "ellmarrt.jpg", contentType: "image/jpeg" } }
+    { file: { buffer: jpegBuf, filename: "ellmarrt.jpg", contentType: "image/jpeg" } },
+    12000
   );
   const fileId =
     (upRes.data && upRes.data.file_id) ||
     (upRes.data && upRes.data.data && upRes.data.data.file_id);
   if (!fileId) {
-    return { ok: false, step: "uploadFile", error: upRes };
+    const vpnHint = upRes.status === 0 && (upRes.error === "TIMEOUT" || /ETIMEDOUT|ECONN/i.test(upRes.error || ""));
+    return { ok: false, step: "uploadFile", vpnHint, error: upRes };
   }
-  const sendRes = await httpsJson(`${base}/sendFile`, "POST", {
+  let sendRes = await httpsJson(`${base}/sendFile`, "POST", {
     chat_id: chatId,
     file_id: fileId,
     text: payload.plainCaption,
   });
+  if (!(sendRes.data && sendRes.data.status === "OK")) {
+    sendRes = await httpsJson(`${base}/sendMessage`, "POST", {
+      chat_id: chatId,
+      file_id: fileId,
+      text: payload.plainCaption,
+    });
+  }
   const ok = Boolean(sendRes.data && sendRes.data.status === "OK");
   return {
     ok,
@@ -437,12 +834,58 @@ async function sendRubika(token, chatId, jpegBuf, payload) {
   };
 }
 
+function validateFreshPhoto(p, photoPath, state, requireFresh) {
+  if (!photoPath || !fs.existsSync(photoPath)) {
+    throw new Error(`Missing photo file: ${photoPath}`);
+  }
+  const absPhoto = path.resolve(photoPath);
+  const hash = sha256File(absPhoto);
+  if (!requireFresh) return hash;
+
+  const geminiRef = path.join(ROOT, "src-images", "gemini", `${p.id}.webp`);
+  const webHero = path.join(ROOT, "assets", "p", `${mainBase(p)}-960.webp`);
+  for (const existing of [geminiRef, webHero]) {
+    if (absPhoto.toLowerCase() === path.resolve(existing).toLowerCase()) {
+      throw new Error(`FRESH_PHOTO_VIOLATION: --photo cannot point directly to website hero image (${existing}).`);
+    }
+    if (fs.existsSync(existing) && sha256File(existing) === hash) {
+      throw new Error(`FRESH_PHOTO_VIOLATION: Image sha256 matches existing website hero image (${existing}).`);
+    }
+  }
+  if ((state.postedImageHashes || []).includes(hash)) {
+    throw new Error(`DUPLICATE_IMAGE_HASH: Image sha256 ${hash.slice(0, 12)} was already posted to channels.`);
+  }
+  return hash;
+}
+
 (async () => {
   loadExternalEnv();
   const args = parseArgs(process.argv.slice(2));
   const { products, CATEGORIES } = load();
   const maxLetter = maxLetterOf(products);
   const state = readState();
+
+  if (args.normalizePhoto) {
+    if (!args.out) {
+      console.error("--normalize-photo requires --out <path>");
+      process.exit(1);
+    }
+    const res = await normalizeLookPhoto(args.normalizePhoto, args.out);
+    console.log(JSON.stringify(res, null, 2));
+    return;
+  }
+
+  if (args.planNext) {
+    const forcedId = args.ids.length ? args.ids[0] : null;
+    const plan = planNext(products, CATEGORIES, state, { forcedId, slot: args.slot });
+    if (args.out) {
+      const absOut = path.resolve(ROOT, args.out);
+      fs.mkdirSync(path.dirname(absOut), { recursive: true });
+      fs.writeFileSync(absOut, JSON.stringify(plan, null, 2) + "\n", "utf8");
+    }
+    console.log(JSON.stringify(plan, null, 2));
+    return;
+  }
 
   const targets =
     args.platform === "all"
@@ -477,6 +920,57 @@ async function sendRubika(token, chatId, jpegBuf, payload) {
     }
   }
 
+  if (args.retryRubika) {
+    if (!cfg.rubika.token && !args.dryRun) {
+      console.error("Missing RUBIKA_BOT_TOKEN");
+      process.exit(1);
+    }
+    const retryReport = { action: "retry-rubika", dryRun: args.dryRun, attempted: [] };
+    if (!(state.welcome.rubika && state.welcome.rubika.ok)) {
+      const wp = buildWelcomePayload(products, maxLetter);
+      if (fs.existsSync(wp.photoPath)) {
+        const res = args.dryRun
+          ? { ok: true, dryRun: true }
+          : await sendRubika(cfg.rubika.token, cfg.rubika.chatId, await encodeJpeg(wp.photoPath), wp);
+        retryReport.attempted.push({ kind: "welcome", result: res });
+        if (res.ok && !args.dryRun) {
+          state.welcome.rubika = { ok: true, messageId: res.messageId || null, at: new Date().toISOString() };
+          saveState(state);
+        }
+        if (res.vpnHint) {
+          console.log(JSON.stringify({ ...retryReport, abortedEarly: "rubika_upload_timeout_vpn" }, null, 2));
+          return;
+        }
+      }
+    }
+    for (const [idStr, entry] of Object.entries(state.products)) {
+      const p = products.find((x) => x.id === Number(idStr));
+      if (!p || !p.inStock) continue;
+      const looks = Array.isArray(entry.looks) && entry.looks.length ? entry.looks : [entry];
+      for (const look of looks) {
+        if (look.rubika && look.rubika.ok) continue;
+        const pp = buildProductPayload(p, CATEGORIES, { photoPath: look.photoFile || null });
+        if (!fs.existsSync(pp.photoPath)) continue;
+        const res = args.dryRun
+          ? { ok: true, dryRun: true, photo: pp.photoPath }
+          : await sendRubika(cfg.rubika.token, cfg.rubika.chatId, await encodeJpeg(pp.photoPath), pp);
+        retryReport.attempted.push({ id: p.id, comboKey: look.comboKey || null, result: res });
+        if (res.ok && !args.dryRun) {
+          look.rubika = { ok: true, messageId: res.messageId || null, at: new Date().toISOString() };
+          if (look !== entry) entry.rubika = look.rubika;
+          saveState(state);
+        }
+        if (res.vpnHint) {
+          console.log(JSON.stringify({ ...retryReport, abortedEarly: "rubika_upload_timeout_vpn" }, null, 2));
+          return;
+        }
+        await sleep(1200);
+      }
+    }
+    console.log(JSON.stringify(retryReport, null, 2));
+    return;
+  }
+
   const report = { dryRun: args.dryRun, welcome: null, products: [] };
 
   if (args.welcome) {
@@ -485,7 +979,7 @@ async function sendRubika(token, chatId, jpegBuf, payload) {
     const row = { action: "welcome", photoPath: path.relative(ROOT, wp.photoPath), results: {} };
     if (args.dryRun) {
       row.previewCaption = wp.plainCaption;
-      for (const t of targets) row.results[t] = state.welcome[t] ? "already_posted" : "would_post";
+      for (const t of targets) row.results[t] = state.welcome[t] && state.welcome[t].ok ? "already_posted" : "would_post";
     } else {
       for (const t of targets) {
         if (state.welcome[t] && state.welcome[t].ok) {
@@ -505,6 +999,9 @@ async function sendRubika(token, chatId, jpegBuf, payload) {
     }
     report.welcome = row;
   }
+
+  const customPlain = args.captionFile ? fs.readFileSync(path.resolve(ROOT, args.captionFile), "utf8") : null;
+  const customHtml = args.htmlCaptionFile ? fs.readFileSync(path.resolve(ROOT, args.htmlCaptionFile), "utf8") : null;
 
   let selected = [];
   if (args.ids.length) {
@@ -527,23 +1024,66 @@ async function sendRubika(token, chatId, jpegBuf, payload) {
       .slice(0, args.limit);
   }
 
+  if (args.requireFreshPhoto && selected.length > 1) {
+    console.error("--require-fresh-photo with --photo only supports 1 product per invocation.");
+    process.exit(1);
+  }
+
   for (let idx = 0; idx < selected.length; idx++) {
     const p = selected[idx];
-    const pp = buildProductPayload(p, CATEGORIES, maxLetter);
+    const pp = buildProductPayload(p, CATEGORIES, {
+      photoPath: args.photo,
+      captionPlain: customPlain,
+      captionHtml: customHtml,
+    });
     if (!fs.existsSync(pp.photoPath)) {
-      report.products.push({ id: p.id, title: shortTitle(p), error: "photo_missing" });
+      report.products.push({ id: p.id, title: shortTitle(p), error: "photo_missing", photoPath: pp.photoPath });
       continue;
     }
+
+    let photoSha256;
+    try {
+      photoSha256 = validateFreshPhoto(p, pp.photoPath, state, args.requireFreshPhoto);
+    } catch (err) {
+      report.products.push({ id: p.id, title: shortTitle(p), error: err.message });
+      if (args.requireFreshPhoto) {
+        console.log(JSON.stringify(report, null, 2));
+        process.exit(2);
+      }
+      continue;
+    }
+
+    const isFreshCustomLook = Boolean(args.photo && !(state.postedImageHashes || []).includes(photoSha256));
     const jpegBuf = await encodeJpeg(pp.photoPath);
-    const entry = state.products[String(p.id)] || { title: shortTitle(p) };
-    const row = { id: p.id, title: shortTitle(p), photoPath: path.relative(ROOT, pp.photoPath), results: {} };
+    const entry = state.products[String(p.id)] || { title: shortTitle(p), looks: [] };
+    if (!Array.isArray(entry.looks)) entry.looks = [];
+    const relPhoto = path.relative(ROOT, pp.photoPath).replace(/\\/g, "/");
+    const row = {
+      id: p.id,
+      title: shortTitle(p),
+      photoPath: relPhoto,
+      sha256: photoSha256,
+      htmlLength: pp.htmlCaption.length,
+      plainLength: pp.plainCaption.length,
+      results: {},
+    };
 
     if (args.dryRun) {
-      row.previewCaption = pp.plainCaption;
-      for (const t of targets) row.results[t] = entry[t] && entry[t].ok ? "already_posted" : "would_post";
-    } else {
+      row.previewHtmlCaption = pp.htmlCaption;
+      row.previewPlainCaption = pp.plainCaption;
       for (const t of targets) {
-        if (entry[t] && entry[t].ok) {
+        row.results[t] = !isFreshCustomLook && entry[t] && entry[t].ok ? "already_posted" : "would_post";
+      }
+    } else {
+      const lookRecord = {
+        at: new Date().toISOString(),
+        comboKey: args.combo || null,
+        sha256: photoSha256,
+        photoFile: relPhoto,
+      };
+      let anySuccess = false;
+      for (const t of targets) {
+        if (!isFreshCustomLook && entry[t] && entry[t].ok) {
           row.results[t] = { skipped: true, reason: "already_posted", existing: entry[t] };
           continue;
         }
@@ -554,12 +1094,33 @@ async function sendRubika(token, chatId, jpegBuf, payload) {
               ? await sendBale(cfg.bale.token, cfg.bale.chatId, jpegBuf, pp, false)
               : await sendRubika(cfg.rubika.token, cfg.rubika.chatId, jpegBuf, pp);
         row.results[t] = r;
+        lookRecord[t] = r.ok
+          ? { ok: true, messageId: r.messageId || null, at: new Date().toISOString() }
+          : { ok: false, step: r.step || null, vpnHint: Boolean(r.vpnHint) };
         if (r.ok) {
-          entry[t] = { ok: true, messageId: r.messageId || null, at: new Date().toISOString() };
+          anySuccess = true;
+          entry[t] = lookRecord[t];
         }
       }
       entry.title = shortTitle(p);
-      entry.postedAt = entry.postedAt || new Date().toISOString();
+      entry.postedAt = new Date().toISOString();
+      if (anySuccess) {
+        entry.looks.push(lookRecord);
+        if (!state.postedImageHashes.includes(photoSha256)) {
+          state.postedImageHashes.push(photoSha256);
+        }
+        if (args.combo && !state.usedCombos.includes(args.combo)) {
+          state.usedCombos.push(args.combo);
+        }
+        state.recentPosts.push({
+          at: lookRecord.at,
+          id: p.id,
+          cat: p.cat,
+          comboKey: args.combo || null,
+          sha256: photoSha256,
+        });
+        if (state.recentPosts.length > 30) state.recentPosts = state.recentPosts.slice(-30);
+      }
       state.products[String(p.id)] = entry;
       saveState(state);
       if (idx < selected.length - 1) await sleep(1800);

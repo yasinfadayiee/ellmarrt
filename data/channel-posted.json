@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T14:44:02.389Z",
+  "updatedAt": "2026-12-18T15:07:35.850Z",
   "welcome": {
     "telegram": {
       "ok": true,
@@ -13,6 +13,117 @@
     }
   },
   "products": {
+    "60467399": {
+      "title": "پولوشرت کبریتی یقه سفید مردانه",
+      "looks": [
+        {
+          "at": "2026-12-18T15:07:16.483Z",
+          "comboKey": "60467399|travertine-gallery-steps|relaxed-seated|warm-late-afternoon",
+          "sha256": "b34c9524e0864136809c9f488a2f45044d217d6d01be475f0b4e3c5199f22f5f",
+          "photoFile": ".cache/channel-looks/60467399-2026-12-18-evening.webp",
+          "telegram": {
+            "ok": true,
+            "messageId": 15,
+            "at": "2026-12-18T15:07:21.271Z"
+          },
+          "bale": {
+            "ok": true,
+            "messageId": 10,
+            "at": "2026-12-18T15:07:22.991Z"
+          },
+          "rubika": {
+            "ok": false,
+            "step": "uploadFile",
+            "vpnHint": true
+          }
+        }
+      ],
+      "telegram": {
+        "ok": true,
+        "messageId": 15,
+        "at": "2026-12-18T15:07:21.271Z"
+      },
+      "bale": {
+        "ok": true,
+        "messageId": 10,
+        "at": "2026-12-18T15:07:22.991Z"
+      },
+      "postedAt": "2026-12-18T15:07:35.849Z"
+    },
+    "60937967": {
+      "title": "سویشرت کلاه‌دار تمام‌زیپ مردانه",
+      "looks": [
+        {
+          "at": "2026-12-18T15:06:37.537Z",
+          "comboKey": "60937967|warm-plaster-showroom|three-quarter-standing|crisp-morning-daylight",
+          "sha256": "5eb6f7553438efaf9913b830ab1ca8351c09dafdc85593654760a93c6f322382",
+          "photoFile": ".cache/channel-looks/60937967-2026-12-18-morning.webp",
+          "telegram": {
+            "ok": true,
+            "messageId": 13,
+            "at": "2026-12-18T15:06:39.409Z"
+          },
+          "bale": {
+            "ok": true,
+            "messageId": 8,
+            "at": "2026-12-18T15:06:41.597Z"
+          },
+          "rubika": {
+            "ok": false,
+            "step": "uploadFile",
+            "vpnHint": true
+          }
+        }
+      ],
+      "telegram": {
+        "ok": true,
+        "messageId": 13,
+        "at": "2026-12-18T15:06:39.409Z"
+      },
+      "bale": {
+        "ok": true,
+        "messageId": 8,
+        "at": "2026-12-18T15:06:41.597Z"
+      },
+      "postedAt": "2026-12-18T15:06:54.499Z"
+    },
+    "70297648": {
+      "title": "شلوار کتان کشی راسته سایز بزرگ",
+      "looks": [
+        {
+          "at": "2026-12-18T15:06:57.198Z",
+          "comboKey": "70297648|rainy-granite-sidewalk|mid-shot-detail|soft-overcast-diffused",
+          "sha256": "ca30457b032a58cfe95c61c977b38ef8d2bb3f1954ece23a0561ea42db395deb",
+          "photoFile": ".cache/channel-looks/70297648-2026-12-18-afternoon.webp",
+          "telegram": {
+            "ok": true,
+            "messageId": 14,
+            "at": "2026-12-18T15:06:58.990Z"
+          },
+          "bale": {
+            "ok": true,
+            "messageId": 9,
+            "at": "2026-12-18T15:07:01.419Z"
+          },
+          "rubika": {
+            "ok": false,
+            "step": "uploadFile",
+            "vpnHint": true
+          }
+        }
+      ],
+      "telegram": {
+        "ok": true,
+        "messageId": 14,
+        "at": "2026-12-18T15:06:58.990Z"
+      },
+      "bale": {
+        "ok": true,
+        "messageId": 9,
+        "at": "2026-12-18T15:07:01.419Z"
+      },
+      "postedAt": "2026-12-18T15:07:14.072Z"
+    },
     "70908714": {
       "title": "بلوز دورس دو نخ لاکرا سنگ‌شور باکسی",
       "bale": {
@@ -69,5 +180,38 @@
       },
       "postedAt": "2026-12-18T14:40:49.001Z"
     }
-  }
+  },
+  "postedImageHashes": [
+    "5eb6f7553438efaf9913b830ab1ca8351c09dafdc85593654760a93c6f322382",
+    "ca30457b032a58cfe95c61c977b38ef8d2bb3f1954ece23a0561ea42db395deb",
+    "b34c9524e0864136809c9f488a2f45044d217d6d01be475f0b4e3c5199f22f5f"
+  ],
+  "usedCombos": [
+    "60937967|warm-plaster-showroom|three-quarter-standing|crisp-morning-daylight",
+    "70297648|rainy-granite-sidewalk|mid-shot-detail|soft-overcast-diffused",
+    "60467399|travertine-gallery-steps|relaxed-seated|warm-late-afternoon"
+  ],
+  "recentPosts": [
+    {
+      "at": "2026-12-18T15:06:37.537Z",
+      "id": 60937967,
+      "cat": "sweat",
+      "comboKey": "60937967|warm-plaster-showroom|three-quarter-standing|crisp-morning-daylight",
+      "sha256": "5eb6f7553438efaf9913b830ab1ca8351c09dafdc85593654760a93c6f322382"
+    },
+    {
+      "at": "2026-12-18T15:06:57.198Z",
+      "id": 70297648,
+      "cat": "pants",
+      "comboKey": "70297648|rainy-granite-sidewalk|mid-shot-detail|soft-overcast-diffused",
+      "sha256": "ca30457b032a58cfe95c61c977b38ef8d2bb3f1954ece23a0561ea42db395deb"
+    },
+    {
+      "at": "2026-12-18T15:07:16.483Z",
+      "id": 60467399,
+      "cat": "polo",
+      "comboKey": "60467399|travertine-gallery-steps|relaxed-seated|warm-late-afternoon",
+      "sha256": "b34c9524e0864136809c9f488a2f45044d217d6d01be475f0b4e3c5199f22f5f"
+    }
+  ]
 }
