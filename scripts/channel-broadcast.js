@@ -13,6 +13,7 @@ const os = require("node:os");
 const path = require("node:path");
 const https = require("node:https");
 const crypto = require("node:crypto");
+const { execFileSync } = require("node:child_process");
 const sharp = require("sharp");
 const { load } = require("./catalog");
 const { measures } = require("./measures");
@@ -372,6 +373,14 @@ function httpsMultipart(urlStr, fields = {}, files = {}, timeoutMs = 25000) {
     }
     parts.push(Buffer.from(`--${boundary}--\r\n`, "utf8"));
     const body = Buffer.concat(parts);
+    const started = Date.now();
+    let phase = "connect";
+    let settled = false;
+    const finish = (obj) => {
+      if (settled) return;
+      settled = true;
+      resolve(obj);
+    };
 
     const req = https.request(
       {
@@ -384,26 +393,37 @@ function httpsMultipart(urlStr, fields = {}, files = {}, timeoutMs = 25000) {
         headers: {
           "Content-Type": `multipart/form-data; boundary=${boundary}`,
           "Content-Length": body.length,
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          Accept: "*/*",
+          Connection: "close",
         },
       },
       (res) => {
+        phase = "body";
         const chunks = [];
         res.on("data", (c) => chunks.push(c));
         res.on("end", () => {
           const text = Buffer.concat(chunks).toString("utf8");
           try {
-            resolve({ status: res.statusCode, data: JSON.parse(text) });
+            finish({ status: res.statusCode, data: JSON.parse(text) });
           } catch {
-            resolve({ status: res.statusCode, raw: text.slice(0, 500) });
+            finish({ status: res.statusCode, raw: text.slice(0, 500) });
           }
         });
       }
     );
+    req.on("socket", (sock) => {
+      sock.on("secureConnect", () => {
+        phase = "response";
+      });
+    });
     req.on("timeout", () => {
       req.destroy();
-      resolve({ status: 0, error: "TIMEOUT" });
+      finish({ status: 0, error: "TIMEOUT", phase, elapsedMs: Date.now() - started, host: u.hostname });
     });
-    req.on("error", (err) => resolve({ status: 0, error: err.message }));
+    req.on("error", (err) =>
+      finish({ status: 0, error: err.message, phase, elapsedMs: Date.now() - started, host: u.hostname })
+    );
     req.write(body);
     req.end();
   });
@@ -927,25 +947,80 @@ async function editBaleCaption(token, chatId, messageId, payload) {
   };
 }
 
-async function sendRubika(token, chatId, jpegBuf, payload) {
+function uploadRubikaWithCurl(uploadUrl, jpegBuf, maxTimeSec = 30) {
+  const tmpPath = path.join(os.tmpdir(), `ellmarrt-rubika-${process.pid}-${Date.now()}.jpg`);
+  fs.writeFileSync(tmpPath, jpegBuf);
+  try {
+    const out = execFileSync(
+      "curl.exe",
+      [
+        "-4",
+        "-sS",
+        "--connect-timeout",
+        "10",
+        "--max-time",
+        String(maxTimeSec),
+        "-F",
+        `file=@${tmpPath};type=image/jpeg`,
+        uploadUrl,
+      ],
+      { encoding: "utf8", timeout: (maxTimeSec + 5) * 1000 }
+    );
+    try {
+      return { status: 200, data: JSON.parse(out) };
+    } catch {
+      return { status: 200, raw: String(out).slice(0, 500) };
+    }
+  } catch (err) {
+    return { status: 0, error: String(err.stderr || err.message || err).slice(0, 500) };
+  } finally {
+    try {
+      fs.unlinkSync(tmpPath);
+    } catch {}
+  }
+}
+
+async function sendRubika(token, chatId, jpegBuf, payload, opts = {}) {
   const base = `https://botapi.rubika.ir/v3/${token}`;
-  const reqUpload = await httpsJson(`${base}/requestSendFile`, "POST", { type: "Image" }, 12000);
+  const reqUpload = await httpsJson(`${base}/requestSendFile`, "POST", { type: "Image" }, 15000);
   const uploadUrl = reqUpload.data && reqUpload.data.data && reqUpload.data.data.upload_url;
+  const preFileId = reqUpload.data && reqUpload.data.data && reqUpload.data.data.file_id;
   if (!uploadUrl) {
     return { ok: false, step: "requestSendFile", error: reqUpload };
   }
+  const uploadTimeoutMs = opts.retryMode ? 30000 : 12000;
   const upRes = await httpsMultipart(
     uploadUrl,
     {},
     { file: { buffer: jpegBuf, filename: "ellmarrt.jpg", contentType: "image/jpeg" } },
-    12000
+    uploadTimeoutMs
   );
-  const fileId =
+  let fileId =
     (upRes.data && upRes.data.file_id) ||
     (upRes.data && upRes.data.data && upRes.data.data.file_id);
+  let curlFallback = null;
+  if (!fileId && (opts.retryMode || upRes.status !== 0 || (process.platform === "win32" && upRes.phase !== "connect"))) {
+    curlFallback = uploadRubikaWithCurl(uploadUrl, jpegBuf, opts.retryMode ? 35 : 15);
+    fileId =
+      (curlFallback.data && curlFallback.data.file_id) ||
+      (curlFallback.data && curlFallback.data.data && curlFallback.data.data.file_id) ||
+      preFileId;
+  }
   if (!fileId) {
     const vpnHint = upRes.status === 0 && (upRes.error === "TIMEOUT" || /ETIMEDOUT|ECONN/i.test(upRes.error || ""));
-    return { ok: false, step: "uploadFile", vpnHint, error: upRes };
+    let uploadHost = null;
+    try {
+      uploadHost = new URL(uploadUrl).hostname;
+    } catch {}
+    return {
+      ok: false,
+      step: "uploadFile",
+      uploadHost,
+      jpegBytes: jpegBuf.length,
+      vpnHint,
+      error: upRes,
+      curlFallback,
+    };
   }
   let sendRes = await httpsJson(`${base}/sendFile`, "POST", {
     chat_id: chatId,
@@ -1130,7 +1205,7 @@ function validateFreshPhoto(p, photoPath, state, requireFresh) {
       if (fs.existsSync(wp.photoPath)) {
         const res = args.dryRun
           ? { ok: true, dryRun: true }
-          : await sendRubika(cfg.rubika.token, cfg.rubika.chatId, await encodeJpeg(wp.photoPath), wp);
+          : await sendRubika(cfg.rubika.token, cfg.rubika.chatId, await encodeJpeg(wp.photoPath), wp, { retryMode: true });
         retryReport.attempted.push({ kind: "welcome", result: res });
         if (res.ok && !args.dryRun) {
           state.welcome.rubika = { ok: true, messageId: res.messageId || null, at: new Date().toISOString() };
@@ -1138,6 +1213,7 @@ function validateFreshPhoto(p, photoPath, state, requireFresh) {
         }
         if (res.vpnHint) {
           console.log(JSON.stringify({ ...retryReport, abortedEarly: "rubika_upload_timeout_vpn" }, null, 2));
+          process.exitCode = 1;
           return;
         }
       }
@@ -1152,7 +1228,7 @@ function validateFreshPhoto(p, photoPath, state, requireFresh) {
         if (!fs.existsSync(pp.photoPath)) continue;
         const res = args.dryRun
           ? { ok: true, dryRun: true, photo: pp.photoPath }
-          : await sendRubika(cfg.rubika.token, cfg.rubika.chatId, await encodeJpeg(pp.photoPath), pp);
+          : await sendRubika(cfg.rubika.token, cfg.rubika.chatId, await encodeJpeg(pp.photoPath), pp, { retryMode: true });
         retryReport.attempted.push({ id: p.id, comboKey: look.comboKey || null, result: res });
         if (res.ok && !args.dryRun) {
           look.rubika = { ok: true, messageId: res.messageId || null, at: new Date().toISOString() };
@@ -1161,12 +1237,16 @@ function validateFreshPhoto(p, photoPath, state, requireFresh) {
         }
         if (res.vpnHint) {
           console.log(JSON.stringify({ ...retryReport, abortedEarly: "rubika_upload_timeout_vpn" }, null, 2));
+          process.exitCode = 1;
           return;
         }
         await sleep(1200);
       }
     }
     console.log(JSON.stringify(retryReport, null, 2));
+    if (retryReport.attempted.length > 0 && !retryReport.attempted.some((a) => a.result && a.result.ok)) {
+      process.exitCode = 1;
+    }
     return;
   }
 
