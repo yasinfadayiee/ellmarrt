@@ -635,9 +635,13 @@ function buildProductPayload(p, CATEGORIES, opts = {}) {
 
   let photoPath = opts.photoPath ? path.resolve(ROOT, opts.photoPath) : null;
   if (!photoPath) {
-    const img960 = path.join(ROOT, "assets", "p", `${mainBase(p)}-960.webp`);
-    const img480 = path.join(ROOT, "assets", "p", `${mainBase(p)}-480.webp`);
-    photoPath = fs.existsSync(img960) ? img960 : img480;
+    const candidates = [
+      path.join(ROOT, "assets", "p", `${mainBase(p)}-960.webp`),
+      path.join(ROOT, "assets", "p", `${mainBase(p)}-480.webp`),
+      path.join(ROOT, "assets", "p", `${p.id}-960.webp`),
+      path.join(ROOT, "assets", "p", `${p.id}-480.webp`),
+    ];
+    photoPath = candidates.find((c) => fs.existsSync(c)) || candidates[candidates.length - 1];
   }
 
   return {
