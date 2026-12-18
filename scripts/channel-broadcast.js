@@ -17,12 +17,18 @@ const sharp = require("sharp");
 const { load } = require("./catalog");
 const { measures } = require("./measures");
 const { build: buildCopy } = require("./copy");
+const { overrides } = require("./overrides");
 
 const ROOT = path.join(__dirname, "..");
 const STATE_FILE = path.join(ROOT, "data", "channel-posted.json");
 const LOOKS_DIR = path.join(ROOT, ".cache", "channel-looks");
 const SITE_URL = "https://ellmarrt.ir";
 const ENV_FALLBACK = path.join(os.homedir(), ".gemini", "config", "ellmarrt-channels.env");
+const TELEGRAM_ORDER_HANDLE = "@aliegball";
+const RUBIKA_ORDER_HANDLE = "@aliegbal";
+const CHANNEL_HANDLE = "@ellmarrt";
+const PHONE_PRIMARY = "09228167268";
+const PHONE_SECONDARY = "09935291942";
 
 const SCENES = [
   { id: "valiasr-boutique-terrace", desc: "Minimalist walnut wood and travertine terrace outside a quiet menswear boutique in Tabriz Valiasr" },
@@ -102,6 +108,7 @@ function parseArgs(argv) {
     htmlCaptionFile: null,
     requireFreshPhoto: false,
     retryRubika: false,
+    refreshCaptions: false,
     ids: [],
     limit: 0,
     platform: "all",
@@ -113,6 +120,7 @@ function parseArgs(argv) {
     else if (a === "--plan-next") args.planNext = true;
     else if (a === "--require-fresh-photo") args.requireFreshPhoto = true;
     else if (a === "--retry-rubika") args.retryRubika = true;
+    else if (a === "--refresh-captions") args.refreshCaptions = true;
     else if (a === "--normalize-photo" && argv[i + 1]) args.normalizePhoto = argv[++i];
     else if (a === "--out" && argv[i + 1]) args.out = argv[++i];
     else if (a === "--slot" && argv[i + 1]) args.slot = String(argv[++i]).toLowerCase();
@@ -139,7 +147,7 @@ function parseArgs(argv) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fa = (n) => Number(n).toLocaleString("fa-IR");
-const toFaDigits = (s) => String(s ?? "").replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+const toFaDigits = (s) => String(s ?? "").replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]).replace(/([۰-۹])\.(?=[۰-۹])/g, "$1٫");
 const escHtml = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const shortTitle = (p) => String(p.title || "").split(" | ")[0].trim();
 const mainBase = (p) => (p.mainColor != null ? `${p.id}-k${p.mainColor}` : `${p.id}`);
@@ -201,8 +209,37 @@ function summarizeMeasures(p) {
         items.push(`${c} ${toFaDigits(obj[c])}`);
       }
     }
-    return { size: sz, summary: items.join(" · ") };
+    return { size: sz, summary: items.join("، ") };
   });
+}
+
+function summarizeSingleSizeDims(p) {
+  const raw = ((p.attrs || []).find(([k]) => k === "ابعاد") || (p.attrs || []).find(([k]) => k === "سایز") || [])[1];
+  if (!raw) return [];
+  const parts = String(raw)
+    .split(/[·|]+/)
+    .map((seg) =>
+      seg
+        .replace(/\([^)]*\)/g, "")
+        .replace(/سانتی‌?متر|سانت/g, "")
+        .replace(/قد\s*شلوار\s*:/g, "قد ")
+        .replace(/عرض\s*کمر\s*:/g, "عرض کمر ")
+        .replace(/ارتفاع\s*فاق\s*:/g, "فاق ")
+        .replace(/عرض\s*دمپا\s*:/g, "دمپا ")
+        .replace(/:/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+    )
+    .filter(Boolean)
+    .map(toFaDigits);
+  if (!parts.length) return [];
+  const lines = [];
+  for (let i = 0; i < parts.length; ) {
+    const take = parts.length - i === 3 ? 3 : 2;
+    lines.push(parts.slice(i, i + take).join("، "));
+    i += take;
+  }
+  return lines;
 }
 
 function httpsJson(urlStr, method = "POST", bodyObj = null, timeoutMs = 20000) {
@@ -352,38 +389,64 @@ function saveState(state) {
 
 function buildWelcomePayload(products, maxLetter) {
   const inStockCount = products.filter((p) => p.inStock).length;
+  const years = (overrides && overrides.site && Number(overrides.site.years)) || 23;
   const htmlCaption = [
-    "🧥 <b>به کانال رسمی پوشاک مردانه المارت خوش آمدید</b>",
+    "<b>به کانال رسمی پوشاک مردانه المارت خوش آمدید</b>",
     "",
-    "۶۰ سال تجربه تولید و عرضه مستقیم از <b>بازار سرپوشیده تبریز</b> (راسته بازار، روبروی بانک سپه).",
-    `✅ بیش از ${fa(inStockCount)} مدل آماده ارسال: تیشرت، پولوشرت، هودی، دورس، شلوار اسلش و کتان`,
-    `📏 سایزبندی واقعی از L تا <b>${maxLetter}</b> همراه با سایزیاب ۱۰ ثانیه‌ای در سایت`,
-    "🚚 ارسال روز اول کاری به سراسر ایران + پیک فوری داخل تبریز",
-    "🛡 خرید آنلاین امن با ضمانت باسلام و اینماد (کد ۲۵۳۹۴۵۷۵)",
+    `${fa(years)} سال تجربه تولید و عرضه مستقیم پوشاک مردانه از <b>بازار سرپوشیده تبریز</b> (راسته بازار، روبروی بانک سپه).`,
     "",
-    `🌐 سایت و سایزیاب: ${SITE_URL}/size-guide/`,
-    "💬 سفارش مستقیم در روبیکا: @aliegbal",
-    "📞 تماس و مشاوره: ۰۹۲۲۸۱۶۷۲۶۸ | ۰۹۹۳۵۲۹۱۹۴۲",
+    `▫️ بیش از ${fa(inStockCount)} مدل آماده ارسال (تیشرت، پولوشرت، هودی، دورس و شلوار)`,
+    `▫️ سایزبندی واقعی از L تا <b>${maxLetter}</b> همراه با سایزیاب ۱۰ ثانیه‌ای`,
+    "▫️ ارسال روز اول کاری به سراسر ایران + پیک فوری تبریز",
+    "▫️ خرید آنلاین امن با ضمانت باسلام و اینماد",
+    "",
+    "💬 <b>مشاوره و سفارش مستقیم:</b>",
+    `👤 ${TELEGRAM_ORDER_HANDLE}`,
+    `📞 ${PHONE_PRIMARY}`,
+    `📞 ${PHONE_SECONDARY}`,
+    "",
+    `🆔 ${CHANNEL_HANDLE}`,
+  ].join("\n");
+
+  const baleCaption = [
+    "به کانال رسمی پوشاک مردانه المارت خوش آمدید",
+    "",
+    `${fa(years)} سال تجربه تولید و عرضه مستقیم پوشاک مردانه از بازار سرپوشیده تبریز (راسته بازار، روبروی بانک سپه).`,
+    "",
+    `▫️ بیش از ${fa(inStockCount)} مدل آماده ارسال (تیشرت، پولوشرت، هودی، دورس و شلوار)`,
+    `▫️ سایزبندی واقعی از L تا ${maxLetter} همراه با سایزیاب ۱۰ ثانیه‌ای`,
+    "▫️ ارسال روز اول کاری به سراسر ایران + پیک فوری تبریز",
+    "▫️ خرید آنلاین امن با ضمانت باسلام و اینماد",
+    "",
+    "💬 مشاوره و سفارش مستقیم:",
+    `📞 ${PHONE_PRIMARY}`,
+    `📞 ${PHONE_SECONDARY}`,
+    "",
+    `🆔 ${CHANNEL_HANDLE}`,
   ].join("\n");
 
   const plainCaption = [
-    "🧥 به کانال رسمی پوشاک مردانه المارت خوش آمدید",
+    "به کانال رسمی پوشاک مردانه المارت خوش آمدید",
     "",
-    "۶۰ سال تجربه تولید و عرضه مستقیم از بازار سرپوشیده تبریز (راسته بازار، روبروی بانک سپه).",
-    `✅ ${fa(inStockCount)} مدل آماده ارسال: تیشرت، پولوشرت، هودی، دورس و شلوار اسلش و کتان`,
-    `📏 سایزبندی واقعی از L تا ${maxLetter} همراه با سایزیاب ۱۰ ثانیه‌ای در سایت`,
-    "🚚 ارسال روز اول کاری به سراسر ایران + پیک فوری داخل تبریز",
-    "🛡 خرید آنلاین امن با ضمانت باسلام و اینماد",
+    `${fa(years)} سال تجربه تولید و عرضه مستقیم پوشاک مردانه از بازار سرپوشیده تبریز (راسته بازار، روبروی بانک سپه).`,
+    "",
+    `▫️ بیش از ${fa(inStockCount)} مدل آماده ارسال (تیشرت، پولوشرت، هودی، دورس و شلوار)`,
+    `▫️ سایزبندی واقعی از L تا ${maxLetter} همراه با سایزیاب ۱۰ ثانیه‌ای`,
+    "▫️ ارسال روز اول کاری به سراسر ایران + پیک فوری تبریز",
+    "▫️ خرید آنلاین امن با ضمانت باسلام و اینماد",
     "",
     `🌐 سایت و سایزیاب ۱۰ ثانیه‌ای:\n${SITE_URL}/size-guide/`,
     `🛒 غرفه رسمی در باسلام:\nhttps://basalam.com/piraysh`,
-    "💬 سفارش مستقیم: @aliegbal",
-    "📞 تماس: ۰۹۲۲۸۱۶۷۲۶۸ | ۰۹۹۳۵۲۹۱۹۴۲",
+    `💬 سفارش در روبیکا: ${RUBIKA_ORDER_HANDLE}`,
+    `📞 تماس: ${PHONE_PRIMARY} | ${PHONE_SECONDARY}`,
+    "",
+    `🆔 ${CHANNEL_HANDLE}`,
   ].join("\n");
 
   return {
     photoPath: path.join(ROOT, "assets", "img", "hero-campaign-1600.webp"),
     htmlCaption,
+    baleCaption,
     plainCaption,
     replyMarkup: {
       inline_keyboard: [
@@ -397,128 +460,181 @@ function buildWelcomePayload(products, maxLetter) {
   };
 }
 
-function fitTelegramHtmlBlocks({ header, specs, rating, price, ship, footer, tags }, maxLen = 1000) {
+function trimMeasuresBlockFirstLine(measuresBlock) {
+  if (!measuresBlock) return null;
+  const lines = measuresBlock.replace(/<\/blockquote>\s*$/, "").split("\n");
+  if (lines.length <= 2) return measuresBlock;
+  return `${lines[0]}\n${lines[1]}</blockquote>`;
+}
+
+function fitTelegramHtmlBlocks({ header, hook, specs, measuresBlock, price, trust, footer }, maxLen = 1000) {
   const assemble = (parts) => parts.filter(Boolean).join("\n\n");
-  let candidate = assemble([header, specs.join("\n"), rating, price, ship, footer, tags]);
+  const headerWithHook = [header, hook].filter(Boolean).join("\n");
+
+  let candidate = assemble([headerWithHook, specs, measuresBlock, price, trust, footer]);
   if (candidate.length <= maxLen) return candidate;
 
-  // Step 1: Drop hashtags
-  candidate = assemble([header, specs.join("\n"), rating, price, ship, footer]);
+  // Step 1: Trim measurements blockquote to the first row
+  const shortMeasures = trimMeasuresBlockFirstLine(measuresBlock);
+  candidate = assemble([headerWithHook, specs, shortMeasures, price, trust, footer]);
   if (candidate.length <= maxLen) return candidate;
 
-  // Step 2: Drop second measurement line if present
-  const trimmedSpecs = specs.map((line) =>
-    line.startsWith("📐 ") && line.includes(" | ") ? line.split(" | ")[0] : line
-  );
-  candidate = assemble([header, trimmedSpecs.join("\n"), rating, price, ship, footer]);
+  // Step 2: Drop rating line (keep shipping line)
+  const shipOnly = trust && trust.includes("\n") ? trust.split("\n").slice(-1)[0] : trust;
+  candidate = assemble([headerWithHook, specs, shortMeasures, price, shipOnly, footer]);
   if (candidate.length <= maxLen) return candidate;
 
-  // Step 3: Drop rating line if still over
-  candidate = assemble([header, trimmedSpecs.join("\n"), price, ship, footer]);
+  // Step 3: Drop hook paragraph
+  candidate = assemble([header, specs, shortMeasures, price, shipOnly, footer]);
   if (candidate.length <= maxLen) return candidate;
 
-  // Step 4: Drop hook sentence
-  const titleOnly = header.split("\n")[0];
-  return assemble([titleOnly, trimmedSpecs.join("\n"), price, ship, footer]);
+  // Step 4: Drop measurements blockquote completely if still over
+  return assemble([header, specs, price, shipOnly, footer]);
 }
 
 function buildProductPayload(p, CATEGORIES, opts = {}) {
   const title = shortTitle(p);
-  const catName = (CATEGORIES[p.cat] && CATEGORIES[p.cat].name) || "پوشاک مردانه";
   const copy = buildCopy(p);
   const rawHook = String(p.hook || copy.lead || "").trim();
-  const hook = rawHook.length > 220 ? rawHook.slice(0, 217).trim() + "…" : rawHook;
+  let hook = rawHook;
+  if (hook.length > 160) {
+    const cut = hook.slice(0, 160);
+    const sentEnd = Math.max(cut.lastIndexOf("."), cut.lastIndexOf("؛"), cut.lastIndexOf("!"));
+    if (sentEnd >= 70) {
+      hook = cut.slice(0, sentEnd + 1).trim();
+    } else {
+      const sp = cut.lastIndexOf(" ");
+      hook = (sp >= 80 ? cut.slice(0, sp) : cut.slice(0, 157)).trim() + "…";
+    }
+  }
 
   const sizes = liveSizes(p);
   const attrSize = ((p.attrs || []).find(([k]) => k === "ابعاد") || (p.attrs || []).find(([k]) => k === "سایز") || [])[1];
-  const sizeLine = sizes.length
-    ? sizes.join(" · ")
-    : attrSize
-      ? `تک‌سایز کمرکشی (${attrSize.slice(0, 95)}${attrSize.length > 95 ? "…" : ""})`
-      : "تک‌سایز (جزئیات سانتی‌متری در سایت)";
-  const sizeIsLtr = sizes.length > 0 && !/[\u0600-\u06FF]/.test(sizeLine);
+  const sizeText = sizes.length
+    ? sizes.join("، ")
+    : /کمر/.test(String(attrSize || ""))
+      ? "تک‌سایز کمرکشی"
+      : "تک‌سایز";
 
   const activeColors = (p.colors || []).filter((_, idx) => (p.colorInStock || []).includes(idx));
   const attrColor = ((p.attrs || []).find(([k]) => k === "رنگ") || [])[1];
-  const colorLine = activeColors.length ? activeColors.join("، ") : attrColor || "مطابق تصویر";
+  const cleanAttrColor = attrColor
+    ? String(attrColor).replace(/\d+\.\s*/g, "").replace(/\s*\.\s*/g, "، ").replace(/\s+/g, " ").trim()
+    : "";
+  const colorLine = activeColors.length ? activeColors.join("، ") : cleanAttrColor;
 
   const dp = discountPct(p);
-  const savings = dp && p.oldPrice > p.price ? p.oldPrice - p.price : 0;
   const productUrl = `${SITE_URL}/p/${p.id}/`;
 
   const measList = summarizeMeasures(p);
-  const measPlain = measList.map((m) => `${m.size}: ${m.summary} سانت`).join(" | ");
-  const measHtml = measList.map((m) => `<code>${escHtml(m.size)}</code>: ${escHtml(m.summary)} سانت`).join(" | ");
+  const singleDims = measList.length ? [] : summarizeSingleSizeDims(p);
+  const measHtmlLines = measList.length
+    ? measList.map((m) => `• سایز ${escHtml(m.size)}\u200F: ${escHtml(m.summary)}`)
+    : singleDims.map((line) => `• ${escHtml(line)}`);
+  const measPlainLines = measList.length
+    ? measList.map((m) => `• سایز ${m.size}\u200F: ${m.summary}`)
+    : singleDims.map((line) => `• ${line}`);
+
+  const measuresHtmlBlock = measHtmlLines.length
+    ? `<blockquote>📐 <b>اندازه واقعی (سانتی‌متر)</b>\n${measHtmlLines.join("\n")}</blockquote>`
+    : null;
+  const measuresPlainBlock = measPlainLines.length
+    ? `📐 اندازه واقعی (سانتی‌متر):\n${measPlainLines.join("\n")}`
+    : null;
 
   const hasVerifiedRating = Boolean(p.rating && p.rating.avg && p.rating.count > 0);
   const ratingText = hasVerifiedRating
-    ? `⭐ امتیاز خریداران: ${toFaDigits(p.rating.avg)} از ۵ (${fa(p.rating.count)} نظر ثبت‌شده در باسلام)`
+    ? `⭐️ امتیاز خریداران: ${toFaDigits(p.rating.avg)} از ۵ (${fa(p.rating.count)} نظر در باسلام)`
     : null;
 
-  const catTag = CAT_HASHTAGS[p.cat] || "#پوشاک_مردانه";
-  const bigTag = sizes.some((s) => ["4XL", "5XL", "6XL"].includes(s)) ? " #سایز_بزرگ" : "";
-  const tagsLine = `#المارت #بازار_تبریز ${catTag}${bigTag}`;
-
   const priceHtml = dp
-    ? `💰 قیمت حراج: <b>${fa(p.price)} تومان</b> (<s>${fa(p.oldPrice)}</s> · <b>${fa(dp)}٪ تخفیف</b> — ${fa(savings)} تومان صرفه‌جویی)`
-    : `💰 قیمت: <b>${fa(p.price)} تومان</b>`;
+    ? `🏷 <b>قیمت حراج: ${fa(p.price)} تومان</b>\nقیمت قبل: <s>${fa(p.oldPrice)} تومان</s> (<b>${fa(dp)}٪ تخفیف</b>)`
+    : `🏷 <b>قیمت: ${fa(p.price)} تومان</b>`;
 
   const pricePlain = dp
-    ? `💰 قیمت حراج: ${fa(p.price)} تومان (قیمت قبل: ${fa(p.oldPrice)} تومان · ${fa(dp)}٪ تخفیف — ${fa(savings)} تومان صرفه‌جویی)`
-    : `💰 قیمت: ${fa(p.price)} تومان`;
+    ? `🏷 قیمت حراج: ${fa(p.price)} تومان\nقیمت قبل: ${fa(p.oldPrice)} تومان (${fa(dp)}٪ تخفیف)`
+    : `🏷 قیمت: ${fa(p.price)} تومان`;
 
   const htmlSpecs = [
-    `🧵 دسته: ${escHtml(catName)}${p.material ? ` · جنس: <b>${escHtml(p.material)}</b>` : ""}`,
-    `📏 سایز موجود: ${sizeIsLtr ? `<code>${escHtml(sizeLine)}</code>` : escHtml(sizeLine)}`,
-    measHtml ? `📐 اندازه واقعی: ${measHtml}` : null,
-    `🎨 رنگ آماده ارسال: ${escHtml(colorLine)}`,
-  ].filter(Boolean);
+    p.material ? `▫️ <b>جنس:</b> ${escHtml(p.material)}` : null,
+    `▫️ <b>سایز موجود:</b> ${escHtml(sizeText)}`,
+    colorLine ? `▫️ <b>رنگ‌بندی:</b> ${escHtml(colorLine)}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   const plainSpecs = [
-    `🧵 دسته: ${catName}${p.material ? ` · جنس: ${p.material}` : ""}`,
-    `📏 سایز موجود: ${sizeLine}`,
-    measPlain ? `📐 اندازه واقعی: ${measPlain}` : null,
-    `🎨 رنگ آماده ارسال: ${colorLine}`,
-  ].filter(Boolean);
+    p.material ? `▫️ جنس: ${p.material}` : null,
+    `▫️ سایز موجود: ${sizeText}`,
+    colorLine ? `▫️ رنگ‌بندی: ${colorLine}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
 
-  const shipLine = "🚚 ارسال روز اول کاری از بازار سرپوشیده تبریز · ضمانت خرید باسلام";
+  const shipLine = "🚚 ارسال روز اول کاری از بازار سرپوشیده تبریز";
+  const trustHtml = [ratingText ? escHtml(ratingText) : null, shipLine].filter(Boolean).join("\n");
+  const trustPlain = [ratingText, shipLine].filter(Boolean).join("\n");
+
   const htmlFooter = [
-    `🌐 جدول سایز کامل: ${productUrl}`,
-    "💬 مشاوره و سفارش مستقیم: @aliegbal | ۰۹۲۲۸۱۶۷۲۶۸",
+    "💬 <b>مشاوره و سفارش مستقیم:</b>",
+    `👤 ${TELEGRAM_ORDER_HANDLE}`,
+    `📞 ${PHONE_PRIMARY}`,
+    "",
+    `🆔 ${CHANNEL_HANDLE}`,
   ].join("\n");
+
+  const baleFooter = [
+    "💬 مشاوره و سفارش مستقیم:",
+    `📞 ${PHONE_PRIMARY}`,
+    "",
+    `🆔 ${CHANNEL_HANDLE}`,
+  ].join("\n");
+
   const plainFooter = [
-    `🌐 جدول سایز کامل و خرید:\n${productUrl}`,
+    `🌐 سایت و جدول سایز:\n${productUrl}`,
     `🛒 خرید امن در باسلام:\n${p.buyUrl}`,
-    "💬 مشاوره و سفارش مستقیم: @aliegbal | ۰۹۲۲۸۱۶۷۲۶۸",
-  ].join("\n");
+    `💬 مشاوره و سفارش در روبیکا: ${RUBIKA_ORDER_HANDLE}\n📞 ${PHONE_PRIMARY}`,
+    `🆔 ${CHANNEL_HANDLE}`,
+  ].join("\n\n");
 
   let htmlCaption = fitTelegramHtmlBlocks(
     {
-      header: [`🧥 <b>${escHtml(title)}</b>`, hook ? `<i>${escHtml(hook)}</i>` : null].filter(Boolean).join("\n"),
+      header: `<b>${escHtml(title)}</b>`,
+      hook: hook ? escHtml(hook) : null,
       specs: htmlSpecs,
-      rating: ratingText ? escHtml(ratingText) : null,
+      measuresBlock: measuresHtmlBlock,
       price: priceHtml,
-      ship: shipLine,
+      trust: trustHtml,
       footer: htmlFooter,
-      tags: tagsLine,
     },
     1000
   );
 
-  let plainCaption = [
-    [`🧥 ${title}`, hook || null].filter(Boolean).join("\n"),
-    plainSpecs.join("\n"),
-    ratingText,
+  let baleCaption = [
+    [title, hook || null].filter(Boolean).join("\n"),
+    plainSpecs,
+    measuresPlainBlock,
     pricePlain,
-    shipLine,
+    trustPlain,
+    baleFooter,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+
+  let plainCaption = [
+    [title, hook || null].filter(Boolean).join("\n"),
+    plainSpecs,
+    measuresPlainBlock,
+    pricePlain,
+    trustPlain,
     plainFooter,
-    tagsLine,
   ]
     .filter(Boolean)
     .join("\n\n");
 
   if (opts.captionPlain) {
     plainCaption = opts.captionPlain.trim();
+    baleCaption = opts.captionPlain.trim();
     htmlCaption = opts.captionHtml ? opts.captionHtml.trim() : escHtml(plainCaption);
   } else if (opts.captionHtml) {
     htmlCaption = opts.captionHtml.trim();
@@ -534,6 +650,7 @@ function buildProductPayload(p, CATEGORIES, opts = {}) {
   return {
     photoPath,
     htmlCaption,
+    baleCaption,
     plainCaption,
     replyMarkup: {
       inline_keyboard: [
@@ -757,11 +874,12 @@ async function sendTelegram(token, chatId, jpegBuf, payload, pin = false) {
 }
 
 async function sendBale(token, chatId, jpegBuf, payload, pin = false) {
+  const caption = payload.baleCaption || payload.plainCaption;
   let res = await httpsMultipart(
     `https://tapi.bale.ai/bot${token}/sendPhoto`,
     {
       chat_id: chatId,
-      caption: payload.plainCaption,
+      caption,
       reply_markup: JSON.stringify(payload.replyMarkup),
     },
     { photo: { buffer: jpegBuf, filename: "ellmarrt.jpg", contentType: "image/jpeg" } }
@@ -771,7 +889,7 @@ async function sendBale(token, chatId, jpegBuf, payload, pin = false) {
       `https://tapi.bale.ai/bot${token}/sendPhoto`,
       {
         chat_id: chatId,
-        caption: payload.plainCaption,
+        caption,
       },
       { photo: { buffer: jpegBuf, filename: "ellmarrt.jpg", contentType: "image/jpeg" } }
     );
@@ -789,6 +907,49 @@ async function sendBale(token, chatId, jpegBuf, payload, pin = false) {
     ok,
     messageId: ok ? res.data.result.message_id : null,
     pinned: Boolean(pinRes && pinRes.data && pinRes.data.ok),
+    error: ok ? null : res,
+  };
+}
+
+async function editTelegramCaption(token, chatId, messageId, payload) {
+  const res = await httpsJson(`https://api.telegram.org/bot${token}/editMessageCaption`, "POST", {
+    chat_id: chatId,
+    message_id: messageId,
+    caption: payload.htmlCaption,
+    parse_mode: "HTML",
+    reply_markup: payload.replyMarkup,
+  });
+  const ok = Boolean(res.data && res.data.ok);
+  const desc = String((res.data && res.data.description) || "");
+  if (!ok && /message is not modified/i.test(desc)) {
+    return { ok: true, unchanged: true, messageId };
+  }
+  return {
+    ok,
+    messageId,
+    error: ok ? null : res,
+  };
+}
+
+async function editBaleCaption(token, chatId, messageId, payload) {
+  const caption = payload.baleCaption || payload.plainCaption;
+  let res = await httpsJson(`https://tapi.bale.ai/bot${token}/editMessageCaption`, "POST", {
+    chat_id: chatId,
+    message_id: messageId,
+    caption,
+    reply_markup: payload.replyMarkup,
+  });
+  if (!res.data || !res.data.ok) {
+    res = await httpsJson(`https://tapi.bale.ai/bot${token}/editMessageCaption`, "POST", {
+      chat_id: chatId,
+      message_id: messageId,
+      caption,
+    });
+  }
+  const ok = Boolean(res.data && res.data.ok);
+  return {
+    ok,
+    messageId,
     error: ok ? null : res,
   };
 }
@@ -918,6 +1079,71 @@ function validateFreshPhoto(p, photoPath, state, requireFresh) {
         process.exit(1);
       }
     }
+  }
+
+  if (args.refreshCaptions) {
+    const refreshReport = { action: "refresh-captions", dryRun: args.dryRun, platforms: targets, welcome: {}, products: [] };
+    const wp = buildWelcomePayload(products, maxLetter);
+    for (const t of targets) {
+      if (t !== "telegram" && t !== "bale") continue;
+      const wEntry = state.welcome[t];
+      if (!wEntry || !wEntry.ok || !wEntry.messageId) continue;
+      if (args.dryRun) {
+        refreshReport.welcome[t] = {
+          messageId: wEntry.messageId,
+          length: t === "telegram" ? wp.htmlCaption.length : wp.baleCaption.length,
+          caption: t === "telegram" ? wp.htmlCaption : wp.baleCaption,
+        };
+      } else {
+        const res =
+          t === "telegram"
+            ? await editTelegramCaption(cfg.telegram.token, cfg.telegram.chatId, wEntry.messageId, wp)
+            : await editBaleCaption(cfg.bale.token, cfg.bale.chatId, wEntry.messageId, wp);
+        refreshReport.welcome[t] = res;
+        await sleep(500);
+      }
+    }
+
+    for (const [idStr, entry] of Object.entries(state.products)) {
+      const p = products.find((x) => x.id === Number(idStr));
+      if (!p) {
+        refreshReport.products.push({ id: Number(idStr), error: "missing_product" });
+        continue;
+      }
+      const pp = buildProductPayload(p, CATEGORIES, {});
+      const row = { id: p.id, title: shortTitle(p), results: {} };
+      for (const t of targets) {
+        if (t !== "telegram" && t !== "bale") continue;
+        const msgIds = new Set();
+        const looks = Array.isArray(entry.looks) ? entry.looks : [];
+        for (const look of looks) {
+          if (look && look[t] && look[t].ok && look[t].messageId) msgIds.add(look[t].messageId);
+        }
+        if (entry[t] && entry[t].ok && entry[t].messageId) msgIds.add(entry[t].messageId);
+        if (!msgIds.size) continue;
+
+        if (args.dryRun) {
+          row.results[t] = {
+            messageIds: [...msgIds],
+            length: t === "telegram" ? pp.htmlCaption.length : pp.baleCaption.length,
+            caption: t === "telegram" ? pp.htmlCaption : pp.baleCaption,
+          };
+        } else {
+          row.results[t] = [];
+          for (const msgId of msgIds) {
+            const res =
+              t === "telegram"
+                ? await editTelegramCaption(cfg.telegram.token, cfg.telegram.chatId, msgId, pp)
+                : await editBaleCaption(cfg.bale.token, cfg.bale.chatId, msgId, pp);
+            row.results[t].push(res);
+            await sleep(500);
+          }
+        }
+      }
+      refreshReport.products.push(row);
+    }
+    console.log(JSON.stringify(refreshReport, null, 2));
+    return;
   }
 
   if (args.retryRubika) {
