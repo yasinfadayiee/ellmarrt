@@ -271,19 +271,22 @@ function isContiguousSizes(sizes) {
   return false;
 }
 
+function mobileTitle(p) {
+  let t = shortTitle(p);
+  if (t.length > 29) {
+    t = t.replace(/\s+مردانه/g, "").replace(/\s+/g, " ").trim();
+  }
+  return t;
+}
+
 function formatSizeLabel(sizes, p) {
   if (!sizes.length) {
     const raw = ((p.attrs || []).find(([k]) => k === "ابعاد") || (p.attrs || []).find(([k]) => k === "سایز") || [])[1] || "";
     const waist = String(raw).match(/(?:عرض\s*کمر|دور\s*کمر)\s*:?\s*([0-9۰-۹]+\s*تا\s*[0-9۰-۹]+|[0-9۰-۹]+)/);
     const len = String(raw).match(/قد(?:\s*شلوار)?\s*:?\s*([0-9۰-۹]+)/);
-    const details = [
-      waist ? `کمر ${toFaDigits(waist[1]).replace(/\s+/g, " ")}` : null,
-      len ? `قد ${toFaDigits(len[1])}` : null,
-    ]
-      .filter(Boolean)
-      .join("، ");
-    const base = /کمر/.test(String(raw)) ? "فری‌سایز کمرکشی" : "تک‌سایز";
-    return details ? `${base} (${details})` : base;
+    if (waist) return `فری‌سایز (کمر ${toFaDigits(waist[1]).replace(/\s+/g, " ")})`;
+    if (len) return `فری‌سایز (قد ${toFaDigits(len[1])})`;
+    return /کمر/.test(String(raw)) ? "فری‌سایز کمرکشی" : "فری‌سایز";
   }
   if (sizes.length === 1) return `${LRM}${sizes[0]}`;
   if (sizes.length === 2) return `${LRM}${sizes[0]}${RLM} و ${LRM}${sizes[1]}`;
@@ -296,15 +299,19 @@ function cleanMaterialLabel(rawMat) {
   let m = String(rawMat)
     .replace(/دونخ/g, "دو نخ")
     .replace(/سنگشور/g, "سنگ‌شور")
+    .replace(/لاکرا\s+سنگ‌شور/g, "سنگ‌شور")
     .replace(/\s*و\s*کشسانی\s*بسیار\s*زیاد/g, "")
     .replace(/\s*با\s*کشسانی\s*(?:بسیار\s*)?(?:زیاد|بالا)/g, "")
     .replace(/\bاعلا\s+/g, "")
     .replace(/\bبا\s+داخل\s+کرکی/g, "داخل کرکی")
     .replace(/\s+/g, " ")
     .trim();
-  if (m.length > 28) {
+  if (m.length > 24) {
     const cut = m.split(/\s+(?:با|و|مناسب)\s+/)[0].trim();
     if (cut.length >= 4) m = cut;
+  }
+  if (m.length > 24) {
+    m = m.replace(/\s+درجه\s*یک/g, "").trim();
   }
   return m;
 }
@@ -542,50 +549,34 @@ function buildChannelBios(products, maxLetter) {
 }
 
 function buildWelcomePayload(products, maxLetter) {
-  const inStockCount = products.filter((p) => p.inStock).length;
   const years = (overrides && overrides.site && Number(overrides.site.years)) || 23;
   const htmlCaption = [
-    "🏛 <b>پوشاک مردانه المارت | بازار سرپوشیده تبریز</b>",
-    `✨ ${fa(years)} سال تجربه تولید و عرضه مستقیم پوشاک مردانه و سایز بزرگ (راسته بازار، روبروی بانک سپه).`,
-    "",
-    `👕 بیش از ${fa(inStockCount)} مدل تیشرت، پولوشرت، هودی، دورس و شلوار`,
-    `📏 سایزبندی واقعی از ${LRM}L${RLM} تا <b>${LRM}${maxLetter}</b> با جدول دقیق سانتی‌متری`,
-    "🚀 ارسال روز اول کاری به سراسر کشور و پیک فوری تبریز",
-    "🛡 خرید امن با ضمانت باسلام و نماد اعتماد الکترونیکی",
-    "",
-    `💬 مشاوره و سفارش: ${LRM}${TELEGRAM_ORDER_HANDLE}`,
-    `📞 تماس: ${LRM}${PHONE_PRIMARY}${RLM} — ${LRM}${PHONE_SECONDARY}`,
-    `📣 کانال رسمی: ${LRM}${CHANNEL_HANDLE}`,
-  ].join("\n");
+    "🏛 <b>پوشاک مردانه المارت | بازار تبریز</b>",
+    `✨ ${fa(years)} سال تولید و پخش مستقیم پوشاک مردانه`,
+    "👕 تیشرت، پولوشرت، هودی، دورس و شلوار",
+    `📏 سایزبندی واقعی از ${LRM}L${RLM} تا <b>${LRM}${maxLetter}</b>`,
+    "🚚 ارسال سریع به سراسر کشور + ضمانت باسلام",
+    `💬 سفارش: ${LRM}${TELEGRAM_ORDER_HANDLE}\n📞 تماس: ${LRM}${PHONE_PRIMARY}`,
+  ].join("\n\n");
 
   const baleCaption = [
-    "🏛 پوشاک مردانه المارت | بازار سرپوشیده تبریز",
-    `✨ ${fa(years)} سال تجربه تولید و عرضه مستقیم پوشاک مردانه و سایز بزرگ (راسته بازار، روبروی بانک سپه).`,
-    "",
-    `👕 بیش از ${fa(inStockCount)} مدل تیشرت، پولوشرت، هودی، دورس و شلوار`,
-    `📏 سایزبندی واقعی از ${LRM}L${RLM} تا ${LRM}${maxLetter} با جدول دقیق سانتی‌متری`,
-    "🚀 ارسال روز اول کاری به سراسر کشور و پیک فوری تبریز",
-    "🛡 خرید امن با ضمانت باسلام و نماد اعتماد الکترونیکی",
-    "",
-    `📞 تماس و سفارش: ${LRM}${PHONE_PRIMARY}${RLM} — ${LRM}${PHONE_SECONDARY}`,
-    `📣 کانال رسمی: ${LRM}${CHANNEL_HANDLE}`,
-  ].join("\n");
+    "🏛 پوشاک مردانه المارت | بازار تبریز",
+    `✨ ${fa(years)} سال تولید و پخش مستقیم پوشاک مردانه`,
+    "👕 تیشرت، پولوشرت، هودی، دورس و شلوار",
+    `📏 سایزبندی واقعی از ${LRM}L${RLM} تا ${LRM}${maxLetter}`,
+    "🚚 ارسال سریع به سراسر کشور + ضمانت باسلام",
+    `💬 سفارش: ${LRM}${RUBIKA_ORDER_HANDLE}\n📞 تماس: ${LRM}${PHONE_PRIMARY}`,
+  ].join("\n\n");
 
   const plainCaption = [
-    "🏛 پوشاک مردانه المارت | بازار سرپوشیده تبریز",
-    `✨ ${fa(years)} سال تجربه تولید و عرضه مستقیم پوشاک مردانه و سایز بزرگ (راسته بازار، روبروی بانک سپه).`,
-    "",
-    `👕 بیش از ${fa(inStockCount)} مدل تیشرت، پولوشرت، هودی، دورس و شلوار`,
-    `📏 سایزبندی واقعی از ${LRM}L${RLM} تا ${LRM}${maxLetter} با جدول دقیق سانتی‌متری`,
-    "🚀 ارسال روز اول کاری به سراسر کشور و پیک فوری تبریز",
-    "🛡 خرید امن با ضمانت باسلام و نماد اعتماد الکترونیکی",
-    "",
-    `🌐 سایت و سایزیاب ۱۰ ثانیه‌ای:\n${SITE_URL}/size-guide/`,
-    `🛒 غرفه رسمی در باسلام:\nhttps://basalam.com/piraysh`,
-    `💬 سفارش در روبیکا: ${LRM}${RUBIKA_ORDER_HANDLE}`,
-    `📞 تماس: ${LRM}${PHONE_PRIMARY}${RLM} — ${LRM}${PHONE_SECONDARY}`,
-    `📣 کانال رسمی: ${LRM}${CHANNEL_HANDLE}`,
-  ].join("\n");
+    "🏛 پوشاک مردانه المارت | بازار تبریز",
+    `✨ ${fa(years)} سال تولید و پخش مستقیم پوشاک مردانه`,
+    "👕 تیشرت، پولوشرت، هودی، دورس و شلوار",
+    `📏 سایزبندی واقعی از ${LRM}L${RLM} تا ${LRM}${maxLetter}`,
+    "🚚 ارسال سریع به سراسر کشور + ضمانت باسلام",
+    `💬 سفارش: ${LRM}${RUBIKA_ORDER_HANDLE}\n📞 تماس: ${LRM}${PHONE_PRIMARY}`,
+    `🌐 مشاهده محصولات و سایزیاب:\n${SITE_URL}`,
+  ].join("\n\n");
 
   return {
     photoPath: path.join(ROOT, "assets", "img", "hero-campaign-1600.webp"),
@@ -620,121 +611,67 @@ function buildWelcomePayload(products, maxLetter) {
 }
 
 function buildProductPayload(p, CATEGORIES, opts = {}) {
-  const title = shortTitle(p);
+  const title = mobileTitle(p);
   const emoji = catEmoji(p);
   const matLabel = cleanMaterialLabel(p.material);
-  const hook = cleanEditorialHook(p, title, matLabel);
 
   const sizes = liveSizes(p);
   const sizeText = formatSizeLabel(sizes, p);
-  const measLine = compactMeasureLine(p);
 
   const activeColors = (p.colors || []).filter((_, idx) => (p.colorInStock || []).includes(idx));
   const attrColor = ((p.attrs || []).find(([k]) => k === "رنگ") || [])[1];
-  const cleanAttrColor = attrColor
-    ? String(attrColor).replace(/\d+\.\s*/g, "").replace(/\s*\.\s*/g, "، ").replace(/\s+/g, " ").trim()
-    : "";
-  const colorLine = activeColors.length ? activeColors.join("، ") : cleanAttrColor;
-  const ratingText =
-    p.rating && p.rating.avg && p.rating.count > 0
-      ? `⭐️ امتیاز خریداران: ${toFaDigits(p.rating.avg)} از ۵ (${fa(p.rating.count)} نظر ثبت‌شده)`
-      : null;
+  const parsedAttrColors = attrColor
+    ? String(attrColor)
+        .replace(/\d+\.\s*/g, "")
+        .split(/\s*\.\s*|\s*،\s*/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : [];
+  const colorList = activeColors.length ? activeColors : parsedAttrColors;
+  const colorLine = colorList.length > 4 ? `${colorList.slice(0, 4).join("، ")} و…` : colorList.join("، ");
 
   const dp = discountPct(p);
-  const savings = dp && p.oldPrice > p.price ? p.oldPrice - p.price : 0;
   const productUrl = `${SITE_URL}/p/${p.id}/`;
 
-  const priceHtml = dp
-    ? [
-        `🔥 <b>حراج ویژه (${fa(dp)}٪ تخفیف): ${fa(p.price)} تومان</b>`,
-        `🏷 قیمت قبل: <s>${fa(p.oldPrice)} تومان</s> (${fa(savings)} تومان سود خرید)`,
-      ].join("\n")
-    : `💰 <b>قیمت: ${fa(p.price)} تومان</b>`;
-
-  const pricePlain = dp
-    ? [
-        `🔥 حراج ویژه (${fa(dp)}٪ تخفیف): ${fa(p.price)} تومان`,
-        `🏷 قیمت قبل: ${fa(p.oldPrice)} تومان (${fa(savings)} تومان سود خرید)`,
-      ].join("\n")
-    : `💰 قیمت: ${fa(p.price)} تومان`;
-
-  const buildSpecLines = (isHtml, includeMeasures = true) =>
-    [
-      matLabel ? (isHtml ? `🧵 جنس: <b>${escHtml(matLabel)}</b>` : `🧵 جنس: ${matLabel}`) : null,
-      `📏 سایز موجود: ${isHtml ? escHtml(sizeText) : sizeText}`,
-      includeMeasures && measLine ? `📐 قواره واقعی (سانتی‌متر): ${isHtml ? escHtml(measLine) : measLine}` : null,
-      colorLine ? `🎨 رنگ‌بندی: ${isHtml ? escHtml(colorLine) : colorLine}` : null,
-      ratingText ? (isHtml ? escHtml(ratingText) : ratingText) : null,
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-  const htmlSpecs = buildSpecLines(true, true);
-  const plainSpecs = buildSpecLines(false, true);
-
-  const htmlFooter = [
-    "🚀 ارسال روز اول کاری از بازار سرپوشیده تبریز",
-    "🛡 ضمانت خرید امن باسلام و نماد اعتماد",
-    `💬 سفارش سریع تلگرام: ${LRM}${TELEGRAM_ORDER_HANDLE}`,
-    `📞 تماس و مشاوره: ${LRM}${PHONE_PRIMARY}`,
-  ].join("\n");
-
-  const baleFooter = [
-    "🚀 ارسال روز اول کاری از بازار سرپوشیده تبریز",
-    "🛡 ضمانت خرید امن باسلام و نماد اعتماد",
-    `📞 تماس و سفارش: ${LRM}${PHONE_PRIMARY}`,
-    `📣 کانال رسمی: ${LRM}${CHANNEL_HANDLE}`,
-  ].join("\n");
-
-  const plainFooter = [
-    "🚀 ارسال روز اول کاری از بازار سرپوشیده تبریز",
-    "🛡 ضمانت خرید امن باسلام و نماد اعتماد",
-    `💬 سفارش در روبیکا: ${LRM}${RUBIKA_ORDER_HANDLE}`,
-    `📞 تماس و مشاوره: ${LRM}${PHONE_PRIMARY}`,
-    "",
-    `🌐 جدول سایز و جزئیات سایت:\n${productUrl}`,
-    `🛒 خرید امن از باسلام:\n${p.buyUrl}`,
-  ].join("\n");
-
   let htmlCaption = [
-    [`${emoji} <b>${escHtml(title)}</b>`, hook ? `✨ ${escHtml(hook)}` : null].filter(Boolean).join("\n"),
-    htmlSpecs,
-    priceHtml,
-    htmlFooter,
+    `${emoji} <b>${escHtml(title)}</b>`,
+    matLabel ? `🧵 جنس: ${escHtml(matLabel)}` : null,
+    `📏 سایز: ${escHtml(sizeText)}`,
+    colorLine ? `🎨 رنگ: ${escHtml(colorLine)}` : null,
+    dp
+      ? `💰 <b>قیمت با تخفیف: ${fa(p.price)} تومان</b>\n<s>قیمت قبل: ${fa(p.oldPrice)} تومان</s>`
+      : `💰 <b>قیمت: ${fa(p.price)} تومان</b>`,
+    "🚚 ارسال سریع از بازار تبریز",
+    `💬 سفارش: ${LRM}${TELEGRAM_ORDER_HANDLE}\n📞 تماس: ${LRM}${PHONE_PRIMARY}`,
   ]
     .filter(Boolean)
     .join("\n\n");
 
-  if (htmlCaption.length > 980) {
-    htmlCaption = [
-      [`${emoji} <b>${escHtml(title)}</b>`, hook ? `✨ ${escHtml(hook)}` : null].filter(Boolean).join("\n"),
-      buildSpecLines(true, false),
-      priceHtml,
-      htmlFooter,
-    ]
-      .filter(Boolean)
-      .join("\n\n");
-  }
-  if (htmlCaption.length > 980) {
-    htmlCaption = [`${emoji} <b>${escHtml(title)}</b>`, buildSpecLines(true, false), priceHtml, htmlFooter]
-      .filter(Boolean)
-      .join("\n\n");
-  }
-
   let baleCaption = [
-    [`${emoji} ${title}`, hook ? `✨ ${hook}` : null].filter(Boolean).join("\n"),
-    plainSpecs,
-    pricePlain,
-    baleFooter,
+    `${emoji} ${title}`,
+    matLabel ? `🧵 جنس: ${matLabel}` : null,
+    `📏 سایز: ${sizeText}`,
+    colorLine ? `🎨 رنگ: ${colorLine}` : null,
+    dp
+      ? `💰 قیمت با تخفیف: ${fa(p.price)} تومان\n(قیمت قبل: ${fa(p.oldPrice)} تومان)`
+      : `💰 قیمت: ${fa(p.price)} تومان`,
+    "🚚 ارسال سریع از بازار تبریز",
+    `💬 سفارش: ${LRM}${RUBIKA_ORDER_HANDLE}\n📞 تماس: ${LRM}${PHONE_PRIMARY}`,
   ]
     .filter(Boolean)
     .join("\n\n");
 
   let plainCaption = [
-    [`${emoji} ${title}`, hook ? `✨ ${hook}` : null].filter(Boolean).join("\n"),
-    plainSpecs,
-    pricePlain,
-    plainFooter,
+    `${emoji} ${title}`,
+    matLabel ? `🧵 جنس: ${matLabel}` : null,
+    `📏 سایز: ${sizeText}`,
+    colorLine ? `🎨 رنگ: ${colorLine}` : null,
+    dp
+      ? `💰 قیمت با تخفیف: ${fa(p.price)} تومان\n(قیمت قبل: ${fa(p.oldPrice)} تومان)`
+      : `💰 قیمت: ${fa(p.price)} تومان`,
+    "🚚 ارسال سریع از بازار تبریز",
+    `💬 سفارش: ${LRM}${RUBIKA_ORDER_HANDLE}\n📞 تماس: ${LRM}${PHONE_PRIMARY}`,
+    `🌐 جدول سایز و خرید آنلاین:\n${productUrl}`,
   ]
     .filter(Boolean)
     .join("\n\n");
