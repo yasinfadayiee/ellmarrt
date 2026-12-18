@@ -2,7 +2,7 @@
 # alongside AmneziaVPN and flushes pending Rubika channel broadcasts.
 # Must be run in Windows PowerShell (Run as administrator).
 
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
 
 function Test-IsAdmin {
   $id = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -36,7 +36,7 @@ function Clear-RubikaRoutes {
       Remove-NetRoute -Confirm:$false -ErrorAction SilentlyContinue
   }
   foreach ($net in @("5.106.8.0", "5.106.10.0", "5.106.10.35", "5.106.8.151")) {
-    route delete $net 2>$null | Out-Null
+    cmd.exe /c "route delete $net >nul 2>&1"
   }
 }
 
@@ -100,9 +100,9 @@ Write-Host "      Target IPs: $($targetIps -join ', ')"
 
 Write-Host "[4/5] Applying longest-prefix /32 and /24 direct routes via $ifName..." -ForegroundColor Cyan
 foreach ($ip in $targetIps) {
-  route -p add $ip mask 255.255.255.255 $gw metric 1 if $ifIdx 2>$null | Out-Null
+  cmd.exe /c "route -p add $ip mask 255.255.255.255 $gw metric 1 if $ifIdx >nul 2>&1"
 }
-route -p add 5.106.10.0 mask 255.255.255.0 $gw metric 1 if $ifIdx 2>$null | Out-Null
+cmd.exe /c "route -p add 5.106.10.0 mask 255.255.255.0 $gw metric 1 if $ifIdx >nul 2>&1"
 
 Start-Sleep -Seconds 2
 
