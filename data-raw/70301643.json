@@ -240,11 +240,11 @@
    "slug": "شلوارک-مردانه"
   }
  ],
- "inventory": 8,
+ "inventory": 1,
  "net_weight": 800,
  "net_weight_decimal": 800,
  "created_at": "2026-12-09T22:58:55+03:30",
- "updated_at": "2026-12-10T11:39:27+03:30",
+ "updated_at": "2026-12-19T18:37:14+03:30",
  "description": "شلوار اسلش کتان کشی مردانه با رنگ سبز زیتونی و قواره بزرگ، ترکیبی از ظاهر مرتب شلوار کتان و راحتی شلوارهای کمر کشی است. پارچه کشی، کمر پهن و بنددار و فرم راسته این مدل، آن را به گزینه‌ای مناسب برای استفاده روزمره و بیرون‌پوش تبدیل کرده است.",
  "is_saleable": true,
  "is_showable": true,
@@ -393,7 +393,7 @@
    "id": 100560009,
    "price": 17110000,
    "primary_price": 29000000,
-   "stock": 3,
+   "stock": 1,
    "order": null,
    "properties": [
     {
@@ -421,7 +421,7 @@
    "id": 100560010,
    "price": 17110000,
    "primary_price": 29000000,
-   "stock": 3,
+   "stock": 0,
    "order": null,
    "properties": [
     {
@@ -449,7 +449,7 @@
    "id": 100560011,
    "price": 17110000,
    "primary_price": 29000000,
-   "stock": 2,
+   "stock": 0,
    "order": null,
    "properties": [
     {

@@ -223,7 +223,7 @@
   "id": 70301643,
   "name": "شلوار اسلش کتان کشی اعلا مردانه سبز زیتونی سایز بزرگ",
   "price": 17110000,
-  "stock": 8,
+  "stock": 1,
   "sales_count": 1,
   "sales_count_week": 1,
   "rating": {
@@ -244,9 +244,9 @@
   "sales_count": 1,
   "sales_count_week": 1,
   "rating": {
-   "average": 0,
-   "count": 0,
-   "signals": 0
+   "average": 1,
+   "count": 1,
+   "signals": 1
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": {
@@ -380,6 +380,23 @@
   },
   "categoryTitle": "سویشرت ، هودی و ژاکت مردانه",
   "video": null
+ },
+ {
+  "id": 65852930,
+  "name": "ست غواصی اسپرت مردانه نیم زیپ بگ دو نواری",
+  "price": 35750000,
+  "stock": 1,
+  "sales_count": 1,
+  "sales_count_week": 1,
+  "rating": {
+   "average": 0,
+   "count": 0,
+   "signals": 0
+  },
+  "categoryTitle": "لباس ورزشی مردانه و پسرانه",
+  "video": {
+   "PRIMARY": "https://statics.basalam.com/public-287/video/product/X6zxOW/11-29/88fb47c8-9b9e-45ef-9359-601bb858b94e.mov"
+  }
  },
  {
   "id": 65851800,
