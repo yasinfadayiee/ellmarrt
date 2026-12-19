@@ -539,7 +539,7 @@
 <g:product_detail><g:section_name>رنگ‌بندی دارای تصویر اختصاصی</g:section_name><g:attribute_name>رنگ‌های عکاسی‌شده</g:attribute_name><g:attribute_value>یشمی، سدری، طوسی</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>تخفیف و فروش</g:section_name><g:attribute_name>سود تخفیف خریدار</g:attribute_name><g:attribute_value>۱٬۰۸۶٬۵۰۰ تومان (۴۱٪ تخفیف)</g:attribute_value></g:product_detail>
-<g:product_detail><g:section_name>تخفیف و فروش</g:section_name><g:attribute_name>فروش هفتگی غرفه</g:attribute_name><g:attribute_value>۱ سفارش در هفته اخیر</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>تخفیف و فروش</g:section_name><g:attribute_name>فروش هفتگی غرفه</g:attribute_name><g:attribute_value>۲ سفارش در هفته اخیر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>قواره سایز بزرگ، فاق و کمر</g:section_name><g:attribute_name>ارتفاع فاق</g:attribute_name><g:attribute_value>۳۲ تا ۳۴ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>قواره سایز بزرگ، فاق و کمر</g:section_name><g:attribute_name>پهنای کمر کشسانی (روی میز)</g:attribute_name><g:attribute_value>۴۴ تا ۶۲ سانتی‌متر (کمر کشسانی روی میز)</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>قواره سایز بزرگ، فاق و کمر</g:section_name><g:attribute_name>عرض ران سایز بزرگ</g:attribute_name><g:attribute_value>۳۲ تا ۳۴ سانتی‌متر</g:attribute_value></g:product_detail>
@@ -572,12 +572,13 @@
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
 <g:custom_label_3>has_real_video</g:custom_label_3>
-<g:custom_label_4>discounted_offer</g:custom_label_4>
+<g:custom_label_4>weekly_bestseller</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 3XL</g:attribute_name><g:attribute_value>قد ۱۰۷، پهنای کمر روی میز ۴۲ تا ۷۰ (دور کمر ~۸۴ تا ۱۴۰)، فاق ۳۵، عرض ران ۳۶، عرض دمپا ۲۰ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 4XL</g:attribute_name><g:attribute_value>قد ۱۱۵، پهنای کمر روی میز ۴۴ تا ۷۰ (دور کمر ~۸۸ تا ۱۴۰)، فاق ۳۶، عرض ران ۳۹، عرض دمپا ۲۱ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 5XL</g:attribute_name><g:attribute_value>قد ۱۱۵، پهنای کمر روی میز ۴۴ تا ۷۰ (دور کمر ~۸۸ تا ۱۴۰)، فاق ۳۷، عرض ران ۴۰، عرض دمپا ۲۲ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>تخفیف و فروش</g:section_name><g:attribute_name>سود تخفیف خریدار</g:attribute_name><g:attribute_value>۷۵۲٬۵۰۰ تومان (۳۵٪ تخفیف)</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>تخفیف و فروش</g:section_name><g:attribute_name>فروش هفتگی غرفه</g:attribute_name><g:attribute_value>۱ سفارش در هفته اخیر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>قواره سایز بزرگ، فاق و کمر</g:section_name><g:attribute_name>ارتفاع فاق</g:attribute_name><g:attribute_value>۳۵ تا ۳۷ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>قواره سایز بزرگ، فاق و کمر</g:section_name><g:attribute_name>پهنای کمر کشسانی (روی میز)</g:attribute_name><g:attribute_value>۴۲ تا ۷۰ سانتی‌متر (کمر کشسانی روی میز)</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>قواره سایز بزرگ، فاق و کمر</g:section_name><g:attribute_name>عرض ران سایز بزرگ</g:attribute_name><g:attribute_value>۳۶ تا ۴۰ سانتی‌متر</g:attribute_value></g:product_detail>
@@ -722,13 +723,14 @@
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
 <g:custom_label_3>has_real_video</g:custom_label_3>
-<g:custom_label_4>discounted_offer</g:custom_label_4>
+<g:custom_label_4>weekly_bestseller</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز L</g:attribute_name><g:attribute_value>قد ۱۰۰، فاق ۳۳، عرض ران ۳۰ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز XL</g:attribute_name><g:attribute_value>قد ۱۰۲، فاق ۳۳، عرض ران ۳۲ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 2XL</g:attribute_name><g:attribute_value>قد ۱۰۵، فاق ۳۴، عرض ران ۳۳ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 3XL</g:attribute_name><g:attribute_value>قد ۱۱۰، فاق ۳۶، عرض ران ۳۵ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>تخفیف و فروش</g:section_name><g:attribute_name>سود تخفیف خریدار</g:attribute_name><g:attribute_value>۸۷۰٬۰۰۰ تومان (۳۰٪ تخفیف)</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>تخفیف و فروش</g:section_name><g:attribute_name>فروش هفتگی غرفه</g:attribute_name><g:attribute_value>۱ سفارش در هفته اخیر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>قواره سایز بزرگ، فاق و کمر</g:section_name><g:attribute_name>ارتفاع فاق</g:attribute_name><g:attribute_value>۳۳ تا ۳۶ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>قواره سایز بزرگ، فاق و کمر</g:section_name><g:attribute_name>فرم کمر</g:attribute_name><g:attribute_value>کمرکش پهن و راحت مناسب سایز بزرگ</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>قواره سایز بزرگ، فاق و کمر</g:section_name><g:attribute_name>عرض ران سایز بزرگ</g:attribute_name><g:attribute_value>۳۰ تا ۳۵ سانتی‌متر</g:attribute_value></g:product_detail>
