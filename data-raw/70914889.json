@@ -206,7 +206,7 @@
    "slug": "یقه-اسکی-مردانه"
   }
  ],
- "inventory": 60,
+ "inventory": 59,
  "net_weight": 800,
  "net_weight_decimal": 800,
  "created_at": "2026-12-14T23:18:59+03:30",
@@ -723,7 +723,7 @@
    "id": 102019631,
    "price": 30750000,
    "primary_price": 37500000,
-   "stock": 3,
+   "stock": 2,
    "order": null,
    "properties": [
     {
