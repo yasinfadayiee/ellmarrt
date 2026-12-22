@@ -387,7 +387,7 @@
   "price": 35750000,
   "stock": 1,
   "sales_count": 1,
-  "sales_count_week": 1,
+  "sales_count_week": 0,
   "rating": {
    "average": 0,
    "count": 0,
@@ -494,9 +494,9 @@
   "id": 60937967,
   "name": "سویشرت تمام زیپ کلاهدار داخل کرکی",
   "price": 26500000,
-  "stock": 194,
-  "sales_count": 12,
-  "sales_count_week": 0,
+  "stock": 193,
+  "sales_count": 13,
+  "sales_count_week": 1,
   "rating": {
    "average": 4,
    "count": 6,
@@ -637,7 +637,7 @@
   "id": 58203944,
   "name": "شلوار راحتی پسرانه",
   "price": 10500000,
-  "stock": 2,
+  "stock": 1,
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {

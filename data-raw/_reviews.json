@@ -375,25 +375,7 @@
    "productId": 60937967,
    "product": "سویشرت تمام زیپ کلاهدار داخل کرکی",
    "name": "رقیه بیات",
-   "variant": [
-    {
-     "id": 610561106,
-     "properties": [
-      {
-       "property": {
-        "id": 53,
-        "title": "سایز و رنگ",
-        "type": ""
-       },
-       "value": {
-        "id": 1612961,
-        "title": "پایین طوسی 2xl",
-        "value": ""
-       }
-      }
-     ]
-    }
-   ],
+   "variant": [],
    "photos": []
   },
   {

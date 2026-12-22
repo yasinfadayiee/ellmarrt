@@ -79,7 +79,7 @@
    "slug": "هودی-پسرانه"
   }
  ],
- "inventory": 2,
+ "inventory": 1,
  "net_weight": 700,
  "net_weight_decimal": 700,
  "created_at": "2026-09-08T23:13:17+03:30",
@@ -206,7 +206,7 @@
    "id": 69778467,
    "price": 10500000,
    "primary_price": 10500000,
-   "stock": 2,
+   "stock": 1,
    "order": null,
    "properties": [
     {
