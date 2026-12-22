@@ -197,9 +197,9 @@
   "sales_count": 1,
   "sales_count_week": 1,
   "rating": {
-   "average": 0,
-   "count": 0,
-   "signals": 0
+   "average": 5,
+   "count": 1,
+   "signals": 1
   },
   "categoryTitle": "بلوز و پیراهن مردانه",
   "video": null
@@ -321,7 +321,7 @@
   "id": 68948864,
   "name": "شلوار اسلش مردانه مازراتی دبل کمر کشی بنددار سایز بزرگ",
   "price": 20300000,
-  "stock": 34,
+  "stock": 32,
   "sales_count": 2,
   "sales_count_week": 1,
   "rating": {
