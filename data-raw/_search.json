@@ -240,9 +240,9 @@
   "id": 70297648,
   "name": "شلوار کتان کشی مردانه سایز بزرگ 4XL تا 6XL",
   "price": 15635000,
-  "stock": 18,
+  "stock": 17,
   "sales_count": 2,
-  "sales_count_week": 2,
+  "sales_count_week": 1,
   "rating": {
    "average": 1,
    "count": 1,
@@ -704,8 +704,8 @@
   "name": "شلوار اسلش کتان کشی ساده راحتی",
   "price": 9800000,
   "stock": 11,
-  "sales_count": 0,
-  "sales_count_week": 0,
+  "sales_count": 1,
+  "sales_count_week": 1,
   "rating": {
    "average": 0,
    "count": 0,
@@ -755,8 +755,8 @@
   "name": "شلوار اسلش راحتی مخصوص پیادهروی تمام نخ ",
   "price": 14500000,
   "stock": 13,
-  "sales_count": 9,
-  "sales_count_week": 1,
+  "sales_count": 11,
+  "sales_count_week": 3,
   "rating": {
    "average": 4.6,
    "count": 5,
