@@ -84,11 +84,11 @@
    "slug": "هودی-مردانه"
   }
  ],
- "inventory": 10,
+ "inventory": 4,
  "net_weight": 700,
  "net_weight_decimal": 700,
  "created_at": "2026-10-15T20:56:20+03:30",
- "updated_at": "2026-12-13T01:26:48+03:30",
+ "updated_at": "2026-12-25T00:48:41+03:30",
  "description": "\n\n🔥 هودی بیسیک توکرک | گرم و خوش‌استایل 🔥\n\nبچه‌هاا 😍 اگه دنبال یه هودی گرم و راحت برای روزای سردین، این مدل رو از دست ندین! 🖤👌🏻\n\nیه مدل ساده و شیک که با کلی استایل می‌تونین ستش کنین؛ هم برای دخترا مناسبه، هم پسرا 😎🍂\n\n✨ **مشخصات محصول:**\n\n✔️ جنس دورس لاکرادار حوله‌ای توکرک\n✔️ داخل گرم و نرم، مناسب روزای سرد\n✔️ مدل بیسیک و ساده، بدون طرح\n✔️ کلاه بنددار و کاربردی\n✔️ پارچه نرم، کشسان و ضدحساسیت\n✔️ تن‌خور راحت و اسپرت\n✔️ مناسب استایل پاییزی و زمستونی\n✔️ مدل یونیسکس؛ مناسب دخترونه و پسرونه\n\n📏 **سایزبندی:** XL | XXL | XXXL\n\n💰 **قیمت: 1,950**\n\n📩 برای قیمت عمده بهمون پیام بدین 💌\n\n📍 **فروشگاه المارت**\nراسته بازار، بازار سرپوشیده تبریز، روبروی بانک سپه\n\n",
  "is_saleable": true,
  "is_showable": true,
@@ -208,30 +208,6 @@
  "rating": 0,
  "variants": [
   {
-   "id": 82454789,
-   "price": 22000000,
-   "primary_price": 22000000,
-   "stock": 1,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 59,
-      "title": "رنگ و سایز",
-      "type": "text"
-     },
-     "value": {
-      "id": 130673,
-      "title": "سفید xxxl",
-      "value": "سفید xxxl",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": null
-  },
-  {
    "id": 82454790,
    "price": 22000000,
    "primary_price": 22000000,
@@ -272,78 +248,6 @@
       "id": 722566,
       "title": "آبی تیره xxxl",
       "value": "آبی تیره xxxl",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": null
-  },
-  {
-   "id": 82454796,
-   "price": 22000000,
-   "primary_price": 22000000,
-   "stock": 2,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 59,
-      "title": "رنگ و سایز",
-      "type": "text"
-     },
-     "value": {
-      "id": 117701,
-      "title": "قهوه ایxl",
-      "value": "قهوه ایxl",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": null
-  },
-  {
-   "id": 82454797,
-   "price": 22000000,
-   "primary_price": 22000000,
-   "stock": 2,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 59,
-      "title": "رنگ و سایز",
-      "type": "text"
-     },
-     "value": {
-      "id": 729552,
-      "title": "قهوه ایxxl",
-      "value": "قهوه ایxxl",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": null
-  },
-  {
-   "id": 82454801,
-   "price": 22000000,
-   "primary_price": 22000000,
-   "stock": 1,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 59,
-      "title": "رنگ و سایز",
-      "type": "text"
-     },
-     "value": {
-      "id": 1580642,
-      "title": "یشمیxxxl",
-      "value": "یشمیxxxl",
       "order": null
      }
     }
@@ -472,6 +376,30 @@
    "discount": null
   },
   {
+   "id": 82454789,
+   "price": 22000000,
+   "primary_price": 22000000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 130673,
+      "title": "سفید xxxl",
+      "value": "سفید xxxl",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": null
+  },
+  {
    "id": 82454791,
    "price": 22000000,
    "primary_price": 22000000,
@@ -568,6 +496,54 @@
    "discount": null
   },
   {
+   "id": 82454796,
+   "price": 22000000,
+   "primary_price": 22000000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 117701,
+      "title": "قهوه ایxl",
+      "value": "قهوه ایxl",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": null
+  },
+  {
+   "id": 82454797,
+   "price": 22000000,
+   "primary_price": 22000000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 729552,
+      "title": "قهوه ایxxl",
+      "value": "قهوه ایxxl",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": null
+  },
+  {
    "id": 82454798,
    "price": 22000000,
    "primary_price": 22000000,
@@ -632,6 +608,30 @@
       "id": 931051,
       "title": "یشمیxxl",
       "value": "یشمیxxl",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": null
+  },
+  {
+   "id": 82454801,
+   "price": 22000000,
+   "primary_price": 22000000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 1580642,
+      "title": "یشمیxxxl",
+      "value": "یشمیxxxl",
       "order": null
      }
     }

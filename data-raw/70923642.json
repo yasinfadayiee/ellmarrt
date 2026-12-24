@@ -38,10 +38,10 @@
   {
    "id": 518073011,
    "original": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/724c9fc0-8b70-411a-b8f8-561ddadf2c35.jpg",
-   "xs": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/724c9fc0-8b70-411a-b8f8-561ddadf2c35.jpg",
-   "sm": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/724c9fc0-8b70-411a-b8f8-561ddadf2c35.jpg",
-   "md": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/724c9fc0-8b70-411a-b8f8-561ddadf2c35.jpg",
-   "lg": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/724c9fc0-8b70-411a-b8f8-561ddadf2c35.jpg"
+   "xs": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/724c9fc0-8b70-411a-b8f8-561ddadf2c35.jpg_50X50X70.jpg",
+   "sm": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/724c9fc0-8b70-411a-b8f8-561ddadf2c35.jpg_256X256X70.jpg",
+   "md": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/724c9fc0-8b70-411a-b8f8-561ddadf2c35.jpg_512X512X70.jpg",
+   "lg": "https://statics.basalam.com/public-295/users/X6zxOW/12-15/724c9fc0-8b70-411a-b8f8-561ddadf2c35.jpg_800X800X70.jpg"
   },
   {
    "id": 518072777,
@@ -355,11 +355,11 @@
    "slug": "لگ-چرم"
   }
  ],
- "inventory": 52,
+ "inventory": 42,
  "net_weight": 800,
  "net_weight_decimal": 800,
  "created_at": "2026-12-15T00:17:57+03:30",
- "updated_at": "2026-12-15T00:40:25+03:30",
+ "updated_at": "2026-12-25T00:48:42+03:30",
  "description": "شلوار زیر بافت کرکی، انتخابی مناسب برای روزهای سرد پاییز و زمستان است. داخل شلوار دارای لایه کرکی و گرم است که به حفظ گرمای بدن و جلوگیری از احساس سرما کمک می‌کند.\n\nاین مدل از پارچه‌ای با کشسانی بسیار بالا و انعطاف‌پذیری زیاد تولید شده که به‌خوبی با فرم بدن هماهنگ می‌شود و هنگام حرکت احساس راحتی ایجاد می‌کند. طراحی آن برای پوشیدن زیر شلوار اصلی مناسب است و به دلیل کمر کشی و فرم راحت، گزینه‌ای کاربردی برای روزهای سرد محسوب می‌شود.",
  "is_saleable": true,
  "is_showable": true,
@@ -533,34 +533,6 @@
    }
   },
   {
-   "id": 102038670,
-   "price": 24026000,
-   "primary_price": 29300000,
-   "stock": 10,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 1,
-      "title": "رنگ",
-      "type": "text"
-     },
-     "value": {
-      "id": 258,
-      "title": "طوسی",
-      "value": "طوسی",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": {
-    "discount_percent": 18,
-    "rollback_at": "2027-01-14T23:59:00+03:30",
-    "created_at": "2026-12-15T00:40:25+03:30"
-   }
-  },
-  {
    "id": 102038671,
    "price": 24026000,
    "primary_price": 29300000,
@@ -577,6 +549,34 @@
       "id": 263,
       "title": "مشکی",
       "value": "مشکی",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:40:25+03:30"
+   }
+  },
+  {
+   "id": 102038670,
+   "price": 24026000,
+   "primary_price": 29300000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 1,
+      "title": "رنگ",
+      "type": "text"
+     },
+     "value": {
+      "id": 258,
+      "title": "طوسی",
+      "value": "طوسی",
       "order": null
      }
     }

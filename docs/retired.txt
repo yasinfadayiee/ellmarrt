@@ -1,5 +1,6 @@
 /big-size/polo/
 /big-size/tshirt/
+/c/kids/under-1500k/
 /c/kids/under-1m/
 /c/kids/under-2m/
 /c/polo/half-zip/
@@ -9,6 +10,7 @@
 /c/shirt/
 /c/shorts/black/
 /c/shorts/navy/
+/c/sweatshirt/burgundy/
 /c/tshirt/nescafe/
 /c/tshirt/printed/
 /c/tshirt/under-1m/
@@ -23,8 +25,10 @@
 /p/45029484/
 /p/46296076/
 /p/47475290/
+/p/50020130/
 /p/53614296/
 /p/53762920/
 /p/53765502/
 /p/64343889/
 /p/64346408/
+/p/70301643/

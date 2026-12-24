@@ -64,23 +64,6 @@
   }
  },
  {
-  "id": 50020130,
-  "name": "شلوار اسلش پسرانه بغلنوار",
-  "price": 9800000,
-  "stock": 8,
-  "sales_count": 0,
-  "sales_count_week": 0,
-  "rating": {
-   "average": 0,
-   "count": 0,
-   "signals": 0
-  },
-  "categoryTitle": "شلوار، شلوارک و سرهمی پسرانه",
-  "video": {
-   "PRIMARY": "https://statics.basalam.com/public-217/video/product/X6zxOW/07-02/YRkiDi5WvzIremIWFPY3vETLiA3THMLSRnSKPWQfyuL9oLzmE3.mov"
-  }
- },
- {
   "id": 44438413,
   "name": "شلوار راحتی نخی+پنبه 3 جیب زیپدار سایز L تا XXL",
   "price": 13300000,
@@ -178,7 +161,7 @@
   "id": 70923642,
   "name": "شلوار زیر بافت کرکی گرم زمستانی زنانه و مردانه با کشسانی بسیار بالا",
   "price": 24026000,
-  "stock": 52,
+  "stock": 42,
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
@@ -193,7 +176,7 @@
   "id": 70914889,
   "name": "بلوز دورس مردانه پنبه دورو ورساچ اعلا درجه یک سایز بزرگ",
   "price": 30750000,
-  "stock": 59,
+  "stock": 38,
   "sales_count": 1,
   "sales_count_week": 1,
   "rating": {
@@ -218,23 +201,6 @@
   },
   "categoryTitle": "بلوز، پیراهن و شومیز زنانه",
   "video": null
- },
- {
-  "id": 70301643,
-  "name": "شلوار اسلش کتان کشی اعلا مردانه سبز زیتونی سایز بزرگ",
-  "price": 17110000,
-  "stock": 1,
-  "sales_count": 1,
-  "sales_count_week": 1,
-  "rating": {
-   "average": 5,
-   "count": 1,
-   "signals": 1
-  },
-  "categoryTitle": "شلوار و شلوارک مردانه",
-  "video": {
-   "PRIMARY": "https://statics.basalam.com/public-293/video/product/X6zxOW/12-09/96ea47fa-bc52-4ead-b07f-8e4421ee1573.mov"
-  }
  },
  {
   "id": 70297648,
@@ -434,7 +400,7 @@
   "id": 65848769,
   "name": "شلوار اسلش کتان کشی مردانه گلدوزی پشت زیپ ",
   "price": 17500000,
-  "stock": 21,
+  "stock": 6,
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
@@ -479,7 +445,7 @@
   "id": 62560754,
   "name": "هودی بیسیک توکرک",
   "price": 22000000,
-  "stock": 10,
+  "stock": 4,
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
@@ -494,7 +460,7 @@
   "id": 60937967,
   "name": "سویشرت تمام زیپ کلاهدار داخل کرکی",
   "price": 26500000,
-  "stock": 193,
+  "stock": 192,
   "sales_count": 13,
   "sales_count_week": 0,
   "rating": {
@@ -509,7 +475,7 @@
   "id": 60467399,
   "name": "پولوشرت کبریتی یقه سفید ترند ",
   "price": 18560000,
-  "stock": 18,
+  "stock": 16,
   "sales_count": 3,
   "sales_count_week": 0,
   "rating": {
@@ -558,7 +524,7 @@
   "id": 60209573,
   "name": "ست دو دکمه یقه دار مردانه",
   "price": 29000000,
-  "stock": 3,
+  "stock": 1,
   "sales_count": 3,
   "sales_count_week": 0,
   "rating": {
@@ -605,7 +571,7 @@
   "id": 60094668,
   "name": "دورس دو نخ لاکرا چاپی",
   "price": 19500000,
-  "stock": 19,
+  "stock": 5,
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
@@ -817,9 +783,9 @@
  {
   "id": 42728145,
   "name": "شلوار اسلش مردانه سایزهای بزرگ 3XL 4XL 5XL",
-  "price": 12200000,
+  "price": 17800000,
   "stock": 5,
-  "sales_count": 2,
+  "sales_count": 3,
   "sales_count_week": 0,
   "rating": {
    "average": 5,
@@ -832,7 +798,7 @@
  {
   "id": 42719795,
   "name": "شلوار اسلشه مردانه پنبه درجه یک ",
-  "price": 12200000,
+  "price": 22000000,
   "stock": 24,
   "sales_count": 0,
   "sales_count_week": 0,

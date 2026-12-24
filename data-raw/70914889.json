@@ -206,11 +206,11 @@
    "slug": "یقه-اسکی-مردانه"
   }
  ],
- "inventory": 59,
+ "inventory": 38,
  "net_weight": 800,
  "net_weight_decimal": 800,
  "created_at": "2026-12-14T23:18:59+03:30",
- "updated_at": "2026-12-15T00:42:10+03:30",
+ "updated_at": "2026-12-25T00:48:41+03:30",
  "description": "بلوز دورس مردانه ورساچ از جنس پنبه دورو اعلا درجه یک، با طراحی اسپرت و دوخت تمیز، انتخابی مناسب برای استایل روزمره و بیرون‌پوش است.\n\nاین مدل دارای طرح کوچک ورساچ در قسمت سینه و جزئیات طرح ژله‌ای روی سرشانه است. یقه، مچ آستین و پایین لباس کشبافت دارد که به ایستایی مرتب‌تر لباس کمک می‌کند.",
  "is_saleable": true,
  "is_showable": true,
@@ -356,34 +356,6 @@
  "rating": 5,
  "variants": [
   {
-   "id": 102019618,
-   "price": 30750000,
-   "primary_price": 37500000,
-   "stock": 3,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 59,
-      "title": "رنگ و سایز",
-      "type": "text"
-     },
-     "value": {
-      "id": 8629,
-      "title": "مشکی  L",
-      "value": "مشکی  L",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": {
-    "discount_percent": 18,
-    "rollback_at": "2027-01-14T23:59:00+03:30",
-    "created_at": "2026-12-15T00:42:10+03:30"
-   }
-  },
-  {
    "id": 102019619,
    "price": 30750000,
    "primary_price": 37500000,
@@ -456,34 +428,6 @@
       "id": 69741,
       "title": "مشکی3XL",
       "value": "مشکی3XL",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": {
-    "discount_percent": 18,
-    "rollback_at": "2027-01-14T23:59:00+03:30",
-    "created_at": "2026-12-15T00:42:10+03:30"
-   }
-  },
-  {
-   "id": 102019622,
-   "price": 30750000,
-   "primary_price": 37500000,
-   "stock": 3,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 59,
-      "title": "رنگ و سایز",
-      "type": "text"
-     },
-     "value": {
-      "id": 21661,
-      "title": "خردلی L",
-      "value": "خردلی L",
       "order": null
      }
     }
@@ -580,38 +524,10 @@
    }
   },
   {
-   "id": 102019626,
-   "price": 30750000,
-   "primary_price": 37500000,
-   "stock": 3,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 59,
-      "title": "رنگ و سایز",
-      "type": "text"
-     },
-     "value": {
-      "id": 1364564,
-      "title": "Lقهوای",
-      "value": "Lقهوای",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": {
-    "discount_percent": 18,
-    "rollback_at": "2027-01-14T23:59:00+03:30",
-    "created_at": "2026-12-15T00:42:10+03:30"
-   }
-  },
-  {
    "id": 102019627,
    "price": 30750000,
    "primary_price": 37500000,
-   "stock": 3,
+   "stock": 2,
    "order": null,
    "properties": [
     {
@@ -692,62 +608,6 @@
    }
   },
   {
-   "id": 102019630,
-   "price": 30750000,
-   "primary_price": 37500000,
-   "stock": 3,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 59,
-      "title": "رنگ و سایز",
-      "type": "text"
-     },
-     "value": {
-      "id": 150224,
-      "title": "فیلی L",
-      "value": "فیلی L",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": {
-    "discount_percent": 18,
-    "rollback_at": "2027-01-14T23:59:00+03:30",
-    "created_at": "2026-12-15T00:42:10+03:30"
-   }
-  },
-  {
-   "id": 102019631,
-   "price": 30750000,
-   "primary_price": 37500000,
-   "stock": 2,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 59,
-      "title": "رنگ و سایز",
-      "type": "text"
-     },
-     "value": {
-      "id": 128770,
-      "title": "فیلی XL",
-      "value": "فیلی XL",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": {
-    "discount_percent": 18,
-    "rollback_at": "2027-01-14T23:59:00+03:30",
-    "created_at": "2026-12-15T00:42:10+03:30"
-   }
-  },
-  {
    "id": 102019632,
    "price": 30750000,
    "primary_price": 37500000,
@@ -800,54 +660,6 @@
    "discount": null
   },
   {
-   "id": 102019634,
-   "price": 37500000,
-   "primary_price": 37500000,
-   "stock": 3,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 59,
-      "title": "رنگ و سایز",
-      "type": "text"
-     },
-     "value": {
-      "id": 33320,
-      "title": "کرمی L",
-      "value": "کرمی L",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": null
-  },
-  {
-   "id": 102019635,
-   "price": 37500000,
-   "primary_price": 37500000,
-   "stock": 3,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 59,
-      "title": "رنگ و سایز",
-      "type": "text"
-     },
-     "value": {
-      "id": 282061,
-      "title": "کرمیXL",
-      "value": "کرمیXL",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": null
-  },
-  {
    "id": 102019636,
    "price": 30750000,
    "primary_price": 37500000,
@@ -892,6 +704,194 @@
       "id": 515628,
       "title": "کرمی3XL",
       "value": "کرمی3XL",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": null
+  },
+  {
+   "id": 102019618,
+   "price": 30750000,
+   "primary_price": 37500000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 8629,
+      "title": "مشکی  L",
+      "value": "مشکی  L",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:42:10+03:30"
+   }
+  },
+  {
+   "id": 102019622,
+   "price": 30750000,
+   "primary_price": 37500000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 21661,
+      "title": "خردلی L",
+      "value": "خردلی L",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:42:10+03:30"
+   }
+  },
+  {
+   "id": 102019626,
+   "price": 30750000,
+   "primary_price": 37500000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 1364564,
+      "title": "Lقهوای",
+      "value": "Lقهوای",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:42:10+03:30"
+   }
+  },
+  {
+   "id": 102019630,
+   "price": 30750000,
+   "primary_price": 37500000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 150224,
+      "title": "فیلی L",
+      "value": "فیلی L",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:42:10+03:30"
+   }
+  },
+  {
+   "id": 102019631,
+   "price": 30750000,
+   "primary_price": 37500000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 128770,
+      "title": "فیلی XL",
+      "value": "فیلی XL",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-14T23:59:00+03:30",
+    "created_at": "2026-12-15T00:42:10+03:30"
+   }
+  },
+  {
+   "id": 102019634,
+   "price": 37500000,
+   "primary_price": 37500000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 33320,
+      "title": "کرمی L",
+      "value": "کرمی L",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": null
+  },
+  {
+   "id": 102019635,
+   "price": 37500000,
+   "primary_price": 37500000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 282061,
+      "title": "کرمیXL",
+      "value": "کرمیXL",
       "order": null
      }
     }
