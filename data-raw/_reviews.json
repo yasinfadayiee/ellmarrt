@@ -75,25 +75,7 @@
    "productId": 60937967,
    "product": "سویشرت تمام زیپ کلاهدار داخل کرکی",
    "name": "مهدی مرادی",
-   "variant": [
-    {
-     "id": 612436867,
-     "properties": [
-      {
-       "property": {
-        "id": 53,
-        "title": "سایز و رنگ",
-        "type": ""
-       },
-       "value": {
-        "id": 1612963,
-        "title": "پایین مشکی 2xl",
-        "value": ""
-       }
-      }
-     ]
-    }
-   ],
+   "variant": [],
    "photos": []
   },
   {
@@ -404,25 +386,7 @@
    "productId": 53718702,
    "product": "تیشرت سایز خیلی بزرگ مردانه (4XL و 5XL)",
    "name": "لیلا جعفری",
-   "variant": [
-    {
-     "id": 611894133,
-     "properties": [
-      {
-       "property": {
-        "id": 59,
-        "title": "رنگ و سایز",
-        "type": ""
-       },
-       "value": {
-        "id": 84811,
-        "title": "مشکی 4xl",
-        "value": ""
-       }
-      }
-     ]
-    }
-   ],
+   "variant": [],
    "photos": []
   },
   {
