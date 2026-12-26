@@ -348,7 +348,7 @@
 <g:custom_label_1>پاییز و زمستان</g:custom_label_1>
 <g:custom_label_2>regular</g:custom_label_2>
 <g:custom_label_3>photo_only</g:custom_label_3>
-<g:custom_label_4>discounted_offer</g:custom_label_4>
+<g:custom_label_4>weekly_bestseller</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>تک‌سایز کمرکشی</g:attribute_name><g:attribute_value>قد ۱۱۰، عرض کمر ۴۴ تا ۶۸، فاق ۳۴، عرض ران ۲۲ تا ۴۰، دمپا ۱۴ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>قد</g:attribute_name><g:attribute_value>۱۱۰ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>عرض کمر</g:attribute_name><g:attribute_value>۴۴ تا ۶۸ سانتی‌متر</g:attribute_value></g:product_detail>
@@ -357,6 +357,7 @@
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>دمپا</g:attribute_name><g:attribute_value>۱۴ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>تخفیف و فروش</g:section_name><g:attribute_name>سود تخفیف خریدار</g:attribute_name><g:attribute_value>۵۲۷٬۴۰۰ تومان (۱۸٪ تخفیف)</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>تخفیف و فروش</g:section_name><g:attribute_name>فروش هفتگی غرفه</g:attribute_name><g:attribute_value>۱ سفارش در هفته اخیر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جزئیات فاق، ران و کمر روی میز</g:section_name><g:attribute_name>ارتفاع فاق</g:attribute_name><g:attribute_value>۳۴ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جزئیات فاق، ران و کمر روی میز</g:section_name><g:attribute_name>پهنای کمر کشسانی (روی میز)</g:attribute_name><g:attribute_value>۴۴ تا ۶۸ سانتی‌متر (پهنای کمر کشسانی روی میز)</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جزئیات فاق، ران و کمر روی میز</g:section_name><g:attribute_name>عرض ران روی میز</g:attribute_name><g:attribute_value>۲۲ تا ۴۰ سانتی‌متر</g:attribute_value></g:product_detail>
@@ -654,13 +655,14 @@
 <g:custom_label_1>چهارفصل</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
 <g:custom_label_3>has_real_video</g:custom_label_3>
-<g:custom_label_4>discounted_offer</g:custom_label_4>
+<g:custom_label_4>weekly_bestseller</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز L</g:attribute_name><g:attribute_value>قد ۱۰۰، فاق ۳۳، عرض ران ۳۰ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز XL</g:attribute_name><g:attribute_value>قد ۱۰۲، فاق ۳۳، عرض ران ۳۲ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 2XL</g:attribute_name><g:attribute_value>قد ۱۰۵، فاق ۳۴، عرض ران ۳۳ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 3XL</g:attribute_name><g:attribute_value>قد ۱۱۰، فاق ۳۶، عرض ران ۳۵ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>تخفیف و فروش</g:section_name><g:attribute_name>سود تخفیف خریدار</g:attribute_name><g:attribute_value>۹۹۰٬۰۰۰ تومان (۳۰٪ تخفیف)</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>تخفیف و فروش</g:section_name><g:attribute_name>فروش هفتگی غرفه</g:attribute_name><g:attribute_value>۳ سفارش در هفته اخیر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>قواره سایز بزرگ، فاق و کمر</g:section_name><g:attribute_name>ارتفاع فاق</g:attribute_name><g:attribute_value>۳۳ تا ۳۶ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>قواره سایز بزرگ، فاق و کمر</g:section_name><g:attribute_name>فرم کمر</g:attribute_name><g:attribute_value>کمرکش پهن و راحت مناسب سایز بزرگ</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>قواره سایز بزرگ، فاق و کمر</g:section_name><g:attribute_name>عرض ران سایز بزرگ</g:attribute_name><g:attribute_value>۳۰ تا ۳۵ سانتی‌متر</g:attribute_value></g:product_detail>
@@ -1042,11 +1044,12 @@
 <g:custom_label_1>پاییز و زمستان</g:custom_label_1>
 <g:custom_label_2>big_size</g:custom_label_2>
 <g:custom_label_3>has_real_video</g:custom_label_3>
-<g:custom_label_4>discounted_offer</g:custom_label_4>
+<g:custom_label_4>weekly_bestseller</g:custom_label_4>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز XL</g:attribute_name><g:attribute_value>عرض شانه ۵۱ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 2XL</g:attribute_name><g:attribute_value>عرض شانه ۵۳ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/tshirt/</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>تخفیف و فروش</g:section_name><g:attribute_name>سود تخفیف خریدار</g:attribute_name><g:attribute_value>۱٬۳۴۴٬۰۰۰ تومان (۴۲٪ تخفیف)</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>تخفیف و فروش</g:section_name><g:attribute_name>فروش هفتگی غرفه</g:attribute_name><g:attribute_value>۱ سفارش در هفته اخیر</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>60212610</g:id>
@@ -1482,7 +1485,7 @@
 <item>
 <g:id>50436324</g:id>
 <title>شلوار اسلش تمام‌نخ مردانه | مخصوص پیاده‌روی و سفر</title>
-<description>شلواری سبک و تنفس‌پذیر برای روزهایی که زیاد راه می‌روید؛ از پیاده‌روی صبحگاهی تا سفرهای طولانی. شلوار اسلش راحتی مخصوص پیادهروی تمام نخ؛ جنس این مدل تمام نخ است. این مدل جیب زیپ‌دار دارد. سایزهای ثبت‌شده برای آن 2XL، 3XL، 4XL هستند. رنگ در مشخصات غرفه «مشکی» درج شده است. سایزهای موجود: 2XL، 3XL، 4XL. نکته سایز: اندازه‌های همین مدل را با لباس خوش‌اندازه خود مقایسه کنید؛ نام سایز به‌تنهایی معیار انتخاب نیست. نگهداری: پشت‌ورو و با آب سرد بشویید تا رنگ و بافت پارچه ماندگار بماند. مشخصات تکمیلی قواره: مناسب قدبلند — قد ۱۱۰ سانتی‌متر (سایز 3XL و 4XL).</description>
+<description>شلواری سبک و تنفس‌پذیر برای روزهایی که زیاد راه می‌روید؛ از پیاده‌روی صبحگاهی تا سفرهای طولانی. شلوار اسلش راحتی مخصوص پیادهروی تمام نخ؛ جنس این مدل تمام نخ است. این مدل جیب زیپ‌دار دارد. سایزهای ثبت‌شده برای آن 2XL، 3XL، 4XL هستند. رنگ در مشخصات غرفه «مشکی» درج شده است. سایزهای موجود: 2XL، 3XL، 4XL. نکته سایز: اندازه‌های همین مدل را با لباس خوش‌اندازه خود مقایسه کنید؛ نام سایز به‌تنهایی معیار انتخاب نیست. نگهداری: پشت‌ورو و با آب سرد بشویید تا رنگ و بافت پارچه ماندگار بماند. مشخصات تکمیلی قواره: مناسب قدبلند — قد ۱۱۱ سانتی‌متر (سایز 4XL).</description>
 <link>https://ellmarrt.ir/p/50436324/</link>
 <g:image_link>https://ellmarrt.ir/assets/p/50436324-960.webp</g:image_link>
 <g:additional_image_link>https://ellmarrt.ir/assets/p/50436324-g0.webp</g:additional_image_link>
@@ -1505,12 +1508,14 @@
 <g:custom_label_2>big_size</g:custom_label_2>
 <g:custom_label_3>has_real_video</g:custom_label_3>
 <g:custom_label_4>weekly_bestseller</g:custom_label_4>
-<g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 2XL</g:attribute_name><g:attribute_value>قد ۱۰۵ سانتی‌متر</g:attribute_value></g:product_detail>
-<g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 3XL</g:attribute_name><g:attribute_value>قد ۱۱۰ سانتی‌متر</g:attribute_value></g:product_detail>
-<g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 4XL</g:attribute_name><g:attribute_value>قد ۱۱۰ سانتی‌متر</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 2XL</g:attribute_name><g:attribute_value>قد ۱۰۱، فاق ۳۴، عرض ران ۲۹ سانتی‌متر</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 3XL</g:attribute_name><g:attribute_value>قد ۱۰۶، فاق ۳۶، عرض ران ۳۲ سانتی‌متر</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>جدول اندازه (سانتی‌متر)</g:section_name><g:attribute_name>سایز 4XL</g:attribute_name><g:attribute_value>قد ۱۱۱، فاق ۳۸، عرض ران ۳۵ سانتی‌متر</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>راهنمای انتخاب سایز</g:section_name><g:attribute_name>لینک جدول سایز هم‌دسته</g:attribute_name><g:attribute_value>https://ellmarrt.ir/size/pants/</g:attribute_value></g:product_detail>
 <g:product_detail><g:section_name>تخفیف و فروش</g:section_name><g:attribute_name>فروش هفتگی غرفه</g:attribute_name><g:attribute_value>۳ سفارش در هفته اخیر</g:attribute_value></g:product_detail>
-<g:product_detail><g:section_name>قواره قدبلند (قد ۱۰۷ تا ۱۱۵ سانت)</g:section_name><g:attribute_name>بازه قد شلوار قدبلند</g:attribute_name><g:attribute_value>مناسب قدبلند — قد ۱۱۰ سانتی‌متر (سایز 3XL و 4XL)</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>قواره سایز بزرگ، فاق و کمر</g:section_name><g:attribute_name>ارتفاع فاق</g:attribute_name><g:attribute_value>۳۴ تا ۳۸ سانتی‌متر</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>قواره سایز بزرگ، فاق و کمر</g:section_name><g:attribute_name>عرض ران سایز بزرگ</g:attribute_name><g:attribute_value>۲۹ تا ۳۵ سانتی‌متر</g:attribute_value></g:product_detail>
+<g:product_detail><g:section_name>قواره قدبلند (قد ۱۰۷ تا ۱۱۵ سانت)</g:section_name><g:attribute_name>بازه قد شلوار قدبلند</g:attribute_name><g:attribute_value>مناسب قدبلند — قد ۱۱۱ سانتی‌متر (سایز 4XL)</g:attribute_value></g:product_detail>
 </item>
 <item>
 <g:id>50425812</g:id>

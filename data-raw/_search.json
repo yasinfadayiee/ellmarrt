@@ -162,8 +162,8 @@
   "name": "شلوار زیر بافت کرکی گرم زمستانی زنانه و مردانه با کشسانی بسیار بالا",
   "price": 24026000,
   "stock": 41,
-  "sales_count": 0,
-  "sales_count_week": 0,
+  "sales_count": 1,
+  "sales_count_week": 1,
   "rating": {
    "average": 0,
    "count": 0,
@@ -288,12 +288,12 @@
   "name": "شلوار اسلش مردانه مازراتی دبل کمر کشی بنددار سایز بزرگ",
   "price": 23100000,
   "stock": 30,
-  "sales_count": 2,
-  "sales_count_week": 0,
+  "sales_count": 5,
+  "sales_count_week": 3,
   "rating": {
-   "average": 5,
-   "count": 1,
-   "signals": 1
+   "average": 4,
+   "count": 2,
+   "signals": 2
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": {
@@ -476,8 +476,8 @@
   "name": "پولوشرت کبریتی یقه سفید ترند ",
   "price": 18560000,
   "stock": 15,
-  "sales_count": 3,
-  "sales_count_week": 0,
+  "sales_count": 4,
+  "sales_count_week": 1,
   "rating": {
    "average": 5,
    "count": 1,
