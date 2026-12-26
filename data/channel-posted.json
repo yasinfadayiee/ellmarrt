@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T18:42:42.307Z",
+  "updatedAt": "2026-12-26T14:04:42.634Z",
   "welcome": {
     "telegram": {
       "ok": true,
@@ -13,6 +13,43 @@
     }
   },
   "products": {
+    "50436324": {
+      "title": "شلوار اسلش تمام‌نخ مردانه",
+      "looks": [
+        {
+          "at": "2026-12-26T14:04:26.651Z",
+          "comboKey": "50436324|valiasr-boutique-terrace|mid-shot-detail|soft-overcast-diffused",
+          "sha256": "0c9f7d3ba71e2af3236cf4f031d378c8ce77fcf82edd87445c19a4e921802f3a",
+          "photoFile": ".cache/channel-looks/50436324-2026-12-26-afternoon.webp",
+          "telegram": {
+            "ok": true,
+            "messageId": 16,
+            "at": "2026-12-26T14:04:28.312Z"
+          },
+          "bale": {
+            "ok": true,
+            "messageId": 11,
+            "at": "2026-12-26T14:04:30.098Z"
+          },
+          "rubika": {
+            "ok": false,
+            "step": "uploadFile",
+            "vpnHint": false
+          }
+        }
+      ],
+      "telegram": {
+        "ok": true,
+        "messageId": 16,
+        "at": "2026-12-26T14:04:28.312Z"
+      },
+      "bale": {
+        "ok": true,
+        "messageId": 11,
+        "at": "2026-12-26T14:04:30.098Z"
+      },
+      "postedAt": "2026-12-26T14:04:42.634Z"
+    },
     "60467399": {
       "title": "پولوشرت کبریتی یقه سفید مردانه",
       "looks": [
@@ -204,12 +241,14 @@
   "postedImageHashes": [
     "5eb6f7553438efaf9913b830ab1ca8351c09dafdc85593654760a93c6f322382",
     "ca30457b032a58cfe95c61c977b38ef8d2bb3f1954ece23a0561ea42db395deb",
-    "b34c9524e0864136809c9f488a2f45044d217d6d01be475f0b4e3c5199f22f5f"
+    "b34c9524e0864136809c9f488a2f45044d217d6d01be475f0b4e3c5199f22f5f",
+    "0c9f7d3ba71e2af3236cf4f031d378c8ce77fcf82edd87445c19a4e921802f3a"
   ],
   "usedCombos": [
     "60937967|warm-plaster-showroom|three-quarter-standing|crisp-morning-daylight",
     "70297648|rainy-granite-sidewalk|mid-shot-detail|soft-overcast-diffused",
-    "60467399|travertine-gallery-steps|relaxed-seated|warm-late-afternoon"
+    "60467399|travertine-gallery-steps|relaxed-seated|warm-late-afternoon",
+    "50436324|valiasr-boutique-terrace|mid-shot-detail|soft-overcast-diffused"
   ],
   "recentPosts": [
     {
@@ -232,6 +271,13 @@
       "cat": "polo",
       "comboKey": "60467399|travertine-gallery-steps|relaxed-seated|warm-late-afternoon",
       "sha256": "b34c9524e0864136809c9f488a2f45044d217d6d01be475f0b4e3c5199f22f5f"
+    },
+    {
+      "at": "2026-12-26T14:04:26.651Z",
+      "id": 50436324,
+      "cat": "pants",
+      "comboKey": "50436324|valiasr-boutique-terrace|mid-shot-detail|soft-overcast-diffused",
+      "sha256": "0c9f7d3ba71e2af3236cf4f031d378c8ce77fcf82edd87445c19a4e921802f3a"
     }
   ]
 }
