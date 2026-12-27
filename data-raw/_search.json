@@ -225,7 +225,7 @@
   "price": 13975000,
   "stock": 14,
   "sales_count": 1,
-  "sales_count_week": 1,
+  "sales_count_week": 0,
   "rating": {
    "average": 0,
    "count": 0,
@@ -270,7 +270,7 @@
   "id": 68950017,
   "name": "بلوز دورس مردانه دونخ لاکرا سایز بزرگ 4XL و 5XL قواره آزاد",
   "price": 33000000,
-  "stock": 10,
+  "stock": 9,
   "sales_count": 2,
   "sales_count_week": 0,
   "rating": {
