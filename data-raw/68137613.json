@@ -101,7 +101,7 @@
    "slug": "هودی-مردانه"
   }
  ],
- "inventory": 15,
+ "inventory": 14,
  "net_weight": 800,
  "net_weight_decimal": 800,
  "created_at": "2026-11-23T23:47:52+03:30",
@@ -502,30 +502,6 @@
    "discount": null
   },
   {
-   "id": 95126201,
-   "price": 28000000,
-   "primary_price": 28000000,
-   "stock": 1,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 53,
-      "title": "سایز و رنگ",
-      "type": "text"
-     },
-     "value": {
-      "id": 1856120,
-      "title": "خاکستری گرافیت75",
-      "value": "خاکستری گرافیت75",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": null
-  },
-  {
    "id": 95126202,
    "price": 28000000,
    "primary_price": 28000000,
@@ -590,6 +566,30 @@
       "id": 1856123,
       "title": "آبی سیج75",
       "value": "آبی سیج75",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": null
+  },
+  {
+   "id": 95126201,
+   "price": 28000000,
+   "primary_price": 28000000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 53,
+      "title": "سایز و رنگ",
+      "type": "text"
+     },
+     "value": {
+      "id": 1856120,
+      "title": "خاکستری گرافیت75",
+      "value": "خاکستری گرافیت75",
       "order": null
      }
     }
