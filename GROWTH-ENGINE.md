@@ -1,5 +1,7 @@
 # ELLMARRT Autonomous Growth Engine (`ellmarrt.ir`)
 
+<!-- ctr-cooldown-until: 2027-01-11 | routes: /c/polo/collar/, /c/sweatshirt/white/, /c/sweatshirt/blue/, /c/sweatshirt/black/, /size/weight/100/, /size/weight/105/, /size/weight/110/, /size/weight/115/, /size/weight/120/, /size/weight/125/, /size/weight/130/, /size/weight/140/, /size/weight/150/ -->
+
 موتور رشد روزانه و خودکار وب‌سایت **المارت** (فروشگاه پوشاک مردانه و سایز بزرگ در بازار سرپوشیده تبریز).
 این سند نقشه راه زنده و دستورالعمل اجرای روزانه است تا سایت هم از نظر **سئو (Google)**، هم **جستجوی هوش مصنوعی (GEO: ChatGPT / Gemini / Perplexity)** و هم **طراحی ظاهری و نرخ تبدیل (UI/UX)** به‌صورت خودکار و مداوم ارتقا پیدا کند.
 

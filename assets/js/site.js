@@ -15,10 +15,19 @@
 
   /* header */
   const hdr = $(".hdr"), fab = $(".fab");
+  let fabInFooter = false;
+  const syncFab = () => { if (fab) fab.classList.toggle("vis", scrollY > 360 && !fabInFooter); };
   const onScroll = () => {
     if (hdr) hdr.classList.toggle("scrolled", scrollY > 24);
-    if (fab) fab.classList.toggle("vis", scrollY > 360);
+    syncFab();
   };
+  const ftrEl = $(".ftr");
+  if (fab && ftrEl && "IntersectionObserver" in window) {
+    new IntersectionObserver((es) => {
+      fabInFooter = es.some((e) => e.isIntersecting);
+      syncFab();
+    }, { rootMargin: "0px 0px 40px 0px" }).observe(ftrEl);
+  }
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
   const nav = $(".nav"), scrim = $(".scrim");
   const closeAll = () => { nav && nav.classList.remove("open"); $$(".drawer").forEach((d) => d.classList.remove("open")); scrim?.classList.remove("on"); document.body.style.overflow = ""; };
@@ -110,8 +119,8 @@
   const escA = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const card = (p) => `<article class="card rv${p.st ? "" : " out"}" data-vid="${p.vid ? 1 : 0}" data-big="${(p.s || []).some((z) => ["3XL", "4XL", "5XL", "6XL"].includes(z)) ? 1 : 0}" data-warm="${p.warm ? 1 : 0}">
     <div class="card-media"><img src="${p.img}" srcset="${p.img} 480w, ${p.img.replace(/-480\.webp$/, "-960.webp")} 960w" sizes="(max-width:600px) 50vw, 25vw" alt="${escA(p.imgAlt || p.t)}" width="480" height="600" loading="lazy" decoding="async">${!p.real && p.alt ? `<img class="alt" src="${p.alt}" alt="${escA(p.altImgAlt || "")}" width="480" height="600" loading="lazy" decoding="async">` : ""}
-    <div class="card-tags">${p.tag ? `<span class="tag ${p.tagc}">${p.tag}</span>` : ""}${p.st && p.dp ? `<span class="tag tag-disc num">${fa(p.dp)}٪−</span>` : ""}</div>
-    <button type="button" class="fav" data-id="${p.id}" aria-label="افزودن به علاقه‌مندی‌ها"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1 8 3.4 4.5 7 4.5c2 0 3.5 1.1 5 2.9 1.5-1.8 3-2.9 5-2.9 3.6 0 6 3.5 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg></button>${p.real ? `<button type="button" class="real-tg" data-real="${p.real}" aria-pressed="false" aria-label="نمایش عکس واقعی ${escA(p.t)}">${camI}<span>عکس واقعی</span></button>` : ""}${p.vid ? `<button type="button" class="vid-pill" data-qv="${p.id}" aria-label="پخش سریع ویدیوی واقعی ${escA(p.t)}${p.vdur ? ` (${fa(p.vdur)} ثانیه)` : ""}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg><span class="vid-pill-lbl">ویدیو</span>${p.vdur ? `<em class="vid-pill-dur num">${fa(p.vdur)} ثانیه</em>` : ""}</button>` : ""}</div>
+    <div class="card-tags">${p.tag ? `<span class="tag ${p.tagc}">${p.tag}</span>` : ""}</div>
+    <button type="button" class="fav" data-id="${p.id}" aria-label="افزودن به علاقه‌مندی‌ها"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1 8 3.4 4.5 7 4.5c2 0 3.5 1.1 5 2.9 1.5-1.8 3-2.9 5-2.9 3.6 0 6 3.5 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg></button>${p.real ? `<button type="button" class="real-tg" data-real="${p.real}" aria-pressed="false" aria-label="نمایش عکس واقعی ${escA(p.t)}">${camI}<span>واقعی</span></button>` : ""}${p.vid ? `<button type="button" class="vid-pill" data-qv="${p.id}" aria-label="پخش سریع ویدیوی واقعی ${escA(p.t)}${p.vdur ? ` (${fa(p.vdur)} ثانیه)` : ""}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg><span class="vid-pill-lbl">ویدیو</span>${p.vdur ? `<em class="vid-pill-dur num">${fa(p.vdur)}ث</em>` : ""}</button>` : ""}</div>
     <div class="card-body"><div class="card-top"><span class="card-cat">${p.cn}${p.msr ? " · جدول سایز دارد" : ""}</span>${p.rate ? `<span class="card-rate num"><i>★</i>${p.rate}</span>` : ""}</div><h3 class="card-title"><a href="${p.url}">${p.t}</a></h3>
     <div class="price"><b class="num">${fa(p.p)}</b><small>تومان</small><span class="card-cta" aria-hidden="true">مشاهده ←</span>${p.st && p.dp && p.op > p.p ? `<span class="price-old"><s class="old-price num">${fa(p.op)}</s><span class="disc-badge num">${fa(p.dp)}٪ تخفیف</span></span>` : ""}</div>${p.dots || ""}<div class="card-sizes">${sizeTags(p)}</div></div></article>`;
 
@@ -553,9 +562,11 @@
     };
     const show = (i, autoplay = false) => {
       cur = i;
+      const visibleThumbs = thumbs.filter((t) => !t.hidden);
+      const visPos = Math.max(0, visibleThumbs.indexOf(thumbs[i]));
       thumbs.forEach((t, k) => t.setAttribute("aria-current", k === i));
       const gc = $("#gal-count");
-      if (gc) gc.textContent = `${fa(i + 1)} / ${fa(thumbs.length)}`;
+      if (gc) gc.textContent = `${fa(visPos + 1)} / ${fa(visibleThumbs.length || thumbs.length)}`;
       const btn = thumbs[i];
       if (!btn) return;
       if (btn.dataset.video) {
@@ -583,6 +594,38 @@
       if (pre.complete) swap();
     };
     thumbs.forEach((t, i) => t.addEventListener("click", () => show(i, !!t.dataset.video)));
+    const galTabs = $$(".gal-tabs [data-gfilter]", pdp);
+    if (galTabs.length) {
+      const applyGalFilter = (kind, triggerAutoplay = false) => {
+        galTabs.forEach((tb) => {
+          const active = tb.dataset.gfilter === kind;
+          tb.setAttribute("aria-selected", String(active));
+          tb.tabIndex = active ? 0 : -1;
+        });
+        let firstIdx = -1;
+        thumbs.forEach((t, idx) => {
+          const match = kind === "all" || t.dataset.gkind === kind;
+          t.hidden = !match;
+          if (match && firstIdx < 0) firstIdx = idx;
+        });
+        if (firstIdx >= 0) show(firstIdx, triggerAutoplay && kind === "video");
+      };
+      galTabs.forEach((tb, idx) => {
+        tb.tabIndex = tb.getAttribute("aria-selected") === "true" ? 0 : -1;
+        tb.addEventListener("click", () => {
+          applyGalFilter(tb.dataset.gfilter, true);
+          tb.scrollIntoView({ block: "nearest", inline: "nearest" });
+        });
+        tb.addEventListener("keydown", (e) => {
+          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+          e.preventDefault();
+          const dir = e.key === "ArrowLeft" ? 1 : -1;
+          const next = galTabs[(idx + dir + galTabs.length) % galTabs.length];
+          next?.focus();
+          applyGalFilter(next.dataset.gfilter, false);
+        });
+      });
+    }
     $$("[data-open-video]").forEach((b) => b.addEventListener("click", (e) => {
       e.preventDefault(); e.stopPropagation();
       if (vidIdx >= 0) {
@@ -628,7 +671,13 @@
               : `اندازه سایز <b dir="ltr">${szLbl}</b>: ${pairs.join(" · ")} سانتی‌متر`;
             msrLive.hidden = false;
           }
-          else { msrLive.hidden = true; }
+          else {
+            if (msrLive.dataset.defaultHint) { msrLive.textContent = msrLive.dataset.defaultHint; msrLive.hidden = false; }
+            else { msrLive.hidden = true; }
+          }
+        } else if (msrLive.dataset.defaultHint) {
+          msrLive.textContent = msrLive.dataset.defaultHint;
+          msrLive.hidden = false;
         } else { msrLive.hidden = true; }
       }
       const st = $("#stock");
@@ -1171,7 +1220,7 @@
     const buyerPart = ord.buyer
       ? `\nتحویل‌گیرنده: ${ord.buyer.name} (${ord.buyer.phone})\nمقصد: ${ord.buyer.province}، ${ord.buyer.city}\nنشانی: ${ord.buyer.address}${ord.buyer.postalCode ? `\nکد پستی: ${ord.buyer.postalCode}` : ""}`
       : "";
-    return `🧾 پیش‌فاکتور سفارش از ${storeInfo.name || "المارت"}\nکد پیگیری: ${ord.code}\nتاریخ: ${faDateTime(ord.t)}\n${lines}\n\nجمع اقلام: ${fa(totals.subtotal)} تومان${totals.savings > 0 ? `\nسود تخفیف واقعی: ${fa(totals.savings)} تومان` : ""}\nهزینه ارسال: بر اساس وزن بسته و مقصد پیش از پرداخت نهایی اعلام می‌شود.${ord.shipMethod ? `\nروش ارسال: ${ord.shipMethod}` : ""}${ord.payMethod ? `\nروش پرداخت: ${ord.payMethod}` : ""}${buyerPart}\n\nوضعیت: ثبت‌شده جهت تأیید موجودی و هماهنگی ارسال`;
+    return `🧾 پیش‌فاکتور سفارش از ${storeInfo.name || "المارت"}\nکد پیگیری: ${ord.code}\nتاریخ: ${faDateTime(ord.t)}\n${lines}\n\nجمع اقلام: ${fa(totals.subtotal)} تومان${totals.savings > 0 ? `\nسود تخفیف واقعی: ${fa(totals.savings)} تومان` : ""}\nهزینه ارسال: بر اساس وزن بسته و مقصد پیش از پرداخت نهایی اعلام می‌شود.${ord.shipMethod ? `\nروش ارسال: ${ord.shipMethod}` : ""}${ord.payMethod ? `\nروش پرداخت: ${ord.payMethod}` : ""}${ord.referralSource ? `\nنحوه آشنایی: ${ord.referralSource}` : ""}${buyerPart}\n\nوضعیت: ثبت‌شده جهت تأیید موجودی و هماهنگی ارسال`;
   };
 
   const renderInvoiceHtml = (ord) => {
@@ -1180,7 +1229,7 @@
     const totals = ord.subtotal != null ? { subtotal: ord.subtotal, savings: ord.savings || 0 } : calcTotals(items);
     const rows = items.map((it, i) => `<tr><td class="num">${fa(i + 1)}</td><td style="text-align:start"><b>${escA(it.title)}</b>${it.color || it.size ? `<small class="inv-var">${[it.color ? `رنگ: ${escA(it.color)}` : "", it.size ? `سایز: ${escA(fmtSize(it.size))}` : ""].filter(Boolean).join(" · ")}</small>` : ""}</td><td class="num">${fa(it.qty || 1)}</td><td class="num">${fa(+it.price || 0)}</td><td class="num">${fa((+it.price || 0) * (+it.qty || 1))}</td></tr>`).join("");
     return `<div class="inv-top"><div><b>${escA(storeInfo.name || "المارت")}</b><small>${escA(storeInfo.address || "بازار سرپوشیده تبریز")}</small></div><div class="inv-code"><span>کد پیگیری سفارش</span><b class="num" dir="ltr">${escA(ord.code)}</b><small>${escA(faDateTime(ord.t))}</small></div></div>`
-      + (ord.buyer ? `<div class="inv-buyer"><div><span>تحویل‌گیرنده:</span> <b>${escA(ord.buyer.name)}</b> (<span class="num" dir="ltr">${escA(ord.buyer.phone)}</span>)</div><div><span>نشانی ارسال:</span> ${escA(ord.buyer.province)}، ${escA(ord.buyer.city)} — ${escA(ord.buyer.address)}${ord.buyer.postalCode ? ` · کد پستی: <span class="num" dir="ltr">${escA(ord.buyer.postalCode)}</span>` : ""}</div>${ord.shipMethod ? `<div><span>روش ارسال:</span> ${escA(ord.shipMethod)}</div>` : ""}${ord.payMethod ? `<div><span>روش پرداخت:</span> ${escA(ord.payMethod)}</div>` : ""}</div>` : "")
+      + (ord.buyer ? `<div class="inv-buyer"><div><span>تحویل‌گیرنده:</span> <b>${escA(ord.buyer.name)}</b> (<span class="num" dir="ltr">${escA(ord.buyer.phone)}</span>)</div><div><span>نشانی ارسال:</span> ${escA(ord.buyer.province)}، ${escA(ord.buyer.city)} — ${escA(ord.buyer.address)}${ord.buyer.postalCode ? ` · کد پستی: <span class="num" dir="ltr">${escA(ord.buyer.postalCode)}</span>` : ""}</div>${ord.shipMethod ? `<div><span>روش ارسال:</span> ${escA(ord.shipMethod)}</div>` : ""}${ord.payMethod ? `<div><span>روش پرداخت:</span> ${escA(ord.payMethod)}</div>` : ""}${ord.referralSource ? `<div><span>نحوه آشنایی:</span> ${escA(ord.referralSource)}</div>` : ""}</div>` : "")
       + `<div class="inv-tbl-wrap"><table class="invoice-tbl"><thead><tr><th>ردیف</th><th>شرح کالا</th><th>تعداد</th><th>واحد (تومان)</th><th>جمع (تومان)</th></tr></thead><tbody>${rows}</tbody></table></div>`
       + `<div class="inv-totals"><div><span>جمع کل اقلام</span><b class="num">${fa(totals.subtotal)} تومان</b></div>${totals.savings > 0 ? `<div class="inv-save"><span>سود تخفیف واقعی شما</span><b class="num">${fa(totals.savings)} تومان</b></div>` : ""}<div><span>هزینه ارسال</span><span>پس از بررسی وزن و مقصد اعلام می‌شود</span></div><div class="inv-final"><span>مبلغ قابل پرداخت کالاها</span><b class="num">${fa(totals.subtotal)} تومان</b></div></div>`
       + `<p class="inv-note">این پیش‌فاکتور جهت تأیید موجودی، نهایی‌سازی هزینه ارسال و هماهنگی پرداخت صادر شده است. تمامی سفارش‌ها مشمول ضمانت ۷ روزه کاری تعویض سایز و بازگشت کالا هستند.</p>`;
@@ -1343,6 +1392,7 @@
       };
       const shipMethod = ckForm.querySelector('input[name="ship_method"]:checked')?.value || "پست پیشتاز سراسر ایران";
       const payMethod = ckForm.querySelector('input[name="pay_method"]:checked')?.value || "ثبت سفارش مستقیم و صدور پیش‌فاکتور";
+      const referralSource = ckForm.querySelector('input[name="ref_source"]:checked')?.value || "";
       const totals = calcTotals(cart);
       const code = genCode("EL-");
       const order = {
@@ -1354,6 +1404,7 @@
         buyer,
         shipMethod,
         payMethod,
+        ...(referralSource ? { referralSource } : {}),
         status: "ثبت‌شده — در انتظار تأیید موجودی و هماهنگی ارسال",
       };
       store.set("elm-buyer", buyer);

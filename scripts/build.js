@@ -54,6 +54,30 @@ write("5553601b0a9b596a60aaaad7a46fb679.txt", "5553601b0a9b596a60aaaad7a46fb679"
 
 // assets
 copyDir(path.join(ROOT, "assets"), path.join(OUT, "assets"));
+// Safe build-time minification for CSS & JS (source files in assets/ remain readable)
+const minifyCss = (css) => {
+  const strings = [];
+  let s = css.replace(/(["'])(?:\\.|(?!\1)[^\\])*\1/g, (m) => `\0S${strings.push(m) - 1}\0`);
+  s = s.replace(/\/\*[\s\S]*?\*\//g, "");
+  s = s.replace(/\r?\n/g, " ").replace(/\s{2,}/g, " ");
+  s = s.replace(/\s*([{}:;,>~])\s*/g, "$1");
+  s = s.replace(/;}/g, "}");
+  // Restore spaces around calc() operators for spec compliance
+  s = s.replace(/calc\(([^()]*)\)/g, (m, inner) => `calc(${inner.replace(/([+\-*/])/g, " $1 ").replace(/\s+/g, " ").trim()})`);
+  return s.replace(/\0S(\d+)\0/g, (_, i) => strings[+i]).trim();
+};
+const minifyJs = (js) => js
+  .split(/\r?\n/)
+  .filter((line) => {
+    const t = line.trim();
+    if (!t) return false;
+    if (/^\/\*[\s\S]*\*\/$/.test(t)) return false;
+    return true;
+  })
+  .map((line) => line.replace(/^\s+/, ""))
+  .join("\n");
+write("assets/css/site.css", minifyCss(fs.readFileSync(path.join(ROOT, "assets/css/site.css"), "utf8")));
+write("assets/js/site.js", minifyJs(fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8")));
 fs.mkdirSync(path.join(OUT, "assets/fonts"), { recursive: true });
 // font: subset copy lives in assets/fonts (python -m fontTools.subset, see README)
 fs.copyFileSync(path.join(ROOT, "assets/img/favicon-48.png"), path.join(OUT, "favicon.png"));
@@ -298,7 +322,7 @@ write("robots.txt", [
 ].join("\n"));
 write("manifest.webmanifest", JSON.stringify({
   name: "المارت | ELLMARRT", short_name: "المارت", lang: "fa", dir: "rtl", start_url: `${BASE}/`, display: "standalone",
-  background_color: "#F7F9FC", theme_color: "#1D4ED8",
+  background_color: "#F4F5F7", theme_color: "#162B4D",
   icons: [{ src: `${BASE}/assets/img/icon-192.png`, sizes: "192x192", type: "image/png" }, { src: `${BASE}/assets/img/icon-512.png`, sizes: "512x512", type: "image/png" }],
 }));
 write("llms.txt", pages.llms(ctx));

@@ -15,7 +15,7 @@ const num = (s) => Number(String(s).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷
 const discPct = (p) => (p && p.inStock && p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0);
 const joinOr = (a) => (a.length > 2 ? `${a.slice(0, -1).join("، ")} یا ${a[a.length - 1]}` : a.length === 2 ? `${a[0]} یا ${a[1]}` : (a[0] || "—"));
 
-module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc, hasOffers, I, short, compactLiveSizes, pillarDimCell, discountPct, fillSizes, sizeReviewsSection, isHubRouteLive }) => {
+module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc, hasOffers, I, short, compactLiveSizes, pillarDimCell, discountPct, fillSizes, sizeReviewsSection, isHubRouteLive, sizer }) => {
   const rank = (a, b) => (b.salesWeek || 0) - (a.salesWeek || 0) || discPct(b) - discPct(a) || (b.sales || 0) - (a.sales || 0) || a.price - b.price;
   const rankFor = (prefSize) => (a, b) => {
     const hasPrefA = prefSize && liveSizes(a).includes(prefSize) ? 1 : 0;
@@ -148,6 +148,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
       schema: [crumbSchema(ctx, items), faqSchema(qa), ...(picks.length ? [itemList(ctx, picks, { name: "مدل‌های منتخب سایز لباس مردانه بر اساس وزن", path })] : [])],
       body: `${crumbs(ctx, items)}
 <header class="wrap phead"><h1>سایز لباس مردانه بر اساس وزن</h1><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>انتخاب فوری سایز تیشرت، هودی و شلوار برای وزن ۷۰ تا ۱۵۰ کیلوگرم</span></div><p>وزنتان را در جدول پایین انتخاب کنید تا سایز دقیق بالاتنه (<bdi dir="ltr"><b>L تا {MAX:tshirt}</b></bdi>) و شلوار (<bdi dir="ltr"><b>L تا {MAX}</b></bdi>) را همراه با اندازه‌های سانتی‌متری روی میز ببینید. هم‌اکنون <b>${fa(inStockAll.length)} مدل آماده ارسال</b> از <b class="num">${fa(minAllP)}</b> تومان${maxAllDisc ? ` (تا <b>${fa(maxAllDisc)}٪ تخفیف واقعی</b>)` : ""}${vidAllCount ? ` و <b>${fa(vidAllCount)} ویدیوی واقعی</b> حجره` : ""} موجود است.</p><div class="qans-pills"><a class="qans-pill" href="#weight-matrix">جدول کامل وزن‌ها ↓</a>${compareRows ? `<a class="qans-pill" href="#weight-compare">مقایسه مدل‌های پرفروش و تخفیف‌دار ↓</a>` : ""}${reviewsSec ? '<a class="qans-pill" href="#weight-reviews">نظر خریداران ↓</a>' : ""}<a class="qans-pill" href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند کادو</a>${hasOffers && hasOffers(ctx) ? `<a class="qans-pill" href="${ctx.BASE}/offers/">تخفیف‌های ویژه</a>` : ""}<button type="button" class="qans-pill" data-copy-tpl="${copyWeightHubTplId}">کپی جدول وزن و مدل‌ها برای تلگرام و روبیکا</button><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div><template id="${copyWeightHubTplId}">${esc(copyWeightHubText)}</template>${weightStrip(ctx, null)}</header>
+${sizer ? `<section class="sec-sm" id="weight-sizer" style="padding-top:10px;padding-bottom:10px"><div class="wrap"><div class="fit fit-compact"><div class="fit-copy"><h2>محاسبه سریع سایز با قد و وزن</h2><p>قد و وزن را وارد کنید تا دقیقاً سایز مناسب و مدل‌های آماده ارسال هم‌سایز را همین‌جا ببینید.</p></div>${sizer("سایزیاب سریع وزن و قد")}</div></div></section>` : ""}
 <section class="sec-sm" id="weight-matrix" style="padding-top:8px"><div class="wrap prose" style="max-width:860px">
 <div class="tbl-scroll"><table><thead><tr><th>وزن</th><th>تیشرت، هودی، پیراهن</th><th>شلوار</th><th>مدل‌های آماده ارسال</th></tr></thead><tbody>${weightPages.map((w) => {
   const wp = weightProducts(ctx, w);
@@ -388,7 +389,7 @@ ${reviewsSec}
 
     return layout(ctx, {
       path,
-      title: `سایز لباس مردانه برای وزن ${w} کیلو | تیشرت ${main}${pants.length ? `، شلوار ${mainPant}` : ""} | المارت`,
+      title: `سایز لباس وزن ${w} کیلو | تیشرت ${main}${pants.length ? ` و شلوار ${mainPant}` : ""} | المارت`,
       desc: `برای وزن ${fa0(w)} کیلو سایز تیشرت و هودی ${topLabel}${pants.length ? ` و شلوار ${pantLabel}` : ""} مناسب است؛ اندازه سانتی‌متری${list.length ? ` و ${fa(list.length)} مدل آماده ارسال از ${fa(minAll)} تومان` : ""}.`,
       schema: [crumbSchema(ctx, items), faqSchema(qa), ...(list.length ? [itemList(ctx, list, { name: `مدل‌های مناسب وزن ${fa0(w)} کیلوگرم`, path })] : [])],
       body: `${crumbs(ctx, items)}

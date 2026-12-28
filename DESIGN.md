@@ -2,7 +2,7 @@
 
 ## 1. Visual Theme & Aesthetic Direction
 **Tabriz Architectural Tailoring (سنگ و سرمه‌دان بازار تبریز)**  
-A menswear editorial storefront rooted in 60 years of physical textile heritage at the Tabriz Covered Bazaar. Replaces generic cobalt SaaS chrome and decorative micro-badges with crisp architectural limestone surfaces, deep Tabriz indigo serge, deliberate kiln-brick terracotta CTAs, and generous breathable proportion across all 205 storefront pages.
+A menswear editorial storefront rooted in 23+ years of physical textile heritage at the Tabriz Covered Bazaar. Replaces generic cobalt SaaS chrome and decorative micro-badges with crisp architectural limestone surfaces, deep Tabriz indigo serge, deliberate kiln-brick terracotta CTAs, and generous breathable proportion across all storefront pages.
 
 - **Density:** Balanced Editorial (5/10) — spacious image-led merchandising with scannable 4-column desktop / 2-column mobile grids.
 - **Variance:** Controlled Asymmetric (5/10) — full-bleed horizon opening stage, open tonal bands (`--band` and `--dark`), no nested card-in-card cages.

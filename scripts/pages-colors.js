@@ -226,8 +226,9 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
                   `دورس سفید و هودی سفید مردانه`,
                 ]
               : [
-                  ...(letterSpan ? [`دورس آبی و هودی مردانه (${letterSpan}) | از ${fa(min)} تومان`, `دورس آبی مردانه (${letterSpan}) | ${fa(nIn)} مدل از ${fa(min)} تومان`] : []),
-                  `خرید دورس آبی و هودی آبی مردانه | از ${fa(min)} تومان`,
+                  ...(letterSpan ? [`دورس و هودی آبی (${letterSpan}) | از ${fa(min)}`, `دورس آبی مردانه (${letterSpan}) | از ${fa(min)}`] : []),
+                  `دورس و هودی آبی مردانه | از ${fa(min)} تومان`,
+                  `دورس آبی و هودی آبی مردانه | از ${fa(min)}`,
                   `دورس آبی و هودی آبی مردانه`,
                 ])
           : [`دورس ${g} و هودی ${g} مردانه | قیمت و مدل‌ها`])
@@ -281,7 +282,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
                     `خرید ${h1}`,
                   ]
                 : [`${h1}${alt} | قیمت و مدل‌ها`, `${h1} | قیمت و مدل‌ها`]);
-    const pageTitle = titleOptions.find((t) => t.length + 9 <= ((isGraySweat || isCtrColorBatch) ? 62 : ((isTargetCtr || isBlackSweat) ? 65 : 68))) || titleOptions[titleOptions.length - 1];
+    const pageTitle = titleOptions.find((t) => t.length + 9 <= ((isTargetCtr || isBlackSweat || isGraySweat || isCtrColorBatch) ? 60 : 62)) || titleOptions[titleOptions.length - 1];
     const leadNoun = cat === "sweat" ? `دورس ${g} و هودی ${g} مردانه` : `${noun} ${g}${alt} ${NOUN[cat][1]}`;
     const rawDesc = isTargetCtr
       ? (nIn

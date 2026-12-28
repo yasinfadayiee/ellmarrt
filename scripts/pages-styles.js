@@ -300,8 +300,8 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const titleOptions = isCollar
       ? (nIn
           ? [
-              ...(sizeSpan ? [`خرید تی‌شرت یقه‌دار مردانه (${sizeSpan}) | از ${fa(min)} تومان`, `تی‌شرت یقه‌دار مردانه ${sizeSpan} | از ${fa(min)} تومان`] : []),
-              `خرید تی‌شرت یقه‌دار مردانه | از ${fa(min)} تومان`,
+              ...(sizeSpan ? [`تی‌شرت یقه‌دار مردانه (${sizeSpan}) | از ${fa(min)} تومان`, `تی‌شرت یقه‌دار مردانه ${sizeSpan} | از ${fa(min)}`] : []),
+              `تی‌شرت یقه‌دار مردانه | از ${fa(min)} تومان`,
               `تی‌شرت یقه‌دار مردانه`,
             ]
           : [`تی‌شرت یقه‌دار مردانه | پولوشرت و قیمت روز`])
@@ -373,7 +373,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
                           `خرید ${h1}`,
                         ]
                       : [`${h1} | مدل‌ها و موجودی`]);
-    const pageTitle = titleOptions.find((t) => t.length + 9 <= ((isCargo || isCuffed || isKnit || isHomePants || isThermalPants || isGussetPants) ? 62 : (isCollar || isDrawstring || isLycra ? 65 : 68))) || titleOptions[titleOptions.length - 1];
+    const pageTitle = titleOptions.find((t) => t.length + 9 <= ((isCollar || isCargo || isCuffed || isKnit || isHomePants || isThermalPants || isGussetPants) ? 60 : (isDrawstring || isLycra ? 62 : 64))) || titleOptions[titleOptions.length - 1];
     const collarLead = isCollar ? "تی‌شرت یقه‌دار و پولوشرت مردانه" : `${h1}${ALT[pg.slug] ? ` یا ${ALT[pg.slug]}` : ""}`;
     const rawDesc = isCollar
       ? (nIn
