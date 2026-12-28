@@ -39,11 +39,16 @@ const write = (rel, html) => {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, html);
 };
+const SKIP_COPY = new Set([
+  path.join(ROOT, "assets/css/site.css"),
+  path.join(ROOT, "assets/js/site.js"),
+]);
 const copyDir = (src, dst) => {
   fs.mkdirSync(dst, { recursive: true });
   for (const f of fs.readdirSync(src, { withFileTypes: true })) {
     const s = path.join(src, f.name), d = path.join(dst, f.name);
-    f.isDirectory() ? copyDir(s, d) : fs.copyFileSync(s, d);
+    if (f.isDirectory()) copyDir(s, d);
+    else if (!SKIP_COPY.has(s)) fs.copyFileSync(s, d);
   }
 };
 
