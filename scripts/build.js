@@ -327,7 +327,7 @@ write("robots.txt", [
 ].join("\n"));
 write("manifest.webmanifest", JSON.stringify({
   name: "المارت | ELLMARRT", short_name: "المارت", lang: "fa", dir: "rtl", start_url: `${BASE}/`, display: "standalone",
-  background_color: "#F4F5F7", theme_color: "#162B4D",
+  background_color: "#F7F9FC", theme_color: "#1D4ED8",
   icons: [{ src: `${BASE}/assets/img/icon-192.png`, sizes: "192x192", type: "image/png" }, { src: `${BASE}/assets/img/icon-512.png`, sizes: "512x512", type: "image/png" }],
 }));
 write("llms.txt", pages.llms(ctx));

@@ -1,11 +1,11 @@
 # DESIGN.md — Ellmarrt v2 (المارت)
 
 ## 1. Visual Theme & Aesthetic Direction
-**Tabriz Architectural Tailoring (سنگ و سرمه‌دان بازار تبریز)**  
-A menswear editorial storefront rooted in 23+ years of physical textile heritage at the Tabriz Covered Bazaar. Replaces generic cobalt SaaS chrome and decorative micro-badges with crisp architectural limestone surfaces, deep Tabriz indigo serge, deliberate kiln-brick terracotta CTAs, and generous breathable proportion across all storefront pages.
+**Royal Cobalt & Midnight Navy (سرمه‌ای و آبی کبالت المارت)**  
+A clean, product-first menswear storefront rooted in 23+ years of physical textile heritage at the Tabriz Covered Bazaar. Uses crisp cool-slate surfaces, Royal Cobalt (`#1D4ED8`) primary actions and active options, deep Midnight Navy (`#0A1432`) editorial accents, and refined crimson (`#DC2626`) strictly for discount labels — zero terracotta or orange on buttons/options.
 
-- **Density:** Balanced Editorial (5/10) — spacious image-led merchandising with scannable 4-column desktop / 2-column mobile grids.
-- **Variance:** Controlled Asymmetric (5/10) — full-bleed horizon opening stage, open tonal bands (`--band` and `--dark`), no nested card-in-card cages.
+- **Density:** Product-First Editorial — shoppers see real garment photos immediately above the fold on mobile (`390×844`) across home, shop, category, offers, color, style, price, and size pages, with `.qans` quick-answer summaries and comparison tables placed cleanly below the product grid.
+- **Variance:** Controlled Asymmetric — clean header bar on mobile, open tonal bands (`--band` and `--dark`), no nested card-in-card cages.
 - **Motion:** Brisk Calibrated CSS (`160ms–240ms` `cubic-bezier(0.22, 1, 0.36, 1)`), zero `transition: all`, full `@media (prefers-reduced-motion: reduce)` support, cross-document `@view-transition { navigation: auto; }`.
 
 ---
@@ -15,38 +15,37 @@ A menswear editorial storefront rooted in 23+ years of physical textile heritage
 ### Daylight Mode (`:root`, `color-scheme: light`)
 | Token | Hex / Value | Functional Role |
 | :--- | :--- | :--- |
-| `--bg` | `#F4F5F7` | Architectural limestone primary page canvas |
+| `--bg` | `#F7F9FC` | Cool slate primary page canvas |
 | `--surface` | `#FFFFFF` | Elevated cards, drawers, tables, interactive workbench |
-| `--band` | `#EAECEF` | Alternating tonal section band & subtle control fill |
-| `--stone` | `#DFE3E8` | Hover fill & subtle stone divider surface |
-| `--ink` | `#0E1726` | Primary headings & high-emphasis text (15.8:1 on `--bg`) |
-| `--ink-2` | `#2B3648` | Body prose & secondary headings (10.7:1 on `--bg`) |
-| `--muted` | `#526075` | Captions, table labels & quiet metadata (5.7:1 on `--bg`, WCAG AA) |
-| `--brand` | `#162B4D` | Deep Tabriz Indigo — primary brand anchor, active tab border, links |
-| `--brand-2` | `#0F203B` | Hover indigo state |
-| `--brand-soft` | `#E6ECF5` | Subtle indigo tint for `.qans` quick-answer & table headers |
-| `--accent` | `#B8432A` | Kiln-Brick Terracotta — single deliberate CTA accent (`<72%` sat, 5.3:1 w/ white) |
-| `--accent-2` | `#993520` | Terracotta hover state |
-| `--accent-soft` | `#FAEDE9` | Soft terracotta tint for discount indicators |
-| `--ok` | `#16794F` | Verified stock & positive trust confirmation |
+| `--band` | `#EEF3FA` | Alternating tonal section band & subtle control fill |
+| `--stone` | `#E5ECF6` | Hover fill & subtle divider surface |
+| `--ink` | `#0B132B` | Primary headings & high-emphasis text |
+| `--ink-2` | `#334155` | Body prose & secondary headings |
+| `--muted` | `#64748B` | Captions, table labels & quiet metadata |
+| `--brand` | `#1D4ED8` | Royal Cobalt — primary CTA, brand anchor, active filter/tab, big-size pill |
+| `--brand-2` | `#1E40AF` | Hover Royal Cobalt state |
+| `--brand-soft` | `#EAF1FF` | Subtle cobalt tint for `.qans` quick-answer & table headers |
+| `--disc` | `#DC2626` | Crisp crimson — strictly for discount labels, wishlist heart & required fields |
+| `--disc-soft` | `#FEF2F2` | Soft rose tint for offers pill & destructive hover |
+| `--ok` | `#059669` | Verified stock & positive trust confirmation |
 | `--warn` | `#B45309` | Low stock / star accent |
-| `--dark` | `#0B1324` | Deep midnight serge editorial stage & footer canvas |
+| `--dark` | `#0A1432` | Deep midnight navy stage & footer canvas |
 | `--on-dark` | `#F8FAFC` | Crisp typography on dark stages |
-| `--line` | `#D7DCE3` | `1px` architectural hairline borders |
+| `--line` | `#E2E8F2` | `1px` architectural hairline borders |
 
 ### Night Mode (`[data-theme=shab]`, `color-scheme: dark`)
 | Token | Hex / Value | Functional Role |
 | :--- | :--- | :--- |
-| `--bg` | `#0A0F1A` | Deep midnight slate canvas |
-| `--surface` | `#11192B` | Elevated card & table surface |
-| `--band` | `#0E1626` | Alternating tonal section band |
-| `--stone` | `#1A253D` | Hover & secondary surface |
+| `--bg` | `#080D1C` | Deep midnight navy canvas |
+| `--surface` | `#101930` | Elevated card & table surface |
+| `--band` | `#0D1528` | Alternating tonal section band |
+| `--stone` | `#192542` | Hover & secondary surface |
 | `--ink` | `#F8FAFC` | Primary headings |
 | `--ink-2` | `#CBD5E1` | Body prose |
-| `--muted` | `#94A3B8` | Metadata (WCAG AA on `#0A0F1A`) |
-| `--brand` | `#7AA2E3` | Luminous indigo for links, borders & active tabs |
-| `--brand-2` | `#9BBBF0` | High-contrast night link hover |
-| `--accent` | `#D95B3F` | Warm ember CTA accent |
+| `--muted` | `#94A3B8` | Metadata (WCAG AA on `#080D1C`) |
+| `--brand` | `#3B82F6` | Luminous cobalt for links, borders & active tabs |
+| `--brand-2` | `#60A5FA` | High-contrast night link hover |
+| `--disc` | `#F87171` | Crisp dark-mode crimson for discount labels |
 | `--line` | `rgba(248,250,252,0.13)` | Hairline borders in dark mode |
 
 ---
@@ -67,6 +66,6 @@ A menswear editorial storefront rooted in 23+ years of physical textile heritage
 - **Opening Stage:** Full-bleed edge-to-edge hero bleeding to `y = 0` behind a transparent borderless header at `scrollY = 0` (`body.is-home`), transitioning cleanly to a solid `--surface` header on scroll. One concise sub-line + primary terracotta CTA. No `.topbar`, no fake `.live-dot`, no bottom `.hero-kpis` bar, no floating mini-cards.
 - **No Decorative Eyebrows or Cages:** Sections open directly with `<h2>` (`.kicker` suppressed). Editorial stages use open full-bleed tonal bands rather than rounded boxes inside boxes.
 - **Clean Product Cards:** `4:5` portrait media, clean typographic body (`16px` bold title, `16px` black tabular price, interactive color dots, and plain typographic live sizes separated by `·`).
-- **Responsive Comparison Tables (197 tables):** Wrapped in `.tbl-scroll` with sticky opaque first column (`position: sticky; inset-inline-start: 0`) on mobile viewports (`<= 760px`) so model names remain pinned while scrolling measurements and prices horizontally.
+- **Responsive Comparison Tables (197 tables):** Wrapped in `.tbl-scroll` with clean non-overlapping horizontal scrolling on mobile viewports (`<= 760px`), compact cell padding, and single-line video buttons so adjacent columns are never clipped.
 - **Zero Raw Basalam Storefront Policy:** Uncurated Basalam arrivals without `src-images/gemini/<id>.webp` are gated (`pendingStudioPhoto: true` in `scripts/catalog.js`) into `data/photo-queue.json` until a cohesive `4:5` lookbook model photo (`1024x1280` WebP) is generated, preserving original Basalam photos under "عکس واقعی".
 - **Mobile (`< 980px`) & SEO/GEO Invariants:** Zero header `backdrop-filter` below `980px`; preserve `.qans`, `<table>`, JSON-LD schemas, `{MAX}` tokens, Basalam CTA, and `EL-XXXX` direct-order modal across all 205 pages.

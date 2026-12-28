@@ -101,6 +101,7 @@ function sizeMax(ctx) {
   return maxSizes.get(ctx);
 }
 const fillSizes = (ctx, html) => html.replace(/\{MAX(?::(\w+))?\}/g, (_, k) => sizeMax(ctx)[k || ""]).split("{YEARS}").join(fa(STORE.years));
+const sizeSpanHtml = (s) => String(s || "").replace(/\{MAX(?::\w+)?\}|\b(?:[2-6]?XL|[SML])\b/g, (t) => `<bdi dir="ltr">${t}</bdi>`);
 
 /* ---------------- layout ---------------- */
 function layout(ctx, o) {
@@ -153,7 +154,7 @@ ${o.noindex ? '<meta name="robots" content="noindex">' : `<meta name="robots" co
 <link rel="alternate" type="application/x-ndjson" href="${SITE_URL}/assets/openai-products.jsonl" title="OpenAI ChatGPT Shopping Feed — ELLMARRT">
 <meta name="color-scheme" content="light dark">
 <meta name="view-transition" content="same-origin">
-<meta name="theme-color" content="#162B4D">
+<meta name="theme-color" content="#1D4ED8">
 <meta name="google-site-verification" content="uXxAD7CF1q8Fo0xZpy1_uE84WzXJWtndZYkGuYqUT9A">
 <meta name="msvalidate.01" content="E832DBD41A08E553E3013637AB159DEE">
 <meta property="og:type" content="${o.ogType || "website"}">
@@ -861,7 +862,7 @@ function shop(ctx) {
     desc: `همه ${fa(P.length)} مدل پوشاک مردانه المارت: تیشرت، پولوشرت، پیراهن، هودی، دورس، شلوار اسلش، شلوارک، کفش و لباس پسرانه؛ فیلتر بر اساس سایز تا {MAX}.`,
     schema: [crumbSchema(ctx, items), itemList(ctx, sorted, { name: "فروشگاه پوشاک مردانه المارت", path: "/shop/" })],
     body: `${crumbs(ctx, items)}
-<header class="phead banner"><div class="wrap bt"><span class="kicker">کالکشن کامل · ${fa(P.length)} مدل</span><h1>فروشگاه المارت</h1><p>کل کالکشن پوشاک مردانه در یک صفحه. با فیلتر سایز و دسته‌بندی، مدل‌های موجود در سایز خودتان را فوری پیدا کنید.</p></div></header>
+<header class="phead banner"><div class="wrap bt"><span class="kicker">کالکشن کامل · ${fa(P.length)} مدل</span><h1>فروشگاه المارت</h1><p>${fa(P.length)} مدل آماده ارسال از بازار تبریز · فیلتر بر اساس دسته و سایز.</p></div></header>
 ${yaldaWindow ? `<div class="wrap"><div class="season-strip"><div class="season-strip-t"><span class="kicker" style="margin:0">یلدا (۳۰ آذر) و روز پدر (چهارشنبه ۲ دی ۱۴۰۵)</span><b>آخرین بازه مطمئن پست پیشتاز شهرستان‌ها (تحویل روز اول کاری؛ ۲ تا ۵ روز کاری مسیر پستی) در برابر پیک موتوری فوری و خرید حضوری در بازار سرپوشیده تبریز تا روز مناسبت</b></div><div class="season-strip-links">${hasOffers(ctx) ? `<a class="link" href="${BASE}/offers/">تخفیف‌های ویژه (تا ${fa(discountPct(offersList(ctx)[0]))}٪)</a>` : ""}<a class="link" href="${BASE}/size-guide/#gift-finder">پیشنهادگر ۱۰ ثانیه‌ای هدیه</a>${vidTotal >= 2 ? `<a class="link" href="${BASE}/shop/?video=1" data-vid-jump>ویدیوی واقعی حجره (${fa(vidTotal)} مدل)</a>` : ""}<a class="link" href="${BASE}/guide/yalda-fathers-day-gift-men/">راهنمای کادوی یلدا و روز پدر</a><a class="link" href="${BASE}/guide/yalda-outfit-men/">ست شب یلدا</a>${isHubRouteLive(ctx, "/c/pants/thermal/") ? `<a class="link" href="${BASE}/c/pants/thermal/">شلوار گرم و زیرشلواری کرکی</a>` : ""}<a class="link" href="${BASE}/tabriz-bazaar/">خرید حضوری و پیک تبریز</a><a class="link" href="${BASE}/c/sweatshirt/">هودی و دورس پاییزه</a></div></div></div>` : ""}
 <section id="shop">${filters(ctx, null)}<div class="wrap"><h2 class="sr">محصولات</h2><div class="grid" id="shop-grid">${sorted.map((p, i) => card(ctx, p, i < 2)).join("")}</div></div></section>
 <section class="sec-sm bg-cream"><div class="wrap"><div class="sec-head"><div><span class="kicker">دسترسی سریع</span><h2>جست‌وجو بر اساس مدل، رنگ و بودجه</h2></div></div>
@@ -920,7 +921,7 @@ function offers(ctx) {
     const catMat = `${catOf(ctx, p).name}${p.material ? ` · ${p.material}` : ""}`;
     const vdur = p.video && p.video.url && p.video.duration ? Math.max(1, Math.round(p.video.duration)) : 0;
     const vidBtn = p.video && p.video.url
-      ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${p.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${short(p)}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>پخش سریع ویدیو${vdur ? ` · ${fa(vdur)} ثانیه` : ""}</span></button></div>`
+      ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${p.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${short(p)}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>ویدیو${vdur ? ` · ${fa(vdur)}ث` : ""}</span></button></div>`
       : "";
     return `<tr data-vid="${p.video && p.video.url ? 1 : 0}" data-big="${isBig(p) || has3XLPlus(p) ? 1 : 0}" data-warm="${isWarmWinterProduct(p) ? 1 : 0}"><td style="text-align:start;white-space:normal"><a href="${pUrl(ctx, p)}">${esc(short(p))}</a>${vidBtn}</td><td style="text-align:start;white-space:normal">${esc(catMat)}</td><td${isRtlSize ? ' style="font-weight:700"' : ' style="direction:ltr;font-weight:700"'}>${esc(szTxt)}</td><td><s class="old-price num">${fa(p.oldPrice)}</s> تومان</td><td><b class="num">${fa(p.price)}</b> تومان</td><td><span class="disc-badge num">${fa(dp)}٪</span> <small class="num">(${fa(save)} تومان سود)</small></td></tr>`;
   }).join("");
@@ -968,12 +969,12 @@ function offers(ctx) {
     image: list.length ? `${ctx.SITE_URL}/assets/og/${list[0].id}.jpg` : undefined,
     schema: [crumbSchema(ctx, items), itemList(ctx, list, { name: "تخفیف‌های ویژه پوشاک مردانه المارت", path: "/offers/" }), faqSchema(qa)],
     body: `${crumbs(ctx, items)}
-<header class="phead banner"><div class="wrap bt"><span class="kicker">فروش ویژه غرفه بازار تبریز · ${fa(list.length)} مدل</span><h1>تخفیف‌های ویژه پوشاک مردانه المارت</h1><p>مدل‌های تخفیف‌دار واقعی همگام با باسلام با ${pctSpan} تخفیف در سایز <bdi dir="ltr">${sizeRange}</bdi> (از <b class="num">${fa(minPrice)}</b> تومان).</p></div></header>
+<header class="phead banner"><div class="wrap bt"><span class="kicker">فروش ویژه غرفه بازار تبریز · ${fa(list.length)} مدل</span><h1>تخفیف‌های ویژه پوشاک مردانه المارت</h1><p>${fa(list.length)} مدل با ${pctSpan} تخفیف واقعی · از <b class="num">${fa(minPrice)}</b> تومان.</p></div></header>
+<section class="sec-sm" style="padding-top:10px"><div class="wrap">${(vidOffers.length || warmOffers.length >= 2 || bigOffers.length >= 2) ? `<div class="home-tabs offers-tabs" id="offers-tabs" role="tablist" aria-label="فیلتر سریع تخفیف‌ها"><button type="button" class="htab" role="tab" data-of-tab="all" aria-selected="true">همه تخفیف‌دارها (${fa(list.length)})</button>${warmOffers.length >= 2 ? `<button type="button" class="htab" role="tab" data-of-tab="warm" aria-selected="false">گرم زمستانی و توکرکی (${fa(warmOffers.length)})</button>` : ""}${vidOffers.length ? `<button type="button" class="htab" role="tab" data-of-tab="video" aria-selected="false">دارای ویدیوی واقعی حجره (${fa(vidOffers.length)} مدل)</button>` : ""}${bigOffers.length >= 2 ? `<button type="button" class="htab" role="tab" data-of-tab="big" aria-selected="false">سایز بزرگ حراج (${fa(bigOffers.length)})</button>` : ""}</div>` : ""}<div class="grid" id="offers-grid">${list.map((p, i) => card(ctx, p, i < 2)).join("")}</div></div></section>
 <section class="qans-sec"><div class="wrap"><div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>فهرست زنده حراج و تخفیف‌های واقعی غرفه المارت در بازار تبریز</span></div>
-<p>هم‌اکنون <b>${fa(list.length)} مدل</b> از پوشاک مردانه و پسرانه المارت با <b>${pctSpan} تخفیف واقعی</b> همگام با باسلام (صرفه‌جویی تا <b class="num">${fa(maxSave)}</b> تومان در هر کالا) در سایزهای <bdi dir="ltr"><b>${sizeRange}</b></bdi> و بازه قیمت <b class="num">${fa(minPrice)}</b> تا <b class="num">${fa(maxPrice)}</b> تومان آماده ارسال هستند${vidCount ? `؛ <b>${fa(vidCount)} مدل</b> همراه با ویدیوی واقعی حجره` : ""}.</p>
+<p>هم‌اکنون <b>${fa(list.length)} مدل</b> از پوشاک مردانه و پسرانه المارت با <b>${pctSpan} تخفیف واقعی</b> همگام با باسلام (صرفه‌جویی تا <b class="num">${fa(maxSave)}</b> تومان در هر کالا) در سایزهای <b>${sizeSpanHtml(sizeRange)}</b> و بازه قیمت <b class="num">${fa(minPrice)}</b> تا <b class="num">${fa(maxPrice)}</b> تومان آماده ارسال هستند${vidCount ? `؛ <b>${fa(vidCount)} مدل</b> همراه با ویدیوی واقعی حجره` : ""}.</p>
 <div class="qans-pills"><a class="qans-pill" href="#offers-compare">جدول مقایسه تخفیف‌ها ↓</a>${warmOffers.length >= 2 ? `<a class="qans-pill" href="#offers-grid" data-of-jump="warm">گرم زمستانی و توکرکی (${fa(warmOffers.length)} مدل) ↓</a>` : ""}${vidCount > 0 ? `<a class="qans-pill" href="#offers-grid" data-of-jump="video">پخش سریع ویدیودارها (${fa(vidCount)} مدل) ↓</a>` : ""}${offersReviewsSec ? '<a class="qans-pill" href="#offers-reviews">نظر خریداران ↓</a>' : ""}${budgetHubPills}<a class="qans-pill" href="${BASE}/size-guide/">سایزیاب با قد و وزن</a><a class="qans-pill" href="${BASE}/big-size/">سایز بزرگ تا {MAX}</a><a class="qans-pill" href="${BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر</a><button type="button" class="qans-pill" data-copy-tpl="copy-list-offers">کپی لیست حراج برای روبیکا و تلگرام</button><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div></div></section>
 <template id="copy-list-offers">${esc(copyOfferText)}</template>
-<section class="sec-sm" style="padding-top:8px"><div class="wrap">${(vidOffers.length || warmOffers.length >= 2 || bigOffers.length >= 2) ? `<div class="home-tabs offers-tabs" id="offers-tabs" role="tablist" aria-label="فیلتر سریع تخفیف‌ها"><button type="button" class="htab" role="tab" data-of-tab="all" aria-selected="true">همه تخفیف‌دارها (${fa(list.length)})</button>${warmOffers.length >= 2 ? `<button type="button" class="htab" role="tab" data-of-tab="warm" aria-selected="false">گرم زمستانی و توکرکی (${fa(warmOffers.length)})</button>` : ""}${vidOffers.length ? `<button type="button" class="htab" role="tab" data-of-tab="video" aria-selected="false">دارای ویدیوی واقعی حجره (${fa(vidOffers.length)} مدل)</button>` : ""}${bigOffers.length >= 2 ? `<button type="button" class="htab" role="tab" data-of-tab="big" aria-selected="false">سایز بزرگ حراج (${fa(bigOffers.length)})</button>` : ""}</div>` : ""}<div class="grid" id="offers-grid">${list.map((p, i) => card(ctx, p, i < 2)).join("")}</div></div></section>
 <section class="sec-sm"><div class="wrap prose">
 <h2 id="offers-compare">جدول مقایسه قیمت قبل، درصد تخفیف و سایز مدل‌های حراج</h2>
 <div class="tbl-scroll"><table><thead><tr><th>مدل</th><th>دسته و جنس</th><th>سایز موجود</th><th>قیمت قبل</th><th>قیمت با تخفیف</th><th>تخفیف و سود شما</th></tr></thead><tbody>${compareRows}</tbody></table></div>
@@ -1266,7 +1267,7 @@ function pillarGeoPack(ctx, kind, list, extra3xl = []) {
 
   if (kind === "big") {
     badgeLabel = "پاسخ سریع انتخاب سایز بزرگ تا {MAX}";
-    summaryHtml = `هم‌اکنون <b>${fa(allPool.length)} مدل</b> لباس سایز بزرگ مردانه آماده ارسال در المارت موجود است (<b>${fa(live4.length)} مدل</b> در سایزهای <bdi dir="ltr"><b>4XL تا {MAX}</b></bdi> و <b>${fa(live3.length)} مدل</b> تا <bdi dir="ltr"><b>3XL</b></bdi>) در بازه قیمت <b class="num">${fa(minP)}</b> تا <b class="num">${fa(maxP)}</b> تومان${maxDisc ? ` و تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>` : ""}${chestSpan ? `؛ عرض سینه مدل‌های اندازه‌گیری‌شده <b class="num">${chestSpan}</b> سانتی‌متر` : ""}${vidCount ? ` و <b>${fa(vidCount)} مدل</b> همراه با ویدیوی واقعی حجره` : ""}.`;
+    summaryHtml = `هم‌اکنون <b>${fa(allPool.length)} مدل</b> لباس سایز بزرگ مردانه آماده ارسال در المارت موجود است (<b>${fa(live4.length)} مدل</b> در سایزهای <b>${sizeSpanHtml("4XL تا {MAX}")}</b> و <b>${fa(live3.length)} مدل</b> تا <bdi dir="ltr"><b>3XL</b></bdi>) در بازه قیمت <b class="num">${fa(minP)}</b> تا <b class="num">${fa(maxP)}</b> تومان${maxDisc ? ` و تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>` : ""}${chestSpan ? `؛ عرض سینه مدل‌های اندازه‌گیری‌شده <b class="num">${chestSpan}</b> سانتی‌متر` : ""}${vidCount ? ` و <b>${fa(vidCount)} مدل</b> همراه با ویدیوی واقعی حجره` : ""}.`;
     leadQa = [
       "چند مدل لباس سایز بزرگ مردانه الان در المارت موجود است و قیمت‌ها از چند شروع می‌شود؟",
       `هم‌اکنون ${fa(allPool.length)} مدل پوشاک مردانه سایز 3XL تا {MAX} در المارت تبریز موجود است (${fa(live4.length)} مدل از 4XL تا {MAX} و ${fa(live3.length)} مدل 3XL) با قیمت ${fa(minP)} تا ${fa(maxP)} تومان${maxDisc ? ` و تا ${fa(maxDisc)}٪ تخفیف واقعی` : ""}؛ قد شلوارهای سایز بزرگ ۱۰۵ تا ۱۱۰ سانتی‌متر و عرض سینه بالاتنه از ۵۹ تا ۶۸ سانتی‌متر دوخته می‌شود.`,
@@ -1277,7 +1278,7 @@ function pillarGeoPack(ctx, kind, list, extra3xl = []) {
     shareTxt = `کلکشن لباس سایز بزرگ مردانه المارت (${fa(allPool.length)} مدل آماده ارسال 3XL تا {MAX} از ${fa(minP)} تومان):`;
   } else if (kind === "sweat") {
     badgeLabel = "راهنمای فوری هودی، دورس، سویشرت و بلوز";
-    summaryHtml = `هم‌اکنون <b>${fa(live4.length)} مدل</b> هودی سه‌نخ توکرک، سویشرت تمام‌زیپ، دورس دو نخ لاکرا، بلوز پنبه‌ای و بافت یقه اسکی در سایزهای <bdi dir="ltr"><b>${szSpan}</b></bdi> (و قدی <b class="num">۶۵ تا ۷۵</b> سانت در مدل بافت)${chestSpan ? ` با عرض سینه <b class="num">${chestSpan}</b> سانتی‌متر` : ""} و بازه قیمت <b class="num">${fa(minP)}</b> تا <b class="num">${fa(maxP)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b> روی ${fa(discItems.length)} مدل)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b> از بافت پارچه` : ""} آماده ارسال است.`;
+    summaryHtml = `هم‌اکنون <b>${fa(live4.length)} مدل</b> هودی سه‌نخ توکرک، سویشرت تمام‌زیپ، دورس دو نخ لاکرا، بلوز پنبه‌ای و بافت یقه اسکی در سایزهای <b>${sizeSpanHtml(szSpan)}</b> (و قدی <b class="num">۶۵ تا ۷۵</b> سانت در مدل بافت)${chestSpan ? ` با عرض سینه <b class="num">${chestSpan}</b> سانتی‌متر` : ""} و بازه قیمت <b class="num">${fa(minP)}</b> تا <b class="num">${fa(maxP)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b> روی ${fa(discItems.length)} مدل)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b> از بافت پارچه` : ""} آماده ارسال است.`;
     leadQa = [
       "هودی و دورس مردانه المارت در چه جنس‌ها، سایزها و بازه قیمتی موجود است؟",
       `هم‌اکنون ${fa(live4.length)} مدل هودی، دورس و بلوز گرم مردانه (شامل سه‌نخ توکرک، پنبه فوتر، دورس دو نخ لاکرا ۱۰۰٪ پنبه، کبریتی و بافت کشی) در سایزهای ${szSpan}${chestSpan ? ` با عرض سینه ${chestSpan} سانتی‌متر` : ""} و قیمت ${fa(minP)} تا ${fa(maxP)} تومان${maxDisc ? ` (تا ${fa(maxDisc)}٪ تخفیف)` : ""} آماده ارسال از بازار تبریز است.`,
@@ -1288,7 +1289,7 @@ function pillarGeoPack(ctx, kind, list, extra3xl = []) {
     shareTxt = `هودی و دورس مردانه المارت (${fa(live4.length)} مدل آماده ارسال در سایز ${szSpan} از ${fa(minP)} تومان):`;
   } else if (kind === "pants") {
     badgeLabel = "راهنمای فوری شلوار اسلش، کتان، کارگو و بگ";
-    summaryHtml = `هم‌اکنون <b>${fa(live4.length)} مدل</b> شلوار مردانه (اسلش کتان کشی، کارگو شش‌جیب، بگ، مازراتی دبل، تمام‌نخ و اسپان) از سایز <bdi dir="ltr"><b>${szSpan}</b></bdi>${waistSpan ? ` با کشسانی کمر <b class="num">${waistSpan}</b> سانتی‌متر` : ""} در بازه قیمت <b class="num">${fa(minP)}</b> تا <b class="num">${fa(maxP)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b> روی ${fa(discItems.length)} مدل)` : ""}${vidCount ? ` و <b>${fa(vidCount)} ویدیوی واقعی</b> از ایستایی و پارچه` : ""} آماده ارسال از بازار تبریز است.`;
+    summaryHtml = `هم‌اکنون <b>${fa(live4.length)} مدل</b> شلوار مردانه (اسلش کتان کشی، کارگو شش‌جیب، بگ، مازراتی دبل، تمام‌نخ و اسپان) از سایز <b>${sizeSpanHtml(szSpan)}</b>${waistSpan ? ` با کشسانی کمر <b class="num">${waistSpan}</b> سانتی‌متر` : ""} در بازه قیمت <b class="num">${fa(minP)}</b> تا <b class="num">${fa(maxP)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b> روی ${fa(discItems.length)} مدل)` : ""}${vidCount ? ` و <b>${fa(vidCount)} ویدیوی واقعی</b> از ایستایی و پارچه` : ""} آماده ارسال از بازار تبریز است.`;
     leadQa = [
       "شلوارهای اسلش و راحتی المارت چه جنس‌ها و بازه سایز و قیمتی دارند؟",
       `هم‌اکنون ${fa(live4.length)} مدل شلوار مردانه شامل کتان کشی، تمام‌نخ، اسپان نخی، مازراتی دبل، بافت کبریتی بیسکویتی و پیژامه تترون در سایزهای ${szSpan} با قیمت ${fa(minP)} تا ${fa(maxP)} تومان${maxDisc ? ` (تا ${fa(maxDisc)}٪ تخفیف)` : ""} موجود است و قد شلوارها بین ۱۰۰ تا ۱۱۰ سانتی‌متر دوخته می‌شود.`,
@@ -1299,7 +1300,7 @@ function pillarGeoPack(ctx, kind, list, extra3xl = []) {
     shareTxt = `شلوار اسلش و کتان مردانه المارت (${fa(live4.length)} مدل آماده ارسال از ${fa(minP)} تومان تا {MAX:pants}):`;
   } else if (kind === "polo") {
     badgeLabel = "راهنمای فوری پولوشرت، تیشرت یقه‌دار و یقه انگلیسی";
-    summaryHtml = `هم‌اکنون <b>${fa(live4.length)} مدل</b> پولوشرت و تیشرت یقه‌دار مردانه (کبریتی یقه سفید، آستین‌بلند پنبه لاکرا، نخ سوزنی دو دکمه و یقه انگلیسی کشسان) در سایزهای <bdi dir="ltr"><b>${szSpan}</b></bdi>${chestSpan ? ` با عرض سینه <b class="num">${chestSpan}</b> سانتی‌متر` : ""} و بازه قیمت <b class="num">${fa(minP)}</b> تا <b class="num">${fa(maxP)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b> حجره` : ""} آماده ارسال است.`;
+    summaryHtml = `هم‌اکنون <b>${fa(live4.length)} مدل</b> پولوشرت و تیشرت یقه‌دار مردانه (کبریتی یقه سفید، آستین‌بلند پنبه لاکرا، نخ سوزنی دو دکمه و یقه انگلیسی کشسان) در سایزهای <b>${sizeSpanHtml(szSpan)}</b>${chestSpan ? ` با عرض سینه <b class="num">${chestSpan}</b> سانتی‌متر` : ""} و بازه قیمت <b class="num">${fa(minP)}</b> تا <b class="num">${fa(maxP)}</b> تومان${maxDisc ? ` (تا <b>${fa(maxDisc)}٪ تخفیف واقعی</b>)` : ""}${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b> حجره` : ""} آماده ارسال است.`;
     leadQa = [
       "پولوشرت و تیشرت یقه‌دار مردانه المارت چه جنس‌ها، سایزها و قیمتی دارند؟",
       `هم‌اکنون ${fa(live4.length)} مدل پولوشرت کبریتی، پنبه لاکرا آستین‌بلند، نخ سوزنی دو دکمه و یقه انگلیسی در سایزهای ${szSpan}${chestSpan ? ` با عرض سینه ${chestSpan} سانتی‌متر` : ""} و قیمت ${fa(minP)} تا ${fa(maxP)} تومان${maxDisc ? ` (تا ${fa(maxDisc)}٪ تخفیف)` : ""} آماده ارسال از بازار تبریز است.`,
@@ -1324,7 +1325,7 @@ function pillarGeoPack(ctx, kind, list, extra3xl = []) {
     tableNoteExtra = ` انتخاب سریع بر اساس سایز پا: ${shoeSizes.map((z) => `<a href="${BASE}/size/shoes/${z}/">سایز ${fa0(z)}</a>`).join(" · ")}.`;
   } else if (kind === "shorts") {
     badgeLabel = "راهنمای فوری شلوارک کتان و راحتی مردانه تا {MAX:shorts}";
-    summaryHtml = `هم‌اکنون <b>${fa(live4.length)} مدل</b> شلوارک کتان دو جیب سایز بزرگ مردانه در سایزهای <bdi dir="ltr"><b>${szSpan}</b></bdi> با قیمت <b class="num">${fa(minP)}</b> تومان در بازار تبریز آماده ارسال است؛ برای ست‌های تابستانی با تیشرت نخ پنبه و سایزهای بالا مناسب است.`;
+    summaryHtml = `هم‌اکنون <b>${fa(live4.length)} مدل</b> شلوارک کتان دو جیب سایز بزرگ مردانه در سایزهای <b>${sizeSpanHtml(szSpan)}</b> با قیمت <b class="num">${fa(minP)}</b> تومان در بازار تبریز آماده ارسال است؛ برای ست‌های تابستانی با تیشرت نخ پنبه و سایزهای بالا مناسب است.`;
     leadQa = [
       "شلوارک مردانه المارت تا چه سایزی موجود است و چه قیمتی دارد؟",
       `هم‌اکنون شلوارک کتان دو جیب سایز بزرگ مردانه در سایزهای ${szSpan} با قیمت ${fa(minP)} تومان در المارت بازار تبریز آماده ارسال است.`,
@@ -1347,7 +1348,7 @@ function pillarGeoPack(ctx, kind, list, extra3xl = []) {
     shareTxt = `شلوار اسلش و دورس پسرانه المارت (${fa(live4.length)} مدل آماده ارسال از ${fa(minP)} تومان):`;
   } else {
     badgeLabel = "راهنمای فوری انتخاب تیشرت نخ پنبه و باکسی";
-    summaryHtml = `هم‌اکنون <b>${fa(live4.length)} مدل</b> تیشرت مردانه (نخ پنبه نخ ۳۰ و ۲۸، دورس باکسی اورسایز و راه‌راه بافت سه‌بعدی) در سایزهای <bdi dir="ltr"><b>${szSpan}</b></bdi> و بازه قیمت <b class="num">${fa(minP)}</b> تا <b class="num">${fa(maxP)}</b> تومان${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b> حجره` : ""} آماده ارسال از بازار تبریز است؛ یقه کشباف مقاوم و دوخت صنعتی بدون آبرفت بالا.`;
+    summaryHtml = `هم‌اکنون <b>${fa(live4.length)} مدل</b> تیشرت مردانه (نخ پنبه نخ ۳۰ و ۲۸، دورس باکسی اورسایز و راه‌راه بافت سه‌بعدی) در سایزهای <b>${sizeSpanHtml(szSpan)}</b> و بازه قیمت <b class="num">${fa(minP)}</b> تا <b class="num">${fa(maxP)}</b> تومان${vidCount ? ` همراه با <b>${fa(vidCount)} ویدیوی واقعی</b> حجره` : ""} آماده ارسال از بازار تبریز است؛ یقه کشباف مقاوم و دوخت صنعتی بدون آبرفت بالا.`;
     leadQa = [
       "تیشرت‌های مردانه المارت چه قواره و سایزبندی دارند و از چه قیمتی شروع می‌شوند؟",
       `هم‌اکنون ${fa(live4.length)} مدل تیشرت مردانه در قواره‌های معمولی و باکسی اورسایز با جنس نخ پنبه ۳۰ و ۲۸ و دورس اعلا در سایزهای ${szSpan} با قیمت ${fa(minP)} تا ${fa(maxP)} تومان موجود است؛ عرض سینه استاندارد در جدول سایزیاب از ۵۰ سانت (L) تا ۶۵ سانت (5XL) متغیر است.`,
@@ -1394,7 +1395,7 @@ function pillarGeoPack(ctx, kind, list, extra3xl = []) {
     const subTags = [p.salesWeek > 0 ? "پرفروش هفته" : "", p.video && p.video.url ? "ویدیوی واقعی" : ""].filter(Boolean).join(" · ");
     const vdur = p.video && p.video.url && p.video.duration ? Math.max(1, Math.round(p.video.duration)) : 0;
     const vidBtn = p.video && p.video.url
-      ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${p.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${short(p)}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>پخش سریع ویدیو${vdur ? ` · ${fa(vdur)} ثانیه` : ""}</span></button></div>`
+      ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${p.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${short(p)}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>ویدیو${vdur ? ` · ${fa(vdur)}ث` : ""}</span></button></div>`
       : "";
     const col2 = kind === "big"
       ? `${catOf(ctx, p).name}${p.material ? ` · ${p.material}` : ""}`
@@ -1459,9 +1460,9 @@ function category(ctx, c) {
     preloadSizes: "(max-width:600px) 50vw, 25vw",
     schema: [crumbSchema(ctx, items), itemList(ctx, list, { name: c.h1, path: `/c/${c.slug}/` }), ...(qa.length ? [faqSchema(qa)] : [])],
     body: `${crumbs(ctx, items)}
-<header class="phead banner"><div class="wrap bt"><span class="kicker">کالکشن ${c.name} · ${fa(list.length)} مدل</span><h1>${c.h1}</h1><p>${c.desc} قیمت‌ها از <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان.</p></div></header>
-${geo ? geo.qansSec : ""}
+<header class="phead banner"><div class="wrap bt"><span class="kicker">کالکشن ${c.name} · ${fa(list.length)} مدل</span><h1>${c.h1}</h1><p>${fa(list.length)} مدل آماده ارسال · از <b class="num">${fa(min)}</b> تا <b class="num">${fa(max)}</b> تومان.</p></div></header>
 <section id="shop" data-cat="${key}">${filters(ctx, key)}<div class="wrap"><h2 class="sr">محصولات</h2><div class="grid" id="shop-grid">${list.map((p, i) => card(ctx, p, i === 0)).join("")}</div></div></section>
+${geo ? geo.qansSec : ""}
 ${geo ? geo.compareSec : ""}
 ${geo ? geo.reviewsSec : ""}
 <section class="sec-sm"><div class="wrap prose">${copy.long.map((paragraph) => `<p>${esc(paragraph)}</p>`).join("")}</div></section>
@@ -2146,9 +2147,9 @@ function bigSize(ctx) {
     desc: "خرید لباس سایز بزرگ مردانه از 3XL تا {MAX}: تیشرت سایز بزرگ، شلوار اسلش سایز بزرگ، شلوارک و پوشاک راحتی برای آقایان درشت‌اندام؛ با قواره و قد واقعی از بازار تبریز.",
     schema: [crumbSchema(ctx, items), itemList(ctx, allBig, { name: "لباس سایز بزرگ مردانه (3XL تا {MAX})", path: "/big-size/" }), faqSchema(qa)],
     body: `${crumbs(ctx, items)}
-<header class="phead banner banner-sz"><div class="wrap bt"><span class="kicker">کالکشن ویژه · 3XL تا {MAX}</span><h1>لباس سایز بزرگ مردانه؛ واقعاً بزرگ.</h1><p>پیدا کردن لباسی که هم اندازه باشد و هم شیک، برای خیلی از آقایان سخت است. در المارت سایز بزرگ یک برچسب نیست؛ قواره سینه، قد و دمپا برای هیکل درشت دوخته شده است. همه محصولات 4XL تا {MAX} را اینجا ببینید.</p></div></header>
+<header class="phead banner banner-sz"><div class="wrap bt"><span class="kicker">کالکشن ویژه · 3XL تا {MAX}</span><h1>لباس سایز بزرگ مردانه؛ واقعاً بزرگ.</h1><p>${fa(allBig.length)} مدل <bdi dir="ltr">3XL</bdi> تا <bdi dir="ltr">{MAX}</bdi> با قواره واقعی${bigMin ? ` · از <b class="num">${fa(bigMin)}</b> تومان` : ""}.</p></div></header>
+<section class="sec-sm" style="padding-top:12px"><div class="wrap"><div class="grid">${list.map((p, i) => card(ctx, p, i < 2)).join("")}</div></div></section>
 ${geo ? geo.qansSec : ""}
-<section class="sec-sm" style="padding-top:20px"><div class="wrap"><div class="grid">${list.map((p, i) => card(ctx, p, i < 2)).join("")}</div></div></section>
 <section class="sec-sm"><div class="wrap"><div class="fit rv"><div class="fit-copy"><h2>سایز دقیق خودت رو بدون حدس بخر.</h2><p>سایزیاب بر اساس قد و وزن، از L تا {MAX} پیشنهاد می‌دهد.</p></div>${sizer()}</div></div></section>
 <section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">بر اساس نوع لباس</span><h2>سایز بزرگ هر دسته</h2></div></div><p class="note-sm">${sz.bigCats(ctx).map((k) => `<a class="link" href="${BASE}/big-size/${ctx.CATEGORIES[k].slug}/">${sz.BIG_CATS[k].h1}</a>`).join(" · ")}</p><p class="note-sm">هر سایز چند کیلو است؟ ${["3XL", "4XL", "5XL", "6XL"].map((z) => `<a class="link" href="${BASE}/size/${z.toLowerCase()}/">سایز ${z}</a>`).join(" · ")} · <a class="link" href="${BASE}/size/weight/">سایز بر اساس وزن</a></p><p class="note-sm">راهنماهای سایز بزرگ: ${guideLinksFor(ctx, ["big-size-men", "best-mens-pants-for-big-thighs-and-belly", "big-size-winter-men", "big-size-shirt-pants-size-guide"])}</p><p class="note-sm">هدیه روز پدر (۲ دی) و استایل نیمه‌رسمی سایز بزرگ: ${guideLinksFor(ctx, ["yalda-fathers-day-gift-men", "mens-winter-work-smart-casual-outfit"])} · <a class="link" href="${BASE}/size-guide/#gift-finder">پیشنهادگر ۱۰ ثانیه‌ای هدیه تا {MAX}</a></p><p class="note-sm"><a class="link" href="${BASE}/big-size/tabriz/">لباس سایز بزرگ مردانه در تبریز (خرید حضوری)</a> · <a class="link" href="${BASE}/tabriz-bazaar/">حجره بازار سرپوشیده تبریز</a> · <a class="link" href="${BASE}/wholesale/">پخش عمده</a></p></div></section>
 <section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">تا 3XL</span><h2>مدل‌های دیگر با سایز 3XL</h2></div></div><div class="grid">${xl3.slice(0, 8).map((p) => card(ctx, p)).join("")}</div></div></section>
@@ -2467,7 +2468,7 @@ function guideModelTable(ctx, { id, heading, col2 = "جنس و ویژگی", spec
     const isRtlSize = /[\u0600-\u06FF]/.test(szCell);
     const vdur = item.video && item.video.url && item.video.duration ? Math.max(1, Math.round(item.video.duration)) : 0;
     const vidBtn = item.video && item.video.url
-      ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${item.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${short(item)}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>پخش سریع ویدیو${vdur ? ` · ${fa(vdur)} ثانیه` : ""}</span></button></div>`
+      ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${item.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${short(item)}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>ویدیو${vdur ? ` · ${fa(vdur)}ث` : ""}</span></button></div>`
       : "";
     return `<tr><td style="text-align:start;white-space:normal"><a href="${pUrl(ctx, item)}">${esc(short(item))}</a>${roleNote ? `<small class="tbl-sub">${esc(roleNote)}</small>` : ""}${vidBtn}</td><td style="text-align:start;white-space:normal">${esc(detail || item.material || "مشخصات در صفحه کالا")}</td><td${isRtlSize ? ' style="font-weight:700"' : ' style="direction:ltr;font-weight:700"'}>${esc(szCell)}</td><td style="white-space:normal">${pillarDimCell(item)}</td><td>${dp ? `<span class="disc-badge num">${fa(dp)}٪ تخفیف</span><small class="tbl-sub num">${fa(item.oldPrice - item.price)} تومان سود</small>` : `<span class="tbl-nodisc">قیمت مستقیم</span>`}</td><td><b class="num">${fa(item.price)}</b> تومان${dp ? `<small class="tbl-sub"><s class="old-price num">${fa(item.oldPrice)}</s></small>` : ""}</td></tr>`;
   }).filter(Boolean).join("");
@@ -3273,7 +3274,7 @@ ${compareTbl}
         const extra = extraProd ? ` + <a href="${pUrl(ctx, extraProd)}">${pair[1]}</a>` : "";
         const off = main.oldPrice && main.oldPrice > main.price ? ` <small>(${fa(Math.round((1 - main.price / main.oldPrice) * 100))}٪ تخفیف)</small>` : "";
         const extraPrice = extraProd ? `<br><small>${pair[2]}: <span class="num">${fa(extraProd.price)}</span> تومان</small>` : "";
-        return `<tr><td>${style}</td><td><a href="${pUrl(ctx, main)}">${label}</a>${extra}</td><td style="direction:ltr;font-weight:700">${szSpan(main)}</td><td class="num"><b>${fa(main.price)}</b> تومان${off}${extraPrice}</td></tr>`;
+        return `<tr><td>${style}</td><td><a href="${pUrl(ctx, main)}">${label}</a>${extra}</td><td style="font-weight:700">${sizeSpanHtml(szSpan(main))}</td><td class="num"><b>${fa(main.price)}</b> تومان${off}${extraPrice}</td></tr>`;
       }).join("");
       const setColorText = setCols.length ? setCols.join("، ") : "زمستانی";
       return `<p>شب یلدا (۳۰ آذر ۱۴۰۵) بیشتر یک دورهمی خانوادگی است تا مهمانی رسمی؛ لباس باید گرم و راحت باشد و در عکس‌ها خوب دیده شود. به‌جای چاپ‌های هندوانه‌ای تکراری که بعد از یک شب کنار گذاشته می‌شوند، کافی است <b>رنگ یلدا</b> را در لباسی بپوشید که تا پایان زمستان کاربردی بماند.</p>
@@ -3975,7 +3976,7 @@ ${qBox}
       const giftTableRows = giftEntries.map(({ tier, item, label }) => {
         const dp = discountPct(item);
         const priceHtml = `<span class="tbl-price"><b class="num">${fa(item.price)}</b> تومان${dp ? ` <span class="disc-badge num">${fa(dp)}٪ تخفیف</span><s class="old-price num">${fa(item.oldPrice)}</s>` : ""}</span>`;
-        return `<tr><td style="text-align:start;white-space:normal">${tier}</td><td style="text-align:start;white-space:normal"><a href="${pUrl(ctx, item)}">${label}</a></td><td style="direction:ltr;font-weight:700">${szSpan(item)}</td><td>${priceHtml}</td></tr>`;
+        return `<tr><td style="text-align:start;white-space:normal">${tier}</td><td style="text-align:start;white-space:normal"><a href="${pUrl(ctx, item)}">${label}</a></td><td style="font-weight:700">${sizeSpanHtml(szSpan(item))}</td><td>${priceHtml}</td></tr>`;
       }).join("");
       return `<p>در پاییز و زمستان ۱۴۰۵ دو مناسبت عزیز پشت سر هم می‌افتند: <b>شب یلدا (۳۰ آذر ۱۴۰۵)</b> و بلافاصله بعد از آن <b>روز مرد و روز پدر (چهارشنبه ۲ دی ۱۴۰۵ — ۱۳ رجب ۱۴۴۸)</b>. برای هدیه دادن در این دو روز، بهترین انتخاب لباسی است که هم به هوای سرد دی‌ماه بیاید و هم در طول سال کاربردی بماند، نه کادویی که ته کمد بماند.</p>
 <div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه راهنمای کادوی شب یلدا (۳۰ آذر) و روز مرد و پدر (۲ دی ۱۴۰۵)</span></div><p>${giftPool.length ? `هم‌اکنون <b>${fa(giftPool.length)} مدل منتخب کادویی</b> از پوشاک مردانه المارت در سایزهای <b>L تا {MAX}</b> با قیمت روز از <b class="num">${fa(minGiftP)}</b> تا <b class="num">${fa(maxGiftP)}</b> تومان${maxGiftDisc ? ` (شامل <b>${fa(discGifts.length)} مدل</b> با تا <b>${fa(maxGiftDisc)}٪ تخفیف</b> واقعی باسلام)` : ""} آماده ارسال از روز اول کاری از ${STORE.bazaar} است.` : "پیشنهادهای کادویی شب یلدا و روز پدر المارت بر اساس بودجه و سایز واقعی تا {MAX} چیده شده‌اند."}</p><div class="qans-pills"><a class="qans-pill" href="#gift-table">جدول بودجه و سایز ↓</a><a class="qans-pill" href="#budget-under-1m">زیر ۱ میلیون</a><a class="qans-pill" href="#budget-1m-2m">۱ تا ۲ میلیون</a><a class="qans-pill" href="#budget-over-2m">بالای ۲ میلیون</a><a class="qans-pill" href="${ctx.BASE}/size-guide/#gift-finder">پیشنهادگر هوشمند کادو</a><button type="button" class="qans-pill" data-copy-tpl="copy-list-yalda-gifts">کپی لیست کادو با قیمت روز برای تلگرام و روبیکا</button><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a></div></div>
@@ -4196,7 +4197,7 @@ ${pantsCards.length ? `<section class="sec-sm bg-cream" id="big-pants"><div clas
         const dp = discountPct(item);
         const vdur = item.video && item.video.url && item.video.duration ? Math.max(1, Math.round(item.video.duration)) : 0;
         const vidBtn = item.video && item.video.url
-          ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${item.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${short(item)}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>پخش سریع ویدیو${vdur ? ` · ${fa(vdur)} ثانیه` : ""}</span></button></div>`
+          ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${item.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${short(item)}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>ویدیو${vdur ? ` · ${fa(vdur)}ث` : ""}</span></button></div>`
           : "";
         const szCell = compactLiveSizes(item);
         const isRtlSize = /[\u0600-\u06FF]/.test(szCell);
@@ -4273,7 +4274,7 @@ ${pantsCards.length ? `<section class="sec-sm bg-cream" id="big-pants"><div clas
         const dp = discountPct(item);
         const vdur = item.video && item.video.url && item.video.duration ? Math.max(1, Math.round(item.video.duration)) : 0;
         const vidBtn = item.video && item.video.url
-          ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${item.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${short(item)}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>پخش سریع ویدیو${vdur ? ` · ${fa(vdur)} ثانیه` : ""}</span></button></div>`
+          ? `<div class="tbl-vid-wrap"><button type="button" class="tbl-vid-btn" data-qv="${item.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${short(item)}${vdur ? ` (${fa(vdur)} ثانیه)` : ""}`)}">${I.play}<span>ویدیو${vdur ? ` · ${fa(vdur)}ث` : ""}</span></button></div>`
           : "";
         const szCell = compactLiveSizes(item);
         const isRtlSize = /[\u0600-\u06FF]/.test(szCell);
@@ -6882,13 +6883,13 @@ function isHubRouteLive(ctx, route) {
   return true;
 }
 
-const sz = require("./pages-sizes")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor, discountPct, esc, hasOffers, I, short, fillSizes, compactLiveSizes, pillarDimCell, sizeReviewsSection, isHubRouteLive });
+const sz = require("./pages-sizes")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor, discountPct, esc, hasOffers, I, short, fillSizes, compactLiveSizes, pillarDimCell, sizeReviewsSection, isHubRouteLive, sizeSpanHtml });
 const info = require("./pages-info")({ layout, crumbs, crumbSchema, faqSchema, STORE, I, fa0, fa, esc, fillSizes, hasOffers });
-const col = require("./pages-colors")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, SIZE_ROWS, imgAlt, mainBase, esc, short, discountPct, I, hasOffers, pillarDimCell });
+const col = require("./pages-colors")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, SIZE_ROWS, imgAlt, mainBase, esc, short, discountPct, I, hasOffers, pillarDimCell, sizeSpanHtml });
 
-const price = require("./pages-price")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, fa0, esc, short, discountPct, compactLiveSizes, I, imgAlt, mainBase, hasOffers, pillarDimCell, STORE });
-const gar = require("./pages-garments")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE_ROWS, fa, fa0, discountPct, hasOffers, esc, I, short, liveSizes, compactLiveSizes, pillarDimCell, STORE, fillSizes, isHubRouteLive });
-const wt = require("./pages-weight")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc, hasOffers, I, short, compactLiveSizes, pillarDimCell, discountPct, fillSizes, sizeReviewsSection, isHubRouteLive, sizer });
-const sty = require("./pages-styles")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, imgAlt, mainBase, guideLinksFor, pillarDimCell, hasOffers, isHubRouteLive });
+const price = require("./pages-price")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, fa0, esc, short, discountPct, compactLiveSizes, I, imgAlt, mainBase, hasOffers, pillarDimCell, STORE, sizeSpanHtml });
+const gar = require("./pages-garments")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, SIZE_ROWS, fa, fa0, discountPct, hasOffers, esc, I, short, liveSizes, compactLiveSizes, pillarDimCell, STORE, fillSizes, isHubRouteLive, sizeSpanHtml });
+const wt = require("./pages-weight")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, SIZE_ROWS, STORE, fa, fa0, esc, hasOffers, I, short, compactLiveSizes, pillarDimCell, discountPct, fillSizes, sizeReviewsSection, isHubRouteLive, sizer, sizeSpanHtml });
+const sty = require("./pages-styles")({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, fa, STORE, imgAlt, mainBase, guideLinksFor, pillarDimCell, hasOffers, isHubRouteLive, sizeSpanHtml });
 
 module.exports = { ...info, ...sz, ...col, ...price, ...sty, ...gar, ...wt, catalog: (ctx) => ctx.products.map((p) => cardData(ctx, p)), aiCatalog, productsFeed, torobFeed, openaiProductsJsonl, fillSizes, imgAlt, mainBase, guideCover, realPick, liveSizes, isBig, fa, SIZE_ROWS, videoMeta, short, home, shop, offers, offersList, hasOffers, category, product, bigSize, sizeGuide, about, tabrizBazaar, faq, guide, guideIndex, guides, notFound, llms, llmsFull };
