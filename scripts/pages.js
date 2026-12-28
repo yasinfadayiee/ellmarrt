@@ -540,7 +540,7 @@ function card(ctx, p, eager = false) {
   const discHtml = d.dp ? `<span class="price-old"><s class="old-price num">${fa(d.op)}</s><span class="disc-badge num">${fa(d.dp)}٪ تخفیف</span></span>` : "";
   return `<article class="card rv${d.st ? "" : " out"}" data-vid="${d.vid ? 1 : 0}" data-big="${isBig(p) || has3XLPlus(p) ? 1 : 0}" data-warm="${d.warm}">
 <div class="card-media"><img src="${d.img}" srcset="${d.img} 480w, ${d.img.replace(/-480\.webp$/, '-960.webp')} 960w" sizes="(max-width:600px) 50vw, 25vw" alt="${esc(d.imgAlt)}" width="480" height="600" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">${!d.real && d.alt ? `<img class="alt" src="${d.alt}" srcset="${d.alt} 480w, ${d.alt.replace(/-480\.webp$/, '-960.webp')} 960w" sizes="(max-width:600px) 50vw, 25vw" alt="${esc(d.altImgAlt || imgAlt(ctx, p, { suffix: "نمای دوم" }))}" width="480" height="600" loading="lazy" decoding="async">` : ""}
-<div class="card-tags">${d.tag ? `<span class="tag ${d.tagc}">${d.tag}</span>` : ""}</div>
+<div class="card-tags">${!d.st && d.tag ? `<span class="tag ${d.tagc}">${d.tag}</span>` : ""}</div>
 <button type="button" class="fav" data-id="${p.id}" aria-label="افزودن ${esc(p.title)} به علاقه‌مندی‌ها">${I.heart}</button>${d.real ? `<button type="button" class="real-tg" data-real="${d.real}" aria-pressed="false" aria-label="${esc(`نمایش عکس واقعی ${short(p)}`)}">${I.camera}<span>واقعی</span></button>` : ""}${d.vid ? `<button type="button" class="vid-pill" data-qv="${p.id}" aria-label="${esc(`پخش سریع ویدیوی واقعی ${short(p)}${d.vdur ? ` (${fa(d.vdur)} ثانیه)` : ""}`)}">${I.play}<span class="vid-pill-lbl">ویدیو</span>${d.vdur ? `<em class="vid-pill-dur num">${fa(d.vdur)}ث</em>` : ""}</button>` : ""}</div>
 <div class="card-body"><div class="card-top"><span class="card-cat">${d.cn}${d.msr ? " · جدول سایز دارد" : ""}</span>${d.rate ? `<span class="card-rate num"><i>★</i>${d.rate}</span>` : ""}</div><h3 class="card-title"><a href="${d.url}">${esc(short(p))}</a></h3>
 <div class="price"><b class="num">${fa(p.price)}</b><small>تومان</small><span class="card-cta" aria-hidden="true">مشاهده ←</span>${discHtml}</div>${d.dots}<div class="card-sizes">${cardSizes(liveSizes(p)).map((s) => s === "…" ? `<i>…</i>` : `<span>${fmtSize(s)}</span>`).join("")}</div></div></article>`;
@@ -667,12 +667,11 @@ function home(ctx) {
   <img class="v2-hero-bg" src="${heroPreload}" srcset="${heroPreloadSet}" sizes="${heroPreloadSizes}" width="1600" height="1000" fetchpriority="high" decoding="async" alt="کالکشن پوشاک مردانه المارت از بازار سرپوشیده تبریز">
   <div class="wrap v2-hero-in">
     <div class="v2-hero-copy">
-      <h1>${esc(hero("v2Title", "پوشاک مردانه بازار تبریز با سایزبندی واقعی تا {MAX}"))}</h1>
-      <p class="v2-hero-lead">${hero("lead", "") ? esc(hero("lead", "")) : "تیشرت نخ‌پنبه، دورس و شلوار کتان کشی با جدول سانتی‌متری روی میز، ویدیوی واقعی حجره و ارسال روز اول به سراسر ایران."}</p>
-      <p class="v2-hero-proof">${ctx.storeReviews && ctx.storeReviews.count ? `★ <span class="num">${fa(ctx.storeReviews.average)}</span> از <span class="num">${fa(ctx.storeReviews.count)}</span> نظر باسلام · ` : ""}<span class="num">${fa(measuredCount)}</span> مدل با جدول سانتی‌متری · ۷ روز ضمانت تعویض</p>
+      <h1>${esc(hero("v2Title", "پوشاک مردانه بازار تبریز · تا {MAX}"))}</h1>
+      <p class="v2-hero-proof">${ctx.storeReviews && ctx.storeReviews.count ? `★ <span class="num">${fa(ctx.storeReviews.average)}</span> باسلام · ` : ""}جدول سایز سانتی‌متری · ارسال روز اول</p>
       <div class="v2-hero-act">
-        <a class="btn btn-accent" href="${BASE}/shop/">${esc(hero("cta1", "مشاهده کلکسیون و خرید"))} ${I.arrow}</a>
-        <a class="v2-hero-link" href="#sizer-stage">${esc(hero("cta2", "انتخاب دقیق سایز در ۱۰ ثانیه"))}</a>
+        <a class="btn btn-accent" href="${BASE}/shop/">${esc(hero("cta1", "مشاهده همه مدل‌ها"))} ${I.arrow}</a>
+        <a class="v2-hero-link" href="#sizer-stage">${esc(hero("cta2", "سایزیاب ۱۰ ثانیه‌ای"))}</a>
       </div>
     </div>
   </div>
@@ -698,6 +697,7 @@ function home(ctx) {
     <button type="button" class="htab" role="tab" data-htab="shoes" aria-selected="false">کفش اسپرت</button>
   </div>
   <div class="grid">${best.map((p) => card(ctx, p, false)).join("")}</div>
+  <div class="best-foot"><a class="btn btn-ghost btn-block" href="${BASE}/shop/">مشاهده همه ${fa(P.length)} محصول در فروشگاه ${I.arrow}</a></div>
 </div></section>
 
 <section class="home-trust" aria-label="تضمین خرید از المارت"><div class="wrap"><div class="trust">
@@ -802,11 +802,11 @@ return `<section class="sec reviews" id="reviews"><div class="wrap">
 <section class="sec-sm bg-cream seo-dir"><div class="wrap">
   <div class="sec-head"><div><h2>پوشاک مردانه از بازار سرپوشیده تبریز</h2></div></div>
   <p class="seo-intro">فروشگاه و تولیدی پوشاک مردانه المارت (<bdi dir="ltr">ellmarrt.ir</bdi>) در بازار سرپوشیده تبریز با ${fa(STORE.years)} سال سابقه خانوادگی فعالیت می‌کند و مستقل از فروشگاه‌های همنام در سایر شهرها است. هر مدل را پیش از ارسال از نظر جنس، دوخت و سایز بررسی می‌کنیم و سفارش‌ها از روز اول کاری به سراسر ایران ارسال می‌شوند.</p>
-  <div class="dir-grid">
+  <details class="seo-dir-det"><summary>فهرست کامل دسته‌بندی‌ها، رنگ‌ها، سایزها و راهنماهای خرید</summary><div class="dir-grid">
     <div><h3>دسته‌بندی و مدل‌ها</h3><p class="dir-links">${inStockCategories.map(([, c]) => `<a class="link" href="${BASE}/c/${c.slug}/">${c.name}</a>`).join(" · ")}</p>${sty.styleLinks(ctx, null)}</div>
     <div><h3>خرید بر اساس رنگ و بودجه</h3><p class="dir-links">${colorList.map((x) => `<a class="link" href="${BASE}${col.colorPath(ctx, x.cat, x.g)}">${col.colorTitle(x.cat, x.g)}</a>`).join(" · ")}</p>${price.priceLinks(ctx, null)}${offList.length >= 2 ? `<p class="note-sm">پیشنهاد روز: <a class="link" href="${BASE}/offers/">تخفیف‌های ویژه پوشاک مردانه (تا ${fa(maxOffPct)}٪ تخفیف)</a></p>` : ""}</div>
     <div><h3>سایز، راهنما و بازار تبریز</h3><p class="dir-links"><a class="link" href="${BASE}/tabriz-bazaar/">فروشگاه لباس مردانه در تبریز</a> · <a class="link" href="${BASE}/guide/">راهنمای خرید</a> · ${homeGuides.map((g) => `<a class="link" href="${BASE}/guide/${g.slug}/">${g.title}</a>`).join(" · ")} · <a class="link" href="${BASE}/size-guide/">سایزیاب و جدول سایز</a>${gar.garmentKinds(ctx).map((k) => ` · <a class="link" href="${BASE}/size/${k}/">${gar.GARMENTS[k].h1}</a>`).join("")}${sz.shoeChart(ctx) ? ` · <a class="link" href="${BASE}/size/shoes/">جدول سایز کفش مردانه</a>` : ""} · <a class="link" href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a>${sz.bigCats(ctx).map((k) => ` · <a class="link" href="${BASE}/big-size/${ctx.CATEGORIES[k].slug}/">${sz.BIG_CATS[k].h1}</a>`).join("")} · <a class="link" href="${BASE}/size/4xl/">سایز 4XL چند کیلو است؟</a> · <a class="link" href="${BASE}/size/weight/">سایز لباس بر اساس وزن</a> · <a class="link" href="${BASE}/big-size/tabriz/">لباس سایز بزرگ مردانه در تبریز</a> · <a class="link" href="${BASE}/wholesale/">خرید عمده پوشاک مردانه</a></p></div>
-  </div>
+  </div></details>
 </div></section>`;
   return layout(ctx, {
     path: "/",
