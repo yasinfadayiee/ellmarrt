@@ -21,7 +21,7 @@
   };
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
   const nav = $(".nav"), scrim = $(".scrim");
-  const closeAll = () => { nav && nav.classList.remove("open"); $(".drawer")?.classList.remove("open"); scrim?.classList.remove("on"); document.body.style.overflow = ""; };
+  const closeAll = () => { nav && nav.classList.remove("open"); $$(".drawer").forEach((d) => d.classList.remove("open")); scrim?.classList.remove("on"); document.body.style.overflow = ""; };
   $(".menu-btn")?.addEventListener("click", () => { nav.classList.add("open"); scrim.classList.add("on"); document.body.style.overflow = "hidden"; });
   scrim?.addEventListener("click", closeAll);
   $(".nav-x")?.addEventListener("click", closeAll);
@@ -77,7 +77,7 @@
     store.set("elm-favs", favs); paintFavs(); favBadge(); renderDrawer();
     toast(favs.includes(id) ? "به علاقه‌مندی‌ها اضافه شد" : "از علاقه‌مندی‌ها حذف شد");
   });
-  const drawer = $(".drawer");
+  const drawer = $(".drawer:not(.cart-drawer)");
   let favShareText = "";
   function renderDrawer() {
     if (!drawer) return;
@@ -991,6 +991,501 @@
       navigator.clipboard?.writeText(lastOrderBody).catch(() => {});
     };
     $$("[data-direct-order]").forEach((b) => b.addEventListener("click", openDirectOrder));
+  }
+
+  /* accessible form validation & ARIA sync (Modern Web Guidance) */
+  const toLatinDigits = (s) => String(s || "").replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const checkCustomField = (el) => {
+    if (!el || !el.setCustomValidity) return;
+    if (el.name === "phone") {
+      const raw = toLatinDigits(el.value).replace(/[\s\-()]/g, "");
+      if (raw && !/^0?9\d{9}$/.test(raw)) el.setCustomValidity("شماره موبایل معتبر ۱۱ رقمی با شروع 09 وارد کنید.");
+      else el.setCustomValidity("");
+    } else if (el.name === "postal_code") {
+      const raw = toLatinDigits(el.value).replace(/[\s\-]/g, "");
+      if (raw && !/^\d{10}$/.test(raw)) el.setCustomValidity("کد پستی باید دقیقاً ۱۰ رقم باشد یا خالی بماند.");
+      else el.setCustomValidity("");
+    } else if (el.hasAttribute("minlength") && el.value.trim().length > 0 && el.value.trim().length < +el.getAttribute("minlength")) {
+      el.setCustomValidity(`حداقل ${el.getAttribute("minlength")} کاراکتر وارد کنید.`);
+    } else {
+      el.setCustomValidity("");
+    }
+  };
+  const initAccessibleValidation = (forms) => {
+    const validForms = forms.filter(Boolean);
+    if (!validForms.length) return;
+    const supportsUserInvalid = typeof CSS !== "undefined" && CSS.supports && CSS.supports("selector(:user-invalid)");
+    const dirtyState = new WeakMap();
+    const flagged = new WeakSet();
+    const announced = new WeakSet();
+    const announcer = document.createElement("div");
+    announcer.setAttribute("aria-live", "polite");
+    announcer.className = "visually-hidden";
+    document.body.append(announcer);
+    let announceTimer = null;
+    let announcedField = null;
+    const linkError = (el, shown) => {
+      const errorId = el.dataset?.error;
+      if (!errorId) return;
+      const ids = (el.getAttribute("aria-describedby") || "").split(/\s+/).filter((id) => id && id !== errorId);
+      if (shown) ids.push(errorId);
+      if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
+      else el.removeAttribute("aria-describedby");
+    };
+    const announceError = (el) => {
+      const errorEl = el.dataset?.error ? document.getElementById(el.dataset.error) : null;
+      if (!errorEl) return;
+      const lbl = el.labels?.[0] ? `${el.labels[0].textContent.replace(/\*/g, "").trim()}: ` : "";
+      clearTimeout(announceTimer);
+      announcer.textContent = "";
+      announcedField = el;
+      announceTimer = setTimeout(() => { announcer.textContent = lbl + errorEl.textContent.trim(); }, 350);
+    };
+    const syncField = (el, announce = false, forceShow = false) => {
+      if (!el || !el.matches?.("input, select, textarea")) return;
+      checkCustomField(el);
+      const isBad = supportsUserInvalid
+        ? (forceShow ? !el.validity.valid : el.matches(":user-invalid"))
+        : (forceShow ? !el.validity.valid : !!(dirtyState.get(el)?.show && !el.validity.valid));
+      if (!supportsUserInvalid && (forceShow || dirtyState.get(el)?.show)) {
+        el.classList.toggle("user-invalid-fallback", !el.validity.valid);
+        el.classList.toggle("user-valid-fallback", el.validity.valid);
+      }
+      if (isBad) {
+        if (announce && !announced.has(el)) { announceError(el); announced.add(el); }
+        el.setAttribute("aria-invalid", "true");
+        linkError(el, true);
+        flagged.add(el);
+      } else if (flagged.has(el) || el.getAttribute("aria-invalid") !== "true") {
+        el.setAttribute("aria-invalid", "false");
+        linkError(el, false);
+        flagged.delete(el);
+        announced.delete(el);
+        if (announcedField === el) { clearTimeout(announceTimer); announcer.textContent = ""; }
+      }
+    };
+    validForms.forEach((form) => {
+      $$("input, select, textarea", form).forEach((el) => el.setAttribute("aria-invalid", "false"));
+      form.addEventListener("input", (e) => {
+        const el = e.target;
+        if (!el.matches?.("input, select, textarea")) return;
+        checkCustomField(el);
+        if (!supportsUserInvalid) {
+          const st = dirtyState.get(el) || { interacted: false, blurred: false, show: false };
+          st.interacted = true;
+          if (st.blurred) st.show = true;
+          dirtyState.set(el, st);
+        }
+        if (el.validity.valid) syncField(el, false, false);
+        else if (flagged.has(el)) syncField(el, false, false);
+      });
+      form.addEventListener("blur", (e) => {
+        const el = e.target;
+        if (!el.matches?.("input, select, textarea")) return;
+        if (!supportsUserInvalid) {
+          const st = dirtyState.get(el) || { interacted: false, blurred: false, show: false };
+          st.blurred = true;
+          if (st.interacted) st.show = true;
+          dirtyState.set(el, st);
+        }
+        syncField(el, true, false);
+      }, true);
+      form.addEventListener("change", (e) => {
+        const el = e.target;
+        if (!el.matches?.("input, select, textarea")) return;
+        if (!supportsUserInvalid) dirtyState.set(el, { interacted: true, blurred: true, show: true });
+        syncField(el, true, false);
+      });
+    });
+    return {
+      validateForm(form) {
+        const controls = $$("input, select, textarea", form).filter((el) => !el.disabled && el.type !== "hidden");
+        let firstBad = null;
+        controls.forEach((el) => {
+          checkCustomField(el);
+          if (!supportsUserInvalid) dirtyState.set(el, { interacted: true, blurred: true, show: true });
+          const bad = !el.validity.valid;
+          syncField(el, false, bad);
+          if (bad && !firstBad) firstBad = el;
+        });
+        if (firstBad) {
+          firstBad.focus();
+          firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
+          return false;
+        }
+        return true;
+      },
+      resetForm(form) {
+        $$("input, select, textarea", form).forEach((el) => {
+          el.setCustomValidity?.("");
+          el.setAttribute("aria-invalid", "false");
+          el.classList.remove("user-invalid-fallback", "user-valid-fallback");
+          linkError(el, false);
+          flagged.delete(el);
+          announced.delete(el);
+          dirtyState.delete(el);
+        });
+      },
+    };
+  };
+
+  /* shopping cart (elm-cart), 2-step checkout & official pre-invoice */
+  const genCode = (prefix = "EL-") => prefix + (Date.now() % 1679616).toString(36).toUpperCase().padStart(4, "0");
+  const normPhone = (s) => { const d = toLatinDigits(s).replace(/\D/g, ""); return d.length === 10 && d.startsWith("9") ? "0" + d : d; };
+  const faDateTime = (ts) => {
+    try { return new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(ts)); }
+    catch { return ""; }
+  };
+  let cart = store.get("elm-cart", []);
+  const saveCart = () => { store.set("elm-cart", cart); paintCartBadges(); };
+  const cartQtyTotal = () => cart.reduce((sum, item) => sum + (+item.qty || 1), 0);
+  const paintCartBadges = () => $$(".cart-count").forEach((b) => { const n = cartQtyTotal(); b.textContent = n ? fa(n) : ""; });
+  const cartDrawer = $("#cart-drawer");
+  const ckModal = $("#cart-checkout-modal");
+  const ckForm = $("#ck-form");
+  const ckStep1 = $("#ck-step-1");
+  const ckStep2 = $("#ck-step-2");
+  const trackForm = $("#track-form");
+  const cmpForm = $("#complaint-frm");
+  const validator = initAccessibleValidation([ckForm, trackForm, cmpForm]);
+  let lastInvoiceText = "", lastInvoiceCode = "";
+
+  const calcTotals = (items) => {
+    let subtotal = 0, savings = 0, qty = 0;
+    (items || []).forEach((it) => {
+      const q = Math.max(1, +it.qty || 1);
+      const pr = +it.price || 0;
+      const op = +it.oldPrice || 0;
+      subtotal += pr * q;
+      if (op > pr) savings += (op - pr) * q;
+      qty += q;
+    });
+    return { subtotal, savings, qty };
+  };
+
+  const buildOrderText = (ord) => {
+    const storeInfo = window.__STORE__ || {};
+    const items = ord.items || (ord.id ? [{ title: ord.title || `کد کالا ${ord.id}`, id: ord.id, color: ord.color, size: ord.size, qty: 1, price: ord.price || 0 }] : []);
+    const lines = items.map((it, i) => `${fa(i + 1)}) ${it.title}${it.id ? ` (کد ${it.id})` : ""}${it.color ? ` | رنگ: ${it.color}` : ""}${it.size ? ` | سایز: ${fmtSize(it.size)}` : ""} × ${fa(it.qty || 1)} = ${fa((+it.price || 0) * (+it.qty || 1))} تومان`).join("\n");
+    const totals = ord.subtotal != null ? { subtotal: ord.subtotal, savings: ord.savings || 0 } : calcTotals(items);
+    const buyerPart = ord.buyer
+      ? `\nتحویل‌گیرنده: ${ord.buyer.name} (${ord.buyer.phone})\nمقصد: ${ord.buyer.province}، ${ord.buyer.city}\nنشانی: ${ord.buyer.address}${ord.buyer.postalCode ? `\nکد پستی: ${ord.buyer.postalCode}` : ""}`
+      : "";
+    return `🧾 پیش‌فاکتور سفارش از ${storeInfo.name || "المارت"}\nکد پیگیری: ${ord.code}\nتاریخ: ${faDateTime(ord.t)}\n${lines}\n\nجمع اقلام: ${fa(totals.subtotal)} تومان${totals.savings > 0 ? `\nسود تخفیف واقعی: ${fa(totals.savings)} تومان` : ""}\nهزینه ارسال: بر اساس وزن بسته و مقصد پیش از پرداخت نهایی اعلام می‌شود.${ord.shipMethod ? `\nروش ارسال: ${ord.shipMethod}` : ""}${ord.payMethod ? `\nروش پرداخت: ${ord.payMethod}` : ""}${buyerPart}\n\nوضعیت: ثبت‌شده جهت تأیید موجودی و هماهنگی ارسال`;
+  };
+
+  const renderInvoiceHtml = (ord) => {
+    const storeInfo = window.__STORE__ || {};
+    const items = ord.items || (ord.id ? [{ title: ord.title || `محصول کد ${ord.id}`, id: ord.id, color: ord.color, size: ord.size, qty: 1, price: ord.price || 0 }] : []);
+    const totals = ord.subtotal != null ? { subtotal: ord.subtotal, savings: ord.savings || 0 } : calcTotals(items);
+    const rows = items.map((it, i) => `<tr><td class="num">${fa(i + 1)}</td><td style="text-align:start"><b>${escA(it.title)}</b>${it.color || it.size ? `<small class="inv-var">${[it.color ? `رنگ: ${escA(it.color)}` : "", it.size ? `سایز: ${escA(fmtSize(it.size))}` : ""].filter(Boolean).join(" · ")}</small>` : ""}</td><td class="num">${fa(it.qty || 1)}</td><td class="num">${fa(+it.price || 0)}</td><td class="num">${fa((+it.price || 0) * (+it.qty || 1))}</td></tr>`).join("");
+    return `<div class="inv-top"><div><b>${escA(storeInfo.name || "المارت")}</b><small>${escA(storeInfo.address || "بازار سرپوشیده تبریز")}</small></div><div class="inv-code"><span>کد پیگیری سفارش</span><b class="num" dir="ltr">${escA(ord.code)}</b><small>${escA(faDateTime(ord.t))}</small></div></div>`
+      + (ord.buyer ? `<div class="inv-buyer"><div><span>تحویل‌گیرنده:</span> <b>${escA(ord.buyer.name)}</b> (<span class="num" dir="ltr">${escA(ord.buyer.phone)}</span>)</div><div><span>نشانی ارسال:</span> ${escA(ord.buyer.province)}، ${escA(ord.buyer.city)} — ${escA(ord.buyer.address)}${ord.buyer.postalCode ? ` · کد پستی: <span class="num" dir="ltr">${escA(ord.buyer.postalCode)}</span>` : ""}</div>${ord.shipMethod ? `<div><span>روش ارسال:</span> ${escA(ord.shipMethod)}</div>` : ""}${ord.payMethod ? `<div><span>روش پرداخت:</span> ${escA(ord.payMethod)}</div>` : ""}</div>` : "")
+      + `<div class="inv-tbl-wrap"><table class="invoice-tbl"><thead><tr><th>ردیف</th><th>شرح کالا</th><th>تعداد</th><th>واحد (تومان)</th><th>جمع (تومان)</th></tr></thead><tbody>${rows}</tbody></table></div>`
+      + `<div class="inv-totals"><div><span>جمع کل اقلام</span><b class="num">${fa(totals.subtotal)} تومان</b></div>${totals.savings > 0 ? `<div class="inv-save"><span>سود تخفیف واقعی شما</span><b class="num">${fa(totals.savings)} تومان</b></div>` : ""}<div><span>هزینه ارسال</span><span>پس از بررسی وزن و مقصد اعلام می‌شود</span></div><div class="inv-final"><span>مبلغ قابل پرداخت کالاها</span><b class="num">${fa(totals.subtotal)} تومان</b></div></div>`
+      + `<p class="inv-note">این پیش‌فاکتور جهت تأیید موجودی، نهایی‌سازی هزینه ارسال و هماهنگی پرداخت صادر شده است. تمامی سفارش‌ها مشمول ضمانت ۷ روزه کاری تعویض سایز و بازگشت کالا هستند.</p>`;
+  };
+
+  const showInvoiceStep = (ord) => {
+    if (!ckModal || !ckStep1 || !ckStep2) return;
+    ckStep1.hidden = true;
+    ckStep2.hidden = false;
+    $$("[data-ck-ind]", ckModal).forEach((li) => {
+      if (li.dataset.ckInd === "2") li.setAttribute("aria-current", "step");
+      else li.removeAttribute("aria-current");
+    });
+    const bodyEl = $("#ck-invoice-body", ckModal);
+    if (bodyEl) bodyEl.innerHTML = renderInvoiceHtml(ord);
+    lastInvoiceCode = ord.code;
+    lastInvoiceText = buildOrderText(ord);
+    const phone = ((window.__STORE__ || {}).phones || [])[0] || "";
+    const sep = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "&" : "?";
+    const smsBtn = $("#ck-sms", ckModal);
+    if (smsBtn) smsBtn.href = `sms:${phone}${sep}body=${encodeURIComponent(lastInvoiceText)}`;
+    const bslBox = $("#ck-basalam-links", ckModal);
+    const bslItems = (ord.items || []).filter((it) => it.buyUrl);
+    if (bslBox) {
+      if (bslItems.length && (ord.payMethod || "").includes("باسلام")) {
+        bslBox.innerHTML = `<b>تکمیل پرداخت امن در غرفه رسمی المارت در باسلام:</b>` + bslItems.map((it) => `<a class="btn btn-accent btn-block" href="${escA(it.buyUrl)}" target="_blank" rel="noopener">پرداخت «${escA(it.title)}» در باسلام ↗</a>`).join("");
+        bslBox.hidden = false;
+      } else {
+        bslBox.hidden = true;
+        bslBox.innerHTML = "";
+      }
+    }
+    closeAll();
+    ckModal.classList.add("on");
+    document.body.style.overflow = "hidden";
+    setTimeout(() => $("#ck-inv-title", ckModal)?.focus(), 40);
+  };
+
+  function renderCartDrawer() {
+    if (!cartDrawer) return;
+    const body = $(".cart-drawer-b", cartDrawer);
+    if (!body) return;
+    const orders = store.get("elm-orders", []).filter((o) => o && o.code);
+    const recentHtml = orders.length
+      ? `<details class="cart-recent"${!cart.length ? " open" : ""}><summary>سفارش‌ها و پیش‌فاکتورهای اخیر شما (${fa(orders.slice(0, 5).length)})</summary><div class="cart-recent-list">${orders.slice(0, 5).map((o) => `<button type="button" class="cart-recent-btn" data-open-inv="${escA(o.code)}"><b class="num" dir="ltr">${escA(o.code)}</b><span>${fa((o.subtotal != null ? o.subtotal : o.price) || 0)} تومان</span><small>${escA(faDateTime(o.t))}</small></button>`).join("")}</div></details>`
+      : "";
+    if (!cart.length) {
+      body.innerHTML = `<div class="empty"><p>سبد خرید شما در حال حاضر خالی است.</p><a class="btn btn-ink" href="${BASE}/shop/">مشاهده محصولات فروشگاه</a></div>${recentHtml}`;
+      return;
+    }
+    const totals = calcTotals(cart);
+    const itemsHtml = cart.map((it) => `<div class="cart-item" data-cart-key="${escA(it.key)}"><a href="${escA(it.url)}"><img src="${escA(it.img)}" alt="${escA(it.title)}" width="68" height="85" loading="lazy"></a><div class="cart-item-in"><a class="cart-item-t" href="${escA(it.url)}">${escA(it.title)}</a><div class="cart-item-var">${[it.color ? `رنگ: ${escA(it.color)}` : "", it.size ? `سایز: <span dir="ltr">${escA(fmtSize(it.size))}</span>` : ""].filter(Boolean).join(" · ") || "تک‌مدل"}</div><div class="cart-item-pr"><b class="num">${fa(it.price)} تومان</b>${it.oldPrice > it.price ? `<s class="old-price num">${fa(it.oldPrice)}</s>` : ""}</div><div class="cart-item-act"><div class="cart-qty" role="group" aria-label="تعداد"><button type="button" data-cart-dec="${escA(it.key)}" aria-label="کاهش تعداد">−</button><span class="num">${fa(it.qty)}</span><button type="button" data-cart-inc="${escA(it.key)}" aria-label="افزایش تعداد">+</button></div><button type="button" class="cart-rm" data-cart-rm="${escA(it.key)}" aria-label="حذف از سبد">حذف</button></div></div></div>`).join("");
+    body.innerHTML = `${itemsHtml}<div class="drawer-sum cart-drawer-foot"><div class="drawer-sum-row"><span>جمع ${fa(totals.qty)} عدد کالا:</span><b class="num">${fa(totals.subtotal)} تومان</b></div>${totals.savings > 0 ? `<div class="drawer-sum-row drawer-save"><span>سود تخفیف واقعی شما:</span><b class="num">${fa(totals.savings)} تومان</b></div>` : ""}<p class="cart-ship-note">هزینه ارسال پس از ثبت مشخصات گیرنده و بررسی وزن بسته و مقصد اعلام می‌شود.</p><button type="button" class="btn btn-ink btn-block" id="open-checkout">ادامه جهت ثبت سفارش و صدور پیش‌فاکتور ←</button></div>${recentHtml}`;
+  }
+
+  const openCartDrawer = () => {
+    if (!cartDrawer) return;
+    closeAll();
+    renderCartDrawer();
+    cartDrawer.classList.add("open");
+    scrim?.classList.add("on");
+    document.body.style.overflow = "hidden";
+  };
+
+  $$(".open-cart").forEach((b) => b.addEventListener("click", openCartDrawer));
+  $(".cart-drawer-x")?.addEventListener("click", closeAll);
+  paintCartBadges();
+
+  const openCheckoutStep1 = () => {
+    if (!ckModal || !cart.length) { toast("اول محصولی به سبد خرید اضافه کنید"); return; }
+    closeAll();
+    if (ckStep1) ckStep1.hidden = false;
+    if (ckStep2) ckStep2.hidden = true;
+    $$("[data-ck-ind]", ckModal).forEach((li) => {
+      if (li.dataset.ckInd === "1") li.setAttribute("aria-current", "step");
+      else li.removeAttribute("aria-current");
+    });
+    const totals = calcTotals(cart);
+    const mini = $("#ck-summary-mini", ckModal);
+    if (mini) {
+      mini.innerHTML = `<span><b>${fa(totals.qty)} عدد کالا</b> در سبد خرید شما</span><strong class="num">${fa(totals.subtotal)} تومان${totals.savings > 0 ? ` <small class="ck-save-inline">(سود ${fa(totals.savings)} تومان)</small>` : ""}</strong>`;
+    }
+    const savedBuyer = store.get("elm-buyer", null);
+    if (savedBuyer && ckForm) {
+      if (!$("#ck-name", ckForm).value && savedBuyer.name) $("#ck-name", ckForm).value = savedBuyer.name;
+      if (!$("#ck-phone", ckForm).value && savedBuyer.phone) $("#ck-phone", ckForm).value = savedBuyer.phone;
+      if (!$("#ck-prov", ckForm).value && savedBuyer.province) $("#ck-prov", ckForm).value = savedBuyer.province;
+      if (!$("#ck-city", ckForm).value && savedBuyer.city) $("#ck-city", ckForm).value = savedBuyer.city;
+      if (!$("#ck-addr", ckForm).value && savedBuyer.address) $("#ck-addr", ckForm).value = savedBuyer.address;
+      if (!$("#ck-zip", ckForm).value && savedBuyer.postalCode) $("#ck-zip", ckForm).value = savedBuyer.postalCode;
+    }
+    ckModal.classList.add("on");
+    document.body.style.overflow = "hidden";
+    setTimeout(() => $("#ck-name", ckModal)?.focus(), 40);
+  };
+
+  cartDrawer?.addEventListener("click", (e) => {
+    const dec = e.target.closest("[data-cart-dec]");
+    if (dec) {
+      const it = cart.find((x) => x.key === dec.dataset.cartDec);
+      if (it) { if (it.qty > 1) it.qty--; else cart = cart.filter((x) => x.key !== it.key); saveCart(); renderCartDrawer(); }
+      return;
+    }
+    const inc = e.target.closest("[data-cart-inc]");
+    if (inc) {
+      const it = cart.find((x) => x.key === inc.dataset.cartInc);
+      if (it) { it.qty = Math.min(20, (+it.qty || 1) + 1); saveCart(); renderCartDrawer(); }
+      return;
+    }
+    const rm = e.target.closest("[data-cart-rm]");
+    if (rm) {
+      cart = cart.filter((x) => x.key !== rm.dataset.cartRm);
+      saveCart(); renderCartDrawer(); toast("از سبد خرید حذف شد");
+      return;
+    }
+    if (e.target.closest("#open-checkout")) { openCheckoutStep1(); return; }
+    const invBtn = e.target.closest("[data-open-inv]");
+    if (invBtn) {
+      const ord = store.get("elm-orders", []).find((o) => o && o.code === invBtn.dataset.openInv);
+      if (ord) showInvoiceStep(ord);
+    }
+  });
+
+  if (ckModal) {
+    const closeCk = () => { ckModal.classList.remove("on"); document.body.style.overflow = ""; };
+    $(".ck-modal-x", ckModal)?.addEventListener("click", closeCk);
+    ckModal.addEventListener("click", (e) => { if (e.target === ckModal) closeCk(); });
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && ckModal.classList.contains("on")) closeCk(); });
+    $("#ck-copy", ckModal)?.addEventListener("click", () => {
+      if (!lastInvoiceText) return;
+      navigator.clipboard?.writeText(lastInvoiceText).then(() => toast(`پیش‌فاکتور ${lastInvoiceCode} کپی شد`)).catch(() => {});
+    });
+    $("#ck-rubika", ckModal)?.addEventListener("click", () => {
+      if (!lastInvoiceText) return;
+      navigator.clipboard?.writeText(lastInvoiceText).then(() => toast(`پیش‌فاکتور ${lastInvoiceCode} کپی شد؛ در روبیکا پیست کنید`)).catch(() => {});
+    });
+    $("#ck-print", ckModal)?.addEventListener("click", () => window.print());
+    $("#ck-back", ckModal)?.addEventListener("click", () => {
+      if (ckStep1 && ckStep2) {
+        if (!cart.length) { closeCk(); return; }
+        ckStep2.hidden = true;
+        ckStep1.hidden = false;
+        $$("[data-ck-ind]", ckModal).forEach((li) => {
+          if (li.dataset.ckInd === "1") li.setAttribute("aria-current", "step");
+          else li.removeAttribute("aria-current");
+        });
+      }
+    });
+    ckForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!cart.length) { toast("سبد خرید شما خالی است"); closeCk(); return; }
+      if (validator && !validator.validateForm(ckForm)) return;
+      const buyer = {
+        name: $("#ck-name", ckForm).value.trim(),
+        phone: normPhone($("#ck-phone", ckForm).value),
+        province: $("#ck-prov", ckForm).value.trim(),
+        city: $("#ck-city", ckForm).value.trim(),
+        address: $("#ck-addr", ckForm).value.trim(),
+        postalCode: toLatinDigits($("#ck-zip", ckForm).value).replace(/\D/g, ""),
+      };
+      const shipMethod = ckForm.querySelector('input[name="ship_method"]:checked')?.value || "پست پیشتاز سراسر ایران";
+      const payMethod = ckForm.querySelector('input[name="pay_method"]:checked')?.value || "ثبت سفارش مستقیم و صدور پیش‌فاکتور";
+      const totals = calcTotals(cart);
+      const code = genCode("EL-");
+      const order = {
+        code,
+        t: Date.now(),
+        items: cart.map((x) => ({ ...x })),
+        subtotal: totals.subtotal,
+        savings: totals.savings,
+        buyer,
+        shipMethod,
+        payMethod,
+        status: "ثبت‌شده — در انتظار تأیید موجودی و هماهنگی ارسال",
+      };
+      store.set("elm-buyer", buyer);
+      const log = store.get("elm-orders", []);
+      log.unshift(order);
+      store.set("elm-orders", log.slice(0, 20));
+      cart = [];
+      saveCart();
+      renderCartDrawer();
+      validator?.resetForm(ckForm);
+      showInvoiceStep(order);
+      toast(`پیش‌فاکتور با کد ${code} صادر شد`);
+    });
+  }
+
+  /* add-to-cart on product pages */
+  if (pdp && $$("[data-add-cart]", pdp.parentElement || document).length) {
+    const P = JSON.parse($("#pdp-data").textContent);
+    const pTitle = P.title || ($(".pinfo h1")?.textContent.trim() || "");
+    const addToCart = () => {
+      const liveVars = (P.variants || []).filter((v) => (v.stock || 0) > 0);
+      const singleColor = (() => {
+        const cs = [...new Set(liveVars.map((v) => v.color).filter(Boolean))];
+        return cs.length === 1 ? cs[0] : "";
+      })();
+      const singleSize = (() => {
+        const ss = [...new Set(liveVars.map((v) => v.size).filter(Boolean))];
+        return ss.length === 1 ? ss[0] : "";
+      })();
+      const hasColorBtns = $$("[data-color]", pdp).length > 0;
+      const hasSizeBtns = $$("[data-size]", pdp).length > 0;
+      const color = hasColorBtns ? ($("[data-color][aria-pressed=true]", pdp)?.dataset.color || null) : singleColor;
+      const size = hasSizeBtns ? ($("[data-size][aria-pressed=true]", pdp)?.dataset.size || null) : singleSize;
+      if (size === null) { toast("اول سایز را انتخاب کنید"); $("#sel-size")?.closest(".opt")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+      if (color === null) { toast("اول رنگ را انتخاب کنید"); $("#sel-color")?.closest(".opt")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+      const matched = liveVars.filter((v) => (!color || v.color === color) && (!size || v.size === size) && v.price > 0);
+      const finalPrice = matched.length ? Math.min(...matched.map((v) => v.price)) : (P.price || 0);
+      const oldPrice = P.oldPrice && P.oldPrice > finalPrice ? P.oldPrice : 0;
+      const key = `${P.id}|${color}|${size}`;
+      const existing = cart.find((x) => x.key === key);
+      if (existing) existing.qty = Math.min(20, (+existing.qty || 1) + 1);
+      else cart.unshift({
+        key,
+        id: P.id,
+        title: pTitle,
+        color,
+        size,
+        price: finalPrice,
+        oldPrice,
+        qty: 1,
+        img: P.img || `${BASE}/assets/p/${P.id}-480.webp`,
+        url: P.url || location.pathname,
+        buyUrl: P.buyUrl || $(".buy-go")?.getAttribute("href") || "",
+      });
+      saveCart();
+      toast("به سبد خرید اضافه شد");
+      openCartDrawer();
+    };
+    $$("[data-add-cart]").forEach((b) => b.addEventListener("click", addToCart));
+  }
+
+  /* order lookup & complaint ticket forms on /contact/ */
+  if (trackForm) {
+    const trInput = $("#track-code", trackForm);
+    const trResult = $("#track-result");
+    const trRecent = $("#track-recent");
+    const renderLookup = (rawCode) => {
+      const code = toLatinDigits(rawCode).trim().toUpperCase();
+      if (!code || !trResult) return;
+      const orders = store.get("elm-orders", []);
+      const found = orders.find((o) => o && String(o.code || "").toUpperCase() === code);
+      const phone = ((window.__STORE__ || {}).phones || [])[0] || "";
+      const rubika = (window.__STORE__ || {}).rubikaOrder || "https://rubika.ir/aliegbal";
+      if (found) {
+        const msg = buildOrderText(found);
+        const sep = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "&" : "?";
+        trResult.innerHTML = `<div class="inv-found-badge">سفارش پیدا شد · وضعیت: ${escA(found.status || "ثبت‌شده جهت تأیید موجودی و هماهنگی ارسال")}</div><div class="invoice-box">${renderInvoiceHtml(found)}</div><div class="om-row" style="margin-top:10px"><a class="btn btn-accent" href="sms:${phone}${sep}body=${encodeURIComponent(msg)}">ارسال پیامک پیگیری</a><a class="btn btn-ghost" href="${escA(rubika)}" target="_blank" rel="noopener">پیگیری در روبیکا</a></div>`;
+      } else {
+        const msg = `سلام، پیگیری سفارش المارت با کد ${code}`;
+        const sep = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "&" : "?";
+        trResult.innerHTML = `<div class="track-miss"><p>سفارشی با کد <b dir="ltr">${escA(code)}</b> روی این مرورگر پیدا نشد. اگر پیش‌فاکتور را روی دستگاه دیگری ثبت کرده‌اید، از طریق دکمه‌های زیر کد را مستقیم برای پشتیبانی المارت ارسال کنید:</p><div class="om-row"><a class="btn btn-accent" href="sms:${phone}${sep}body=${encodeURIComponent(msg)}">پیامک پیگیری (${fa0(phone)})</a><a class="btn btn-ghost" href="${escA(rubika)}" target="_blank" rel="noopener">پیگیری در روبیکا</a></div></div>`;
+      }
+      trResult.hidden = false;
+    };
+    const savedOrds = store.get("elm-orders", []).filter((o) => o && o.code).slice(0, 5);
+    if (savedOrds.length && trRecent) {
+      trRecent.innerHTML = `<span>سفارش‌های اخیر این مرورگر:</span>` + savedOrds.map((o) => `<button type="button" class="qans-pill" data-pick-code="${escA(o.code)}" dir="ltr">${escA(o.code)}</button>`).join("");
+      trRecent.hidden = false;
+      trRecent.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-pick-code]");
+        if (!btn) return;
+        trInput.value = btn.dataset.pickCode;
+        renderLookup(trInput.value);
+      });
+    }
+    trackForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (validator && !validator.validateForm(trackForm)) return;
+      renderLookup(trInput.value);
+    });
+  }
+
+  if (cmpForm) {
+    const cmpRes = $("#cmp-result");
+    cmpForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (validator && !validator.validateForm(cmpForm)) return;
+      const ticket = {
+        code: genCode("EL-T-"),
+        t: Date.now(),
+        name: $("#cmp-name", cmpForm).value.trim(),
+        phone: normPhone($("#cmp-phone", cmpForm).value),
+        orderCode: toLatinDigits($("#cmp-code", cmpForm).value).trim().toUpperCase(),
+        topic: $("#cmp-topic", cmpForm).value,
+        message: $("#cmp-msg", cmpForm).value.trim(),
+      };
+      const tickets = store.get("elm-tickets", []);
+      tickets.unshift(ticket);
+      store.set("elm-tickets", tickets.slice(0, 20));
+      const phone = ((window.__STORE__ || {}).phones || [])[0] || "";
+      const rubika = (window.__STORE__ || {}).rubikaOrder || "https://rubika.ir/aliegbal";
+      const txt = `📩 درخواست پشتیبانی / شکایت المارت\nکد پیگیری شکایت: ${ticket.code}\nنام: ${ticket.name}\nشماره تماس: ${ticket.phone}${ticket.orderCode ? `\nکد سفارش: ${ticket.orderCode}` : ""}\nموضوع: ${ticket.topic}\nشرح: ${ticket.message}`;
+      const sep = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "&" : "?";
+      if (cmpRes) {
+        cmpRes.innerHTML = `<div class="cmp-ok"><b>درخواست شما با کد <span dir="ltr" class="num">${escA(ticket.code)}</span> ثبت شد</b><p>تعهد رسیدگی المارت: بررسی و پاسخ‌گویی حداکثر ظرف <b>۴۸ ساعت کاری</b> در ساعات کاری بازار سرپوشیده تبریز. برای تسریع در پیگیری می‌توانید متن آماده را با یک کلیک برای مدیریت ارسال کنید:</p><template id="cmp-copy-tpl">${escA(txt)}</template><div class="om-row"><button type="button" class="btn btn-ink" data-copy-tpl="cmp-copy-tpl">کپی متن درخواست</button><a class="btn btn-accent" href="sms:${phone}${sep}body=${encodeURIComponent(txt)}">ارسال پیامک به پشتیبانی</a></div><div style="margin-top:8px"><a class="btn btn-ghost btn-block" href="${escA(rubika)}" target="_blank" rel="noopener">ارسال مستقیم در روبیکا (@aliegbal)</a></div></div>`;
+        cmpRes.hidden = false;
+        cmpRes.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      cmpForm.reset();
+      validator?.resetForm(cmpForm);
+      toast(`درخواست شما با کد ${ticket.code} ثبت شد`);
+    });
   }
 
   /* night mode toggle */
