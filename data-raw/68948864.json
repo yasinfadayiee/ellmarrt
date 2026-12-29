@@ -200,7 +200,7 @@
    "slug": "شلوارک-مردانه"
   }
  ],
- "inventory": 30,
+ "inventory": 29,
  "net_weight": 500,
  "net_weight_decimal": 500,
  "created_at": "2026-11-29T00:58:09+03:30",
@@ -381,7 +381,7 @@
    "id": 96714083,
    "price": 23100000,
    "primary_price": 33000000,
-   "stock": 3,
+   "stock": 2,
    "order": null,
    "properties": [
     {

@@ -39,9 +39,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
+   "signals": 0,
    "average": 0,
-   "count": 0,
-   "signals": 0
+   "count": 0
   },
   "categoryTitle": "تیشرت و پولوشرت مردانه",
   "video": null
@@ -135,9 +135,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
-   "average": 0,
    "count": 0,
-   "signals": 0
+   "signals": 0,
+   "average": 0
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": null
@@ -274,9 +274,9 @@
   "sales_count": 2,
   "sales_count_week": 0,
   "rating": {
+   "signals": 2,
    "average": 5,
-   "count": 2,
-   "signals": 2
+   "count": 2
   },
   "categoryTitle": "بلوز و پیراهن مردانه",
   "video": {
@@ -287,7 +287,7 @@
   "id": 68948864,
   "name": "شلوار اسلش مردانه مازراتی دبل کمر کشی بنددار سایز بزرگ",
   "price": 23100000,
-  "stock": 30,
+  "stock": 29,
   "sales_count": 5,
   "sales_count_week": 3,
   "rating": {
@@ -323,9 +323,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
+   "signals": 0,
    "average": 0,
-   "count": 0,
-   "signals": 0
+   "count": 0
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": {
@@ -434,9 +434,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
-   "average": 0,
    "count": 0,
-   "signals": 0
+   "signals": 0,
+   "average": 0
   },
   "categoryTitle": "سویشرت ، هودی و ژاکت مردانه",
   "video": null
@@ -449,9 +449,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
+   "signals": 0,
    "average": 0,
-   "count": 0,
-   "signals": 0
+   "count": 0
   },
   "categoryTitle": "سویشرت ، هودی و ژاکت مردانه",
   "video": null
@@ -464,9 +464,9 @@
   "sales_count": 13,
   "sales_count_week": 0,
   "rating": {
+   "signals": 6,
    "average": 4,
-   "count": 6,
-   "signals": 6
+   "count": 6
   },
   "categoryTitle": "سویشرت ، هودی و ژاکت مردانه",
   "video": null
@@ -479,9 +479,9 @@
   "sales_count": 4,
   "sales_count_week": 1,
   "rating": {
-   "average": 5,
    "count": 1,
-   "signals": 1
+   "signals": 1,
+   "average": 5
   },
   "categoryTitle": "تیشرت و پولوشرت مردانه",
   "video": {
@@ -528,9 +528,9 @@
   "sales_count": 3,
   "sales_count_week": 0,
   "rating": {
+   "signals": 1,
    "average": 5,
-   "count": 1,
-   "signals": 1
+   "count": 1
   },
   "categoryTitle": "تیشرت و پولوشرت مردانه",
   "video": null
@@ -639,9 +639,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
+   "signals": 0,
    "average": 0,
-   "count": 0,
-   "signals": 0
+   "count": 0
   },
   "categoryTitle": "کفش، دمپایی مردانه",
   "video": {
@@ -673,9 +673,9 @@
   "sales_count": 1,
   "sales_count_week": 1,
   "rating": {
-   "average": 0,
    "count": 0,
-   "signals": 0
+   "signals": 0,
+   "average": 0
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": {
@@ -722,7 +722,7 @@
   "price": 14500000,
   "stock": 13,
   "sales_count": 11,
-  "sales_count_week": 3,
+  "sales_count_week": 0,
   "rating": {
    "average": 4.6,
    "count": 5,
@@ -741,9 +741,9 @@
   "sales_count": 3,
   "sales_count_week": 0,
   "rating": {
+   "signals": 2,
    "average": 3,
-   "count": 2,
-   "signals": 2
+   "count": 2
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": {
@@ -773,9 +773,9 @@
   "sales_count": 1,
   "sales_count_week": 0,
   "rating": {
+   "signals": 0,
    "average": 0,
-   "count": 0,
-   "signals": 0
+   "count": 0
   },
   "categoryTitle": "کفش، دمپایی مردانه",
   "video": null
