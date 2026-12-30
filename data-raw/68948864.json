@@ -1,7 +1,7 @@
 {
  "id": 68948864,
  "title": "شلوار اسلش مردانه مازراتی دبل کمر کشی بنددار سایز بزرگ",
- "price": 23100000,
+ "price": 33000000,
  "photo": {
   "id": 498375503,
   "original": "https://statics.basalam.com/public-287/users/X6zxOW/11-29/c0416969-073b-462d-b2de-2d43d32bf4e6.jpg",
@@ -351,7 +351,7 @@
  "variants": [
   {
    "id": 96714082,
-   "price": 23100000,
+   "price": 33000000,
    "primary_price": 33000000,
    "stock": 2,
    "order": null,
@@ -371,15 +371,11 @@
     }
    ],
    "sku": null,
-   "discount": {
-    "discount_percent": 30,
-    "rollback_at": "2026-12-29T23:59:00+03:30",
-    "created_at": "2026-11-29T01:20:00+03:30"
-   }
+   "discount": null
   },
   {
    "id": 96714083,
-   "price": 23100000,
+   "price": 33000000,
    "primary_price": 33000000,
    "stock": 2,
    "order": null,
@@ -399,15 +395,11 @@
     }
    ],
    "sku": null,
-   "discount": {
-    "discount_percent": 30,
-    "rollback_at": "2026-12-29T23:59:00+03:30",
-    "created_at": "2026-11-29T01:20:00+03:30"
-   }
+   "discount": null
   },
   {
    "id": 96714084,
-   "price": 23100000,
+   "price": 33000000,
    "primary_price": 33000000,
    "stock": 2,
    "order": null,
@@ -427,15 +419,11 @@
     }
    ],
    "sku": null,
-   "discount": {
-    "discount_percent": 30,
-    "rollback_at": "2026-12-29T23:59:00+03:30",
-    "created_at": "2026-11-29T01:20:00+03:30"
-   }
+   "discount": null
   },
   {
    "id": 96714086,
-   "price": 23100000,
+   "price": 33000000,
    "primary_price": 33000000,
    "stock": 3,
    "order": null,
@@ -455,15 +443,11 @@
     }
    ],
    "sku": null,
-   "discount": {
-    "discount_percent": 30,
-    "rollback_at": "2026-12-29T23:59:00+03:30",
-    "created_at": "2026-11-29T01:20:00+03:30"
-   }
+   "discount": null
   },
   {
    "id": 96714087,
-   "price": 23100000,
+   "price": 33000000,
    "primary_price": 33000000,
    "stock": 3,
    "order": null,
@@ -483,15 +467,11 @@
     }
    ],
    "sku": null,
-   "discount": {
-    "discount_percent": 30,
-    "rollback_at": "2026-12-29T23:59:00+03:30",
-    "created_at": "2026-11-29T01:20:00+03:30"
-   }
+   "discount": null
   },
   {
    "id": 96714088,
-   "price": 23100000,
+   "price": 33000000,
    "primary_price": 33000000,
    "stock": 3,
    "order": null,
@@ -511,15 +491,11 @@
     }
    ],
    "sku": null,
-   "discount": {
-    "discount_percent": 30,
-    "rollback_at": "2026-12-29T23:59:00+03:30",
-    "created_at": "2026-11-29T01:20:00+03:30"
-   }
+   "discount": null
   },
   {
    "id": 96714089,
-   "price": 23100000,
+   "price": 33000000,
    "primary_price": 33000000,
    "stock": 3,
    "order": null,
@@ -539,15 +515,11 @@
     }
    ],
    "sku": null,
-   "discount": {
-    "discount_percent": 30,
-    "rollback_at": "2026-12-29T23:59:00+03:30",
-    "created_at": "2026-11-29T01:20:00+03:30"
-   }
+   "discount": null
   },
   {
    "id": 96714090,
-   "price": 23100000,
+   "price": 33000000,
    "primary_price": 33000000,
    "stock": 3,
    "order": null,
@@ -567,15 +539,11 @@
     }
    ],
    "sku": null,
-   "discount": {
-    "discount_percent": 30,
-    "rollback_at": "2026-12-29T23:59:00+03:30",
-    "created_at": "2026-11-29T01:20:00+03:30"
-   }
+   "discount": null
   },
   {
    "id": 96714091,
-   "price": 23100000,
+   "price": 33000000,
    "primary_price": 33000000,
    "stock": 3,
    "order": null,
@@ -595,15 +563,11 @@
     }
    ],
    "sku": null,
-   "discount": {
-    "discount_percent": 30,
-    "rollback_at": "2026-12-29T23:59:00+03:30",
-    "created_at": "2026-11-29T01:20:00+03:30"
-   }
+   "discount": null
   },
   {
    "id": 96714092,
-   "price": 23100000,
+   "price": 33000000,
    "primary_price": 33000000,
    "stock": 3,
    "order": null,
@@ -623,15 +587,11 @@
     }
    ],
    "sku": null,
-   "discount": {
-    "discount_percent": 30,
-    "rollback_at": "2026-12-29T23:59:00+03:30",
-    "created_at": "2026-11-29T01:20:00+03:30"
-   }
+   "discount": null
   },
   {
    "id": 96714093,
-   "price": 23100000,
+   "price": 33000000,
    "primary_price": 33000000,
    "stock": 2,
    "order": null,
@@ -651,15 +611,11 @@
     }
    ],
    "sku": null,
-   "discount": {
-    "discount_percent": 30,
-    "rollback_at": "2026-12-29T23:59:00+03:30",
-    "created_at": "2026-11-29T01:20:00+03:30"
-   }
+   "discount": null
   },
   {
    "id": 96714085,
-   "price": 23100000,
+   "price": 33000000,
    "primary_price": 33000000,
    "stock": 0,
    "order": null,
@@ -679,11 +635,7 @@
     }
    ],
    "sku": null,
-   "discount": {
-    "discount_percent": 30,
-    "rollback_at": "2026-12-29T23:59:00+03:30",
-    "created_at": "2026-11-29T01:20:00+03:30"
-   }
+   "discount": null
   }
  ],
  "variants_selected_index": 0,
