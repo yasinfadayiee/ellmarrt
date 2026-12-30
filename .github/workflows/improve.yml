@@ -1,19 +1,13 @@
 name: Daily improvement
 
-# Twice a day Claude does the next item of AUTOPILOT.md (product pages, category copy, small UX fixes), then this
-# workflow checks the change itself before it goes live:
-#   - only allowed paths changed (no workflows, admin data, Basalam sync or dependencies),
-#   - the full build passes and the site output exists.
-# If all is well it commits to main (GitHub Pages publishes it), pings IndexNow and tells the owner on Telegram;
-# otherwise nothing is published and the owner is told.
-#
-# Uses the owner's SECOND Claude account through CLAUDE_CODE_OAUTH_TOKEN (no API bill), Sonnet with a turn cap.
-# 2026-10-26 portfolio focus: the first Claude account is kept for AgedSocials. 05:00 in Iran (UTC+3:30).
+# Twice a day in the cloud (08:00 and 20:00 Asia/Tehran), Claude executes 1-2 high-ROI items
+# from GROWTH-ENGINE.md using node scripts/growth-audit.js --json, validates build + SEO/GEO,
+# enforces anti-doorway and 14-day CTR cooldown locks, commits to main, and pings IndexNow.
+# notify-telegram.yml automatically sends the Persian changelog report on GROWTH-ENGINE.md push.
 on:
   schedule:
-    # 2026-10-27: owner no longer uses the second Claude account itself, so this runs twice a day to use its limit.
-    - cron: '30 1 * * *'
-    - cron: '30 13 * * *'
+    - cron: '30 4 * * *'
+    - cron: '30 16 * * *'
   workflow_dispatch:
 
 # one build at a time, shared with the Basalam sync and the admin-panel build
@@ -65,15 +59,25 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
           claude_args: >-
-            --model sonnet --max-turns 25
-            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(node scripts/build.js),Bash(git diff:*),Bash(git status)"
+            --model sonnet --max-turns 30
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(node scripts/growth-audit.js:*),Bash(node scripts/build.js),Bash(node scripts/check-seo.js),Bash(git diff:*),Bash(git status)"
           prompt: |
-            You improve the ELLMARRT website (ellmarrt.ir, Persian menswear shop in the Tabriz covered bazaar);
-            the working directory is its repository. Read AUTOPILOT.md first: it has the rules and the Backlog.
-            Do the first unchecked Backlog item only, following the rules, run `node scripts/build.js` once at
-            the end, then tick the item in AUTOPILOT.md (`- [x] (YYYY-MM-DD) ...`, today's date).
-            Do not commit, push or open pull requests.
-            Finally write a one-line summary in simple Persian for the owner to /tmp/elm-summary.txt.
+            You are the autonomous Growth Engine for ELLMARRT (https://ellmarrt.ir/, Persian menswear shop in Tabriz covered bazaar);
+            the working directory is its repository.
+            1. Read `GROWTH-ENGINE.md` and run `node scripts/growth-audit.js --json`.
+            2. Mandatory curation first: if `uncurated` is non-empty, curate those products in `data/curated.js` using ONLY verified facts from `data-raw/<id>.json` (clean Persian title <= 55 chars).
+            3. Execute 1 to 2 distinct, high-ROI unchecked `- [ ]` backlog items from `GROWTH-ENGINE.md` (rotating across SEO/CTR, GEO/AI Search, internal linking, buying guides, feeds, and UX without repetition).
+               Hard guardrails:
+               - At most 1 new landing/hub/guide URL per shift AND respect `dailyQuotas.remainingNewUrlQuotaToday` (max 2/day).
+               - Check `activeCtrCooldowns`: NEVER edit `<title>` or `<meta name="description">` on any route in cooldown.
+               - Facts strictly from `data/` and `data-raw/`. Never hardcode max sizes or stock status; keep `{MAX}`/`{MAX:cat}` tokens and `liveSizes()`.
+               - Never touch forbidden paths: `.github/`, `admin/`, `uploads/`, `data-raw/`, `data/overrides.json`, `data/orders.json`, `scripts/host-lock.js`, `scripts/sync-basalam.js`, `assets/p/`, `package.json`, `package-lock.json`.
+               - Never hand-edit `docs/`; regenerate via `node scripts/build.js`.
+               - Preserve `[data-theme=shab]` night mode contrast and clean `<980px` mobile layout (no header `backdrop-filter`).
+            4. Run `node scripts/build.js` AND `node scripts/check-seo.js` (must PASS with 0 errors).
+            5. Mark completed backlog item(s) `- [x] (YYYY-MM-DD) ...` in `GROWTH-ENGINE.md` and prepend ONE concise 2-4 bullet plain-Persian summary at the top of `## گزارش روزانه مدیر پروژه (Changelog)` (include `<!-- newUrlAdded: YYYY-MM-DD | /route/ -->` if a new route was added and/or `<!-- ctr-cooldown-until: YYYY-MM-DD | routes: ... -->` if any title/meta description changed).
+            6. Do not commit, push or open pull requests.
+            7. Write a one-line summary in simple Persian for the owner to /tmp/elm-summary.txt.
 
       - name: Check and publish
         id: publish
@@ -83,17 +87,24 @@ jobs:
           changed=$(git diff --cached --name-only)
           if [ -z "$changed" ]; then echo "result=nothing" >> "$GITHUB_OUTPUT"; exit 0; fi
           echo "$changed"
-          if echo "$changed" | grep -qE '^(\.github/|admin/|uploads/|data-raw/|data/overrides\.json$|data/orders\.json$|scripts/sync-basalam\.js$|package(-lock)?\.json$)'; then
+          if echo "$changed" | grep -qE '^(\.github/|admin/|uploads/|data-raw/|data/overrides\.json$|data/orders\.json$|scripts/host-lock\.js$|scripts/sync-basalam\.js$|package(-lock)?\.json$)'; then
             echo "result=forbidden" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          prev_urls=$(git show HEAD:docs/sitemap.xml | grep -c '<url>' || echo 0)
           if ! node scripts/build.js; then echo "result=failed" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if ! node scripts/check-seo.js; then echo "result=failed" >> "$GITHUB_OUTPUT"; exit 0; fi
           [ -f docs/index.html ] && [ -f docs/sitemap.xml ] || { echo "result=failed" >> "$GITHUB_OUTPUT"; exit 0; }
+          new_urls=$(grep -c '<url>' docs/sitemap.xml || echo 0)
+          if [ "$prev_urls" -gt 0 ] && [ $((new_urls - prev_urls)) -gt 3 ]; then
+            echo "Too many new sitemap URLs: $prev_urls -> $new_urls"
+            echo "result=failed" >> "$GITHUB_OUTPUT"; exit 0
+          fi
           git add -A
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          item=$(git diff --cached AUTOPILOT.md | grep -m1 '^+- \[x\]' | cut -c8- | cut -c1-120)
-          git diff --cached --name-only | grep -E '^docs/.*index\.html$' | sed -E 's#^docs/##; s#index\.html$##; s#^#https://ellmarrt.ir/#' > /tmp/urls.txt || true
-          git commit -m "Daily improvement: ${item:-roadmap item}"
+          item=$(git diff --cached GROWTH-ENGINE.md | grep -m1 '^+- \[x\]' | cut -c8- | cut -c1-120 || true)
+          git commit -m "Growth Engine: ${item:-cloud improvement}"
+          git fetch origin main
           git pull --rebase origin main
           git push origin HEAD:main
           echo "result=published" >> "$GITHUB_OUTPUT"
@@ -102,16 +113,10 @@ jobs:
         if: steps.publish.outputs.result == 'published'
         continue-on-error: true
         run: |
-          [ -s /tmp/urls.txt ] || exit 0
-          sleep 150   # GitHub Pages needs ~1-3 min to publish
-          node -e '
-            const urls = require("fs").readFileSync("/tmp/urls.txt", "utf8").split("\n").filter(Boolean).slice(0, 500);
-            const key = "5553601b0a9b596a60aaaad7a46fb679";
-            fetch("https://api.indexnow.org/indexnow", { method: "POST", headers: { "content-type": "application/json" },
-              body: JSON.stringify({ host: "ellmarrt.ir", key, keyLocation: `https://ellmarrt.ir/${key}.txt`, urlList: urls }) })
-              .then(r => console.log("IndexNow", r.status, urls.length));'
+          sleep 120
+          node scripts/indexnow.js --changed || true
 
-      - name: Tell the owner on Telegram
+      - name: Tell the owner on Telegram (errors/health only)
         if: always()
         env:
           RESULT: ${{ steps.publish.outputs.result }}
@@ -120,15 +125,14 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ] || exit 0
-          summary=$(head -c 600 "$SUMMARY" 2>/dev/null || true)
+          text=""
           case "$RESULT" in
-            published) text="🛍 المارت — بهبود امروز منتشر شد:
-          ${summary}" ;;
-            nothing) text="ℹ️ المارت — امروز تغییری لازم نبود." ;;
-            forbidden) text="⛔️ المارت — تغییر امروز به بخش‌های حساس دست زده بود و منتشر نشد. $RUN_URL" ;;
-            failed) text="⚠️ المارت — تغییر امروز ساخت سایت را خراب می‌کرد و منتشر نشد. $RUN_URL" ;;
-            *) if [ "$TOKEN_SET" != "true" ]; then text=""; else
-               text="⚠️ المارت — بهبود خودکار امروز اجرا نشد (شاید سهمیه‌ی Claude تمام شده بود). فردا دوباره امتحان می‌کند. $RUN_URL"; fi ;;
+            published|nothing) text="" ;;
+            forbidden) text="⛔️ المارت — تغییر خودکار ابری به بخش‌های حساس دست زده بود و منتشر نشد. $RUN_URL" ;;
+            failed) text="⚠️ المارت — تغییر خودکار ابری ساخت یا تست سئو را پاس نکرد و منتشر نشد. $RUN_URL" ;;
+            *) if [ "$TOKEN_SET" = "true" ]; then
+                 text="⚠️ المارت — بهبود خودکار ابری اجرا نشد (شاید سهمیه‌ی Claude موقتاً تمام شده). نوبت بعدی دوباره امتحان می‌کند. $RUN_URL"
+               fi ;;
           esac
           [ -n "$BAD" ] && text="🔴 المارت — سایت جواب نمی‌دهد:$BAD
           $text"

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T09:03:04.535Z",
+  "updatedAt": "2026-12-30T09:08:10.680Z",
   "welcome": {
     "telegram": {
       "ok": true,
@@ -10,6 +10,11 @@
       "ok": true,
       "messageId": 3,
       "at": "2026-12-18T14:38:35.929Z"
+    },
+    "rubika": {
+      "ok": true,
+      "messageId": "2025432220600136775",
+      "at": "2026-12-30T09:03:34.911Z"
     }
   },
   "products": {
@@ -32,9 +37,9 @@
             "at": "2026-12-26T14:04:30.098Z"
           },
           "rubika": {
-            "ok": false,
-            "step": "uploadFile",
-            "vpnHint": false
+            "ok": true,
+            "messageId": "2025432220717136775",
+            "at": "2026-12-30T09:03:51.956Z"
           }
         }
       ],
@@ -48,7 +53,12 @@
         "messageId": 11,
         "at": "2026-12-26T14:04:30.098Z"
       },
-      "postedAt": "2026-12-26T14:04:42.634Z"
+      "postedAt": "2026-12-26T14:04:42.634Z",
+      "rubika": {
+        "ok": true,
+        "messageId": "2025432220717136775",
+        "at": "2026-12-30T09:03:51.956Z"
+      }
     },
     "60467399": {
       "title": "پولوشرت کبریتی یقه سفید مردانه",
@@ -134,6 +144,48 @@
         "at": "2026-12-18T18:42:07.654Z"
       }
     },
+    "65851800": {
+      "title": "هودی سه‌نخ باکسی نایک مردانه",
+      "looks": [
+        {
+          "at": "2026-12-30T08:43:52.130Z",
+          "comboKey": "65851800|warm-plaster-showroom|relaxed-seated|warm-late-afternoon",
+          "sha256": "b921cc4850431c893b631692fffe7a04c9581f8da2fa1f68982a08d78b7c83fd",
+          "photoFile": ".cache/channel-looks/65851800-2026-12-29-evening.webp",
+          "telegram": {
+            "ok": true,
+            "messageId": 19,
+            "at": "2026-12-30T08:43:55.860Z"
+          },
+          "bale": {
+            "ok": true,
+            "messageId": 14,
+            "at": "2026-12-30T08:43:59.789Z"
+          },
+          "rubika": {
+            "ok": true,
+            "messageId": "2025435221689136775",
+            "at": "2026-12-30T09:06:16.428Z"
+          }
+        }
+      ],
+      "telegram": {
+        "ok": true,
+        "messageId": 19,
+        "at": "2026-12-30T08:43:55.860Z"
+      },
+      "bale": {
+        "ok": true,
+        "messageId": 14,
+        "at": "2026-12-30T08:43:59.789Z"
+      },
+      "postedAt": "2026-12-30T08:44:17.891Z",
+      "rubika": {
+        "ok": true,
+        "messageId": "2025435221689136775",
+        "at": "2026-12-30T09:06:16.428Z"
+      }
+    },
     "65852930": {
       "title": "ست ورزشی غواصی مردانه",
       "looks": [
@@ -190,9 +242,9 @@
             "at": "2026-12-28T09:02:50.104Z"
           },
           "rubika": {
-            "ok": false,
-            "step": "uploadFile",
-            "vpnHint": false
+            "ok": true,
+            "messageId": "2025436222120136775",
+            "at": "2026-12-30T09:07:27.262Z"
           }
         }
       ],
@@ -206,7 +258,54 @@
         "messageId": 13,
         "at": "2026-12-28T09:02:50.104Z"
       },
-      "postedAt": "2026-12-28T09:03:04.535Z"
+      "postedAt": "2026-12-28T09:03:04.535Z",
+      "rubika": {
+        "ok": true,
+        "messageId": "2025436222120136775",
+        "at": "2026-12-30T09:07:27.262Z"
+      }
+    },
+    "70295080": {
+      "title": "شلوار راحتی نخی سایز بزرگ مردانه",
+      "looks": [
+        {
+          "at": "2026-12-30T09:04:43.643Z",
+          "comboKey": "70295080|tabriz-brick-arch|three-quarter-standing|crisp-morning-daylight",
+          "sha256": "c482bc093ef0236c3f9fcec7e1ab6c43aff6be5d1985ba2a85f2d9c969bb8a2c",
+          "photoFile": ".cache/channel-looks/70295080-2026-12-30-morning.webp",
+          "telegram": {
+            "ok": true,
+            "messageId": 20,
+            "at": "2026-12-30T09:04:46.035Z"
+          },
+          "bale": {
+            "ok": true,
+            "messageId": 15,
+            "at": "2026-12-30T09:04:51.240Z"
+          },
+          "rubika": {
+            "ok": true,
+            "messageId": "2025434221358136775",
+            "at": "2026-12-30T09:05:28.118Z"
+          }
+        }
+      ],
+      "telegram": {
+        "ok": true,
+        "messageId": 20,
+        "at": "2026-12-30T09:04:46.035Z"
+      },
+      "bale": {
+        "ok": true,
+        "messageId": 15,
+        "at": "2026-12-30T09:04:51.240Z"
+      },
+      "rubika": {
+        "ok": true,
+        "messageId": "2025434221358136775",
+        "at": "2026-12-30T09:05:28.118Z"
+      },
+      "postedAt": "2026-12-30T09:05:28.118Z"
     },
     "70297648": {
       "title": "شلوار کتان کشی راسته سایز بزرگ",
@@ -262,6 +361,11 @@
         "ok": true,
         "messageId": 12,
         "at": "2026-12-18T14:44:02.389Z"
+      },
+      "rubika": {
+        "ok": true,
+        "messageId": "2025437222395136775",
+        "at": "2026-12-30T09:08:10.680Z"
       }
     },
     "70914889": {
@@ -318,7 +422,9 @@
     "b34c9524e0864136809c9f488a2f45044d217d6d01be475f0b4e3c5199f22f5f",
     "0c9f7d3ba71e2af3236cf4f031d378c8ce77fcf82edd87445c19a4e921802f3a",
     "100868315bd6940553e20ad5fdf8d41454f136357513df600ff193fff61af5e9",
-    "ea027e8eccabc617187fb58af33684fee317386736cbb01d8b84ad40ec695070"
+    "ea027e8eccabc617187fb58af33684fee317386736cbb01d8b84ad40ec695070",
+    "b921cc4850431c893b631692fffe7a04c9581f8da2fa1f68982a08d78b7c83fd",
+    "c482bc093ef0236c3f9fcec7e1ab6c43aff6be5d1985ba2a85f2d9c969bb8a2c"
   ],
   "usedCombos": [
     "60937967|warm-plaster-showroom|three-quarter-standing|crisp-morning-daylight",
@@ -326,7 +432,9 @@
     "60467399|travertine-gallery-steps|relaxed-seated|warm-late-afternoon",
     "50436324|valiasr-boutique-terrace|mid-shot-detail|soft-overcast-diffused",
     "65852930|concrete-loft-daylight|three-quarter-standing|crisp-morning-daylight",
-    "68948864|dark-slate-studio|three-quarter-standing|crisp-morning-daylight"
+    "68948864|dark-slate-studio|three-quarter-standing|crisp-morning-daylight",
+    "65851800|warm-plaster-showroom|relaxed-seated|warm-late-afternoon",
+    "70295080|tabriz-brick-arch|three-quarter-standing|crisp-morning-daylight"
   ],
   "recentPosts": [
     {
@@ -370,6 +478,20 @@
       "cat": "pants",
       "comboKey": "68948864|dark-slate-studio|three-quarter-standing|crisp-morning-daylight",
       "sha256": "ea027e8eccabc617187fb58af33684fee317386736cbb01d8b84ad40ec695070"
+    },
+    {
+      "at": "2026-12-30T08:43:52.130Z",
+      "id": 65851800,
+      "cat": "sweat",
+      "comboKey": "65851800|warm-plaster-showroom|relaxed-seated|warm-late-afternoon",
+      "sha256": "b921cc4850431c893b631692fffe7a04c9581f8da2fa1f68982a08d78b7c83fd"
+    },
+    {
+      "at": "2026-12-30T09:04:43.643Z",
+      "id": 70295080,
+      "cat": "pants",
+      "comboKey": "70295080|tabriz-brick-arch|three-quarter-standing|crisp-morning-daylight",
+      "sha256": "c482bc093ef0236c3f9fcec7e1ab6c43aff6be5d1985ba2a85f2d9c969bb8a2c"
     }
   ]
 }

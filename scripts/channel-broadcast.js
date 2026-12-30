@@ -113,6 +113,10 @@ function parseArgs(argv) {
     syncBios: false,
     autoPlan: false,
     autoPublish: false,
+    cloudPublish: false,
+    probeChannels: false,
+    allowStudioFallback: false,
+    push: false,
     ids: [],
     limit: 0,
     platform: "all",
@@ -128,6 +132,10 @@ function parseArgs(argv) {
     else if (a === "--sync-bios") args.syncBios = true;
     else if (a === "--auto-plan") args.autoPlan = true;
     else if (a === "--auto-publish") args.autoPublish = true;
+    else if (a === "--cloud-publish") args.cloudPublish = true;
+    else if (a === "--probe-channels") args.probeChannels = true;
+    else if (a === "--allow-studio-fallback") args.allowStudioFallback = true;
+    else if (a === "--push") args.push = true;
     else if (a === "--normalize-photo" && argv[i + 1]) args.normalizePhoto = argv[++i];
     else if (a === "--out" && argv[i + 1]) args.out = argv[++i];
     else if (a === "--slot" && argv[i + 1]) args.slot = String(argv[++i]).toLowerCase();
@@ -945,9 +953,93 @@ async function normalizeLookPhoto(srcPath, outPath) {
 async function encodeJpeg(imgPath) {
   return sharp(imgPath)
     .rotate()
-    .resize(1280, 1350, { fit: "inside", withoutEnlargement: true })
-    .jpeg({ quality: 92, mozjpeg: true })
+    .resize(1080, 1350, { fit: "inside", withoutEnlargement: true })
+    .jpeg({ quality: 88, mozjpeg: true })
     .toBuffer();
+}
+
+async function encodeRubikaJpeg(imgPath) {
+  return sharp(imgPath)
+    .rotate()
+    .resize(1080, 1350, { fit: "inside", withoutEnlargement: true })
+    .jpeg({ quality: 82, mozjpeg: true })
+    .toBuffer();
+}
+
+async function generateLookbookViaGeminiApi(refPhotoPath, prompt) {
+  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
+  if (!apiKey) throw new Error("MISSING_GEMINI_API_KEY");
+  const models = [
+    ...new Set(
+      [
+        process.env.GEMINI_IMAGE_MODEL,
+        "gemini-3-pro-image",
+        "gemini-nano-banana-2.1",
+        "gemini-3.1-flash-image",
+        "gemini-2.5-flash-image",
+      ].filter(Boolean)
+    ),
+  ];
+  const refBuf = await sharp(refPhotoPath)
+    .rotate()
+    .resize(1080, 1350, { fit: "inside", withoutEnlargement: true })
+    .jpeg({ quality: 90 })
+    .toBuffer();
+  const b64 = refBuf.toString("base64");
+  const errors = [];
+
+  for (const model of models) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const body = {
+      contents: [
+        {
+          role: "user",
+          parts: [
+            { inline_data: { mime_type: "image/jpeg", data: b64 } },
+            { text: prompt },
+          ],
+        },
+      ],
+      generationConfig: {
+        responseModalities: ["IMAGE", "TEXT"],
+        imageConfig: { aspectRatio: "4:5" },
+      },
+    };
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const res = await httpsJson(endpoint, "POST", body, 120000);
+      if (res.status >= 200 && res.status < 300 && res.data) {
+        const parts = (((res.data.candidates || [])[0] || {}).content || {}).parts || [];
+        const imgPart = parts.find(
+          (p) => (p.inlineData && p.inlineData.data) || (p.inline_data && p.inline_data.data)
+        );
+        if (!imgPart) {
+          errors.push({ model, attempt, error: "no_image_part" });
+          break;
+        }
+        const outBuf = Buffer.from((imgPart.inlineData || imgPart.inline_data).data, "base64");
+        const meta = await sharp(outBuf).metadata();
+        if (!meta.width || !meta.height || meta.width < 400 || meta.height < 400) {
+          errors.push({ model, attempt, error: `invalid_dims_${meta.width}x${meta.height}` });
+          break;
+        }
+        return { buffer: outBuf, model, width: meta.width, height: meta.height };
+      }
+      errors.push({
+        model,
+        attempt,
+        status: res.status,
+        error: res.error || (res.data && res.data.error && res.data.error.message) || res.raw || "request_failed",
+      });
+      if ((res.status === 429 || res.status === 503) && attempt === 1) {
+        await sleep(20000);
+        continue;
+      }
+      break;
+    }
+  }
+  const err = new Error(`All Gemini image models failed: ${JSON.stringify(errors)}`);
+  err.details = errors;
+  throw err;
 }
 
 async function sendTelegram(token, chatId, jpegBuf, payload, pin = false) {
@@ -1120,12 +1212,13 @@ async function editBaleCaption(token, chatId, messageId, payload) {
   };
 }
 
-function uploadRubikaWithCurl(uploadUrl, jpegBuf, maxTimeSec = 15, connectTimeoutSec = 6) {
+function uploadRubikaWithCurl(uploadUrl, jpegBuf, maxTimeSec = 45, connectTimeoutSec = 15) {
+  const curlBin = process.platform === "win32" ? "curl.exe" : "curl";
   const tmpPath = path.join(os.tmpdir(), `ellmarrt-rubika-${process.pid}-${Date.now()}.jpg`);
   fs.writeFileSync(tmpPath, jpegBuf);
   try {
     const out = execFileSync(
-      "curl.exe",
+      curlBin,
       [
         "-4",
         "-sS",
@@ -1145,7 +1238,11 @@ function uploadRubikaWithCurl(uploadUrl, jpegBuf, maxTimeSec = 15, connectTimeou
       return { status: 200, raw: String(out).slice(0, 500) };
     }
   } catch (err) {
-    return { status: 0, error: String(err.stderr || err.message || err).slice(0, 500) };
+    return {
+      status: 0,
+      code: err.code || null,
+      error: String(err.stderr || err.message || err).slice(0, 500),
+    };
   } finally {
     try {
       fs.unlinkSync(tmpPath);
@@ -1153,17 +1250,21 @@ function uploadRubikaWithCurl(uploadUrl, jpegBuf, maxTimeSec = 15, connectTimeou
   }
 }
 
-async function sendRubika(token, chatId, jpegBuf, payload, opts = {}) {
-  const base = `https://botapi.rubika.ir/v3/${token}`;
-  const reqUpload = await httpsJson(`${base}/requestSendFile`, "POST", { type: "Image" }, 15000);
+async function requestRubikaUploadUrl(base) {
+  const reqUpload = await httpsJson(`${base}/requestSendFile`, "POST", { type: "Image" }, 20000);
   const uploadUrl = reqUpload.data && reqUpload.data.data && reqUpload.data.data.upload_url;
   const preFileId = reqUpload.data && reqUpload.data.data && reqUpload.data.data.file_id;
-  if (!uploadUrl) {
-    return { ok: false, step: "requestSendFile", error: reqUpload };
+  return { reqUpload, uploadUrl, preFileId };
+}
+
+async function uploadRubikaImage(base, jpegBuf) {
+  const uploadTimeoutMs = 45000;
+  const first = await requestRubikaUploadUrl(base);
+  if (!first.uploadUrl) {
+    return { ok: false, step: "requestSendFile", error: first.reqUpload };
   }
-  const uploadTimeoutMs = opts.retryMode ? 30000 : 12000;
   const upRes = await httpsMultipart(
-    uploadUrl,
+    first.uploadUrl,
     {},
     { file: { buffer: jpegBuf, filename: "ellmarrt.jpg", contentType: "image/jpeg" } },
     uploadTimeoutMs
@@ -1171,30 +1272,55 @@ async function sendRubika(token, chatId, jpegBuf, payload, opts = {}) {
   let fileId =
     (upRes.data && upRes.data.file_id) ||
     (upRes.data && upRes.data.data && upRes.data.data.file_id);
-  let curlFallback = null;
-  if (!fileId && (opts.retryMode || upRes.status !== 0 || process.platform === "win32")) {
-    curlFallback = uploadRubikaWithCurl(uploadUrl, jpegBuf, opts.retryMode ? 35 : 15, opts.retryMode ? 10 : 6);
-    fileId =
-      (curlFallback.data && curlFallback.data.file_id) ||
-      (curlFallback.data && curlFallback.data.data && curlFallback.data.data.file_id) ||
-      preFileId;
+  if (fileId) {
+    return { ok: true, fileId, attempt: 1, jpegBytes: jpegBuf.length, uploadHost: (() => { try { return new URL(first.uploadUrl).hostname; } catch { return null; } })() };
   }
-  if (!fileId) {
-    const vpnHint = upRes.status === 0 && (upRes.error === "TIMEOUT" || /ETIMEDOUT|ECONN/i.test(upRes.error || ""));
-    let uploadHost = null;
-    try {
-      uploadHost = new URL(uploadUrl).hostname;
-    } catch {}
-    return {
-      ok: false,
-      step: "uploadFile",
-      uploadHost,
-      jpegBytes: jpegBuf.length,
-      vpnHint,
-      error: upRes,
-      curlFallback,
-    };
+
+  // Retry with a BRAND-NEW upload_url (never reuse an expired Rubika upload URL)
+  await sleep(1500);
+  const second = await requestRubikaUploadUrl(base);
+  if (!second.uploadUrl) {
+    return { ok: false, step: "requestSendFile_retry", error: second.reqUpload, firstError: upRes };
   }
+  let retryRes = uploadRubikaWithCurl(second.uploadUrl, jpegBuf, 45, 15);
+  if (retryRes.code === "ENOENT") {
+    retryRes = await httpsMultipart(
+      second.uploadUrl,
+      {},
+      { file: { buffer: jpegBuf, filename: "ellmarrt.jpg", contentType: "image/jpeg" } },
+      uploadTimeoutMs
+    );
+  }
+  fileId =
+    (retryRes.data && retryRes.data.file_id) ||
+    (retryRes.data && retryRes.data.data && retryRes.data.data.file_id) ||
+    second.preFileId;
+  let uploadHost = null;
+  try {
+    uploadHost = new URL(second.uploadUrl).hostname;
+  } catch {}
+  if (fileId) {
+    return { ok: true, fileId, attempt: 2, jpegBytes: jpegBuf.length, uploadHost };
+  }
+  const vpnHint =
+    (upRes.status === 0 && (upRes.error === "TIMEOUT" || /ETIMEDOUT|ECONN/i.test(upRes.error || ""))) ||
+    (retryRes.status === 0 && /timed out|timeout|reset|refused/i.test(retryRes.error || ""));
+  return {
+    ok: false,
+    step: "uploadFile",
+    uploadHost,
+    jpegBytes: jpegBuf.length,
+    vpnHint,
+    error: upRes,
+    curlFallback: retryRes,
+  };
+}
+
+async function sendRubika(token, chatId, jpegBuf, payload, opts = {}) {
+  const base = `https://botapi.rubika.ir/v3/${token}`;
+  const up = await uploadRubikaImage(base, jpegBuf, opts);
+  if (!up.ok) return up;
+  const fileId = up.fileId;
   const metadata = buildRubikaMetadata(payload.plainCaption);
   let metadataOk = false;
   let sendRes = await httpsJson(`${base}/sendFile`, "POST", {
@@ -1303,8 +1429,15 @@ function commitAndPushChannelState(productId) {
     "-m",
     `chore(channels): post daily fresh lookbook ${productId}`,
   ]);
+  let rebased = false;
+  const remainingDirty = git(["status", "--porcelain"]).trim();
+  if (!remainingDirty) {
+    git(["fetch", "origin", "main"]);
+    git(["pull", "--rebase", "origin", "main"]);
+    rebased = true;
+  }
   git(["push", "origin", "main"]);
-  return { committed: true, pushed: true, head: git(["rev-parse", "HEAD"]).trim().slice(0, 8) };
+  return { committed: true, rebased, pushed: true, head: git(["rev-parse", "HEAD"]).trim().slice(0, 8) };
 }
 
 async function flushRubikaRetries(cfg, state, products, CATEGORIES, maxLetter, dryRun = false) {
@@ -1314,7 +1447,7 @@ async function flushRubikaRetries(cfg, state, products, CATEGORIES, maxLetter, d
     if (fs.existsSync(wp.photoPath)) {
       const res = dryRun
         ? { ok: true, dryRun: true }
-        : await sendRubika(cfg.rubika.token, cfg.rubika.chatId, await encodeJpeg(wp.photoPath), wp, { retryMode: true });
+        : await sendRubika(cfg.rubika.token, cfg.rubika.chatId, await encodeRubikaJpeg(wp.photoPath), wp, { retryMode: true });
       retryReport.attempted.push({ kind: "welcome", result: res });
       if (res.ok && !dryRun) {
         state.welcome.rubika = { ok: true, messageId: res.messageId || null, at: new Date().toISOString() };
@@ -1335,7 +1468,7 @@ async function flushRubikaRetries(cfg, state, products, CATEGORIES, maxLetter, d
       if (!fs.existsSync(pp.photoPath)) continue;
       const res = dryRun
         ? { ok: true, dryRun: true, photo: pp.photoPath }
-        : await sendRubika(cfg.rubika.token, cfg.rubika.chatId, await encodeJpeg(pp.photoPath), pp, { retryMode: true });
+        : await sendRubika(cfg.rubika.token, cfg.rubika.chatId, await encodeRubikaJpeg(pp.photoPath), pp, { retryMode: true });
       retryReport.attempted.push({ id: p.id, comboKey: look.comboKey || null, result: res });
       if (res.ok && !dryRun) {
         look.rubika = { ok: true, messageId: res.messageId || null, at: new Date().toISOString() };
@@ -1468,12 +1601,186 @@ function validateFreshPhoto(p, photoPath, state, requireFresh) {
     },
   };
 
-  if (!args.dryRun) {
+  if (!args.dryRun && !args.probeChannels) {
     for (const t of targets) {
       if (!cfg[t].token) {
         console.error(`Missing token for platform "${t}". Set env vars or ${ENV_FALLBACK}`);
         process.exit(1);
       }
+    }
+  }
+
+  if (args.probeChannels) {
+    const probe = { action: "probe-channels", at: new Date().toISOString(), telegram: {}, bale: {}, rubika: {} };
+    const timed = async (fn) => {
+      const t0 = Date.now();
+      const res = await fn();
+      return { elapsedMs: Date.now() - t0, ...res };
+    };
+
+    if (cfg.telegram.token) {
+      probe.telegram = await timed(async () => {
+        const me = await httpsJson(`https://api.telegram.org/bot${cfg.telegram.token}/getMe`, "GET", null, 15000);
+        const chat = await httpsJson(`https://api.telegram.org/bot${cfg.telegram.token}/getChat`, "POST", { chat_id: cfg.telegram.chatId }, 15000);
+        const ok = Boolean(me.data && me.data.ok && chat.data && chat.data.ok);
+        return {
+          ok,
+          meStatus: me.status,
+          meOk: Boolean(me.data && me.data.ok),
+          botUsername: (me.data && me.data.result && me.data.result.username) || null,
+          chatStatus: chat.status,
+          chatOk: Boolean(chat.data && chat.data.ok),
+          chatUsername: (chat.data && chat.data.result && chat.data.result.username) || null,
+          error: ok ? null : { me: me.error || (me.data && me.data.description), chat: chat.error || (chat.data && chat.data.description) },
+        };
+      });
+    } else {
+      probe.telegram = { ok: false, error: "MISSING_TOKEN" };
+    }
+
+    if (cfg.bale.token) {
+      probe.bale = await timed(async () => {
+        const me = await httpsJson(`https://tapi.bale.ai/bot${cfg.bale.token}/getMe`, "GET", null, 15000);
+        const chat = await httpsJson(`https://tapi.bale.ai/bot${cfg.bale.token}/getChat`, "POST", { chat_id: cfg.bale.chatId }, 15000);
+        const cnt = await httpsJson(`https://tapi.bale.ai/bot${cfg.bale.token}/getChatMemberCount`, "POST", { chat_id: cfg.bale.chatId }, 15000);
+        const ok = Boolean(me.data && me.data.ok && chat.data && chat.data.ok);
+        return {
+          ok,
+          meStatus: me.status,
+          meOk: Boolean(me.data && me.data.ok),
+          botUsername: (me.data && me.data.result && me.data.result.username) || null,
+          chatStatus: chat.status,
+          chatOk: Boolean(chat.data && chat.data.ok),
+          chatUsername: (chat.data && chat.data.result && chat.data.result.username) || null,
+          memberCount: (cnt.data && cnt.data.ok && cnt.data.result) || null,
+          error: ok ? null : { me: me.error || (me.data && me.data.description), chat: chat.error || (chat.data && chat.data.description) },
+        };
+      });
+    } else {
+      probe.bale = { ok: false, error: "MISSING_TOKEN" };
+    }
+
+    if (cfg.rubika.token) {
+      probe.rubika = await timed(async () => {
+        const base = `https://botapi.rubika.ir/v3/${cfg.rubika.token}`;
+        const me = await httpsJson(`${base}/getMe`, "POST", {}, 20000);
+        const chat = await httpsJson(`${base}/getChat`, "POST", { chat_id: cfg.rubika.chatId }, 20000);
+        const heroPath = path.join(ROOT, "assets", "img", "hero-campaign-1600.webp");
+        let uploadProbe = { ok: false, error: "MISSING_HERO_IMAGE" };
+        if (fs.existsSync(heroPath)) {
+          const jpg = await encodeRubikaJpeg(heroPath);
+          uploadProbe = await uploadRubikaImage(base, jpg);
+        }
+        const ok = Boolean(
+          me.data && me.data.status === "OK" &&
+          chat.data && chat.data.status === "OK" &&
+          uploadProbe.ok
+        );
+        return {
+          ok,
+          meStatus: me.status,
+          meOk: Boolean(me.data && me.data.status === "OK"),
+          botUsername: (me.data && me.data.data && me.data.data.bot && me.data.data.bot.username) || null,
+          chatStatus: chat.status,
+          chatOk: Boolean(chat.data && chat.data.status === "OK"),
+          chatUsername: (chat.data && chat.data.data && chat.data.data.chat && chat.data.data.chat.username) || null,
+          uploadOk: Boolean(uploadProbe.ok),
+          uploadAttempt: uploadProbe.attempt || null,
+          uploadHost: uploadProbe.uploadHost || null,
+          jpegBytes: uploadProbe.jpegBytes || null,
+          uploadError: uploadProbe.ok ? null : { step: uploadProbe.step, vpnHint: Boolean(uploadProbe.vpnHint), error: uploadProbe.error, curlFallback: uploadProbe.curlFallback || null },
+        };
+      });
+    } else {
+      probe.rubika = { ok: false, error: "MISSING_TOKEN" };
+    }
+
+    console.log(JSON.stringify(probe, null, 2));
+    if (!probe.telegram.ok || !probe.bale.ok) process.exitCode = 1;
+    return;
+  }
+
+  let cloudMeta = null;
+  if (args.cloudPublish) {
+    const plan = planNext(products, CATEGORIES, state, {
+      forcedId: args.ids.length ? args.ids[0] : null,
+      slot: args.slot,
+    });
+    const hasGeminiKey = Boolean((process.env.GEMINI_API_KEY || "").trim());
+    if (hasGeminiKey) {
+      let gen;
+      try {
+        gen = await generateLookbookViaGeminiApi(plan.referencePhoto, plan.imagePrompt);
+      } catch (err) {
+        console.log(
+          JSON.stringify(
+            {
+              ok: false,
+              action: "cloud-publish",
+              id: plan.id,
+              comboKey: plan.comboKey,
+              error: err.message,
+              details: err.details || null,
+            },
+            null,
+            2
+          )
+        );
+        process.exit(1);
+      }
+      const tmpRaw = path.join(os.tmpdir(), `ellmarrt-cloud-gen-${process.pid}-${Date.now()}.bin`);
+      fs.writeFileSync(tmpRaw, gen.buffer);
+      try {
+        await normalizeLookPhoto(tmpRaw, plan.suggestedOutputPathRel);
+      } finally {
+        try {
+          fs.unlinkSync(tmpRaw);
+        } catch {}
+      }
+      args.ids = [Number(plan.id)];
+      args.photo = plan.suggestedOutputPathRel;
+      args.combo = plan.comboKey;
+      args.requireFreshPhoto = true;
+      args.platform = "all";
+      cloudMeta = { mode: "gemini_generated", model: gen.model, comboKey: plan.comboKey, id: plan.id };
+    } else if (args.allowStudioFallback) {
+      const entry = state.products[String(plan.id)] || {};
+      const alreadyAll = targets.every((t) => entry[t] && entry[t].ok);
+      if (alreadyAll) {
+        console.log(
+          JSON.stringify(
+            {
+              ok: true,
+              skipped: true,
+              reason: "ALL_STUDIO_PRODUCTS_ALREADY_POSTED",
+              id: plan.id,
+            },
+            null,
+            2
+          )
+        );
+        return;
+      }
+      args.ids = [Number(plan.id)];
+      args.photo = plan.referencePhotoRel;
+      args.combo = null;
+      args.requireFreshPhoto = false;
+      args.platform = "all";
+      cloudMeta = { mode: "studio_fallback", id: plan.id };
+    } else {
+      console.log(
+        JSON.stringify(
+          {
+            ok: false,
+            skipped: true,
+            reason: "MISSING_GEMINI_API_KEY",
+            message: "Set GEMINI_API_KEY secret to generate Nano Banana Pro lookbook photos in the cloud without lowering quality.",
+          },
+          null,
+          2
+        )
+      );
+      return;
     }
   }
 
@@ -1597,6 +1904,13 @@ function validateFreshPhoto(p, photoPath, state, requireFresh) {
       process.exit(1);
     }
     const retryReport = await flushRubikaRetries(cfg, state, products, CATEGORIES, maxLetter, args.dryRun);
+    if (args.push && !args.dryRun) {
+      try {
+        retryReport.git = commitAndPushChannelState("rubika-flush");
+      } catch (err) {
+        retryReport.git = { committed: false, error: err.message };
+      }
+    }
     console.log(JSON.stringify(retryReport, null, 2));
     if (
       retryReport.abortedEarly ||
@@ -1607,11 +1921,12 @@ function validateFreshPhoto(p, photoPath, state, requireFresh) {
     return;
   }
 
-  const report = { dryRun: args.dryRun, welcome: null, products: [] };
+  const report = { dryRun: args.dryRun, cloudMeta, welcome: null, products: [] };
 
   if (args.welcome) {
     const wp = buildWelcomePayload(products, maxLetter);
     const jpegBuf = await encodeJpeg(wp.photoPath);
+    const rubikaBuf = targets.includes("rubika") ? await encodeRubikaJpeg(wp.photoPath) : jpegBuf;
     const row = { action: "welcome", photoPath: path.relative(ROOT, wp.photoPath), results: {} };
     if (args.dryRun) {
       row.previewCaption = wp.plainCaption;
@@ -1627,7 +1942,7 @@ function validateFreshPhoto(p, photoPath, state, requireFresh) {
             ? await sendTelegram(cfg.telegram.token, cfg.telegram.chatId, jpegBuf, wp, true)
             : t === "bale"
               ? await sendBale(cfg.bale.token, cfg.bale.chatId, jpegBuf, wp, true)
-              : await sendRubika(cfg.rubika.token, cfg.rubika.chatId, jpegBuf, wp);
+              : await sendRubika(cfg.rubika.token, cfg.rubika.chatId, rubikaBuf, wp);
         row.results[t] = r;
         if (r.ok) state.welcome[t] = { ok: true, messageId: r.messageId || null, at: new Date().toISOString() };
       }
@@ -1691,6 +2006,7 @@ function validateFreshPhoto(p, photoPath, state, requireFresh) {
 
     const isFreshCustomLook = Boolean(args.photo && !(state.postedImageHashes || []).includes(photoSha256));
     const jpegBuf = await encodeJpeg(pp.photoPath);
+    const rubikaBuf = targets.includes("rubika") ? await encodeRubikaJpeg(pp.photoPath) : jpegBuf;
     const entry = state.products[String(p.id)] || { title: shortTitle(p), looks: [] };
     if (!Array.isArray(entry.looks)) entry.looks = [];
     const relPhoto = path.relative(ROOT, pp.photoPath).replace(/\\/g, "/");
@@ -1728,7 +2044,7 @@ function validateFreshPhoto(p, photoPath, state, requireFresh) {
             ? await sendTelegram(cfg.telegram.token, cfg.telegram.chatId, jpegBuf, pp, false)
             : t === "bale"
               ? await sendBale(cfg.bale.token, cfg.bale.chatId, jpegBuf, pp, false)
-              : await sendRubika(cfg.rubika.token, cfg.rubika.chatId, jpegBuf, pp);
+              : await sendRubika(cfg.rubika.token, cfg.rubika.chatId, rubikaBuf, pp);
         row.results[t] = r;
         lookRecord[t] = r.ok
           ? { ok: true, messageId: r.messageId || null, at: new Date().toISOString() }
@@ -1764,14 +2080,14 @@ function validateFreshPhoto(p, photoPath, state, requireFresh) {
     report.products.push(row);
   }
 
-  if (args.autoPublish && !args.dryRun) {
-    if (report.products[0] && report.products[0].results && report.products[0].results.rubika && report.products[0].results.rubika.ok) {
-      report.rubikaFlush = await flushRubikaRetries(cfg, state, products, CATEGORIES, maxLetter, false);
-    }
-    try {
-      report.git = commitAndPushChannelState(args.ids[0]);
-    } catch (err) {
-      report.git = { committed: false, error: err.message };
+  if ((args.autoPublish || args.cloudPublish) && !args.dryRun) {
+    report.rubikaFlush = await flushRubikaRetries(cfg, state, products, CATEGORIES, maxLetter, false);
+    if (args.autoPublish || args.push) {
+      try {
+        report.git = commitAndPushChannelState(args.ids[0]);
+      } catch (err) {
+        report.git = { committed: false, error: err.message };
+      }
     }
   }
 
