@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T09:03:04.535Z",
+  "updatedAt": "2026-12-30T08:44:17.892Z",
   "welcome": {
     "telegram": {
       "ok": true,
@@ -133,6 +133,43 @@
         "messageId": "2011117937662136775",
         "at": "2026-12-18T18:42:07.654Z"
       }
+    },
+    "65851800": {
+      "title": "هودی سه‌نخ باکسی نایک مردانه",
+      "looks": [
+        {
+          "at": "2026-12-30T08:43:52.130Z",
+          "comboKey": "65851800|warm-plaster-showroom|relaxed-seated|warm-late-afternoon",
+          "sha256": "b921cc4850431c893b631692fffe7a04c9581f8da2fa1f68982a08d78b7c83fd",
+          "photoFile": ".cache/channel-looks/65851800-2026-12-29-evening.webp",
+          "telegram": {
+            "ok": true,
+            "messageId": 19,
+            "at": "2026-12-30T08:43:55.860Z"
+          },
+          "bale": {
+            "ok": true,
+            "messageId": 14,
+            "at": "2026-12-30T08:43:59.789Z"
+          },
+          "rubika": {
+            "ok": false,
+            "step": "uploadFile",
+            "vpnHint": true
+          }
+        }
+      ],
+      "telegram": {
+        "ok": true,
+        "messageId": 19,
+        "at": "2026-12-30T08:43:55.860Z"
+      },
+      "bale": {
+        "ok": true,
+        "messageId": 14,
+        "at": "2026-12-30T08:43:59.789Z"
+      },
+      "postedAt": "2026-12-30T08:44:17.891Z"
     },
     "65852930": {
       "title": "ست ورزشی غواصی مردانه",
@@ -318,7 +355,8 @@
     "b34c9524e0864136809c9f488a2f45044d217d6d01be475f0b4e3c5199f22f5f",
     "0c9f7d3ba71e2af3236cf4f031d378c8ce77fcf82edd87445c19a4e921802f3a",
     "100868315bd6940553e20ad5fdf8d41454f136357513df600ff193fff61af5e9",
-    "ea027e8eccabc617187fb58af33684fee317386736cbb01d8b84ad40ec695070"
+    "ea027e8eccabc617187fb58af33684fee317386736cbb01d8b84ad40ec695070",
+    "b921cc4850431c893b631692fffe7a04c9581f8da2fa1f68982a08d78b7c83fd"
   ],
   "usedCombos": [
     "60937967|warm-plaster-showroom|three-quarter-standing|crisp-morning-daylight",
@@ -326,7 +364,8 @@
     "60467399|travertine-gallery-steps|relaxed-seated|warm-late-afternoon",
     "50436324|valiasr-boutique-terrace|mid-shot-detail|soft-overcast-diffused",
     "65852930|concrete-loft-daylight|three-quarter-standing|crisp-morning-daylight",
-    "68948864|dark-slate-studio|three-quarter-standing|crisp-morning-daylight"
+    "68948864|dark-slate-studio|three-quarter-standing|crisp-morning-daylight",
+    "65851800|warm-plaster-showroom|relaxed-seated|warm-late-afternoon"
   ],
   "recentPosts": [
     {
@@ -370,6 +409,13 @@
       "cat": "pants",
       "comboKey": "68948864|dark-slate-studio|three-quarter-standing|crisp-morning-daylight",
       "sha256": "ea027e8eccabc617187fb58af33684fee317386736cbb01d8b84ad40ec695070"
+    },
+    {
+      "at": "2026-12-30T08:43:52.130Z",
+      "id": 65851800,
+      "cat": "sweat",
+      "comboKey": "65851800|warm-plaster-showroom|relaxed-seated|warm-late-afternoon",
+      "sha256": "b921cc4850431c893b631692fffe7a04c9581f8da2fa1f68982a08d78b7c83fd"
     }
   ]
 }
