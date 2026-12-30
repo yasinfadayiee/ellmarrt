@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T09:08:52.980Z",
+  "updatedAt": "2026-12-30T17:03:01.185Z",
   "welcome": {
     "telegram": {
       "ok": true,
@@ -59,6 +59,48 @@
         "messageId": "2025432220717136775",
         "at": "2026-12-30T09:03:51.956Z"
       }
+    },
+    "60209573": {
+      "title": "ست بلوز و شلوار یقه‌دار مردانه",
+      "looks": [
+        {
+          "at": "2026-12-30T17:01:17.385Z",
+          "comboKey": "60209573|cobblestone-tabriz-alley|relaxed-seated|warm-late-afternoon",
+          "sha256": "bb9a9263944a93721662b21ab67556c9ff8518fc199f0c230bf99c086a99805b",
+          "photoFile": ".cache/channel-looks/60209573-2026-12-30-evening.webp",
+          "telegram": {
+            "ok": true,
+            "messageId": 21,
+            "at": "2026-12-30T17:01:18.924Z"
+          },
+          "bale": {
+            "ok": true,
+            "messageId": 16,
+            "at": "2026-12-30T17:01:24.791Z"
+          },
+          "rubika": {
+            "ok": true,
+            "messageId": "2025908444412136775",
+            "at": "2026-12-30T17:02:10.028Z"
+          }
+        }
+      ],
+      "telegram": {
+        "ok": true,
+        "messageId": 21,
+        "at": "2026-12-30T17:01:18.924Z"
+      },
+      "bale": {
+        "ok": true,
+        "messageId": 16,
+        "at": "2026-12-30T17:01:24.791Z"
+      },
+      "rubika": {
+        "ok": true,
+        "messageId": "2025908444412136775",
+        "at": "2026-12-30T17:02:10.028Z"
+      },
+      "postedAt": "2026-12-30T17:02:10.028Z"
     },
     "60467399": {
       "title": "پولوشرت کبریتی یقه سفید مردانه",
@@ -205,9 +247,9 @@
             "at": "2026-12-27T09:02:21.559Z"
           },
           "rubika": {
-            "ok": false,
-            "step": "uploadFile",
-            "vpnHint": true
+            "ok": true,
+            "messageId": "2025908444697136775",
+            "at": "2026-12-30T17:02:37.345Z"
           }
         }
       ],
@@ -221,7 +263,12 @@
         "messageId": 12,
         "at": "2026-12-27T09:02:21.559Z"
       },
-      "postedAt": "2026-12-27T09:02:45.186Z"
+      "postedAt": "2026-12-27T09:02:45.186Z",
+      "rubika": {
+        "ok": true,
+        "messageId": "2025908444697136775",
+        "at": "2026-12-30T17:02:37.345Z"
+      }
     },
     "68948864": {
       "title": "شلوار اسلش مازراتی دبل مردانه",
@@ -418,7 +465,12 @@
         "messageId": 7,
         "at": "2026-12-18T14:40:27.193Z"
       },
-      "postedAt": "2026-12-18T14:40:49.001Z"
+      "postedAt": "2026-12-18T14:40:49.001Z",
+      "rubika": {
+        "ok": true,
+        "messageId": "2025908444955136775",
+        "at": "2026-12-30T17:03:01.185Z"
+      }
     }
   },
   "postedImageHashes": [
@@ -429,7 +481,8 @@
     "100868315bd6940553e20ad5fdf8d41454f136357513df600ff193fff61af5e9",
     "ea027e8eccabc617187fb58af33684fee317386736cbb01d8b84ad40ec695070",
     "b921cc4850431c893b631692fffe7a04c9581f8da2fa1f68982a08d78b7c83fd",
-    "c482bc093ef0236c3f9fcec7e1ab6c43aff6be5d1985ba2a85f2d9c969bb8a2c"
+    "c482bc093ef0236c3f9fcec7e1ab6c43aff6be5d1985ba2a85f2d9c969bb8a2c",
+    "bb9a9263944a93721662b21ab67556c9ff8518fc199f0c230bf99c086a99805b"
   ],
   "usedCombos": [
     "60937967|warm-plaster-showroom|three-quarter-standing|crisp-morning-daylight",
@@ -439,7 +492,8 @@
     "65852930|concrete-loft-daylight|three-quarter-standing|crisp-morning-daylight",
     "68948864|dark-slate-studio|three-quarter-standing|crisp-morning-daylight",
     "65851800|warm-plaster-showroom|relaxed-seated|warm-late-afternoon",
-    "70295080|tabriz-brick-arch|three-quarter-standing|crisp-morning-daylight"
+    "70295080|tabriz-brick-arch|three-quarter-standing|crisp-morning-daylight",
+    "60209573|cobblestone-tabriz-alley|relaxed-seated|warm-late-afternoon"
   ],
   "recentPosts": [
     {
@@ -497,6 +551,13 @@
       "cat": "pants",
       "comboKey": "70295080|tabriz-brick-arch|three-quarter-standing|crisp-morning-daylight",
       "sha256": "c482bc093ef0236c3f9fcec7e1ab6c43aff6be5d1985ba2a85f2d9c969bb8a2c"
+    },
+    {
+      "at": "2026-12-30T17:01:17.385Z",
+      "id": 60209573,
+      "cat": "sweat",
+      "comboKey": "60209573|cobblestone-tabriz-alley|relaxed-seated|warm-late-afternoon",
+      "sha256": "bb9a9263944a93721662b21ab67556c9ff8518fc199f0c230bf99c086a99805b"
     }
   ]
 }
