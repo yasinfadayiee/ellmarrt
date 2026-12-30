@@ -597,7 +597,8 @@
 - سایزهای موجود: L، XL، 2XL
 - رنگ‌های موجود: سفید، کرمی
 - اندازه‌های واقعی (سانتی‌متر): L: عرض سینه ۵۸، عرض شانه ۵۷، قد آستین ۶۰، قد ۷۴ | XL: عرض سینه ۶۱، عرض شانه ۶۴، قد آستین ۶۰، قد ۷۳ | 2XL: عرض سینه ۶۸، عرض شانه ۶۴، قد آستین ۶۱، قد ۷۴
-- تصویر اصلی: https://ellmarrt.ir/assets/p/65851800-960.webp
+- تصویر اصلی: https://ellmarrt.ir/assets/p/65851800-k0-960.webp
+- نقشه تصاویر اختصاصی هر رنگ: سفید: https://ellmarrt.ir/assets/p/65851800-k0-960.webp | کرمی: https://ellmarrt.ir/assets/p/65851800-k1-960.webp
 - لینک صفحه: https://ellmarrt.ir/p/65851800/
 - لینک خرید باسلام: https://basalam.com/piraysh/product/65851800
 
@@ -672,7 +673,8 @@
 - سایزهای موجود: XL، 2XL، 3XL
 - رنگ‌های موجود: مشکی، یشمی، سفید، کرمی
 - اندازه‌های واقعی (سانتی‌متر): XL: عرض شانه ۵۱ | 2XL: عرض شانه ۵۳
-- تصویر اصلی: https://ellmarrt.ir/assets/p/60467399-960.webp
+- تصویر اصلی: https://ellmarrt.ir/assets/p/60467399-k0-960.webp
+- نقشه تصاویر اختصاصی هر رنگ: مشکی: https://ellmarrt.ir/assets/p/60467399-k0-960.webp | یشمی: https://ellmarrt.ir/assets/p/60467399-k1-960.webp | سفید: https://ellmarrt.ir/assets/p/60467399-k2-960.webp | کرمی: https://ellmarrt.ir/assets/p/60467399-k3-960.webp
 - ویدیوی واقعی حجره: https://statics.basalam.com/public-256/video/product/X6zxOW/09-27/4JVlUKf4cQWbKA9aOcfTzTH0J0xtLnLsFTycH5lthmE5ae8Jl6.mov_480X640_1500K.mov
 - امتیاز خریداران: ۵ از ۵ (۱ نظر)
 - لینک صفحه: https://ellmarrt.ir/p/60467399/
@@ -830,7 +832,7 @@
 - سایزهای موجود: XL، 2XL
 - رنگ‌های موجود: نسکافه‌ای، طوسی
 - تصویر اصلی: https://ellmarrt.ir/assets/p/54116388-k0-960.webp
-- نقشه تصاویر اختصاصی هر رنگ: نسکافه‌ای: https://ellmarrt.ir/assets/p/54116388-k0-960.webp | طوسی: https://ellmarrt.ir/assets/p/54116388-k1-960.webp
+- نقشه تصاویر اختصاصی هر رنگ: نسکافه‌ای: https://ellmarrt.ir/assets/p/54116388-k0-960.webp
 - ویدیوی واقعی حجره: https://statics.basalam.com/public-232/video/product/X6zxOW/08-07/AnZ0clvTwAbKMgu5QX2Zs2K0GWIPG8XX9OsUxdYYkiNinqg0qn.mp4_480X640_1500K.mp4
 - لینک صفحه: https://ellmarrt.ir/p/54116388/
 - لینک خرید باسلام: https://basalam.com/piraysh/product/54116388

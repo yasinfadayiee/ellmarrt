@@ -1,0 +1,99 @@
+{
+  "hero": {
+    "60937967": { "src": "assets/p/60937967-g1.webp", "fit": "cover" },
+    "65851800": { "src": "assets/p/65851800-g4.webp", "fit": "cover" },
+    "62560754": { "src": "assets/p/62560754-g0.webp", "fit": "contain" }
+  },
+  "colors": {
+    "42724724": { "سبز": "src-images/gemini/colors/42724724-k0.webp" },
+    "43999644": {
+      "سفید": "src-images/gemini/colors/43999644-k0.webp",
+      "مشکی": "src-images/gemini/colors/43999644-k1.webp",
+      "مشکی سفید": "src-images/gemini/colors/43999644-k3.webp"
+    },
+    "46295449": {
+      "کرمی": "src-images/gemini/colors/46295449-k0.webp",
+      "طوسی": "src-images/gemini/colors/46295449-k1.webp"
+    },
+    "49701761": {
+      "مشکی": "src-images/gemini/colors/49701761-k0.webp",
+      "یشمی": "src-images/gemini/colors/49701761-jade.webp"
+    },
+    "50425812": { "سرمه‌ای": "src-images/gemini/colors/50425812-k0.webp" },
+    "53718702": {
+      "مشکی": "src-images/gemini/colors/53718702-k0.webp",
+      "سفید": "src-images/gemini/colors/53718702-k1.webp",
+      "کرمی": "src-images/gemini/colors/53718702-k2.webp",
+      "کله‌غازی": "src-images/gemini/colors/53718702-k3.webp"
+    },
+    "53762676": {
+      "استخوانی": "src-images/gemini/colors/53762676-k0.webp",
+      "یشمی": "src-images/gemini/colors/53762676-k1.webp",
+      "کرمی": "src-images/gemini/colors/53762676-k2.webp"
+    },
+    "54116388": { "نسکافه‌ای": "src-images/gemini/colors/54116388-nescafe.webp" },
+    "54125344": {
+      "یشمی": "src-images/gemini/colors/54125344-k0.webp",
+      "سبز ساقه‌ای": "src-images/gemini/colors/54125344-k1.webp"
+    },
+    "54126455": { "سبز ساقه‌ای": "src-images/gemini/colors/54126455-stem-green.webp" },
+    "55720135": {
+      "مشکی": "src-images/gemini/colors/55720135-k0.webp",
+      "سفید": "src-images/gemini/colors/55720135-k1.webp"
+    },
+    "58897534": {
+      "سبز": "src-images/gemini/colors/58897534-k0.webp",
+      "نارنجی": "src-images/gemini/colors/58897534-k1.webp",
+      "سرمه‌ای": "src-images/gemini/colors/58897534-k2.webp"
+    },
+    "60094668": {
+      "سفید": "src-images/gemini/colors/60094668-k0.webp",
+      "مشکی": "src-images/gemini/colors/60094668-k1.webp",
+      "هوایی": "src-images/gemini/colors/60094668-sky.webp"
+    },
+    "60191258": {
+      "سفید": "src-images/gemini/colors/60191258-k0.webp",
+      "پسته‌ای": "src-images/gemini/colors/60191258-k1.webp",
+      "آبی": "src-images/gemini/colors/60191258-k2.webp",
+      "هوایی": "src-images/gemini/colors/60191258-k3.webp"
+    },
+    "60192679": {
+      "سفید": "src-images/gemini/colors/60192679-white.webp",
+      "مشکی": "src-images/gemini/colors/60192679-black.webp",
+      "آبی": "src-images/gemini/colors/60192679-blue.webp",
+      "هوایی": "src-images/gemini/colors/60192679-sky.webp",
+      "پسته‌ای": "src-images/gemini/colors/60192679-pistachio.webp"
+    },
+    "60209573": { "مشکی": "src-images/gemini/colors/60209573-k0.webp" },
+    "60467399": {
+      "مشکی": "src-images/gemini/colors/60467399-black.webp",
+      "یشمی": "src-images/gemini/colors/60467399-jade.webp",
+      "سفید": "src-images/gemini/colors/60467399-white.webp",
+      "کرمی": "src-images/gemini/colors/60467399-cream.webp"
+    },
+    "60211729": {
+      "سفید": "src-images/gemini/colors/60211729-k0.webp",
+      "مشکی": "src-images/gemini/colors/60211729-k1.webp",
+      "نارنجی": "src-images/gemini/colors/60211729-k2.webp",
+      "یشمی": "src-images/gemini/colors/60211729-k3.webp"
+    },
+    "60212610": {
+      "مشکی": "src-images/gemini/colors/60212610-k0.webp",
+      "سفید": "src-images/gemini/colors/60212610-k1.webp",
+      "یشمی": "src-images/gemini/colors/60212610-k2.webp",
+      "نارنجی": "src-images/gemini/colors/60212610-k3.webp"
+    },
+    "60937967": {
+      "طوسی": "assets/p/60937967-g1.webp",
+      "مشکی": "assets/p/60937967-g0.webp"
+    },
+    "65851800": {
+      "سفید": "assets/p/65851800-g4.webp",
+      "کرمی": "assets/p/65851800-g2.webp"
+    },
+    "70297648": {
+      "یشمی": "src-images/gemini/colors/70297648-k0.webp",
+      "سدری": "src-images/gemini/colors/70297648-k1.webp"
+    }
+  }
+}

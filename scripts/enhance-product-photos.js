@@ -7,7 +7,8 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const https = require("node:https");
-const { load, colorsOf } = require("./catalog");
+const crypto = require("node:crypto");
+const { load, colorsOf, parseVariant } = require("./catalog");
 const { overrides } = require("./overrides");
 const COLOR_NAMES = require("../data/color-names");
 
@@ -20,6 +21,22 @@ const GEM = path.join(ROOT, "src-images", "gemini");
 const GEM_COLORS = path.join(GEM, "colors");
 const ORIG = path.join(ROOT, "src-images", "orig");
 const QUEUE_FILE = path.join(ROOT, "data", "photo-queue.json");
+const COLOR_PHOTOS_FILE = path.join(ROOT, "data", "color-photos.json");
+
+function readColorPhotos() {
+  if (!fs.existsSync(COLOR_PHOTOS_FILE)) return { hero: {}, colors: {} };
+  try {
+    const parsed = JSON.parse(fs.readFileSync(COLOR_PHOTOS_FILE, "utf8"));
+    return { hero: parsed.hero || {}, colors: parsed.colors || {} };
+  } catch {
+    return { hero: {}, colors: {} };
+  }
+}
+
+function writeColorPhotos(cp) {
+  fs.mkdirSync(path.dirname(COLOR_PHOTOS_FILE), { recursive: true });
+  fs.writeFileSync(COLOR_PHOTOS_FILE, JSON.stringify(cp, null, 2) + "\n");
+}
 const UA = { "user-agent": "Mozilla/5.0 (compatible; ellmarrt-photo-enhancer/1.0; +https://ellmarrt.ir)" };
 
 const BACKDROPS = [
@@ -107,6 +124,7 @@ function findMissingPhotos({ includeOutOfStock = false, idFilter = null } = {}) 
   const { products, all } = load();
   const scanList = (all || products).filter((p) => !p.hidden);
   const ovProducts = (overrides && overrides.products) || {};
+  const colorPhotos = readColorPhotos();
   const missingHero = [];
   const missingColors = [];
 
@@ -120,22 +138,32 @@ function findMissingPhotos({ includeOutOfStock = false, idFilter = null } = {}) 
     const origUrl = raw && raw.photo && raw.photo.original ? raw.photo.original : null;
 
     const hasMainOverride = Boolean(OI.main && fs.existsSync(path.join(ROOT, OI.main)));
+    const heroCfg = colorPhotos.hero && colorPhotos.hero[String(p.id)];
+    const hasHeroManifest = Boolean(heroCfg && heroCfg.src && fs.existsSync(path.join(ROOT, heroCfg.src)));
     const hasGeminiHero = fs.existsSync(path.join(GEM, `${p.id}.webp`));
 
     const cols = raw ? colorsOf(raw) : p.colors || [];
+    const inStockColors = new Set(
+      raw
+        ? (raw.variants || []).map(parseVariant).filter((v) => v.color && v.stock > 0).map((v) => v.color)
+        : (p.variants || []).filter((v) => v.color && v.stock > 0).map((v) => v.color)
+    );
+    const cpCols = (colorPhotos.colors && colorPhotos.colors[String(p.id)]) || {};
     const prodMissingColors = [];
     if (cols.length >= 2) {
       cols.forEach((colorName, idx) => {
+        if (!inStockColors.has(colorName)) return;
         const upRel = OI.colors && OI.colors[colorName];
         const hasColOverride = Boolean(upRel && fs.existsSync(path.join(ROOT, upRel)));
-        const hasColGemini = fs.existsSync(path.join(GEM_COLORS, `${p.id}-k${idx}.webp`));
-        if (!hasColOverride && !hasColGemini) {
+        const mappedRel = cpCols[colorName];
+        const hasColMapped = Boolean(mappedRel && fs.existsSync(path.join(ROOT, mappedRel)));
+        if (!hasColOverride && !hasColMapped) {
           prodMissingColors.push({ index: idx, color: colorName, prompt: buildColorPrompt(p, colorName) });
         }
       });
     }
 
-    if (!hasMainOverride && !hasGeminiHero) {
+    if (!hasMainOverride && !hasHeroManifest && !hasGeminiHero) {
       missingHero.push({
         id: p.id,
         title: p.title,
@@ -373,11 +401,16 @@ async function runEnhance(opts = {}) {
         if (colorBudget <= 0) break;
         try {
           const { buffer, model } = await callGeminiImage(apiKey, baseHero, c.prompt);
-          const dst = path.join(GEM_COLORS, `${group.id}-k${c.index}.webp`);
+          const colorHash = crypto.createHash("md5").update(c.color).digest("hex").slice(0, 6);
+          const dst = path.join(GEM_COLORS, `${group.id}-c-${colorHash}.webp`);
           await saveNormalizedWebp(buffer, dst);
+          const cp = readColorPhotos();
+          cp.colors[String(group.id)] = cp.colors[String(group.id)] || {};
+          cp.colors[String(group.id)][c.color] = path.relative(ROOT, dst).replace(/\\/g, "/");
+          writeColorPhotos(cp);
           generatedColors++;
           colorBudget--;
-          console.log(`Generated color ${group.id}-k${c.index} (${c.color}) via ${model}`);
+          console.log(`Generated color ${group.id} (${c.color}) -> ${path.relative(ROOT, dst)} via ${model}`);
         } catch (err) {
           console.warn(`Skipped color ${group.id}-k${c.index} (${c.color}):`, err.message);
         }
