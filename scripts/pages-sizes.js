@@ -4,6 +4,7 @@
 // Nothing here is typed by hand per page: weights/heights come from SIZE_ROWS (same table as /size-guide/),
 // measurements from measures() (the seller's own chart), products and prices from the live catalogue.
 const { measures } = require("./measures");
+const { priceBreakdown, WHOLESALE_MIN_QTY } = require("./pricing");
 
 module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, liveSizes, sizer, SIZE_ROWS, STORE, fa, fa0, guideLinksFor, discountPct, esc, hasOffers, I, short, fillSizes, compactLiveSizes, pillarDimCell, sizeReviewsSection, isHubRouteLive, sizeSpanHtml }) => {
   const SHOE_WIDTH_CM = { "41": "9.75", "42": "10.10", "43": "10.25", "44": "10.45", "45": "10.65" };
@@ -153,7 +154,13 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
     const copySizeText = fillSizes ? fillSizes(ctx, rawCopySizeText) : rawCopySizeText;
     return layout(ctx, {
       path,
-      title: ["2XL", "3XL"].includes(s) ? `سایز ${s} (${alias[0]}) چند کیلو است؟ ${alias[0]} چه سایزی است مردانه` : `سایز ${s} چند کیلو است؟ جدول وزن و قد سایز ${s} مردانه`,
+      title: s === "XL"
+        ? `سایز XL چند کیلو است؟ وزن ${range(w)} کیلو + جدول و مدل‌ها`
+        : s === "2XL"
+          ? `سایز 2XL (XXL) چند کیلو است؟ وزن ${range(w)} کیلو + جدول`
+          : s === "3XL"
+            ? `سایز 3XL (XXXL) چند کیلو است؟ وزن ${range(w)} کیلو + جدول`
+            : `سایز ${s} چند کیلو است؟ جدول وزن و قد سایز ${s} مردانه`,
       desc: `سایز ${s} مردانه برای وزن حدود ${range(w)} کیلو و قد ${range(h)} سانتی‌متر است.${ch ? ` عرض سینه ${s} در مدل‌های ما ${ch[0] === ch[1] ? fa0(ch[0]) : `${fa0(ch[0])} تا ${fa0(ch[1])}`} سانت.` : ""}${list.length ? ` ${fa(list.length)} مدل موجود در سایز ${s}.` : ""}`,
       schema: [crumbSchema(ctx, items), faqSchema(qa), ...(list.length ? [itemList(ctx, list, { name: `مدل‌های موجود سایز ${s} مردانه در المارت`, path })] : [])],
       body: `${crumbs(ctx, items)}
@@ -195,7 +202,7 @@ ${reviewsSec}
   };
   const bigList = (ctx, cat) => ctx.products.filter((p) => p.inStock && p.cat === cat && liveSizes(p).some((z) => BIG.includes(z)))
     .sort((a, b) => ORDER.indexOf(liveSizes(b).slice(-1)[0]) - ORDER.indexOf(liveSizes(a).slice(-1)[0]) || rank(a, b));
-  const bigCats = (ctx) => Object.keys(BIG_CATS).filter((k) => bigList(ctx, k).length >= 4);
+  const bigCats = (ctx) => Object.keys(BIG_CATS).filter((k) => bigList(ctx, k).length >= 3);
 
   function bigCat(ctx, cat) {
     const { BASE, CATEGORIES } = ctx;
@@ -457,14 +464,14 @@ ${shoes.length ? `<section class="sec-sm" id="shoe-compare"><div class="wrap pro
     const shoePrices = (has.length ? has : shoes).map((x) => x.price);
     const shoeMin = shoePrices.length ? Math.min(...shoePrices) : 0;
     const shoeTitleOpts = [
-      `سایز ${fa0(z)} کفش چند سانت است؟ طول پا (${fa0(cm)} سانت)`,
-      `سایز ${fa0(z)} کفش چند سانت است؟ | ${fa0(cm)} سانتی‌متر`,
+      `سایز ${fa0(z)} کفش چند سانت است؟ ${fa0(cm)} سانت + جدول و مدل‌ها`,
+      `سایز ${fa0(z)} کفش چند سانت است؟ (${fa0(cm)} سانتی‌متر)`,
       `سایز ${fa0(z)} کفش چند سانت است؟`,
     ];
-    const shoeTitle = shoeTitleOpts.find((t) => t.length + 9 <= 68) || shoeTitleOpts[shoeTitleOpts.length - 1];
+    const shoeTitle = shoeTitleOpts.find((t) => t.length + 9 <= 65) || shoeTitleOpts[shoeTitleOpts.length - 1];
     const shoeDesc = has.length
-      ? `سایز ${fa0(z)} کفش معادل طول پای ${fa0(cm)} سانتی‌متر (${fa0(mm)} میلی‌متر) است. ${fa(has.length)} مدل کفش اسپرت موجود از ${fa(shoeMin)} تومان؛ ارسال از بازار تبریز.`
-      : `سایز ${fa0(z)} کفش معادل طول پای ${fa0(cm)} سانتی‌متر (${fa0(mm)} میلی‌متر) است.${shoeMin ? ` کفش‌های اسپرت المارت از ${fa(shoeMin)} تومان؛` : ""} روش اندازه‌گیری پا و جدول سایز.`;
+      ? `سایز ${fa0(z)} کفش چند سانت است؟ دقیقاً ${fa0(cm)} سانتی‌متر (${fa0(mm)} میلی‌متر). جدول طول پا و ${fa(has.length)} مدل کفش اسپرت موجود از ${fa(shoeMin)} تومان.`
+      : `سایز ${fa0(z)} کفش چند سانت است؟ دقیقاً ${fa0(cm)} سانتی‌متر (${fa0(mm)} میلی‌متر).${shoeMin ? ` مدل‌های اسپرت المارت از ${fa(shoeMin)} تومان؛` : ""} جدول و روش اندازه‌گیری پا.`;
     const pageUrl = `${ctx.SITE_URL}${path}`;
     const shareTxt = `سایز ${fa0(z)} کفش معادل طول پای ${fa0(cm)} سانتی‌متر (${fa0(mm)} میلی‌متر)${has.length ? ` — ${fa(has.length)} مدل کفش اسپرت موجود از ${fa(shoeMin)} تومان در المارت` : ""}:`;
     const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareTxt)}`;
@@ -521,8 +528,8 @@ ${shownShoes.length ? `<section class="sec-sm"><div class="wrap prose pillar-com
     });
   }
 
-  // /wholesale/ «خرید عمده پوشاک مردانه از بازار تبریز» — the booth sells «عمده و خرده» (seller's own Basalam text);
-  // no wholesale prices or minimums are published, so the page only says how to ask for them.
+  // /wholesale/ «خرید عمده پوشاک مردانه از بازار تبریز» — wholesale pricing is 10% below base retail (without Basalam fee),
+  // minimum order 6 pieces (series or assorted). Official wholesale channel: Telegram @ellmarrt.
   function wholesale(ctx) {
     const { BASE, CATEGORIES, products: P } = ctx;
     const live = P.filter((p) => p.inStock);
@@ -530,10 +537,11 @@ ${shownShoes.length ? `<section class="sec-sm"><div class="wrap prose pillar-com
     const cats = catKeys.map((k) => [k, live.filter((p) => p.cat === k)]).filter(([, l]) => l.length);
     const totalBig = live.filter((p) => liveSizes(p).some((z) => BIG.includes(z))).length;
     const totalVid = live.filter((p) => p.video && p.video.url).length;
+    const minQtyFa = fa(WHOLESALE_MIN_QTY);
     const catStats = cats.map(([k, l]) => {
-      const pr = l.map((p) => p.price);
-      const minP = Math.min(...pr), maxP = Math.max(...pr);
-      const priceSpan = minP === maxP ? `${fa(minP)} تومان` : `${fa(minP)} تا ${fa(maxP)} تومان`;
+      const wpr = l.map((p) => priceBreakdown(p).wholesale);
+      const minW = Math.min(...wpr), maxW = Math.max(...wpr);
+      const priceSpan = minW === maxW ? `${fa(minW)} تومان` : `${fa(minW)} تا ${fa(maxW)} تومان`;
       const catBig = l.filter((p) => liveSizes(p).some((z) => BIG.includes(z)));
       const catBigSizes = BIG.filter((z) => catBig.some((p) => liveSizes(p).includes(z)));
       const bigSpan = catBigSizes.length > 1 ? `${catBigSizes[0]} تا {MAX:${k}}` : (catBigSizes[0] || "");
@@ -552,37 +560,41 @@ ${shownShoes.length ? `<section class="sec-sm"><div class="wrap prose pillar-com
     const items = [["/", "خانه"], [path, "خرید عمده"]];
     const tel = STORE.phones.map((x) => `<a href="tel:${x}" class="num">${fa0(x)}</a>`).join(" یا ");
     const rubikaHandle = "@" + STORE.rubikaOrder.replace(/^https?:\/\/[^/]+\//, "").replace(/\/+$/, "").replace(/^@/, "");
+    const tgHandle = "@" + STORE.telegram.replace(/^https?:\/\/[^/]+\//, "").replace(/\/+$/, "").replace(/^@/, "");
     const qa = [
-      ["آیا المارت فروش عمده دارد؟", `بله. ${STORE.full} در ${STORE.bazaar} هم عمده و هم تکی می‌فروشد. قیمت عمده را تلفنی یا با پیام اعلام می‌کنیم.`],
-      ["قیمت عمده را چطور بپرسم؟", `مدل، رنگ، سایز و تعداد را به شماره ${STORE.phones.map(fa0).join(" یا ")} پیامک کنید یا در روبیکا و اینستاگرام المارت بفرستید.`],
-      ["خرید عمده به شهرستان ارسال می‌شود؟", "بله. سفارش‌ها با پست به سراسر ایران و در تبریز با پیک ارسال می‌شوند."],
+      ["آیا المارت فروش عمده دارد؟ شرایط و حداقل خرید چیست؟", `بله. ${STORE.full} در ${STORE.bazaar} فروش عمده مستقیم دارد. حداقل خرید ${minQtyFa} عدد (سری یا جور) است و قیمت عمده ۱۰٪ زیر قیمت تک‌فروشی پایه (بدون کارمزد باسلام) محاسبه می‌شود.`],
+      ["لیست قیمت عمده را کجا ببینم و چطور سفارش بدهم؟", `قیمت عمده هر مدل در جدول همین صفحه و به‌صورت اختصاصی در کانال تلگرام المارت (${tgHandle}) درج شده است. برای ثبت سفارش، کد مدل، رنگ، سایز و تعداد (حداقل ${minQtyFa} عدد) را در تلگرام به @aliegball، در روبیکا به ${rubikaHandle} یا به شماره ${STORE.phones.map(fa0).join(" یا ")} بفرستید.`],
+      ["خرید عمده به شهرستان ارسال می‌شود؟", "بله. سفارش‌ها با پست و باربری به سراسر ایران و در تبریز با پیک ارسال می‌شوند."],
       ["چه سایزهایی برای عمده دارید؟", `الان از ${cats.length} دسته محصول داریم (${fa(totalBig)} مدل سایز بزرگ تا {MAX}). موجودی هر مدل در صفحه همان محصول به‌روز است.`],
     ];
     const wsUrl = `${ctx.SITE_URL}${path}`;
     const wsLines = catStats.map((s, idx) =>
-      `${fa(idx + 1)}) ${CATEGORIES[s.k].name}: ${fa(s.l.length)} مدل فعال${s.catBig.length ? ` (${fa(s.catBig.length)} مدل سایز بزرگ ${s.bigSpan})` : ""}${s.catVid ? ` · ${fa(s.catVid)} ویدیو` : ""} — قیمت تکی ${s.priceSpan}`
+      `${fa(idx + 1)}) ${CATEGORIES[s.k].name}: ${fa(s.l.length)} مدل فعال${s.catBig.length ? ` (${fa(s.catBig.length)} مدل سایز بزرگ ${s.bigSpan})` : ""}${s.catVid ? ` · ${fa(s.catVid)} ویدیو` : ""} — قیمت عمده ${s.priceSpan}`
     ).join("\n");
-    const rawCopyWsText = `📦 خلاصه موجودی آماده فروش عمده المارت (${STORE.bazaar}):\nجمع کل: ${fa(live.length)} مدل فعال در ${fa(cats.length)} دسته · ${fa(totalBig)} مدل سایز بزرگ (3XL تا {MAX}) · ${fa(totalVid)} مدل دارای ویدیوی واقعی\n\n${wsLines}\n\nسایزبندی تا {MAX}\nنشانی حجره: ${STORE.address}\nتلفن و پیامک استعلام قیمت عمده: ${STORE.phones.map(fa0).join(" / ")}\nمشاهده آنلاین: ${wsUrl}`;
+    const rawCopyWsText = `📦 خلاصه موجودی و قیمت عمده المارت (${STORE.bazaar}):\nحداقل خرید: ${minQtyFa} عدد (سری یا جور) | قیمت عمده: ۱۰٪ زیر تک‌فروشی پایه (بدون کارمزد باسلام)\nجمع کل: ${fa(live.length)} مدل فعال در ${fa(cats.length)} دسته · ${fa(totalBig)} مدل سایز بزرگ (3XL تا {MAX}) · ${fa(totalVid)} مدل دارای ویدیوی واقعی\n\n${wsLines}\n\nسایزبندی تا {MAX}\nکانال عمده تلگرام: ${STORE.telegram}\nنشانی حجره: ${STORE.address}\nتلفن و پیامک سفارش عمده: ${STORE.phones.map(fa0).join(" / ")}\nمشاهده آنلاین: ${wsUrl}`;
     const copyWsText = fillSizes ? fillSizes(ctx, rawCopyWsText) : rawCopyWsText;
     const rawCopyWsInquiryText = [
-      `🤝 سلام، درخواست استعلام قیمت عمده از ${STORE.full} (${STORE.bazaar}):`,
+      `🤝 سلام، درخواست ثبت سفارش عمده از ${STORE.full} (${STORE.bazaar}):`,
+      `• شرایط همکاری: حداقل ${minQtyFa} عدد (۱۰٪ زیر تک‌فروشی پایه بدون کارمزد باسلام)`,
       `• موجودی مرجع سایت: ${fa(live.length)} مدل فعال (${fa(totalBig)} مدل سایز بزرگ تا {MAX} و ${fa(totalVid)} مدل دارای ویدیوی واقعی)`,
       "• دسته‌ها / کد مدل‌های درخواستی: [مثلاً: تیشرت، شلوار اسلش و سایز بزرگ یا کد کالا]",
-      "• رنگ و رنج سایز موردنیاز: [مثلاً: L تا {MAX} / سری کامل]",
-      "• تعداد حدودی سفارش (سری یا تک‌سایز): [تعداد را بنویسید]",
+      "• رنگ و رنج سایز موردنیاز: [مثلاً: L تا {MAX} / سری کامل یا جور]",
+      `• تعداد سفارش (حداقل ${minQtyFa} عدد): [تعداد را بنویسید]`,
       "• شهر مقصد ارسال (پست / باربری / پیک تبریز): [نام شهر]",
       "",
+      `📢 کانال عمده تلگرام: ${STORE.telegram}`,
       `📞 تماس و پیامک مستقیم: ${STORE.phones.map(fa0).join(" / ")}`,
       `💬 روبیکا: ${rubikaHandle} (${STORE.rubikaOrder})`,
-      `🔗 جدول کد مدل‌های آماده استعلام: ${wsUrl}#wholesale-models`,
+      `🔗 جدول قیمت عمده مدل‌ها: ${wsUrl}#wholesale-models`,
     ].join("\n");
     const copyWsInquiryText = fillSizes ? fillSizes(ctx, rawCopyWsInquiryText) : rawCopyWsInquiryText;
     const wsShareTxt = fillSizes
-      ? fillSizes(ctx, `پخش عمده پوشاک مردانه المارت در بازار تبریز (${fa(live.length)} مدل آماده، ${fa(totalBig)} مدل سایز بزرگ تا {MAX})`)
-      : `پخش عمده پوشاک مردانه المارت در بازار تبریز (${fa(live.length)} مدل آماده)`;
+      ? fillSizes(ctx, `پخش عمده پوشاک مردانه المارت در بازار تبریز (حداقل ${minQtyFa} عدد · ۱۰٪ زیر تک‌فروشی پایه · ${fa(live.length)} مدل آماده تا {MAX})`)
+      : `پخش عمده پوشاک مردانه المارت در بازار تبریز (حداقل ${minQtyFa} عدد · ${fa(live.length)} مدل آماده)`;
     const tgShare = `https://t.me/share/url?url=${encodeURIComponent(wsUrl)}&text=${encodeURIComponent(wsShareTxt)}`;
-    const waShare = `https://wa.me/?text=${encodeURIComponent(`پخش عمده پوشاک مردانه المارت از بازار سرپوشیده تبریز: ${wsUrl}`)}`;
+    const waShare = `https://wa.me/?text=${encodeURIComponent(`پخش عمده پوشاک مردانه المارت از بازار سرپوشیده تبریز (حداقل ${minQtyFa} عدد): ${wsUrl}`)}`;
     const quoteRowsHtml = quoteList.map((p) => {
+      const pr = priceBreakdown(p);
       const pTitle = short ? short(p) : p.title.split(" | ")[0];
       const catName = CATEGORIES[p.cat] ? CATEGORIES[p.cat].name : "";
       const vdur = p.video && p.video.url && p.video.duration ? Math.max(1, Math.round(p.video.duration)) : 0;
@@ -598,7 +610,7 @@ ${shownShoes.length ? `<section class="sec-sm"><div class="wrap prose pillar-com
       const photoNote = photoCols.length > 1
         ? `عکس اختصاصی ${fa(photoCols.length)} رنگ`
         : (galCount ? `${fa(galCount)} عکس واقعی حجره` : "عکس استودیویی");
-      return `<tr><td style="text-align:start;white-space:normal"><a href="${BASE}/p/${p.id}/">${esc(pTitle)}</a><small class="tbl-sub">کد مدل: <b class="num">${p.id}</b> · ${esc(catName)}${p.salesWeek > 0 ? " · پرفروش هفته" : ""}</small>${vidBtn}</td><td style="text-align:start;white-space:normal">${esc(p.material || "مشخصات در صفحه کالا")}</td><td${isRtlSz ? ' style="font-weight:700"' : ' style="direction:ltr;font-weight:700"'}>${esc(szTxt)}</td><td style="text-align:start;white-space:normal">${esc(colTxt)}<small class="tbl-sub">${esc(photoNote)}</small></td><td><span class="tbl-nodisc">استعلام تلفنی / پیامکی / روبیکا</span><small class="tbl-sub">تکی غرفه: <b class="num">${fa(p.price)}</b> تومان</small></td></tr>`;
+      return `<tr><td style="text-align:start;white-space:normal"><a href="${BASE}/p/${p.id}/">${esc(pTitle)}</a><small class="tbl-sub">کد مدل: <b class="num">${p.id}</b> · ${esc(catName)}${p.salesWeek > 0 ? " · پرفروش هفته" : ""}</small>${vidBtn}</td><td style="text-align:start;white-space:normal">${esc(p.material || "مشخصات در صفحه کالا")}</td><td${isRtlSz ? ' style="font-weight:700"' : ' style="direction:ltr;font-weight:700"'}>${esc(szTxt)}</td><td style="text-align:start;white-space:normal">${esc(colTxt)}<small class="tbl-sub">${esc(photoNote)}</small></td><td><b class="num">${fa(pr.wholesale)}</b> تومان<small class="tbl-sub">حداقل ${minQtyFa} عدد · ۱۰٪ زیر تک‌فروشی پایه</small></td></tr>`;
     }).join("");
     const kidsHub = live.filter((p) => p.cat === "kids" && p.price <= 1000000).length >= 3
       ? ["/c/kids/under-1m/", "لباس پسرانه زیر ۱ میلیون"]
@@ -606,22 +618,23 @@ ${shownShoes.length ? `<section class="sec-sm"><div class="wrap prose pillar-com
     return layout(ctx, {
       path,
       title: "تولیدی و پخش عمده پوشاک مردانه تبریز از بازار تبریز",
-      desc: `پخش عمده پوشاک مردانه از ${STORE.bazaar}: ${fa(live.length)} مدل تیشرت، شلوار اسلش، هودی و لباس سایز بزرگ تا {MAX}. قیمت عمده با تماس یا پیام، ارسال به سراسر ایران.`,
-      schema: [crumbSchema(ctx, items), ...(quoteList.length ? [itemList(ctx, quoteList, { name: "مدل‌های آماده استعلام قیمت عمده پوشاک مردانه المارت", path })] : []), faqSchema(qa)],
+      desc: `پخش عمده پوشاک مردانه از ${STORE.bazaar}: حداقل خرید ${minQtyFa} عدد با قیمت ۱۰٪ زیر تک‌فروشی پایه. ${fa(live.length)} مدل تیشرت، شلوار اسلش، هودی و سایز بزرگ تا {MAX}.`,
+      schema: [crumbSchema(ctx, items), ...(quoteList.length ? [itemList(ctx, quoteList, { name: "مدل‌های آماده خرید عمده پوشاک مردانه المارت", path })] : []), faqSchema(qa)],
       body: `${crumbs(ctx, items)}
-<header class="wrap phead"><h1>تولیدی و پخش عمده پوشاک مردانه در تبریز</h1><p>المارت ${STORE.full} در ${STORE.bazaar} است و به مغازه‌ها، فروشندگان آنلاین و خریداران تعداد بالا هم می‌فروشد. قیمت عمده هر مدل را بپرسید: ${tel}.</p>
-<div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>خلاصه موجودی و استعلام فوری خرید عمده از حجره بازار تبریز</span></div><p>هم‌اکنون <b>${fa(live.length)} مدل</b> آماده ارسال در <b>${fa(cats.length)} دسته</b> پوشاک مردانه و پسرانه (شامل <b>${fa(totalBig)} مدل</b> سایز بزرگ در بازه <bdi dir="ltr"><b>3XL</b></bdi> تا <bdi dir="ltr"><b>{MAX}</b></bdi> و <b>${fa(totalVid)} مدل</b> دارای ویدیوی واقعی حجره) برای سفارش عمده و تعداد بالا موجود است. کد مدل و تعداد را بفرستید تا قیمت همکاری روز اعلام شود.</p><div class="qans-pills"><a class="qans-pill" href="#wholesale-assortment">خلاصه موجودی دسته‌ها و سایز بزرگ ↓</a><a class="qans-pill" href="#wholesale-models">جدول کد مدل‌های آماده استعلام (${fa(quoteList.length)} مدل) ↓</a><button type="button" class="qans-pill" data-copy-tpl="copy-list-wholesale">کپی لیست موجودی عمده برای روبیکا و تلگرام</button><button type="button" class="qans-pill" data-copy-tpl="copy-wholesale-inquiry">کپی فرم آماده استعلام قیمت عمده</button><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a><a class="qans-pill" href="${BASE}/tabriz-bazaar/">نشانی حجره بازار تبریز</a><a class="qans-pill" href="${BASE}/offers/">تخفیف‌های ویژه</a><a class="qans-pill" href="${BASE}/big-size/tabriz/">سایز بزرگ تبریز</a></div></div>
+<header class="wrap phead"><h1>تولیدی و پخش عمده پوشاک مردانه در تبریز</h1><p>المارت ${STORE.full} در ${STORE.bazaar} است و به مغازه‌ها، فروشندگان آنلاین و خریداران تعداد بالا می‌فروشد. حداقل خرید عمده <b>${minQtyFa} عدد</b> (سری یا جور) با قیمت <b>۱۰٪ زیر تک‌فروشی پایه</b> است: ${tel}.</p>
+<div class="qans" role="region" aria-label="پاسخ سریع"><div class="qans-hd"><span class="qans-badge">پاسخ سریع</span><span>شرایط خرید عمده و خلاصه موجودی حجره بازار تبریز</span></div><p>هم‌اکنون <b>${fa(live.length)} مدل</b> آماده ارسال در <b>${fa(cats.length)} دسته</b> پوشاک مردانه و پسرانه (شامل <b>${fa(totalBig)} مدل</b> سایز بزرگ در بازه <bdi dir="ltr"><b>3XL</b></bdi> تا <bdi dir="ltr"><b>{MAX}</b></bdi> و <b>${fa(totalVid)} مدل</b> دارای ویدیوی واقعی حجره) برای خرید عمده فعال است. <b>حداقل خرید: ${minQtyFa} عدد</b> (سری یا جور) با قیمت <b>۱۰٪ زیر تک‌فروشی پایه (بدون کارمزد باسلام)</b>؛ لیست قیمت عمده در جدول پایین و <a href="${STORE.telegram}" target="_blank" rel="noopener">کانال تلگرام المارت (<bdi dir="ltr" class="handle">${esc(tgHandle)}</bdi>)</a> منتشر می‌شود.</p><div class="qans-pills"><a class="qans-pill" href="#wholesale-assortment">بازه قیمت عمده دسته‌ها ↓</a><a class="qans-pill" href="#wholesale-models">جدول قیمت عمده (${fa(quoteList.length)} مدل) ↓</a><a class="qans-pill" href="${STORE.telegram}" target="_blank" rel="noopener">کانال عمده تلگرام (${esc(tgHandle)}) ↗</a><button type="button" class="qans-pill" data-copy-tpl="copy-list-wholesale">کپی لیست قیمت عمده برای تلگرام و روبیکا</button><button type="button" class="qans-pill" data-copy-tpl="copy-wholesale-inquiry">کپی فرم آماده سفارش عمده</button><a class="qans-pill" href="${tgShare}" target="_blank" rel="noopener">اشتراک در تلگرام ↗</a><a class="qans-pill" href="${waShare}" target="_blank" rel="noopener">ارسال در واتساپ ↗</a><a class="qans-pill" href="${BASE}/tabriz-bazaar/">نشانی حجره بازار تبریز</a><a class="qans-pill" href="${BASE}/big-size/tabriz/">سایز بزرگ تبریز</a></div></div>
 <template id="copy-list-wholesale">${esc(copyWsText)}</template>
 <template id="copy-wholesale-inquiry">${esc(copyWsInquiryText)}</template>
 </header>
 <section class="sec-sm" style="padding-top:8px"><div class="wrap prose" style="max-width:920px">
-<h2>چطور سفارش عمده بدهم؟</h2>
-<ol><li>مدل‌ها را از فهرست زیر یا <a href="${BASE}/shop/">فروشگاه</a> انتخاب کنید.</li><li>کد کالا (در صفحه هر محصول)، رنگ، سایز و تعداد را بنویسید یا از دکمه کپی فرم استعلام کمک بگیرید.</li><li>به ${tel} پیامک بدهید یا در <a href="${STORE.rubikaOrder}" target="_blank" rel="noopener">روبیکا</a> و <a href="${STORE.igDm}" target="_blank" rel="noopener">اینستاگرام</a> بفرستید تا قیمت عمده و هزینه ارسال را اعلام کنیم.</li></ol>
+<h2>شرایط همکاری و نحوه سفارش عمده</h2>
+<ul><li><b>حداقل خرید:</b> ${minQtyFa} عدد (امکان انتخاب سری کامل یا جور).</li><li><b>فرمول قیمت عمده:</b> ۱۰٪ زیر قیمت تک‌فروشی پایه (بدون کارمزد باسلام)؛ رند به نزدیک‌ترین ۱۰٬۰۰۰ تومان.</li><li><b>کانال رسمی عمده:</b> فقط قیمت‌های عمده در <a href="${STORE.telegram}" target="_blank" rel="noopener">کانال تلگرام المارت (<bdi dir="ltr" class="handle">${esc(tgHandle)}</bdi>)</a> درج می‌شود.</li></ul>
+<ol><li>مدل‌ها را از جدول زیر یا <a href="${BASE}/shop/">فروشگاه</a> انتخاب کنید.</li><li>کد کالا (در صفحه هر محصول)، رنگ، سایز و تعداد (حداقل ${minQtyFa} عدد) را بنویسید یا از دکمه کپی فرم سفارش کمک بگیرید.</li><li>در <a href="https://t.me/aliegball" target="_blank" rel="noopener">تلگرام (<bdi dir="ltr" class="handle">@aliegball</bdi>)</a>، <a href="${STORE.rubikaOrder}" target="_blank" rel="noopener">روبیکا (<bdi dir="ltr" class="handle">${esc(rubikaHandle)}</bdi>)</a> یا به شماره ${tel} پیام بدهید تا موجودی و هزینه ارسال را قطعی کنیم.</li></ol>
 <p>آدرس حجره: ${STORE.address}. ارسال به سراسر ایران با پست و باربری و در تبریز با پیک.</p>
 <h2 id="wholesale-assortment">خلاصه موجودی فعال عمده به تفکیک دسته، سایز بزرگ (3XL تا {MAX}) و ویدیوی واقعی</h2>
-<div class="tbl-scroll"><table><thead><tr><th>دسته کالا</th><th>مدل فعال</th><th>سایز بزرگ (3XL تا {MAX})</th><th>ویدیوی واقعی حجره</th><th>قیمت تکی مرجع (عمده: استعلامی)</th></tr></thead><tbody>${catStats.map((s) => `<tr><td style="text-align:start;font-weight:700"><a href="${BASE}/c/${CATEGORIES[s.k].slug}/">${CATEGORIES[s.k].name}</a></td><td class="num">${fa(s.l.length)} مدل</td><td>${s.bigText}</td><td>${s.vidText}</td><td class="num">${s.priceSpan}</td></tr>`).join("")}<tr><th style="text-align:start">جمع کل موجودی آماده استعلام عمده</th><th class="num">${fa(live.length)} مدل فعال</th><th>${fa(totalBig)} مدل (3XL تا {MAX})</th><th>${fa(totalVid)} مدل دارای ویدیو</th><th>اعلام قیمت همکاری تلفنی / پیامکی / روبیکا</th></tr></tbody></table></div>
-<p>مبالغ جدول بالا قیمت تک‌فروشی غرفه جهت مقایسه رده کالا هستند؛ قیمت همکاری و عمده بر پایه کد مدل و تعداد، تلفنی یا در پیام‌رسان اعلام می‌شود.</p>
-<p style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button type="button" class="btn btn-ink" data-copy-tpl="copy-wholesale-inquiry">کپی متن آماده استعلام عمده برای پیامک و روبیکا</button><a class="btn btn-ghost" href="${STORE.rubikaOrder}" target="_blank" rel="noopener">ارسال پیام در روبیکا (<bdi dir="ltr" class="handle">${esc(rubikaHandle)}</bdi>)</a></p>
+<div class="tbl-scroll"><table><thead><tr><th>دسته کالا</th><th>مدل فعال</th><th>سایز بزرگ (3XL تا {MAX})</th><th>ویدیوی واقعی حجره</th><th>بازه قیمت عمده (حداقل ${minQtyFa} عدد)</th></tr></thead><tbody>${catStats.map((s) => `<tr><td style="text-align:start;font-weight:700"><a href="${BASE}/c/${CATEGORIES[s.k].slug}/">${CATEGORIES[s.k].name}</a></td><td class="num">${fa(s.l.length)} مدل</td><td>${s.bigText}</td><td>${s.vidText}</td><td class="num">${s.priceSpan}</td></tr>`).join("")}<tr><th style="text-align:start">جمع کل موجودی آماده فروش عمده</th><th class="num">${fa(live.length)} مدل فعال</th><th>${fa(totalBig)} مدل (3XL تا {MAX})</th><th>${fa(totalVid)} مدل دارای ویدیو</th><th>حداقل ${minQtyFa} عدد · ۱۰٪ زیر تک‌فروشی پایه</th></tr></tbody></table></div>
+<p>مبالغ جدول بالا قیمت عمده (۱۰٪ زیر تک‌فروشی پایه بدون کارمزد باسلام) برای خرید حداقل ${minQtyFa} عدد هستند. برای استعلام تیراژ بالا و همکاری مداوم فروشگاهی تماس بگیرید یا در کانال تلگرام همراه باشید.</p>
+<p style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button type="button" class="btn btn-ink" data-copy-tpl="copy-wholesale-inquiry">کپی متن آماده سفارش عمده</button><a class="btn btn-ghost" href="${STORE.telegram}" target="_blank" rel="noopener">عضویت در کانال عمده تلگرام (<bdi dir="ltr" class="handle">${esc(tgHandle)}</bdi>)</a><a class="btn btn-ghost" href="${STORE.rubikaOrder}" target="_blank" rel="noopener">پیام در روبیکا (<bdi dir="ltr" class="handle">${esc(rubikaHandle)}</bdi>)</a></p>
 ${(() => {
   const wsHubs = [
     kidsHub,
@@ -643,11 +656,11 @@ ${(() => {
     const pr = live.find((x) => x.id === id);
     return pr ? `<a href="${BASE}/p/${pr.id}/">${lbl}</a>` : null;
   }).filter(Boolean).join(" · ");
-  return `<p class="note-sm"><b>دسته‌های پرتقاضا برای همکاری و بوتیک‌ها:</b> ${wsHubs}${wsProds ? `.<br><b>مدل‌های پایه و اقتصادی آماده استعلام تعداد:</b> ${wsProds}` : ""}.</p>`;
+  return `<p class="note-sm"><b>دسته‌های پرتقاضا برای همکاری و بوتیک‌ها:</b> ${wsHubs}${wsProds ? `.<br><b>مدل‌های پایه و اقتصادی آماده سفارش تعداد:</b> ${wsProds}` : ""}.</p>`;
 })()}
 <h2>سوالات خرید عمده</h2><div class="faq">${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
 </div></section>
-<section class="sec-sm" id="wholesale-models"><div class="wrap prose pillar-compare"><h2>جدول کامل مدل‌های آماده استعلام قیمت عمده (کد مدل، جنس، سایز و ویدیو)</h2><p class="note-sm">کد مدل‌های موردنظر، رنگ، بازه سایز و تعداد درخواستی را به شماره ${tel} یا <a href="${STORE.rubikaOrder}" target="_blank" rel="noopener">روبیکا</a> بفرستید تا قیمت همکاری روز بدون واسطه از حجره بازار سرپوشیده تبریز اعلام شود (مبالغ ستون آخر قیمت تک‌فروشی غرفه برای مقایسه رده کالا هستند).</p><div class="tbl-scroll"><table><thead><tr><th>مدل و کد استعلام</th><th>جنس پارچه</th><th>رنج سایز موجود</th><th>رنگ‌بندی و عکس رنگ‌ها</th><th>نحوه استعلام عمده</th></tr></thead><tbody>${quoteRowsHtml}</tbody></table></div></div></section>
+<section class="sec-sm" id="wholesale-models"><div class="wrap prose pillar-compare"><h2>جدول کامل مدل‌های آماده خرید عمده (کد مدل، جنس، سایز و قیمت عمده)</h2><p class="note-sm">کد مدل‌های موردنظر، رنگ، بازه سایز و تعداد درخواستی (حداقل ${minQtyFa} عدد) را در <a href="https://t.me/aliegball" target="_blank" rel="noopener">تلگرام</a>، <a href="${STORE.rubikaOrder}" target="_blank" rel="noopener">روبیکا</a> یا به شماره ${tel} بفرستید. مبالغ ستون آخر <b>قیمت عمده</b> (۱۰٪ زیر تک‌فروشی پایه، بدون کارمزد باسلام) هستند.</p><div class="tbl-scroll"><table><thead><tr><th>مدل و کد استعلام</th><th>جنس پارچه</th><th>رنج سایز موجود</th><th>رنگ‌بندی و عکس رنگ‌ها</th><th>قیمت عمده (حداقل ${minQtyFa} عدد)</th></tr></thead><tbody>${quoteRowsHtml}</tbody></table></div></div></section>
 <section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">پرفروش‌ها</span><h2>مدل‌های پرفروش</h2></div><a class="link" href="${BASE}/shop/">همه مدل‌ها</a></div><div class="grid">${live.slice().sort(rank).slice(0, 8).map((p, k) => card(ctx, p, k < 2)).join("")}</div></div></section>`,
     });
   }

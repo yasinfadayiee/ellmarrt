@@ -54,20 +54,27 @@
     if (r.top < innerHeight * 1.35) el.classList.add("in");
   }), 700);
 
-  /* eager-hydrate visible & near-viewport lazy images for instant paint */
+  /* non-blocking lazy-image hydration via IntersectionObserver (avoids layout thrash / TBT) */
+  const imgIo = "IntersectionObserver" in window ? new IntersectionObserver((es) => {
+    for (const e of es) {
+      if (!e.isIntersecting) continue;
+      const img = e.target;
+      img.loading = "eager";
+      imgIo.unobserve(img);
+    }
+  }, { rootMargin: "300px 0px 300px 0px" }) : null;
   const hydrateImgs = (root = document) => {
-    const pad = Math.max(480, innerHeight * 0.7);
     $$('img[loading="lazy"]', root).forEach((img) => {
-      const r = img.getBoundingClientRect();
-      const urgent = img.closest(".qcats, .story-cats, .hero-floats, #pdp .thumbs, #pdp .opts, #best");
-      if (urgent || (r.top < innerHeight + pad && r.bottom > -200)) {
+      if (img.closest(".qcats, .story-cats, .hero-floats, #pdp .thumbs")) {
         img.loading = "eager";
-        if (img.decode) img.decode().catch(() => {});
+      } else if (imgIo) {
+        imgIo.observe(img);
+      } else {
+        img.loading = "eager";
       }
     });
   };
   hydrateImgs();
-  addEventListener("scroll", () => hydrateImgs(), { passive: true });
 
   /* toast */
   let tt;
@@ -1196,7 +1203,8 @@
   const ckStep2 = $("#ck-step-2");
   const trackForm = $("#track-form");
   const cmpForm = $("#complaint-frm");
-  const validator = initAccessibleValidation([ckForm, trackForm, cmpForm]);
+  const rvForm = $("#pdp-review-frm");
+  const validator = initAccessibleValidation([ckForm, trackForm, cmpForm, rvForm]);
   let lastInvoiceText = "", lastInvoiceCode = "";
 
   const calcTotals = (items) => {
@@ -1539,6 +1547,119 @@
     });
   }
 
+  /* on-site product review composer & native range star rating */
+  if (rvForm) {
+    const rvStar = $("#rv-star", rvForm);
+    const rvOut = $(".rv-rate-out", rvForm);
+    const rvLocal = $("#pdp-local-reviews");
+    const rvRes = $("#rv-result");
+    const pid = Number(rvForm.dataset.pid) || 0;
+    const pTitle = rvForm.dataset.ptitle || `کد کالا ${pid}`;
+    const buyUrl = rvForm.dataset.buyurl || "";
+    const starLabels = { 1: "ضعیف", 2: "متوسط", 3: "خوب", 4: "خیلی خوب", 5: "عالی" };
+    const syncRating = () => {
+      if (!rvStar) return;
+      const v = Math.min(5, Math.max(1, Math.round(Number(rvStar.value) || 5)));
+      const lbl = starLabels[v] || "عالی";
+      rvStar.style.setProperty("--min", rvStar.min || "1");
+      rvStar.style.setProperty("--max", rvStar.max || "5");
+      rvStar.style.setProperty("--step", rvStar.step || "1");
+      rvStar.style.setProperty("--control-value", String(v));
+      rvStar.setAttribute("aria-valuetext", `${fa(v)} از ۵ ستاره — ${lbl}`);
+      if (rvOut) rvOut.textContent = `${fa(v)} از ۵ · ${lbl}`;
+    };
+    if (rvStar) {
+      const clearPreview = () => rvStar.style.removeProperty("--pointer-x");
+      syncRating();
+      rvStar.addEventListener("input", () => { clearPreview(); syncRating(); });
+      rvStar.addEventListener("pointermove", (ev) => {
+        if (ev.pointerType === "touch" || rvStar.disabled) return;
+        const { left, right, width } = rvStar.getBoundingClientRect();
+        if (!width) return;
+        const x = getComputedStyle(rvStar).direction === "rtl" ? right - ev.clientX : ev.clientX - left;
+        rvStar.style.setProperty("--pointer-x", String(Math.min(1, Math.max(0, x / width))));
+      });
+      ["pointerleave", "pointercancel", "blur", "input"].forEach((t) => rvStar.addEventListener(t, clearPreview));
+      window.addEventListener("blur", clearPreview);
+    }
+    const faMonth = (iso) => {
+      try { return new Intl.DateTimeFormat("fa-IR", { year: "numeric", month: "long" }).format(new Date(iso)); }
+      catch { return ""; }
+    };
+    const renderStarsHtml = (n) => `<span class="rstars" aria-label="${fa(n)} از ۵">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? "on" : ""}">★</i>`).join("")}</span>`;
+    const renderLocalReviews = () => {
+      if (!rvLocal) return;
+      const list = store.get("elm-site-reviews", []).filter((r) => r && Number(r.productId) === pid);
+      if (!list.length) {
+        rvLocal.innerHTML = "";
+        rvLocal.hidden = true;
+        return;
+      }
+      rvLocal.innerHTML = list.map((r) => `<figure class="rv-card rv-card-pending"><div class="rv-top">${renderStarsHtml(r.star)}<span class="rv-date">${escA(faMonth(r.date))}</span></div>${r.fit ? `<span class="rv-fit">قواره: ${escA(r.fit)}</span>` : ""}<blockquote>${escA(r.text)}</blockquote><figcaption><b>${escA(r.name || "خریدار المارت")}</b><div class="rv-pending-row"><span class="rv-pending-badge">ثبت‌شده توسط شما · در انتظار تأیید فروشگاه</span><button type="button" class="rv-del-btn" data-del-rv="${escA(r.id)}">حذف پیش‌نمایش</button></div></figcaption></figure>`).join("");
+      rvLocal.hidden = false;
+    };
+    renderLocalReviews();
+    rvLocal?.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-del-rv]");
+      if (!btn) return;
+      const next = store.get("elm-site-reviews", []).filter((r) => r && r.id !== btn.dataset.delRv);
+      store.set("elm-site-reviews", next);
+      renderLocalReviews();
+      toast("پیش‌نمایش دیدگاه حذف شد");
+    });
+    rvForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (validator && !validator.validateForm(rvForm)) return;
+      const star = rvStar ? Math.min(5, Math.max(1, Math.round(Number(rvStar.value) || 5))) : 5;
+      const fit = (rvForm.querySelector('input[name="fit"]:checked')?.value || "").trim();
+      const name = $("#rv-name", rvForm).value.trim();
+      const code = toLatinDigits($("#rv-code", rvForm)?.value || "").trim().toUpperCase();
+      const text = $("#rv-text", rvForm).value.trim();
+      const verified = /^EL-/i.test(code);
+      const today = new Date().toISOString().slice(0, 10);
+      const item = { id: genCode("EL-R-"), productId: pid, name, star, fit, verified, date: today, text };
+      const allLocal = store.get("elm-site-reviews", []);
+      allLocal.unshift(item);
+      store.set("elm-site-reviews", allLocal.slice(0, 30));
+      renderLocalReviews();
+      const jsonSnippet = JSON.stringify({
+        id: `site-${pid}-${item.id.replace(/[^A-Z0-9]/gi, "").toLowerCase()}`,
+        productId: pid,
+        name,
+        star,
+        ...(fit ? { fit } : {}),
+        date: today,
+        source: "وب‌سایت المارت",
+        verified,
+        text,
+      }, null, 2);
+      const phone = ((window.__STORE__ || {}).phones || [])[0] || "";
+      const rubika = (window.__STORE__ || {}).rubikaOrder || "https://rubika.ir/aliegbal";
+      const sep = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "&" : "?";
+      const txt = [
+        `⭐ دیدگاه جدید محصول المارت`,
+        `محصول: ${pTitle} (کد ${pid})`,
+        `نام: ${name}`,
+        `امتیاز: ${fa(star)} از ۵`,
+        ...(fit ? [`قواره: ${fit}`] : []),
+        ...(code ? [`کد سفارش (خصوصی برای تأیید): ${code}`] : []),
+        `متن دیدگاه: ${text}`,
+        ``,
+        `--- JSON (data/site-reviews.json) ---`,
+        jsonSnippet,
+      ].join("\n");
+      if (rvRes) {
+        rvRes.innerHTML = `<div class="cmp-ok"><b>دیدگاه شما ثبت شد و آماده ارسال برای تأیید فروشگاه است</b><p>پیش‌نمایش آن در همین بخش برای شما ذخیره شد. برای انتشار رسمی روی صفحه محصول، متن آماده زیر را با یک لمس در روبیکا یا پیامک برای پشتیبانی المارت بفرستید:</p><template id="rv-copy-tpl">${escA(txt)}</template><div class="om-row"><button type="button" class="btn btn-ink" data-copy-tpl="rv-copy-tpl">کپی متن و کد دیدگاه</button><a class="btn btn-accent" href="sms:${phone}${sep}body=${encodeURIComponent(txt)}">ارسال پیامک دیدگاه</a></div><div style="margin-top:8px"><a class="btn btn-ghost btn-block" href="${escA(rubika)}" target="_blank" rel="noopener">ارسال در روبیکا برای انتشار روی سایت</a></div>${buyUrl ? `<p class="rv-bsl-note">از باسلام خریده‌اید؟ می‌توانید امتیازتان را در <a href="${escA(buyUrl)}" target="_blank" rel="noopener">صفحه همین محصول در باسلام</a> هم ثبت کنید.</p>` : ""}</div>`;
+        rvRes.hidden = false;
+        rvRes.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      rvForm.reset();
+      validator?.resetForm(rvForm);
+      if (rvStar) { rvStar.value = "5"; syncRating(); }
+      toast("دیدگاه شما ثبت شد و آماده ارسال برای تأیید فروشگاه است");
+    });
+  }
+
   /* night mode toggle */
   const tBtns = $$("[data-theme-toggle]");
   if (tBtns.length) {
@@ -1569,4 +1690,49 @@
       if (txt) navigator.clipboard?.writeText(txt).then(() => toast("لیست قیمت و موجودی کپی شد — آماده ارسال در روبیکا و تلگرام")).catch(() => {});
     }
   });
+
+  /* first-party lightweight analytics beacon (zero PII, passive, idle-deferred) */
+  const ANALYTICS_URL = (window.__STORE__ && window.__STORE__.analyticsUrl) || document.documentElement.dataset.analytics || "";
+  if (ANALYTICS_URL && location.protocol.startsWith("http")) {
+    const detectSrc = () => {
+      const u = new URLSearchParams(location.search).get("utm_source");
+      if (u) return u.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 32) || "utm";
+      if (!document.referrer) return "direct";
+      try {
+        const h = new URL(document.referrer).hostname.toLowerCase();
+        if (h.includes("ellmarrt.ir")) return "internal";
+        if (h.includes("google.")) return "google";
+        if (h.includes("bing.")) return "bing";
+        if (h.includes("torob.")) return "torob";
+        if (h.includes("emalls.")) return "emalls";
+        if (h.includes("basalam.")) return "basalam";
+        if (h.includes("t.me") || h.includes("telegram.")) return "telegram";
+        if (h.includes("ble.ir")) return "bale";
+        if (h.includes("rubika.")) return "rubika";
+        if (h.includes("instagram.")) return "instagram";
+        return "other";
+      } catch { return "other"; }
+    };
+    const evSrc = detectSrc();
+    const sendEv = (ev) => {
+      if (ev === "pv" && evSrc === "internal") return;
+      const payload = JSON.stringify({ path: location.pathname.slice(0, 120), ev, src: evSrc });
+      try {
+        if (navigator.sendBeacon && navigator.sendBeacon(ANALYTICS_URL, new Blob([payload], { type: "application/json" }))) return;
+        fetch(ANALYTICS_URL, { method: "POST", body: payload, headers: { "content-type": "application/json" }, keepalive: true }).catch(() => {});
+      } catch {}
+    };
+    const schedulePv = () => {
+      if ("requestIdleCallback" in window) requestIdleCallback(() => sendEv("pv"), { timeout: 2500 });
+      else setTimeout(() => sendEv("pv"), 1500);
+    };
+    schedulePv();
+    document.addEventListener("click", (e) => {
+      if (e.target.closest('a[href*="basalam.com"]')) sendEv("basalam_click");
+      else if (e.target.closest("[data-qv], [data-video]")) sendEv("video_play");
+    }, { passive: true });
+    document.addEventListener("submit", (e) => {
+      if (e.target && e.target.id === "order-form") sendEv("direct_order");
+    }, { passive: true });
+  }
 })();

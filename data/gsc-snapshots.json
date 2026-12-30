@@ -24,5 +24,69 @@
       { "route": "/size/shoes/", "impressions": 230, "ctr": 0.9, "pos": 7.2 },
       { "route": "/guide/yalda-outfit-men/", "impressions": 226, "ctr": 0.4, "pos": 8.8 }
     ]
+  },
+  {
+    "date": "2026-12-28",
+    "windowDays": 28,
+    "clicks": 422,
+    "impressions": 7620,
+    "ctrPercent": 5.5,
+    "avgPosition": 8.9,
+    "indexedPages": 215,
+    "notIndexedPages": 42,
+    "notFound404Count": 11,
+    "totalSubmittedPages": 202,
+    "aiOverviewImpressions": 46,
+    "aiOverviewPages": 33,
+    "imageSearchClicks": 6,
+    "imageSearchImpressions": 1070,
+    "videoIndexed": 0,
+    "videoNotIndexed": 23,
+    "externalBacklinks": 3,
+    "referringDomains": 2,
+    "mobileClicksSharePct": 92.9,
+    "topWinners": [
+      { "route": "/big-size/tabriz/", "clicks": 37, "impressions": 195, "ctr": 19.0, "pos": 5.5 },
+      { "route": "/size/3xl/", "clicks": 23, "impressions": 487, "ctr": 4.7, "pos": 5.1 },
+      { "route": "/size/4xl/", "clicks": 20, "impressions": 301, "ctr": 6.6, "pos": 5.2 },
+      { "route": "/size/5xl/", "clicks": 20, "impressions": 166, "ctr": 12.0, "pos": 4.5 },
+      { "route": "/big-size/sweatshirt/", "clicks": 20, "impressions": 116, "ctr": 17.2, "pos": 13.0 },
+      { "route": "/c/pants/thermal/", "clicks": 12, "impressions": 271, "ctr": 4.4, "pos": 5.9 },
+      { "route": "/wholesale/", "clicks": 11, "impressions": 83, "ctr": 13.3, "pos": 8.1 }
+    ],
+    "lowCtrOpportunities": [
+      { "route": "/size/shoes/44/", "impressions": 208, "ctr": 2.4, "pos": 6.0 },
+      { "route": "/size/shoes/42/", "impressions": 190, "ctr": 3.7, "pos": 6.3 },
+      { "route": "/size/shoes/43/", "impressions": 144, "ctr": 1.4, "pos": 6.7 },
+      { "route": "/size/shoes/45/", "impressions": 122, "ctr": 0.0, "pos": 5.7 },
+      { "route": "/size/shoes/41/", "impressions": 87, "ctr": 1.1, "pos": 6.1 },
+      { "route": "/c/sweatshirt/white/", "impressions": 274, "ctr": 1.8, "pos": 8.9 },
+      { "route": "/size/xl/", "impressions": 227, "ctr": 2.6, "pos": 6.0 },
+      { "route": "/c/pants/gray/", "impressions": 110, "ctr": 1.8, "pos": 8.1 }
+    ],
+    "strikingDistanceQueries": [
+      { "query": "شلوار گرم زمستانی مردانه", "clicks": 7, "impressions": 147, "pos": 4.7 },
+      { "query": "درس سفید", "clicks": 0, "impressions": 120, "pos": 8.1 },
+      { "query": "2xl", "clicks": 0, "impressions": 86, "pos": 4.7 },
+      { "query": "3xl", "clicks": 1, "impressions": 82, "pos": 4.0 },
+      { "query": "سایز xl برای چه وزنی است", "clicks": 1, "impressions": 44, "pos": 3.8 },
+      { "query": "شلوار مشکی مردانه", "clicks": 0, "impressions": 39, "pos": 14.9 },
+      { "query": "تیشرت نخ پنبه مردانه", "clicks": 0, "impressions": 37, "pos": 18.5 },
+      { "query": "سایز ۴۴ چند سانته", "clicks": 0, "impressions": 31, "pos": 5.9 },
+      { "query": "وزن ۹۰ کیلو چه سایزی است", "clicks": 0, "impressions": 21, "pos": 2.5 },
+      { "query": "پولوشرت سایز بزرگ", "clicks": 0, "impressions": 60, "pos": 33.3 }
+    ],
+    "notFound404Urls": [
+      "/c/shorts/under-1m/",
+      "/c/shorts/under-1500k/",
+      "/c/sweatshirt/pistachio/",
+      "/p/45326170/",
+      "/p/64345318/",
+      "/p/45025631/",
+      "/p/44440219/",
+      "/p/36616362/",
+      "/p/45325429/",
+      "/p/60929591/"
+    ]
   }
 ]

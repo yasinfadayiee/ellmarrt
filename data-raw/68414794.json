@@ -1,7 +1,7 @@
 {
  "id": 68414794,
  "title": "شلوار مردانه اسپرت Sportive کتان کشی دکمهدار کمر کشی بنددار",
- "price": 8060000,
+ "price": 15500000,
  "photo": {
   "id": 494951820,
   "original": "https://statics.basalam.com/public-286/users/X6zxOW/11-26/9ddb03e9-f99d-4201-ab59-a2b4207ddff2.jpg",
@@ -342,7 +342,7 @@
  "variants": [
   {
    "id": 95633080,
-   "price": 8060000,
+   "price": 15500000,
    "primary_price": 15500000,
    "stock": 1,
    "order": null,
@@ -362,15 +362,11 @@
     }
    ],
    "sku": null,
-   "discount": {
-    "discount_percent": 48,
-    "rollback_at": "2026-12-29T23:59:00+03:30",
-    "created_at": "2026-11-29T00:01:12+03:30"
-   }
+   "discount": null
   },
   {
    "id": 95633081,
-   "price": 8060000,
+   "price": 15500000,
    "primary_price": 15500000,
    "stock": 1,
    "order": null,
@@ -390,15 +386,11 @@
     }
    ],
    "sku": null,
-   "discount": {
-    "discount_percent": 48,
-    "rollback_at": "2026-12-29T23:59:00+03:30",
-    "created_at": "2026-11-29T00:01:12+03:30"
-   }
+   "discount": null
   },
   {
    "id": 95633079,
-   "price": 8060000,
+   "price": 15500000,
    "primary_price": 15500000,
    "stock": 0,
    "order": null,
@@ -418,15 +410,11 @@
     }
    ],
    "sku": null,
-   "discount": {
-    "discount_percent": 48,
-    "rollback_at": "2026-12-29T23:59:00+03:30",
-    "created_at": "2026-11-29T00:01:12+03:30"
-   }
+   "discount": null
   },
   {
    "id": 95633082,
-   "price": 8060000,
+   "price": 15500000,
    "primary_price": 15500000,
    "stock": 0,
    "order": null,
@@ -446,11 +434,7 @@
     }
    ],
    "sku": null,
-   "discount": {
-    "discount_percent": 48,
-    "rollback_at": "2026-12-29T23:59:00+03:30",
-    "created_at": "2026-11-29T00:01:12+03:30"
-   }
+   "discount": null
   }
  ],
  "variants_selected_index": 0,

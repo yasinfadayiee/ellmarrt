@@ -14,6 +14,7 @@ const ROOT = path.join(__dirname, "..");
 const DOCS = path.join(ROOT, "docs");
 const ENGINE_FILE = path.join(ROOT, "GROWTH-ENGINE.md");
 const GSC_FILE = path.join(ROOT, "data", "gsc-snapshots.json");
+const TRAFFIC_FILE = path.join(ROOT, "data", "traffic-snapshots.json");
 
 function walkHtml(dir, out = []) {
   if (!fs.existsSync(dir)) return out;
@@ -139,14 +140,22 @@ function checkFeedGaps() {
   return { torobGaps, merchGaps };
 }
 
-function readGscLatest() {
-  if (!fs.existsSync(GSC_FILE)) return null;
+function readLatestJson(filePath) {
+  if (!fs.existsSync(filePath)) return null;
   try {
-    const arr = JSON.parse(fs.readFileSync(GSC_FILE, "utf8"));
+    const arr = JSON.parse(fs.readFileSync(filePath, "utf8"));
     return Array.isArray(arr) && arr.length ? arr[arr.length - 1] : null;
   } catch {
     return null;
   }
+}
+
+function readGscLatest() {
+  return readLatestJson(GSC_FILE);
+}
+
+function readTrafficLatest() {
+  return readLatestJson(TRAFFIC_FILE);
 }
 
 function main() {
@@ -342,6 +351,26 @@ function main() {
 
   const offersPageExists = fs.existsSync(path.join(DOCS, "offers", "index.html"));
   const uncoveredClusters = scanClusters(inStock);
+  const gscLatest = readGscLatest();
+  const trafficLatest = readTrafficLatest();
+  const gscActionable = gscLatest
+    ? {
+        eligibleLowCtrPages: (gscLatest.lowCtrOpportunities || []).filter((x) => x && !cooldownRouteSet.has(x.route)),
+        strikingDistanceQueries: gscLatest.strikingDistanceQueries || [],
+        unresolved404Urls: (gscLatest.notFound404Urls || []).filter((route) => {
+          const clean = String(route || "").replace(/^\//, "");
+          return !fs.existsSync(path.join(DOCS, clean, "index.html"));
+        }),
+        videoIndexingGap: {
+          indexed: gscLatest.videoIndexed ?? null,
+          notIndexed: gscLatest.videoNotIndexed ?? null,
+        },
+        backlinkGap: {
+          externalBacklinks: gscLatest.externalBacklinks ?? null,
+          referringDomains: gscLatest.referringDomains ?? null,
+        },
+      }
+    : null;
 
   const report = {
     generatedAt: new Date().toISOString(),
@@ -390,7 +419,9 @@ function main() {
       htmlTablePages: tablePages,
       files: geoFiles,
     },
-    gscLatest: readGscLatest(),
+    gscLatest,
+    trafficLatest,
+    gscActionable,
     seasonalRadar: seasonalRadar(),
     backlog: {
       openCount,
@@ -433,6 +464,13 @@ function main() {
   console.log(`Eligible CTR optimizations (not in cooldown): titleNearCap=${eligibleTitleNearCap.length}, descMissing=${eligibleDescMissingPriceOrSize.length}`);
   console.log(`Active 14-day CTR Cooldowns: ${activeCtrCooldowns.length ? activeCtrCooldowns.map((c) => `until ${c.until} [${c.routes.join(", ")}]`).join(" ; ") : "None"}`);
   console.log(`GSC Baseline: ${report.gscLatest ? `${report.gscLatest.date} -> ${report.gscLatest.clicks} clicks / ${report.gscLatest.impressions} impr (${report.gscLatest.ctrPercent}% CTR)` : "None"}`);
+  if (report.gscActionable) {
+    console.log(`GSC Actionable: lowCtrUnlocked=${report.gscActionable.eligibleLowCtrPages.length} | unresolved404=${report.gscActionable.unresolved404Urls.length} | videoIndexed=${report.gscActionable.videoIndexingGap.indexed}/${(report.gscActionable.videoIndexingGap.indexed || 0) + (report.gscActionable.videoIndexingGap.notIndexed || 0)} | backlinks=${report.gscActionable.backlinkGap.externalBacklinks} (${report.gscActionable.backlinkGap.referringDomains} domains)`);
+  }
+  if (report.trafficLatest && report.trafficLatest.totals) {
+    const t = report.trafficLatest.totals;
+    console.log(`First-Party Traffic (${report.trafficLatest.date}): ${t.pv} pv | ${t.basalam_click} basalam clicks | ${t.direct_order} direct orders | ${t.video_play} video plays`);
+  }
   console.log(`Seasonal Radar: ${report.seasonalRadar.slice(0, 3).map((e) => `${e.name} (${e.daysLeft}d)`).join(" · ")}`);
   console.log(`Backlog: ${doneCount} done, ${openCount} open`);
   console.log(`Next queued task: ${nextTask || "None (replenish GROWTH-ENGINE.md!)"}`);

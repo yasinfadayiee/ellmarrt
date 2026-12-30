@@ -6,7 +6,7 @@
 - **غرفه خرید امن باسلام (Verified Basalam Storefront):** https://basalam.com/piraysh *(امتیاز ۴٫۵ از ۵ بر اساس نظرات خریداران تاییدشده)*
 - **نشانی حضوری حجره:** تبریز، بازار سرپوشیده، راسته بازار، روبروی بانک سپه *(Tabriz Covered Bazaar, Rasteh Bazaar, across from Bank Sepah)*
 - **کد تایید دامنه اینماد (eNAMAD Verification):** `25394575`
-- **اینستاگرام و روبیکا:** https://instagram.com/ellmarrt | https://rubika.ir/ellmarrt
+- **روبیکا، تلگرام و بله:** https://rubika.ir/ellmarrt | https://t.me/ellmarrt | https://ble.ir/ellmarrt
 - **تلفن ثبت سفارش و مشاوره سایز:** ۰۹۲۲۸۱۶۷۲۶۸ · ۰۹۹۳۵۲۹۱۹۴۲
 
 ## تخصص و محصولات المارت (Core Specialties)

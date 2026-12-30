@@ -12,9 +12,6 @@ const STORE = {
   city: "تبریز",
   region: "آذربایجان شرقی",
   bazaar: "بازار بزرگ (سرپوشیده) تبریز",
-  instagram: "https://instagram.com/ellmarrt",
-  igHandle: "ellmarrt",
-  igDm: "https://ig.me/m/ellmarrt",
   basalam: "https://basalam.com/piraysh",
   rubika: "https://rubika.ir/ellmarrt",
   rubikaOrder: "https://rubika.ir/aliegbal",
@@ -40,7 +37,6 @@ const SITE = OVR.site || {};
   if (C0.email) STORE.email = String(C0.email).trim();
   if (C0.hours) STORE.hours = String(C0.hours).trim();
   if (C0.address) STORE.address = C0.address;
-  if (C0.igHandle) { STORE.igHandle = C0.igHandle.replace(/^@/, ""); STORE.instagram = "https://instagram.com/" + STORE.igHandle; STORE.igDm = "https://ig.me/m/" + STORE.igHandle; }
   if (C0.rubika) STORE.rubika = C0.rubika;
   if (C0.rubikaOrder) STORE.rubikaOrder = C0.rubikaOrder;
   if (SITE.years) STORE.years = +SITE.years || STORE.years;
@@ -134,9 +130,11 @@ function layout(ctx, o) {
   if (!o.noindex && !schemas.some((s) => s["@id"] === storeId)) {
     schemas.push(orgSchema(ctx));
   }
+  const DEFAULT_ANALYTICS_URL = "https://ellmarrt-bot-inbox.yyasinfadayie1383.workers.dev/t";
+  const analyticsUrl = (process.env.ANALYTICS_URL || (SITE.analytics && SITE.analytics.workerUrl) || DEFAULT_ANALYTICS_URL).trim();
   const vidTotal = ctx.products.filter((p) => p.inStock && p.video && p.video.url).length;
   return fillSizes(ctx, `<!doctype html>
-<html lang="fa" dir="rtl" data-base="${BASE}">
+<html lang="fa" dir="rtl" data-base="${BASE}"${analyticsUrl ? ` data-analytics="${esc(analyticsUrl)}"` : ""}>
 <head>
 <meta charset="utf-8">
 ${o.path === "/" ? '<meta name="enamad" content="25394575"/>' : ""}
@@ -236,11 +234,11 @@ ${o.body}
       <div>
         <div class="ftr-brand"><img src="${BASE}/assets/img/mark-light.svg" alt="${STORE.latin} — ${STORE.name}" width="48" height="48" loading="lazy" decoding="async"><div><span class="brand-fa"><b>${STORE.name}</b><i class="brand-dot" aria-hidden="true"></i></span><small class="brand-en">ELLMARRT <span>·</span> EST. TABRIZ</small></div></div>
         <p>${SITE.footer && SITE.footer.blurb ? esc(SITE.footer.blurb) : `${STORE.full}؛ بیش از ${fa(STORE.years)} سال فعالیت در ${STORE.bazaar}.`} پوشاک روزمره مردانه با پارچه انتخابی، قیمت بازار و سایزبندی واقعی تا {MAX}.</p>
-        <div class="social"><a href="${STORE.instagram}" target="_blank" rel="noopener" aria-label="اینستاگرام المارت">${I.ig}</a><a href="${STORE.basalam}" target="_blank" rel="noopener" aria-label="غرفه باسلام">${I.store}</a><a href="${STORE.rubika}" target="_blank" rel="noopener" aria-label="کانال روبیکا">${I.share}</a><a href="${STORE.telegram}" target="_blank" rel="noopener" aria-label="کانال تلگرام المارت">${I.tg}</a><a href="${STORE.bale}" target="_blank" rel="noopener" aria-label="کانال بله المارت">${I.chat}</a></div>
+        <div class="social"><a href="${STORE.basalam}" target="_blank" rel="noopener" aria-label="غرفه باسلام">${I.store}</a><a href="${STORE.rubika}" target="_blank" rel="noopener" aria-label="کانال روبیکا">${I.share}</a><a href="${STORE.telegram}" target="_blank" rel="noopener" aria-label="کانال تلگرام المارت">${I.tg}</a><a href="${STORE.bale}" target="_blank" rel="noopener" aria-label="کانال بله المارت">${I.chat}</a></div>
       </div>
       <div><p class="ftr-h">فروشگاه</p><ul>${hasOffers(ctx) ? `<li><a href="${BASE}/offers/">تخفیف‌های ویژه</a></li>` : ""}${Object.values(ctx.CATEGORIES).map((c) => `<li><a href="${BASE}/c/${c.slug}/">${c.name}</a></li>`).join("")}${col.colorPages(ctx).sort((x, y) => y.list.length - x.list.length).slice(0, 2).map((x) => `<li><a href="${BASE}${col.colorPath(ctx, x.cat, x.g)}">${col.colorTitle(x.cat, x.g)}</a></li>`).join("")}${price.pricePages(ctx).filter((x) => !x.cat).slice(0, 1).map((x) => `<li><a href="${BASE}${price.pricePath(ctx, x)}">${price.priceTitle(x)}</a></li>`).join("")}</ul></div>
       <div><p class="ftr-h">راهنما</p><ul><li><a href="${BASE}/size-guide/">سایزیاب و جدول سایز</a></li><li><a href="${BASE}/big-size/">لباس سایز بزرگ مردانه</a></li><li><a href="${BASE}/guide/">راهنمای خرید</a></li><li>${yaldaOn ? `<a href="${BASE}/guide/yalda-fathers-day-gift-men/">کادوی یلدا و روز پدر</a>` : `<a href="${BASE}/size/weight/">سایز لباس بر اساس وزن</a>`}</li><li><a href="${BASE}/faq/">سوالات متداول</a></li><li><a href="${BASE}/shipping-returns/">ارسال و مرجوعی</a></li><li><a href="${BASE}/terms/">قوانین و مقررات</a></li><li><a href="${BASE}/privacy/">حریم خصوصی</a></li><li><a href="${BASE}/contact/">تماس با ما</a></li></ul></div>
-      <div><p class="ftr-h">المارت</p><ul><li><a href="${BASE}/about/">داستان ما</a></li><li><a href="${BASE}/tabriz-bazaar/">حجره بازار تبریز</a></li><li><a href="${BASE}/wholesale/">خرید عمده</a></li><li><a href="${STORE.instagram}" target="_blank" rel="noopener">اینستاگرام <bdi dir="ltr" class="handle">@${STORE.igHandle}</bdi></a></li><li><a href="${STORE.basalam}" target="_blank" rel="noopener">غرفه در باسلام</a></li><li><a href="${STORE.rubika}" target="_blank" rel="noopener">کانال روبیکا</a></li><li><a href="${STORE.telegram}" target="_blank" rel="noopener">کانال تلگرام</a></li><li><a href="${STORE.bale}" target="_blank" rel="noopener">کانال بله</a></li>${STORE.phones.map((p)=>`<li><a href="tel:${p}" class="num">${fa0(p)}</a></li>`).join("")}${STORE.landline ? `<li><a href="tel:${STORE.landline.replace(/\D/g, "")}" class="num" dir="ltr">${fa0(STORE.landline)}</a></li>` : ""}<li>${STORE.address}${STORE.postalCode ? ` · کد پستی: <span class="num" dir="ltr">${fa0(STORE.postalCode)}</span>` : ""}</li></ul></div>
+      <div><p class="ftr-h">المارت</p><ul><li><a href="${BASE}/about/">داستان ما</a></li><li><a href="${BASE}/tabriz-bazaar/">حجره بازار تبریز</a></li><li><a href="${BASE}/wholesale/">خرید عمده</a></li><li><a href="${STORE.basalam}" target="_blank" rel="noopener">غرفه در باسلام</a></li><li><a href="${STORE.rubika}" target="_blank" rel="noopener">کانال روبیکا</a></li><li><a href="${STORE.telegram}" target="_blank" rel="noopener">کانال تلگرام</a></li><li><a href="${STORE.bale}" target="_blank" rel="noopener">کانال بله</a></li>${STORE.phones.map((p)=>`<li><a href="tel:${p}" class="num">${fa0(p)}</a></li>`).join("")}${STORE.landline ? `<li><a href="tel:${STORE.landline.replace(/\D/g, "")}" class="num" dir="ltr">${fa0(STORE.landline)}</a></li>` : ""}<li>${STORE.address}${STORE.postalCode ? ` · کد پستی: <span class="num" dir="ltr">${fa0(STORE.postalCode)}</span>` : ""}</li></ul></div>
     </div>
     <div class="ftr-wordmark" aria-hidden="true">ELLMARRT</div>
     <div class="ftr-enamad"><a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=8231857&Code=ZQzntmutXA6bnrpxEt6ENwwiuT1SjqJ3'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=8231857&Code=ZQzntmutXA6bnrpxEt6ENwwiuT1SjqJ3' alt='' width='96' height='96' loading='lazy' decoding='async' style='cursor:pointer' code='ZQzntmutXA6bnrpxEt6ENwwiuT1SjqJ3'></a></div>
@@ -295,7 +293,7 @@ ${o.body}
 <label class="ck-src-pill"><input type="radio" name="ref_source" value="گوگل"><span>گوگل</span></label>
 <label class="ck-src-pill"><input type="radio" name="ref_source" value="چت‌جی‌پی‌تی / هوش مصنوعی"><span>چت‌جی‌پی‌تی / AI</span></label>
 <label class="ck-src-pill"><input type="radio" name="ref_source" value="باسلام"><span>باسلام</span></label>
-<label class="ck-src-pill"><input type="radio" name="ref_source" value="اینستاگرام / روبیکا"><span>اینستاگرام / روبیکا</span></label>
+<label class="ck-src-pill"><input type="radio" name="ref_source" value="روبیکا / تلگرام"><span>روبیکا / تلگرام</span></label>
 <label class="ck-src-pill"><input type="radio" name="ref_source" value="معرفی دوستان"><span>معرفی دوستان</span></label>
 </div>
 </fieldset>
@@ -339,7 +337,13 @@ const faDate = (d) => { try { return new Intl.DateTimeFormat("fa-IR", { year: "n
 const reviewCard = (ctx, r, withProduct) => {
   const p = withProduct && ctx.products.find((x) => x.id === r.productId);
   const prodInfo = p ? ` · <a href="${pUrl(ctx, p)}">${esc(short(p))}</a>` : (withProduct && r.product ? ` · ${esc(String(r.product).trim())}` : "");
-  return `<figure class="rv-card rv"><div class="rv-top">${stars(r.star)}<span class="rv-date">${faDate(r.date)}</span></div><blockquote>${esc(r.text)}</blockquote><figcaption><b>${esc(r.name || "خریدار باسلام")}</b><span>خرید تأییدشده در باسلام${prodInfo}</span></figcaption></figure>`;
+  const isSite = r.origin === "site";
+  const author = r.name || (isSite ? "خریدار المارت" : "خریدار باسلام");
+  const badge = isSite
+    ? (r.verified ? `خرید تأییدشده در ${r.source || "المارت"}` : `دیدگاه ثبت‌شده در ${r.source || "وب‌سایت المارت"}`)
+    : "خرید تأییدشده در باسلام";
+  const fitPill = r.fit ? `<span class="rv-fit">قواره: ${esc(r.fit)}</span>` : "";
+  return `<figure class="rv-card rv"><div class="rv-top">${stars(r.star)}<span class="rv-date">${faDate(r.date)}</span></div>${fitPill}<blockquote>${esc(r.text)}</blockquote><figcaption><b>${esc(author)}</b><span>${badge}${prodInfo}</span></figcaption></figure>`;
 };
 const reviewCatMatches = (rCat, rName, pCat) => {
   if (rCat === pCat) return true;
@@ -367,17 +371,37 @@ const pickCategoryReviews = (ctx, p) => {
     })
     .slice(0, 3);
 };
+const pdpReviewComposer = (ctx, p) => `<div id="pdp-local-reviews" class="rv-grid rv-local-grid" hidden aria-live="polite"></div>
+<details class="rv-compose" id="rv-compose">
+  <summary class="rv-compose-sum"><span><b>ثبت دیدگاه و امتیاز شما درباره این مدل</b><small>تجربه واقعی‌تان از جنس پارچه، دوخت و قواره را بنویسید؛ پس از تأیید فروشگاه روی همین صفحه منتشر می‌شود</small></span><span class="rv-compose-cta">افزودن دیدگاه</span></summary>
+  <div class="rv-compose-body">
+    <form id="pdp-review-frm" class="ck-form rv-form" novalidate data-pid="${p.id}" data-ptitle="${esc(short(p))}" data-buyurl="${esc(p.buyUrl)}">
+      <div class="fgrp rv-rate-grp"><label for="rv-star">امتیاز شما به این مدل <span aria-hidden="true">*</span></label><div class="rv-rate-row"><input id="rv-star" name="star" type="range" class="rating" min="1" max="5" step="1" value="5" aria-valuetext="۵ از ۵ ستاره — عالی"><output class="rv-rate-out" for="rv-star" aria-hidden="true">۵ از ۵ · عالی</output></div></div>
+      <fieldset class="ck-fieldset"><legend>ارزیابی قواره و تن‌خور (اختیاری)</legend><div class="ck-src-pills" role="radiogroup" aria-label="ارزیابی قواره و تن‌خور"><label class="ck-src-pill"><input type="radio" name="fit" value="دقیق و استاندارد" checked><span>دقیق و استاندارد</span></label><label class="ck-src-pill"><input type="radio" name="fit" value="کمی آزادتر از معمول"><span>کمی آزادتر از معمول</span></label><label class="ck-src-pill"><input type="radio" name="fit" value="کمی جذب‌تر از معمول"><span>کمی جذب‌تر از معمول</span></label></div></fieldset>
+      <div class="fgrid-2">
+        <div class="fgrp"><label for="rv-name">نام شما <span aria-hidden="true">*</span></label><input id="rv-name" name="reviewer_name" type="text" autocomplete="name" required minlength="2" maxlength="60" data-error="rv-name-err"><div id="rv-name-err" class="ferr">خطا: نام خود را وارد کنید (حداقل ۲ حرف).</div></div>
+        <div class="fgrp"><label for="rv-code">کد سفارش (اختیاری)</label><span class="fhint" id="rv-code-hint">در صورت خرید از سایت، برای نمایش برچسب خریدار تأییدشده</span><input id="rv-code" name="order_code" type="text" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-describedby="rv-code-hint" placeholder="EL-XXXX"></div>
+      </div>
+      <div class="fgrp"><label for="rv-text">دیدگاه شما <span aria-hidden="true">*</span></label><textarea id="rv-text" name="review_text" required minlength="10" maxlength="800" rows="3" data-error="rv-text-err" placeholder="تجربه‌تان درباره کیفیت پارچه، دوخت، رنگ و تناسب سایز..."></textarea><div id="rv-text-err" class="ferr">خطا: دیدگاه خود را حداقل در ۱۰ کاراکتر بنویسید.</div></div>
+      <button type="submit" class="btn btn-ink btn-block">ثبت دیدگاه برای این محصول</button>
+    </form>
+    <div id="rv-result" class="cmp-result" aria-live="polite" hidden></div>
+  </div>
+</details>`;
 // products without their own reviews: show same-category verified reviews first (then store reviews).
 // No aggregateRating here: store-level reviews must not be marked up as this product's rating.
-const storeReviewsBlock = (ctx, p) => {
+const storeReviewsBlock = (ctx, p, extraHtml = "") => {
   const RV = ctx.storeReviews;
   const picks = pickCategoryReviews(ctx, p);
-  if (!picks.length) return "";
+  if (!picks.length && !extraHtml) return "";
+  if (!picks.length && extraHtml) {
+    return `<section class="sec-sm" id="reviews"><div class="wrap"><div class="sec-head"><div><span class="kicker">دیدگاه خریداران المارت</span><h2>دیدگاه‌های این محصول</h2></div></div>${extraHtml}</div></section>`;
+  }
   const catById = new Map(ctx.products.map((x) => [x.id, x.cat]));
   const hasSameCat = picks.some((r) => reviewCatMatches(catById.get(r.productId), r.product, p.cat));
   const cName = (catOf(ctx, p) || {}).name || "محصولات";
   const kicker = hasSameCat ? `بازخورد خریداران ${cName} المارت` : "نظر خریداران غرفه المارت";
-  return `<section class="sec-sm" id="reviews"><div class="wrap"><div class="sec-head"><div><span class="kicker">${kicker}</span><h2>${fa(RV.average)} از ۵ <small class="h-sub">از ${fa(RV.count)} امتیاز خریداران المارت در باسلام</small></h2></div><a class="link" href="${STORE.basalam}" target="_blank" rel="noopener">همه نظرها در باسلام</a></div><div class="rv-grid">${picks.map((r) => reviewCard(ctx, r, true)).join("")}</div></div></section>`;
+  return `<section class="sec-sm" id="reviews"><div class="wrap"><div class="sec-head"><div><span class="kicker">${kicker}</span><h2>${fa(RV.average)} از ۵ <small class="h-sub">از ${fa(RV.count)} امتیاز خریداران المارت در باسلام</small></h2></div><a class="link" href="${STORE.basalam}" target="_blank" rel="noopener">همه نظرها در باسلام</a></div><div class="rv-grid">${picks.map((r) => reviewCard(ctx, r, true)).join("")}</div>${extraHtml}</div></section>`;
 };
 // the booth rating exactly as Basalam reports it; empty when the sync has no reviews
 const storeRating = (ctx, href) => { const RV = ctx.storeReviews; return RV && RV.count ? `<a class="srating" href="${href}">${stars(RV.average)}<b class="num">${fa(RV.average)}</b><span>از ${fa(RV.count)} امتیاز خریداران در باسلام</span></a>` : ""; };
@@ -563,7 +587,7 @@ const orgRef = (ctx) => ({
   name: `${STORE.name} (${STORE.latin})`,
   url: `${ctx.SITE_URL}/`,
   logo: orgLogo(ctx),
-  sameAs: [STORE.instagram, STORE.basalam, STORE.rubika, STORE.telegram, STORE.bale],
+  sameAs: [STORE.basalam, STORE.rubika, STORE.telegram, STORE.bale],
 });
 const orgSchema = (ctx) => ({
   "@context": "https://schema.org", "@type": ["ClothingStore", "LocalBusiness", "Organization"], "@id": `${ctx.SITE_URL}/#store`,
@@ -579,7 +603,7 @@ const orgSchema = (ctx) => ({
   foundingDate: String(new Date().getFullYear() - STORE.years),
   knowsAbout: ["پوشاک مردانه", "لباس سایز بزرگ مردانه تا {MAX}", "شلوار اسلش مردانه", "تیشرت نخ پنبه مردانه", "هودی و دورس مردانه", "بازار سرپوشیده تبریز", "پخش عمده پوشاک مردانه"],
   identifier: { "@type": "PropertyValue", name: "کد تأیید دامنه اینماد", value: "25394575" },
-  sameAs: [STORE.instagram, STORE.basalam, STORE.rubika, STORE.telegram, STORE.bale],
+  sameAs: [STORE.basalam, STORE.rubika, STORE.telegram, STORE.bale],
   telephone: "+98" + STORE.phones[0].slice(1),
   contactPoint: [...STORE.phones, ...(STORE.landline ? [STORE.landline.replace(/\D/g, "")] : [])].filter(Boolean).map((p) => ({ "@type": "ContactPoint", telephone: "+98" + p.slice(1), contactType: "sales", areaServed: "IR", availableLanguage: ["fa", "az"] })),
   ...(ctx.storeReviews && ctx.storeReviews.count ? { aggregateRating: { "@type": "AggregateRating", ratingValue: ctx.storeReviews.average, ratingCount: ctx.storeReviews.count, bestRating: 5, worstRating: 1 } } : {}),
@@ -597,7 +621,7 @@ const sizer = (title = "سایزیاب هوشمند المارت") => `<div clas
 const HOME_FAQ_DEFAULT = [
   ["خرید از المارت چطور انجام می‌شود؟", "مدل، رنگ و سایز را انتخاب و روی «افزودن به سبد خرید» بزنید تا با تکمیل مشخصات گیرنده و انتخاب روش ارسال، پیش‌فاکتور رسمی با کد پیگیری EL-XXXX صادر شود؛ همچنین می‌توانید مستقیم از غرفه رسمی المارت در باسلام با پرداخت امن خرید کنید."],
   ["ارسال چقدر طول می‌کشد؟", "سفارش‌ها از روز اول کاری بعد از ثبت، با پست پیشتاز یا سفارشی به سراسر ایران ارسال می‌شوند. برای تبریز ارسال با پیک موتوری هم امکان‌پذیر است."],
-  ["سایز مناسب خودم را چطور پیدا کنم؟", "از سایزیاب المارت استفاده کنید: قد و وزن خود را وارد کنید تا سایز پیشنهادی را ببینید. همچنین در صفحه هر محصول اندازه‌های واقعی آن آمده است و می‌توانید قبل از خرید در اینستاگرام از ما بپرسید."],
+  ["سایز مناسب خودم را چطور پیدا کنم؟", "از سایزیاب المارت استفاده کنید: قد و وزن خود را وارد کنید تا سایز پیشنهادی را ببینید. همچنین در صفحه هر محصول اندازه‌های واقعی آن آمده است و می‌توانید قبل از خرید در روبیکا از ما بپرسید."],
   ["آیا لباس سایز بزرگ دارید؟", "بله. بخش بزرگی از محصولات المارت در سایزهای بزرگ دوخته می‌شوند؛ تیشرت تا {MAX:tshirt} و شلوار تا {MAX:pants}. صفحه «سایز بزرگ» همه این محصولات را یک‌جا نشان می‌دهد."],
   ["عکس محصولات واقعی است؟", "بعضی تصاویر اصلی بازسازی استودیویی هستند. عکس‌های واقعی غرفه را نیز در صفحه محصول ببینید؛ رنگ ممکن است بسته به نور و نمایشگر متفاوت دیده شود."],
 ];
@@ -797,7 +821,7 @@ return `<section class="sec reviews" id="reviews"><div class="wrap">
   <div class="sec-head rv"><div><h2>قبل از خرید بدانید</h2></div><a class="link" href="${BASE}/guide/">همه راهنماهای خرید</a></div>
   <div class="faq rv">${HOME_FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
   <div class="gcards rv" style="margin-top:36px">${homeGuides.map((g) => gcard(ctx, g)).join("")}</div>
-  <p style="text-align:center;margin-top:24px"><a class="btn btn-ghost" href="${STORE.igDm}" target="_blank" rel="noopener">${I.ig} سوال دیگری دارید؟ در اینستاگرام بپرسید</a></p>
+  <p style="text-align:center;margin-top:24px"><a class="btn btn-ghost" href="${STORE.rubikaOrder}" target="_blank" rel="noopener">${I.chat} سوال دیگری دارید؟ در روبیکا بپرسید</a></p>
 </div></section>
 
 <section class="sec-sm bg-cream seo-dir"><div class="wrap">
@@ -1881,7 +1905,7 @@ function product(ctx, p) {
     ...(p.rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating.avg, reviewCount: p.rating.count, bestRating: 5, worstRating: 1 } } : {}),
     ...(writtenReviews.length ? { review: writtenReviews.map((r) => ({
       "@type": "Review",
-      author: { "@type": "Person", name: r.name || "خریدار باسلام" },
+      author: { "@type": "Person", name: r.name || (r.origin === "site" ? "خریدار المارت" : "خریدار باسلام") },
       datePublished: String(r.date || "").slice(0, 10),
       reviewBody: r.text.trim(),
       reviewRating: { "@type": "Rating", ratingValue: r.star, bestRating: 5, worstRating: 1 },
@@ -2021,7 +2045,6 @@ function product(ctx, p) {
       ${p.inStock ? storeRating(ctx, "#reviews") : ""}
       <div class="buy-more">
         <a href="${STORE.rubikaOrder}" target="_blank" rel="noopener" aria-label="مشاوره سایز و خرید در پیام‌رسان روبیکا">${I.chat} مشاوره سایز در روبیکا</a>
-        <a href="${STORE.igDm}" target="_blank" rel="noopener" aria-label="سوال قبل از خرید در اینستاگرام المارت">${I.ig} پیام اینستاگرام</a>
         <button type="button" class="buy-copy" data-copy-tpl="${copyPdpTplId}" aria-label="کپی مشخصات، سایزها و قیمت روز برای روبیکا و تلگرام">${I.copy} کپی مشخصات</button>
         <button type="button" class="fav" data-id="${p.id}" aria-label="افزودن به علاقه‌مندی‌ها">${I.heart}</button>
         <button type="button" id="share" aria-label="اشتراک‌گذاری">${I.share}</button>
@@ -2069,13 +2092,21 @@ ${real.length ? `<section class="sec-sm real"><div class="wrap"><div class="sec-
 <div class="real-g">${real.map((src, i) => `<button class="real-i" data-real="${i}" aria-label="عکس واقعی ${fa(i + 1)}"><img src="${src}" alt="${esc(imgAlt(ctx, p, { color: "", suffix: `عکس واقعی ${fa(i + 1)}` }))}" loading="lazy" width="${p.images.gallery[i].w}" height="${p.images.gallery[i].h}" decoding="async"></button>`).join("")}</div></div></section>` : ""}
 ${p.inStock ? `<div class="mbar"><div class="mbar-p"><b class="num" id="mobile-price">${fa(p.price)} تومان</b>${pct ? `<span class="mbar-was"><s class="old-price num" id="mobile-old-price">${fa(p.oldPrice)}</s><span class="disc-badge num" id="mobile-disc">${fa(pct)}٪</span></span>` : ""}</div><button type="button" class="btn btn-ink mbar-cart" data-add-cart>افزودن به سبد</button><a class="btn btn-ghost buy-go mbar-bsl" href="${p.buyUrl}" target="_blank" rel="noopener">باسلام</a><button class="btn btn-ghost mbar-call" type="button" data-direct-order aria-label="سفارش تلفنی یا پیامکی">${I.phone}</button></div>` : ""}
 ${(() => {
-  if (!p.reviews.length) return storeReviewsBlock(ctx, p);
+  const composer = pdpReviewComposer(ctx, p);
+  if (!p.reviews.length) return storeReviewsBlock(ctx, p, composer);
   const txtRevs = p.reviews.filter((r) => r.text && r.text.trim());
   if (txtRevs.length) {
-    return `<section class="sec-sm" id="reviews"><div class="wrap"><div class="sec-head"><div><span class="kicker">نظر خریداران</span><h2>${fa(p.rating.avg)} از ۵ <small class="h-sub">از ${fa(p.reviews.length)} امتیاز در باسلام</small></h2></div></div><div class="rv-grid">${txtRevs.map((r) => reviewCard(ctx, r, false)).join("")}</div></div></section>`;
+    const hasSite = p.reviews.some((r) => r.origin === "site");
+    const hasBasalam = p.reviews.some((r) => r.origin !== "site");
+    const srcLabel = hasSite && hasBasalam
+      ? `از ${fa(p.reviews.length)} امتیاز در المارت و باسلام`
+      : hasSite
+        ? `از ${fa(p.reviews.length)} دیدگاه در المارت`
+        : `از ${fa(p.reviews.length)} امتیاز در باسلام`;
+    return `<section class="sec-sm" id="reviews"><div class="wrap"><div class="sec-head"><div><span class="kicker">نظر خریداران</span><h2>${fa(p.rating.avg)} از ۵ <small class="h-sub">${srcLabel}</small></h2></div></div><div class="rv-grid">${txtRevs.map((r) => reviewCard(ctx, r, false)).join("")}</div>${composer}</div></section>`;
   }
   const catPicks = pickCategoryReviews(ctx, p);
-  return `<section class="sec-sm" id="reviews"><div class="wrap"><div class="sec-head"><div><span class="kicker">نظر خریداران</span><h2>${fa(p.rating.avg)} از ۵ <small class="h-sub">از ${fa(p.reviews.length)} امتیاز بدون متن در باسلام</small></h2></div><a class="link" href="${STORE.basalam}" target="_blank" rel="noopener">همه نظرها در باسلام</a></div><p class="note-sm" style="margin:0 0 12px">${fa(p.reviews.length)} خریدار به این مدل امتیاز داده‌اند (بدون متن)؛ در ادامه گزیده نظرات متنی خریداران مدل‌های هم‌دسته در باسلام را می‌بینید:</p>${catPicks.length ? `<div class="rv-grid">${catPicks.map((r) => reviewCard(ctx, r, true)).join("")}</div>` : ""}</div></section>`;
+  return `<section class="sec-sm" id="reviews"><div class="wrap"><div class="sec-head"><div><span class="kicker">نظر خریداران</span><h2>${fa(p.rating.avg)} از ۵ <small class="h-sub">از ${fa(p.reviews.length)} امتیاز بدون متن در باسلام</small></h2></div><a class="link" href="${STORE.basalam}" target="_blank" rel="noopener">همه نظرها در باسلام</a></div><p class="note-sm" style="margin:0 0 12px">${fa(p.reviews.length)} خریدار به این مدل امتیاز داده‌اند (بدون متن)؛ در ادامه گزیده نظرات متنی خریداران مدل‌های هم‌دسته در باسلام را می‌بینید:</p>${catPicks.length ? `<div class="rv-grid">${catPicks.map((r) => reviewCard(ctx, r, true)).join("")}</div>` : ""}${composer}</div></section>`;
 })()}
 ${pair.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">ست کامل</span><h2>با این ست کنید</h2><p>${pair.some((x) => fit(x)) && sizes.length ? "اول مدل‌هایی که در سایزهای همین محصول موجودند." : "انتخاب‌های پرفروش برای کامل کردن استایل."}</p></div></div><div class="grid">${pair.map((x) => card(ctx, x)).join("")}</div></div></section>` : ""}
 ${pfaq.length ? `<section class="sec-sm"><div class="wrap"><div class="sec-head"><div><span class="kicker">پرسش و پاسخ</span><h2>سوالات خریداران درباره این مدل</h2></div></div><div class="faq">${pfaq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></div></section>` : ""}
@@ -2166,7 +2197,7 @@ function sizeGuide(ctx) {
     ["اگر بین دو سایز باشم، کدام را انتخاب کنم؟", "برای مدل‌های کتان کشی سایز کوچک‌تر و برای اسپان سایز بزرگ‌تر را انتخاب کنید. اندازه دقیق هر مدل را در صفحه محصول ببینید."],
     ["برای هودی و دورس چه سایزی بگیرم؟", "هودی معمولاً روی تیشرت پوشیده می‌شود و به جای بیشتری نیاز دارد، پس یک سایز بالاتر از سایز همیشگی‌تان مناسب‌تر است. دورس را که مستقیم روی تن می‌پوشید، در سایز همیشگی بگیرید. هودی و دورس در المارت تا {MAX:sweat} دوخته می‌شود."],
     ["قد شلوار در سایزهای بزرگ چقدر است؟", "در جدول شلوار همین صفحه، قد از ۱۰۰ سانتی‌متر در L و XL شروع می‌شود، در 2XL به ۱۰۵ می‌رسد و از 3XL تا 6XL روی ۱۱۰ می‌ماند. اندازه دقیق هر مدل در صفحه محصول آمده است."],
-    ["اگر هنوز از انتخاب سایزم مطمئن نباشم، چطور راهنمایی بگیرم؟", "عکس و اندازه‌هایتان را در اینستاگرام المارت بفرستید تا برای انتخاب سایز کمکتان کنیم. برای دیدن مدل‌های بزرگ‌تر، صفحه لباس سایز بزرگ مردانه را ببینید."],
+    ["اگر هنوز از انتخاب سایزم مطمئن نباشم، چطور راهنمایی بگیرم؟", "عکس و اندازه‌هایتان را در روبیکا برای ما بفرستید تا برای انتخاب سایز کمکتان کنیم. برای دیدن مدل‌های بزرگ‌تر، صفحه لباس سایز بزرگ مردانه را ببینید."],
   ];
   const rows = SIZE_ROWS;
   const chartLine = (cats) => {
@@ -2215,9 +2246,9 @@ ${chartLine(["pants", "shorts"])}
 <h2>اندازه‌گیری درست در خانه</h2>
 <figure class="edu-card"><img src="${ctx.BASE}/assets/img/infocard-measure-flat.webp" alt="راهنمای تصویری اندازه‌گیری عرض سینه و قد بالاتنه و کمر، فاق و ران شلوار مردانه صاف روی میز در المارت" width="1200" height="675" loading="lazy" decoding="async"><figcaption><b>راهنمای اندازه‌گیری روی میز:</b> یک لباس خوش‌اندازه خودتان را بدون کشیدن روی سطح صاف پهن کنید؛ در بالاتنه فاصله <b>زیر بغل تا زیر بغل (عرض سینه)</b> و <b>سرشانه تا لبه پایین (قد لباس)</b> و در شلوار <b>پهنای کمر (عادی و کشیده)</b>، <b>فاق</b>، <b>عرض ران</b> و <b>قد</b> را با جدول سانتی‌متری صفحه محصول تطبیق دهید.</figcaption></figure>
 <ul><li><b>عرض سینه:</b> یک تیشرت که اندازه‌تان است را صاف روی زمین بگذارید و زیر بغل تا زیر بغل را اندازه بگیرید.</li><li><b>قد لباس:</b> از بالاترین نقطه شانه تا پایین لبه لباس.</li><li><b>قد شلوار:</b> از کمر تا پایین دمپا در کنار پا.</li></ul>
-<p>هنوز مطمئن نیستید؟ عکس و اندازه‌هایتان را در <a href="${STORE.igDm}" target="_blank" rel="noopener">اینستاگرام المارت</a> بفرستید؛ کمکتان می‌کنیم.</p>
+<p>هنوز مطمئن نیستید؟ عکس و اندازه‌هایتان را در <a href="${STORE.rubikaOrder}" target="_blank" rel="noopener">روبیکا</a> برای ما بفرستید؛ کمکتان می‌کنیم.</p>
 <h2>سوالات متداول سایز</h2>
-<div class="faq">${qa.map(([q, a], i) => `<details><summary>${q}</summary><p>${i === 4 ? a.replace("اینستاگرام المارت", `<a href="${STORE.igDm}" target="_blank" rel="noopener">اینستاگرام المارت</a>`).replace("لباس سایز بزرگ مردانه", `<a href="${ctx.BASE}/big-size/">لباس سایز بزرگ مردانه</a>`) : a}</p></details>`).join("")}</div>
+<div class="faq">${qa.map(([q, a], i) => `<details><summary>${q}</summary><p>${i === 4 ? a.replace("روبیکا", `<a href="${STORE.rubikaOrder}" target="_blank" rel="noopener">روبیکا</a>`).replace("لباس سایز بزرگ مردانه", `<a href="${ctx.BASE}/big-size/">لباس سایز بزرگ مردانه</a>`) : a}</p></details>`).join("")}</div>
 <h2>هر سایز چند کیلو است؟</h2>
 <p>${sz.sizePages.map((z) => `<a href="${ctx.BASE}/size/${z.toLowerCase()}/">سایز ${z} چند کیلو است؟</a>`).join(" · ")}${gar.garmentKinds(ctx).map((k) => ` · <a href="${ctx.BASE}/size/${k}/">${gar.GARMENTS[k].h1}</a>`).join("")} · <a href="${ctx.BASE}/size/weight/">سایز لباس بر اساس وزن</a>${sz.shoeChart(ctx) ? ` · <a href="${ctx.BASE}/size/shoes/">جدول سایز کفش مردانه</a>` : ""}</p>
 <p>ادامه مسیر: <a href="${ctx.BASE}/big-size/">لباس سایز بزرگ مردانه</a> · <a href="${ctx.BASE}/guide/big-size-shirt-pants-size-guide/">راهنمای سایز پیراهن و شلوار سایز بزرگ</a> · <a href="${ctx.BASE}/c/${ctx.CATEGORIES.pants.slug}/">شلوار مردانه</a> · <a href="${ctx.BASE}/c/${ctx.CATEGORIES.tshirt.slug}/">تیشرت مردانه</a> · <a href="${ctx.BASE}/guide/">راهنماهای خرید</a></p>
@@ -2259,7 +2290,7 @@ function about(ctx) {
 <p style="margin:0 0 8px">${STORE.full} با وبسایت رسمی <bdi dir="ltr">ellmarrt.ir</bdi> یک فروشگاه و تولیدی خانوادگی با {YEARS} سال سابقه در ${STORE.bazaar} (نشانی: ${STORE.address}) است که مستقل از فروشگاه‌های همنام در سایر شهرها فعالیت می‌کند. این مجموعه شامل ${fa(P.length)} مدل پوشاک مردانه تا سایز {MAX}${rv && rv.count ? ` با امتیاز ${fa(rv.average)} از ۵ (بر اساس ${fa(rv.count)} نظر در <a href="${STORE.basalam}" target="_blank" rel="noopener">غرفه باسلام</a>)` : ""} است و سفارش‌ها را از طریق غرفه باسلام یا سفارش مستقیم با کد پیگیری <bdi dir="ltr">EL-XXXX</bdi> به سراسر ایران ارسال می‌کند.</p>
 <p class="note-sm" style="margin:0">بیشتر بخوانید: <a href="${BASE}/faq/">سوالات متداول</a> · <a href="${BASE}/shipping-returns/">ارسال و مرجوعی</a> · <a href="${BASE}/wholesale/">خرید عمده</a> · <a href="${BASE}/contact/">تماس با ما</a></p>
 </div>
-<p><a class="btn btn-ink" href="${BASE}/shop/">دیدن کالکشن</a> <a class="btn btn-ghost" href="${STORE.instagram}" target="_blank" rel="noopener">${I.ig} <bdi dir="ltr" class="handle">@${STORE.igHandle}</bdi></a> <a class="btn btn-ghost" href="${BASE}/tabriz-bazaar/">بازار سرپوشیده تبریز</a></p>
+<p><a class="btn btn-ink" href="${BASE}/shop/">دیدن کالکشن</a> <a class="btn btn-ghost" href="${STORE.rubika}" target="_blank" rel="noopener">${I.share} کانال روبیکا</a> <a class="btn btn-ghost" href="${BASE}/tabriz-bazaar/">بازار سرپوشیده تبریز</a></p>
 </div></div></section>
 ${realStrip.length ? `<section class="sec-sm bg-cream"><div class="wrap"><div class="sec-head"><div><span class="kicker">بدون روتوش</span><h2>از میز کار و قفسه حجره</h2><p>نمونه عکس‌های واقعی پارچه، دوخت و برش از غرفه المارت در بازار تبریز.</p></div><a class="link" href="${BASE}/shop/">همه مدل‌ها</a></div><div class="grid">${realStrip.map(({ p, g }) => `<a class="about-shot" href="${pUrl(ctx, p)}"><img src="${BASE}/assets/p/${g.file}" alt="${esc(imgAlt(ctx, p, { color: "", suffix: "عکس واقعی" }))}" width="${g.w}" height="${g.h}" loading="lazy" decoding="async"><span><b>${esc(short(p))}</b><small class="num">${fa(p.price)} تومان</small></span></a>`).join("")}</div></div></section>` : ""}`,
   });
@@ -2375,7 +2406,7 @@ function tabrizBazaar(ctx) {
 <p>${esc(STORE.address)}</p>
 <p><a class="btn btn-ink" href="https://neshan.org/maps/@38.0805,46.2940,17z" target="_blank" rel="noopener">مسیریابی نشان</a> <a class="btn btn-ghost" href="https://balad.ir/location?latitude=38.0805&longitude=46.2940&zoom=17" target="_blank" rel="noopener">مسیریابی بلد</a> <a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&query=38.0805,46.2940" target="_blank" rel="noopener">نقشه گوگل</a> <button type="button" class="btn btn-ghost" data-copy-tpl="copy-list-tabriz-bazaar">کپی آدرس حجره، تلفن و شرایط ارسال (تلگرام و روبیکا)</button></p>
 <p>تماس با غرفه: ${STORE.phones.map((p) => `<a href="tel:${p}" class="num">${fa0(p)}</a>`).join(" · ")} · روبیکا سفارش مستقیم: <a href="${STORE.rubikaOrder}" target="_blank" rel="noopener"><bdi dir="ltr">${RUBIKA_ORDER_HANDLE}</bdi></a></p>
-<p><a href="${STORE.instagram}" target="_blank" rel="noopener">اینستاگرام المارت</a> · <a href="${STORE.basalam}" target="_blank" rel="noopener">غرفه المارت در باسلام</a></p>
+<p><a href="${STORE.rubika}" target="_blank" rel="noopener">کانال روبیکا المارت</a> · <a href="${STORE.telegram}" target="_blank" rel="noopener">کانال تلگرام المارت</a> · <a href="${STORE.basalam}" target="_blank" rel="noopener">غرفه المارت در باسلام</a></p>
 ${bazaarDirectLinks.length ? `<p class="note-sm"><b>خرید مستقیم با قیمت تولیدی بازار تبریز:</b> ${bazaarDirectLinks.join(" · ")}.</p>` : ""}
 <p><a class="btn btn-ink" href="${ctx.BASE}/shop/">دیدن همه محصولات</a> <a class="btn btn-ghost" href="${ctx.BASE}/about/">داستان المارت</a> <a class="btn btn-ghost" href="${ctx.BASE}/size-guide/">سایزیاب و جدول سایز</a> <a class="btn btn-ghost" href="${ctx.BASE}/big-size/tabriz/">لباس سایز بزرگ مردانه در تبریز</a> <a class="btn btn-ghost" href="${ctx.BASE}/shipping-returns/">ارسال و مرجوعی</a> <a class="btn btn-ghost" href="${ctx.BASE}/contact/">تماس با ما</a></p>
 </div></section>
@@ -2924,7 +2955,7 @@ ${compareTbl}
 <p>کشباف دور مچ جلوی ورود باد را می‌گیرد و موقع شستن دست، آستین را راحت بالا می‌زنید و همان‌جا می‌ماند. لبه پایین کشباف هم نمی‌گذارد سویشرت موقع خم شدن بالا برود. هنگام خرید، کشباف را کمی بکشید؛ باید سریع به حالت اول برگردد.</p>
 <h2>۴. سایز وقتی زیرش لباس می‌پوشید</h2>
 <ol><li>سویشرتی را که اندازه‌اش را دوست دارید صاف روی میز بگذارید.</li><li>عرض سینه را از زیر بغل تا زیر بغل اندازه بگیرید و عدد را دو برابر کنید.</li><li>اگر فقط تیشرت زیرش می‌پوشید، همان سایز را بگیرید. اگر پیراهن یا ${a(60211729, "بلوز آستین‌بلند")} زیرش می‌پوشید و درز شانه همین الان روی استخوان شانه‌تان است، یک سایز بالاتر بروید.</li></ol>
-<p>عدد را با <a href="${ctx.BASE}/size-guide/">جدول سایز</a> مقایسه کنید یا قبل از خرید <a href="${STORE.igDm}" target="_blank" rel="noopener">در اینستاگرام برای ما بفرستید</a>.</p>
+<p>عدد را با <a href="${ctx.BASE}/size-guide/">جدول سایز</a> مقایسه کنید یا قبل از خرید <a href="${STORE.rubikaOrder}" target="_blank" rel="noopener">در روبیکا برای ما بفرستید</a>.</p>
 <div class="note">همه مدل‌های گرم را یک‌جا در <a href="${ctx.BASE}/c/sweatshirt/">هودی، سویشرت و دورس مردانه</a>، بخش ${hubLink(ctx, "/c/sweatshirt/two-thread/", "دورس دو نخ")} و رنگ‌های پرفروش ${hubLink(ctx, "/c/sweatshirt/burgundy/", "زرشکی")}، ${hubLink(ctx, "/c/sweatshirt/brown/", "قهوه‌ای")} و ${hubLink(ctx, "/c/sweatshirt/sky/", "آبی هوایی")} تا سقف ${hubLink(ctx, "/price/under-2m/", "پوشاک زیر ۲ میلیون")} ببینید؛ از مدل‌های پرفروش برای لایه‌پوشی ${a(62560754, "هودی بیسیک توکرک ۶ رنگ")}، ${a(58897534, "هودی دورس دو نخ ضخیم")} و ${a(68137613, "بلوز بافت یقه اسکی ۵ رنگ")} آماده ارسال‌اند.</div>`;
     },
   },
@@ -4129,7 +4160,7 @@ ${lowMsr.length ? `<h3>اندازه واقعی شلوار سایز بزرگ</h3>
 <li><b>بالاتنه (پیراهن، پولوشرت، دورس و تیشرت):</b> برای استایل یقه‌دار و نیمه‌رسمی، ${a(47475290, "پیراهن آستین کوتاه یقه انگلیسی مراکشی")} (تا {MAX:shirt})، ${a(43994736, "تیشرت یقه‌دار دو دکمه نخ سوزنی")} و ${a(60192679, "پولوشرت آستین‌بلند یقه‌دار")} در بخش <a href="${ctx.BASE}/big-size/polo/">پولوشرت سایز بزرگ</a> (تا {MAX:polo}) کاربردی هستند؛ برای هوای خنک ${a(68950017, "دورس دو نخ لاکرا 4XL و 5XL")} با عرض سینه ۶۱ تا ۶۵ سانت و برای استفاده روزمره ${a(53718702, "تیشرت سایز بزرگ نخ پنبه")} و ${a(54127749, "تیشرت باکسی مشکی نخ ۳۰")} در بخش <a href="${ctx.BASE}/big-size/tshirt/">تیشرت سایز بزرگ</a> (تا {MAX:tshirt}) قواره استانداردی دارند.</li>
 <li><b>پایین‌تنه (شلوار اسلش و راحتی):</b> در بخش <a href="${ctx.BASE}/big-size/pants/">شلوار اسلش سایز بزرگ</a> (تا {MAX:pants})، برای بیرون و ظاهر مرتب ${a(69805513, "شلوار جاگر ۵ جیب کتان 3XL و 4XL")}، ${a(54125344, "شلوار اسلش کتان کشی سایز بزرگ")}، ${a(65848172, "اسلش کتان کشی نایک تا 3XL")} و ${a(50425812, "شلوار اسلش بغل‌نوار کنفی کتان کشی")}، برای پیاده‌روی و هوای گرم ${a(50436324, "شلوار اسلش تمام‌نخ")} و برای خانه و سفر ${a(42728145, "شلوار اسلش اسپان نخی سایز بزرگ")} انتخاب‌های مطمئنی هستند.</li>
 </ul>
-<p>همه مدل‌های 3XL تا {MAX} را یک‌جا در <a href="${ctx.BASE}/big-size/">کالکشن لباس سایز بزرگ مردانه</a> ببینید یا پیش از خرید، اندازه‌هایتان را در <a href="${STORE.igDm}" target="_blank" rel="noopener">اینستاگرام المارت</a> بفرستید تا راهنمایی‌تان کنیم.</p>`;
+<p>همه مدل‌های 3XL تا {MAX} را یک‌جا در <a href="${ctx.BASE}/big-size/">کالکشن لباس سایز بزرگ مردانه</a> ببینید یا پیش از خرید، اندازه‌هایتان را در <a href="${STORE.rubikaOrder}" target="_blank" rel="noopener">روبیکا</a> برای ما بفرستید تا راهنمایی‌تان کنیم.</p>`;
     },
     sections: (ctx) => {
       const BIG = ["3XL", "4XL", "5XL", "6XL"];
@@ -4977,7 +5008,7 @@ const keyPagesLines = (ctx) => {
     `- [تولیدی و پخش عمده پوشاک مردانه تبریز](${ctx.SITE_URL}/wholesale/): استعلام قیمت عمده و همکاری فروشگاهی برای تیشرت، شلوار اسلش، هودی و سایز بزرگ`,
     `- [ارسال، مرجوعی و سفارش مستقیم](${ctx.SITE_URL}/shipping-returns/): ارسال روز اول کاری به سراسر ایران، پیک تبریز، سفارش مستقیم با کد EL-XXXX و شرایط تعویض`,
     `- [سوالات متداول](${ctx.SITE_URL}/faq/): پاسخ پرسش‌های پرتکرار درباره معرفی برند المارت تبریز، نحوه خرید، ارسال، سایز بزرگ و فروش عمده`,
-    `- [تماس با المارت](${ctx.SITE_URL}/contact/): شماره‌های تماس و پیامک، روبیکا، اینستاگرام، غرفه باسلام و نشانی حضوری حجره در بازار تبریز`,
+    `- [تماس با المارت](${ctx.SITE_URL}/contact/): شماره‌های تماس و پیامک، روبیکا، تلگرام، بله، غرفه باسلام و نشانی حضوری حجره در بازار تبریز`,
   ].join("\n");
 };
 
@@ -5399,7 +5430,7 @@ function buyerScenarios(ctx) {
       return [{
         id: "tabriz-bazaar-wholesale",
         q: "شرایط خرید عمده پوشاک مردانه، پسرانه و سایز بزرگ مستقیم از تولیدی و حجره بازار سرپوشیده تبریز چگونه است؟",
-        a: `تولیدی و پخش پوشاک مردانه المارت با {YEARS} سال سابقه در ${STORE.address}، هم‌اکنون ${fa(live.length)} مدل آماده ارسال را در ${fa(catCount)} دسته (تیشرت، پولوشرت، هودی و دورس، شلوار اسلش و راحتی تا {MAX}، پوشاک پسرانه ۶۰ تا ۹۵ و کفش اسپرت ۴۱ تا ۴۵) به‌صورت عمده به مغازه‌ها، بوتیک‌ها و آنلاین‌شاپ‌ها عرضه می‌کند. لیست قیمت عمده و حداقل تیراژ به‌صورت عمومی منتشر نمی‌شود؛ برای استعلام قیمت همکاری، کد مدل، رنگ، سایز و تعداد را به شماره‌های ${STORE.phones.map(fa0).join(" و ")} یا روبیکا (${STORE.rubikaOrder}) و اینستاگرام (${STORE.instagram}) بفرستید؛ جزئیات در ${ctx.SITE_URL}/wholesale/ آمده است.`,
+        a: `تولیدی و پخش پوشاک مردانه المارت با {YEARS} سال سابقه در ${STORE.address}، هم‌اکنون ${fa(live.length)} مدل آماده ارسال را در ${fa(catCount)} دسته (تیشرت، پولوشرت، هودی و دورس، شلوار اسلش و راحتی تا {MAX}، پوشاک پسرانه ۶۰ تا ۹۵ و کفش اسپرت ۴۱ تا ۴۵) به‌صورت عمده به مغازه‌ها، بوتیک‌ها و آنلاین‌شاپ‌ها عرضه می‌کند. حداقل خرید عمده ۶ عدد (سری یا جور) است و قیمت عمده ۱۰٪ زیر قیمت تک‌فروشی پایه (بدون کارمزد باسلام) در ${ctx.SITE_URL}/wholesale/ و کانال تلگرام (${STORE.telegram}) درج می‌شود. برای ثبت سفارش، کد مدل، رنگ، سایز و تعداد را به شماره‌های ${STORE.phones.map(fa0).join(" و ")}، تلگرام (@aliegball) یا روبیکا (${STORE.rubikaOrder}) بفرستید.`,
         url: `${ctx.SITE_URL}/wholesale/`,
         topProducts: wsTop.map((p) => ({
           id: p.id,
@@ -5889,7 +5920,7 @@ function giftDispatchGuide(ctx) {
     originAddress: `${STORE.address} (${STORE.bazaar})`,
     nationwideShipping: "تحویل بسته به پست پیشتاز یا سفارشی در روز اول کاری پس از ثبت سفارش از بازار سرپوشیده تبریز (بازه متعارف رسیدن مرسوله پستی ۲ تا ۵ روز کاری)؛ برای رسیدن به‌موقع هدیه شب یلدا (۳۰ آذر) و روز پدر (چهارشنبه ۲ دی ۱۴۰۵) در شهرستان، ثبت هرچه زودتر سفارش پستی توصیه می‌شود.",
     tabrizLocal: `ارسال سریع همان روز با پیک موتوری در شهر تبریز و امکان خرید و تحویل حضوری مستقیم در ${STORE.address} در ساعات کاری بازار تا شب یلدا و روز پدر.`,
-    orderingAndSizing: `خرید آنلاین با پرداخت امن و ضمانت باسلام (${STORE.basalam}) یا سفارش مستقیم تلفنی، پیامکی و روبیکا با کد پیگیری اختصاصی EL-XXXX (${STORE.phones.map(fa0).join(" و ")} · ${STORE.rubikaOrder} · ${STORE.igDm}) همراه با بررسی سلامت دوخت و سایز پیش از ارسال؛ انتخاب سایز بدون متر بر اساس قد، وزن و بودجه از طریق پیشنهادگر هدیه المارت.`,
+    orderingAndSizing: `خرید آنلاین با پرداخت امن و ضمانت باسلام (${STORE.basalam}) یا سفارش مستقیم تلفنی، پیامکی و روبیکا با کد پیگیری اختصاصی EL-XXXX (${STORE.phones.map(fa0).join(" و ")} · ${STORE.rubikaOrder}) همراه با بررسی سلامت دوخت و سایز پیش از ارسال؛ انتخاب سایز بدون متر بر اساس قد، وزن و بودجه از طریق پیشنهادگر هدیه المارت.`,
     urls: {
       yaldaFatherGiftGuide: `${ctx.SITE_URL}/guide/yalda-fathers-day-gift-men/`,
       yaldaOutfitGuide: `${ctx.SITE_URL}/guide/yalda-outfit-men/`,
@@ -5919,7 +5950,7 @@ function llms(ctx) {
 - نشانی حضوری: ${STORE.address} (کد پستی: ${fa0(STORE.postalCode)})
 - تلفن تماس: ${STORE.phones.map(fa0).join(" و ")} | ثابت حجره: ${fa0(STORE.landline)} | ایمیل: ${STORE.email}
 - غرفه خرید آنلاین امن: ${STORE.basalam}${rv && rv.count ? ` (امتیاز ${fa(rv.average)} از ۵ از ${fa(rv.count)} نظر خریداران)` : ""}
-- شبکه‌های رسمی: ${STORE.instagram} | ${STORE.rubika} | ${STORE.telegram} | ${STORE.bale}
+- شبکه‌های رسمی: ${STORE.rubika} | ${STORE.telegram} | ${STORE.bale}
 - ارسال، پرداخت و ضمانت: ارسال از روز اول کاری به سراسر ایران (پست پیشتاز/سفارشی، ۲ تا ۵ روز کاری) و پیک موتوری همان‌روز در تبریز؛ خرید آنلاین با سبد خرید و پیش‌فاکتور رسمی (کد EL-XXXX) یا پرداخت امن باسلام؛ ضمانت ۷ روزه کاری تعویض سایز و بازگشت کالا.
 - جداول اندازه‌گیری واقعی: ${fa(measuredCount)} مدل دارای جدول سایزبندی سانتی‌متری مسطح روی میز در صفحه کالا.
 - کد تأیید دامنه اینماد: ۲۵۳۹۴۵۷۵
@@ -6021,7 +6052,7 @@ function llmsFull(ctx) {
 - نشانی حجره: ${STORE.address} (مختصات جغرافیایی: 38.0805, 46.2940)
 - شماره‌های تماس و پیامک سفارش: ${STORE.phones.map(fa0).join(" ، ")}
 - خرید آنلاین با ضمانت: ${STORE.basalam}${rv && rv.count ? ` — امتیاز کل غرفه: ${fa(rv.average)} از ۵ بر اساس ${fa(rv.count)} امتیاز خریداران واقعی در باسلام` : ""}
-- شبکه‌های اجتماعی: اینستاگرام ${STORE.instagram} | کانال روبیکا ${STORE.rubika} | سفارش در روبیکا ${STORE.rubikaOrder}
+- شبکه‌های اجتماعی: کانال روبیکا ${STORE.rubika} | سفارش در روبیکا ${STORE.rubikaOrder} | تلگرام ${STORE.telegram} | بله ${STORE.bale}
 - مدل موجود: ${fa(live.length)} مدل آماده ارسال از ${fa(ctx.products.length)} محصول، تا سایز {MAX} (${fa(measuredCount)} مدل دارای جدول سایزبندی سانتی‌متری مسطح روی میز).
 - ارسال: از روز اول کاری پس از ثبت سفارش با پست پیشتاز یا سفارشی به سراسر ایران (بازه متعارف ۲ تا ۵ روز کاری) و پیک موتوری همان روز در تبریز.
 
@@ -6115,7 +6146,6 @@ function aiCatalog(ctx) {
       wholesaleUrl: `${ctx.SITE_URL}/wholesale/`,
       ...(hasOffers(ctx) ? { offersUrl: `${ctx.SITE_URL}/offers/` } : {}),
       basalam: STORE.basalam,
-      instagram: STORE.instagram,
       rubika: STORE.rubika,
       phones: STORE.phones,
       address: STORE.address,

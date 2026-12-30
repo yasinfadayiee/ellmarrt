@@ -389,8 +389,12 @@ ${reviewsSec}
 
     return layout(ctx, {
       path,
-      title: `سایز لباس وزن ${w} کیلو | تیشرت ${main}${pants.length ? ` و شلوار ${mainPant}` : ""} | المارت`,
-      desc: `برای وزن ${fa0(w)} کیلو سایز تیشرت و هودی ${topLabel}${pants.length ? ` و شلوار ${pantLabel}` : ""} مناسب است؛ اندازه سانتی‌متری${list.length ? ` و ${fa(list.length)} مدل آماده ارسال از ${fa(minAll)} تومان` : ""}.`,
+      title: w === 90
+        ? `وزن ۹۰ کیلو چه سایزی است؟ تیشرت ${main}${pants.length ? ` و شلوار ${mainPant}` : ""}`
+        : `سایز لباس وزن ${w} کیلو | تیشرت ${main}${pants.length ? ` و شلوار ${mainPant}` : ""} | المارت`,
+      desc: w === 90
+        ? `وزن ۹۰ کیلو چه سایزی است؟ تیشرت و هودی ${topLabel} (سینه ${chText} سانت)${pants.length ? ` و شلوار ${pantLabel}` : ""}.${list.length ? ` ${fa(list.length)} مدل آماده ارسال از ${fa(minAll)} تومان.` : ""}`
+        : `برای وزن ${fa0(w)} کیلو سایز تیشرت و هودی ${topLabel}${pants.length ? ` و شلوار ${pantLabel}` : ""} مناسب است؛ اندازه سانتی‌متری${list.length ? ` و ${fa(list.length)} مدل آماده ارسال از ${fa(minAll)} تومان` : ""}.`,
       schema: [crumbSchema(ctx, items), faqSchema(qa), ...(list.length ? [itemList(ctx, list, { name: `مدل‌های مناسب وزن ${fa0(w)} کیلوگرم`, path })] : [])],
       body: `${crumbs(ctx, items)}
 <header class="wrap phead"><h1>سایز لباس مردانه برای وزن ${fa0(w)} کیلو</h1><p class="phead-meta">سایز پیشنهادی: <bdi dir="ltr">${main}</bdi>${list.length ? ` · ${fa(list.length)} مدل آماده ارسال` : ""}</p>${weightStrip(ctx, w)}</header>

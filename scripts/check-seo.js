@@ -301,7 +301,12 @@ for (const file of htmlFiles) {
   if (/^\/guide\/[^/]+\/$/.test(rel)) assert(hasFaqSchema, `Missing FAQPage on guide ${rel}`);
 }
 
-for (const [stub, dest] of [["p/46296076/index.html", "/c/tshirt/boxy/"], ["p/44437851/index.html", "/c/pants/cargo/"]]) {
+for (const [stub, dest] of [
+  ["p/46296076/index.html", "/c/tshirt/boxy/"],
+  ["p/44437851/index.html", "/c/pants/cargo/"],
+  ["c/shorts/under-1m/index.html", "/c/shorts/"],
+  ["p/45025631/index.html", "/c/polo/"],
+]) {
   const full = path.join(DOCS, stub);
   assert(fs.existsSync(full), `Missing retired redirect stub: docs/${stub}`);
   const stubHtml = fs.readFileSync(full, "utf8");

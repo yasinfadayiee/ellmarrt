@@ -203,17 +203,48 @@ function load() {
     p.mainColor = ok.length ? ok[0] : p.colorImages.length ? p.colorImages[0] : null;
   }
   const RV0 = fs.existsSync(path.join(RAW, "_reviews.json")) ? JSON.parse(fs.readFileSync(path.join(RAW, "_reviews.json"), "utf8")) : { average: 0, count: 0, groups: {}, reviews: [] };
+  const basalamReviews = (RV0.reviews || []).map((r) => ({ ...r, origin: "basalam" }));
+  let siteRaw = { reviews: [] };
+  try {
+    const sitePath = path.join(ROOT, "data/site-reviews.json");
+    if (fs.existsSync(sitePath)) siteRaw = JSON.parse(fs.readFileSync(sitePath, "utf8")) || { reviews: [] };
+  } catch {
+    siteRaw = { reviews: [] };
+  }
+  const siteReviews = (Array.isArray(siteRaw.reviews) ? siteRaw.reviews : [])
+    .filter((r) => r && Number(r.productId) > 0 && String(r.text || "").trim())
+    .map((r, idx) => ({
+      id: String(r.id || `site-${r.productId}-${idx + 1}`),
+      productId: Number(r.productId),
+      star: Math.min(5, Math.max(1, Math.round(Number(r.star) || 5))),
+      text: String(r.text).trim(),
+      name: String(r.name || "خریدار المارت").trim(),
+      date: String(r.date || "").trim(),
+      fit: String(r.fit || "").trim() || null,
+      source: String(r.source || "وب‌سایت المارت").trim(),
+      verified: Boolean(r.verified || (r.orderCode && /^EL-/i.test(String(r.orderCode).trim()))),
+      origin: "site",
+    }));
   const hiddenRv = new Set(overrides.reviewsHidden);
-  const RV = { ...RV0, reviews: RV0.reviews.map((r) => ({ ...r, hidden: hiddenRv.has(r.id) })) };
+  const RV = { ...RV0, reviews: [...siteReviews, ...basalamReviews].map((r) => ({ ...r, hidden: hiddenRv.has(r.id) })) };
   const visibleRv = RV.reviews.filter((r) => !r.hidden);
   for (const p of products) {
-    p.reviews = visibleRv.filter((r) => r.productId === p.id);
+    p.reviews = visibleRv
+      .filter((r) => r.productId === p.id)
+      .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
     if (p.reviews.length) p.rating = { avg: Math.round((p.reviews.reduce((a, r) => a + r.star, 0) / p.reviews.length) * 10) / 10, count: p.reviews.length };
   }
+  const visibleSite = visibleRv.filter((r) => r.origin === "site");
+  const baseCount = Number(RV0.count) || 0;
+  const baseAvg = Number(RV0.average) || 0;
+  const totalCount = baseCount + visibleSite.length;
+  const combinedAvg = visibleSite.length > 0 && totalCount > 0
+    ? Math.round(((baseAvg * baseCount + visibleSite.reduce((s, r) => s + r.star, 0)) / totalCount) * 10) / 10
+    : baseAvg;
   const copy = require("./copy");
   for (const p of products) p.copy = copy.build(p);
   const visible = products.filter((p) => !p.hidden && !p.pendingStudioPhoto);
-  return { products: visible, all: products, CATEGORIES, SIZE_ORDER, storeReviews: { ...RV, reviews: visibleRv } , allReviews: RV.reviews };
+  return { products: visible, all: products, CATEGORIES, SIZE_ORDER, storeReviews: { ...RV, average: combinedAvg, count: totalCount, reviews: visibleRv }, allReviews: RV.reviews };
 }
 
 module.exports = { load, parseVariant, colorsOf, CATEGORIES };

@@ -22,7 +22,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, STORE, I, fa0, fa, e
       ...(STORE.email ? [`• ایمیل رسمی پشتیبانی و شکایات: ${STORE.email}`] : []),
       `• ثبت سفارش مستقیم و عمده در روبیکا: ${rubikaOrderHandle} (${STORE.rubikaOrder})`,
       `• خرید امن آنلاین با ضمانت باسلام: ${STORE.basalam}`,
-      `• کانال روبیکا: ${STORE.rubika} | تلگرام: ${STORE.telegram} | بله: ${STORE.bale} | اینستاگرام: ${STORE.instagram}`,
+      `• کانال روبیکا: ${STORE.rubika} | تلگرام: ${STORE.telegram} | بله: ${STORE.bale}`,
       `• نشانی حضوری (${fa(STORE.years)} سال سابقه در ${STORE.bazaar}): ${STORE.address}${STORE.postalCode ? ` · کد پستی: ${fa0(STORE.postalCode)}` : ""}`,
       `• ساعات پاسخ‌گویی و خرید حضوری: ${STORE.hours}`,
       "• زمان ارسال: ارسال روز اول کاری به سراسر ایران با پست پیشتاز/سفارشی و پیک موتوری داخل شهر تبریز",
@@ -50,9 +50,8 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, STORE, I, fa0, fa, e
     ${STORE.email ? `<a class="ccard" href="mailto:${safeEsc(STORE.email)}">${I.chat}<span><b dir="ltr" class="handle">${safeEsc(STORE.email)}</b><small>ایمیل رسمی پشتیبانی و شکایات</small></span></a>` : ""}
     <a class="ccard" href="${STORE.rubikaOrder}" target="_blank" rel="noopener">${I.store}<span><b>روبیکا <bdi dir="ltr" class="handle">@aliegbal</bdi></b><small>ثبت سفارش در پیام‌رسان</small></span></a>
     <a class="ccard" href="${STORE.rubika}" target="_blank" rel="noopener">${I.share}<span><b>کانال روبیکا <bdi dir="ltr" class="handle">@ellmarrt</bdi></b><small>جدیدترین مدل‌ها و موجودی</small></span></a>
-    <a class="ccard" href="${STORE.telegram}" target="_blank" rel="noopener">${I.tg}<span><b>کانال تلگرام <bdi dir="ltr" class="handle">@ellmarrt</bdi></b><small>مدل‌های جدید و تخفیف‌ها</small></span></a>
+    <a class="ccard" href="${STORE.telegram}" target="_blank" rel="noopener">${I.tg}<span><b>کانال تلگرام <bdi dir="ltr" class="handle">@ellmarrt</bdi></b><small>قیمت‌های عمده و شرایط همکاری (حداقل ۶ عدد)</small></span></a>
     <a class="ccard" href="${STORE.bale}" target="_blank" rel="noopener">${I.chat}<span><b>کانال بله <bdi dir="ltr" class="handle">@ellmarrt</bdi></b><small>کاتالوگ و اطلاع‌رسانی سریع</small></span></a>
-    <a class="ccard" href="${STORE.instagram}" target="_blank" rel="noopener">${I.ig}<span><b>اینستاگرام <bdi dir="ltr" class="handle">@${STORE.igHandle}</bdi></b><small>عکس‌ها و استوری محصولات</small></span></a>
     <a class="ccard" href="${STORE.basalam}" target="_blank" rel="noopener">${I.bag}<span><b>غرفه باسلام</b><small>خرید امن آنلاین</small></span></a>
   </div>
   <div class="contact-map">
@@ -102,7 +101,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, STORE, I, fa0, fa, e
 <section class="sec-sm bg-cream" id="contact-guide"><div class="wrap prose">
   <h2>راهنمای سریع ارتباط، مشاوره سایز و خرید حضوری</h2>
   <ul>
-    <li><b>مشاوره فوری انتخاب سایز:</b> قبل از تماس یا ارسال پیام در روبیکا و اینستاگرام، قد و وزن خودتان یا عرض سینه و قد یک لباس اندازه را آماده داشته باشید تا دقیق‌ترین سایز و قواره را پیشنهاد بدهیم. همچنین می‌توانید پیش از پیام دادن از <a href="${ctx.BASE}/size-guide/">سایزیاب آنلاین المارت</a> کمک بگیرید.</li>
+    <li><b>مشاوره فوری انتخاب سایز:</b> قبل از تماس یا ارسال پیام در روبیکا، قد و وزن خودتان یا عرض سینه و قد یک لباس اندازه را آماده داشته باشید تا دقیق‌ترین سایز و قواره را پیشنهاد بدهیم. همچنین می‌توانید پیش از پیام دادن از <a href="${ctx.BASE}/size-guide/">سایزیاب آنلاین المارت</a> کمک بگیرید.</li>
     <li><b>ثبت و پیگیری سفارش مستقیم:</b> وقتی در صفحه هر محصول دکمه «سفارش تلفنی / پیامکی» را بزنید، یک کد پیگیری اختصاصی (مانند <bdi dir="ltr">EL-XXXX</bdi>) ساخته می‌شود. هنگام تماس با شماره‌های المارت یا پیام به <bdi dir="ltr">@aliegbal</bdi> این کد را اعلام کنید تا موجودی، رنگ، سایز و هزینه ارسال با شما هماهنگ شود.</li>
     <li><b>خرید حضوری و پیک در تبریز:</b> فروشگاه و <a href="${ctx.BASE}/tabriz-bazaar/">حجره المارت در بازار سرپوشیده تبریز</a> با ${fa(STORE.years)} سال سابقه آماده مراجعه حضوری برای بررسی جنس پارچه و امتحان کردن سایز (از جمله مجموعه <a href="${ctx.BASE}/big-size/tabriz/">لباس سایز بزرگ در تبریز</a>) است. برای مشتریان داخل شهر تبریز، ارسال با پیک موتوری نیز انجام می‌شود.</li>
     <li><b>خرید عمده و همکاری فروشگاهی:</b> برای استعلام قیمت عمده تیشرت، شلوار اسلش، هودی و لباس سایز بزرگ، کد کالا و تعداد را ارسال کنید یا صفحه <a href="${ctx.BASE}/wholesale/">پخش عمده پوشاک مردانه</a> را ببینید.</li>

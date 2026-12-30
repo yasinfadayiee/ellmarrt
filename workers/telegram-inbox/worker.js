@@ -25,6 +25,33 @@ function isAuthorizedBearer(request, secret) {
   return timingSafeEqual(auth.slice(7).trim(), secret);
 }
 
+const ALLOWED_ORIGINS = new Set(["https://ellmarrt.ir", "http://localhost:4173", "http://127.0.0.1:4173"]);
+const ALLOWED_EVENTS = new Set(["pv", "basalam_click", "direct_order", "video_play"]);
+const BOT_UA_RE = /bot|crawl|spider|slurp|lighthouse|pagespeed|headless|preview|facebookexternalhit|whatsapp|telegrambot/i;
+
+function corsHeaders(request) {
+  const origin = request.headers.get("origin") || "";
+  if (!ALLOWED_ORIGINS.has(origin)) return {};
+  return {
+    "access-control-allow-origin": origin,
+    "access-control-allow-methods": "POST, OPTIONS",
+    "access-control-allow-headers": "content-type",
+    "access-control-max-age": "86400",
+    vary: "Origin",
+  };
+}
+
+function cleanPath(p) {
+  const s = String(p || "/").split(/[?#]/)[0].trim();
+  if (!s.startsWith("/")) return "/";
+  return s.slice(0, 120);
+}
+
+function cleanSource(s) {
+  const v = String(s || "direct").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 32);
+  return v || "direct";
+}
+
 async function getMeta(db, key) {
   const row = await db.prepare("SELECT v FROM bot_meta WHERE k = ?").bind(key).first();
   return row && Number.isFinite(Number(row.v)) ? Number(row.v) : 0;
@@ -80,7 +107,72 @@ export default {
     const url = new URL(request.url);
 
     if (request.method === "GET" && url.pathname === "/health") {
-      return json({ ok: true, service: "ellmarrt-bot-inbox", version: 2 });
+      return json({ ok: true, service: "ellmarrt-bot-inbox", version: 3 });
+    }
+
+    if (request.method === "OPTIONS" && url.pathname === "/t") {
+      return new Response(null, { status: 204, headers: corsHeaders(request) });
+    }
+
+    if (request.method === "POST" && url.pathname === "/t") {
+      const headers = corsHeaders(request);
+      const ua = request.headers.get("user-agent") || "";
+      if (BOT_UA_RE.test(ua)) return new Response(null, { status: 204, headers });
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return new Response(null, { status: 400, headers });
+      }
+      const ev = String((body && body.ev) || "").trim();
+      if (!ALLOWED_EVENTS.has(ev)) return new Response(null, { status: 400, headers });
+      const evPath = cleanPath(body && body.path);
+      const src = cleanSource(body && body.src);
+      const day = new Date().toISOString().slice(0, 10);
+      await env.DB.prepare(
+        "INSERT INTO site_events_daily (day, path, event_type, source, cnt) VALUES (?, ?, ?, ?, 1) ON CONFLICT(day, path, event_type, source) DO UPDATE SET cnt = cnt + 1"
+      )
+        .bind(day, evPath, ev, src)
+        .run();
+      return new Response(null, { status: 204, headers });
+    }
+
+    if (request.method === "GET" && url.pathname === "/analytics") {
+      if (!isAuthorizedBearer(request, env.POLL_SECRET)) {
+        return json({ ok: false, error: "unauthorized" }, 401);
+      }
+      const rawDays = Number(url.searchParams.get("days") || 28);
+      const days = Number.isFinite(rawDays) ? Math.min(90, Math.max(1, Math.round(rawDays))) : 28;
+      const sinceDate = new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10);
+
+      const [totalsRes, sourceRes, pagesRes, dailyRes] = await Promise.all([
+        env.DB.prepare("SELECT event_type, SUM(cnt) AS total FROM site_events_daily WHERE day >= ? GROUP BY event_type").bind(sinceDate).all(),
+        env.DB.prepare("SELECT source, SUM(cnt) AS total FROM site_events_daily WHERE day >= ? AND event_type = 'pv' GROUP BY source ORDER BY total DESC LIMIT 20").bind(sinceDate).all(),
+        env.DB.prepare("SELECT path, SUM(cnt) AS total FROM site_events_daily WHERE day >= ? AND event_type = 'pv' GROUP BY path ORDER BY total DESC LIMIT 25").bind(sinceDate).all(),
+        env.DB.prepare("SELECT day, event_type, SUM(cnt) AS total FROM site_events_daily WHERE day >= ? GROUP BY day, event_type ORDER BY day ASC").bind(sinceDate).all(),
+      ]);
+
+      const totals = { pv: 0, basalam_click: 0, direct_order: 0, video_play: 0 };
+      for (const r of totalsRes.results || []) {
+        if (Object.prototype.hasOwnProperty.call(totals, r.event_type)) {
+          totals[r.event_type] = Number(r.total) || 0;
+        }
+      }
+      const dailyMap = new Map();
+      for (const r of dailyRes.results || []) {
+        if (!dailyMap.has(r.day)) dailyMap.set(r.day, { day: r.day, pv: 0, basalam_click: 0, direct_order: 0, video_play: 0 });
+        const row = dailyMap.get(r.day);
+        if (Object.prototype.hasOwnProperty.call(row, r.event_type)) row[r.event_type] = Number(r.total) || 0;
+      }
+      return json({
+        ok: true,
+        windowDays: days,
+        since: sinceDate,
+        totals,
+        bySource: (sourceRes.results || []).map((r) => ({ source: r.source, pv: Number(r.total) || 0 })),
+        topPages: (pagesRes.results || []).map((r) => ({ path: r.path, pv: Number(r.total) || 0 })),
+        daily: [...dailyMap.values()],
+      });
     }
 
     if (request.method === "POST" && url.pathname === "/tg-webhook") {

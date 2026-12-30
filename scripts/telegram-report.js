@@ -9,6 +9,8 @@ const path = require("node:path");
 const ROOT = path.join(__dirname, "..");
 const ENGINE_FILE = path.join(ROOT, "GROWTH-ENGINE.md");
 const TOROB_FEED = path.join(ROOT, "docs", "assets", "torob-feed.json");
+const GSC_FILE = path.join(ROOT, "data", "gsc-snapshots.json");
+const TRAFFIC_FILE = path.join(ROOT, "data", "traffic-snapshots.json");
 
 const MAIN_KEYBOARD = {
   inline_keyboard: [
@@ -81,14 +83,36 @@ function readCatalogStats() {
   }
 }
 
+function readLatestSnapshot(filePath) {
+  if (!fs.existsSync(filePath)) return null;
+  try {
+    const arr = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    return Array.isArray(arr) && arr.length ? arr[arr.length - 1] : null;
+  } catch {
+    return null;
+  }
+}
+
 function buildMessage() {
   const md = fs.readFileSync(ENGINE_FILE, "utf8");
   const { doneCount, openCount, latestTitle, bullets } = parseEngine(md);
   const stats = readCatalogStats();
+  const gsc = readLatestSnapshot(GSC_FILE);
+  const traffic = readLatestSnapshot(TRAFFIC_FILE);
 
   const bulletLines = (bullets.length ? bullets : ["بررسی و نگهداری سلامت روزانه سایت انجام شد."])
     .slice(0, 6)
     .map((b) => `• ${b}`);
+
+  const kpiLines = [];
+  if (gsc) {
+    const aiPart = typeof gsc.aiOverviewImpressions === "number" ? ` · AI: ${fa(gsc.aiOverviewImpressions)} نمایش` : "";
+    kpiLines.push(`• گوگل (${fa(gsc.windowDays || 28)} روز تا ${gsc.date}): ${fa(gsc.clicks)} کلیک | ${fa(gsc.impressions)} نمایش | CTR ${fa(gsc.ctrPercent)}٪${aiPart}`);
+  }
+  if (traffic && traffic.totals) {
+    const t = traffic.totals;
+    kpiLines.push(`• بازدید واقعی سایت: ${fa(t.pv)} ویو | ${fa(t.basalam_click)} کلیک باسلام | ${fa(t.direct_order)} سفارش مستقیم`);
+  }
 
   const lines = [
     "🛍 گزارش روزانه موتور رشد المارت (ellmarrt.ir)",
@@ -96,6 +120,7 @@ function buildMessage() {
     "",
     "✅ کارهای انجام‌شده امروز:",
     ...bulletLines,
+    ...(kpiLines.length ? ["", "📈 آمار زنده ورودی:", ...kpiLines] : []),
     "",
     "📊 وضعیت فعلی سایت:",
     ...(stats ? [`• محصولات آماده خرید: ${fa(stats.inStock)} از ${fa(stats.total)} مدل`] : []),

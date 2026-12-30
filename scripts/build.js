@@ -262,10 +262,27 @@ write("404.html", pages.notFound(ctx));
 
 // pages that were in the last sitemap but are gone now (stock ran out, product removed): redirect to the closest
 // parent page that exists, so links and rankings are not thrown away. Not listed in the new sitemap.
-const KNOWN_RETIRED = ["/p/46296076/", "/p/44437851/"];
+const KNOWN_RETIRED = [
+  "/p/46296076/",
+  "/p/44437851/",
+  "/c/shorts/under-1m/",
+  "/c/shorts/under-1500k/",
+  "/c/sweatshirt/pistachio/",
+  "/p/45326170/",
+  "/p/64345318/",
+  "/p/45025631/",
+  "/p/44440219/",
+  "/p/36616362/",
+  "/p/45325429/",
+  "/p/60929591/",
+];
 const SPECIFIC_REDIRECTS = {
   "/p/46296076/": "/c/tshirt/boxy/",
   "/p/44437851/": "/c/pants/cargo/",
+  "/c/shorts/under-1m/": "/c/shorts/",
+  "/c/shorts/under-1500k/": "/c/shorts/",
+  "/c/sweatshirt/pistachio/": "/c/sweatshirt/",
+  "/p/45025631/": "/c/polo/",
   "/offers/": "/shop/",
 };
 const live = new Set(urls.map((u) => u.loc.replace(SITE_URL, "") || "/"));
