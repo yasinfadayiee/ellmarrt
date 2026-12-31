@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T17:03:01.185Z",
+  "updatedAt": "2026-12-31T14:01:43.004Z",
   "welcome": {
     "telegram": {
       "ok": true,
@@ -18,6 +18,48 @@
     }
   },
   "products": {
+    "50425812": {
+      "title": "شلوار اسلش بغل‌نوار کنفی مردانه سایز بزرگ",
+      "looks": [
+        {
+          "at": "2026-12-31T14:01:16.890Z",
+          "comboKey": "50425812|carpet-gallery-hall|mid-shot-detail|soft-overcast-diffused",
+          "sha256": "957d17618228a7077d63865f5a242ddd520bae0c037d1f7b13bf49c1b918c2cf",
+          "photoFile": ".cache/channel-looks/50425812-2026-12-31-afternoon.webp",
+          "telegram": {
+            "ok": true,
+            "messageId": 22,
+            "at": "2026-12-31T14:01:18.913Z"
+          },
+          "bale": {
+            "ok": true,
+            "messageId": 17,
+            "at": "2026-12-31T14:01:20.759Z"
+          },
+          "rubika": {
+            "ok": true,
+            "messageId": "2026895958288136775",
+            "at": "2026-12-31T14:01:43.003Z"
+          }
+        }
+      ],
+      "telegram": {
+        "ok": true,
+        "messageId": 22,
+        "at": "2026-12-31T14:01:18.913Z"
+      },
+      "bale": {
+        "ok": true,
+        "messageId": 17,
+        "at": "2026-12-31T14:01:20.759Z"
+      },
+      "rubika": {
+        "ok": true,
+        "messageId": "2026895958288136775",
+        "at": "2026-12-31T14:01:43.003Z"
+      },
+      "postedAt": "2026-12-31T14:01:43.003Z"
+    },
     "50436324": {
       "title": "شلوار اسلش تمام‌نخ مردانه",
       "looks": [
@@ -482,7 +524,8 @@
     "ea027e8eccabc617187fb58af33684fee317386736cbb01d8b84ad40ec695070",
     "b921cc4850431c893b631692fffe7a04c9581f8da2fa1f68982a08d78b7c83fd",
     "c482bc093ef0236c3f9fcec7e1ab6c43aff6be5d1985ba2a85f2d9c969bb8a2c",
-    "bb9a9263944a93721662b21ab67556c9ff8518fc199f0c230bf99c086a99805b"
+    "bb9a9263944a93721662b21ab67556c9ff8518fc199f0c230bf99c086a99805b",
+    "957d17618228a7077d63865f5a242ddd520bae0c037d1f7b13bf49c1b918c2cf"
   ],
   "usedCombos": [
     "60937967|warm-plaster-showroom|three-quarter-standing|crisp-morning-daylight",
@@ -493,7 +536,8 @@
     "68948864|dark-slate-studio|three-quarter-standing|crisp-morning-daylight",
     "65851800|warm-plaster-showroom|relaxed-seated|warm-late-afternoon",
     "70295080|tabriz-brick-arch|three-quarter-standing|crisp-morning-daylight",
-    "60209573|cobblestone-tabriz-alley|relaxed-seated|warm-late-afternoon"
+    "60209573|cobblestone-tabriz-alley|relaxed-seated|warm-late-afternoon",
+    "50425812|carpet-gallery-hall|mid-shot-detail|soft-overcast-diffused"
   ],
   "recentPosts": [
     {
@@ -558,6 +602,13 @@
       "cat": "sweat",
       "comboKey": "60209573|cobblestone-tabriz-alley|relaxed-seated|warm-late-afternoon",
       "sha256": "bb9a9263944a93721662b21ab67556c9ff8518fc199f0c230bf99c086a99805b"
+    },
+    {
+      "at": "2026-12-31T14:01:16.890Z",
+      "id": 50425812,
+      "cat": "pants",
+      "comboKey": "50425812|carpet-gallery-hall|mid-shot-detail|soft-overcast-diffused",
+      "sha256": "957d17618228a7077d63865f5a242ddd520bae0c037d1f7b13bf49c1b918c2cf"
     }
   ]
 }
