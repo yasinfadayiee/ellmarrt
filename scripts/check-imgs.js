@@ -5,7 +5,12 @@ const sharp = require("sharp");
 
 const docs = path.join(__dirname, "..", "docs");
 const firstPage = (dir) => fs.readdirSync(path.join(docs, dir), { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(docs, dir, entry.name, "index.html")))
+  .filter((entry) => {
+    if (!entry.isDirectory()) return false;
+    const fp = path.join(docs, dir, entry.name, "index.html");
+    if (!fs.existsSync(fp)) return false;
+    return !/<meta\s+http-equiv=["']refresh["']/i.test(fs.readFileSync(fp, "utf8").slice(0, 600));
+  })
   .map((entry) => `${dir}/${entry.name}/index.html`).sort()[0];
 const attrs = (tag) => Object.fromEntries([...tag.matchAll(/([\w-]+)\s*=\s*(["'])(.*?)\2/g)].map((m) => [m[1].toLowerCase(), m[3]]));
 const localFile = (url) => {

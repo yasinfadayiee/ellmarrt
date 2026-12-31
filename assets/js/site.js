@@ -1845,8 +1845,8 @@
       if (ev === "pv" && evSrc === "internal") return;
       const payload = JSON.stringify({ path: location.pathname.slice(0, 120), ev, src: evSrc });
       try {
-        if (navigator.sendBeacon && navigator.sendBeacon(ANALYTICS_URL, new Blob([payload], { type: "application/json" }))) return;
-        fetch(ANALYTICS_URL, { method: "POST", body: payload, headers: { "content-type": "application/json" }, keepalive: true }).catch(() => {});
+        if (navigator.sendBeacon && navigator.sendBeacon(ANALYTICS_URL, new Blob([payload], { type: "text/plain;charset=UTF-8" }))) return;
+        fetch(ANALYTICS_URL, { method: "POST", body: payload, headers: { "content-type": "text/plain;charset=UTF-8" }, keepalive: true, credentials: "omit" }).catch(() => {});
       } catch {}
     };
     const schedulePv = () => {

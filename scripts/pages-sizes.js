@@ -161,7 +161,12 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
           : s === "3XL"
             ? `سایز 3XL (XXXL) چند کیلو است؟ وزن ${range(w)} کیلو + جدول`
             : `سایز ${s} چند کیلو است؟ جدول وزن و قد سایز ${s} مردانه`,
-      desc: `سایز ${s} مردانه برای وزن حدود ${range(w)} کیلو و قد ${range(h)} سانتی‌متر است.${ch ? ` عرض سینه ${s} در مدل‌های ما ${ch[0] === ch[1] ? fa0(ch[0]) : `${fa0(ch[0])} تا ${fa0(ch[1])}`} سانت.` : ""}${list.length ? ` ${fa(list.length)} مدل موجود در سایز ${s}.` : ""}`,
+      desc: (() => {
+        const baseDesc = `سایز ${s} مردانه برای وزن حدود ${range(w)} کیلو و قد ${range(h)} سانتی‌متر است.${ch ? ` عرض سینه ${s} در مدل‌های ما ${ch[0] === ch[1] ? fa0(ch[0]) : `${fa0(ch[0])} تا ${fa0(ch[1])}`} سانت.` : ""}${list.length ? ` ${fa(list.length)} مدل موجود در سایز ${s}.` : ""}`;
+        return (!["XL", "2XL", "3XL"].includes(s) && baseDesc.length < 120)
+          ? `${baseDesc} قیمت مستقیم بازار تبریز و تعویض سایز ۷ روزه.`
+          : baseDesc;
+      })(),
       schema: [crumbSchema(ctx, items), faqSchema(qa), ...(list.length ? [itemList(ctx, list, { name: `مدل‌های موجود سایز ${s} مردانه در المارت`, path })] : [])],
       body: `${crumbs(ctx, items)}
 <header class="wrap phead"><h1>سایز ${s} مردانه چند کیلو است؟</h1><p class="phead-meta">وزن ${range(w)} کیلو · قد ${range(h)} سانت${list.length ? ` · ${fa(list.length)} مدل موجود` : ""}</p></header>

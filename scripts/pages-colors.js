@@ -45,7 +45,7 @@ const group = (c) => {
   if (/^آبی/.test(s)) return "آبی";
   if (/یشمی/.test(s)) return "یشمی";
   if (/ساقه/.test(s) || /^سدری/.test(s)) return "سبز ساقه‌ای";
-  if (/زیتونی/.test(s)) return "سبز";
+  if (/زیتونی|لجنی/.test(s)) return "سبز";
   return String(c || "").replace(/ (روشن|تیره)$/, "");
 };
 // other words people use for the same colour (Search Console queries: «دورس خاکستری»، «هودی سیاه»)
@@ -295,7 +295,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
             ? `خرید دورس مشکی، هودی توکرک و سویشرت مشکی مردانه (${fa(nIn)} مدل${letterSpan ? `، سایز ${letterSpan}` : ""}${maxDisc ? `، تا ${fa(maxDisc)}٪ تخفیف` : ""})؛ از ${fa(min)} تا ${fa(max)} تومان با جدول اندازه و ارسال فوری.`
             : `مدل‌های دورس مشکی و هودی مشکی مردانه المارت از بازار تبریز؛ موجودی و قیمت روز هر چند ساعت از باسلام به‌روز می‌شود.`)
         : (nIn
-            ? `${fa(nIn)} مدل ${leadNoun}${sizeTxt ? `، سایز ${sizeTxt}` : ""}؛ قیمت از ${fa(min)} تومان، ارسال روز اول کاری از بازار تبریز.`
+            ? `${fa(nIn)} مدل ${leadNoun}${sizeTxt ? `، سایز ${sizeTxt}` : ""}؛ قیمت از ${fa(min)} تومان${maxDisc ? ` با تا ${fa(maxDisc)}٪ تخفیف` : ""}، جدول اندازه سانتی‌متری، تعویض سایز ۷ روزه و ارسال روز اول از بازار تبریز.`
             : `مدل‌های ${leadNoun} المارت از بازار تبریز؛ قیمت و موجودی هر چند ساعت از باسلام به‌روز می‌شود.`);
     const pageDesc = isTargetCtr
       ? (rawDesc.length > 162 && nIn
@@ -306,7 +306,7 @@ module.exports = ({ layout, crumbs, crumbSchema, faqSchema, itemList, card, live
             ? `${fa(nIn)} مدل دورس مشکی و هودی مشکی مردانه${letterSpan ? ` (${letterSpan})` : ""}${maxDisc ? ` با تا ${fa(maxDisc)}٪ تخفیف` : ""} از ${fa(min)} تومان؛ ارسال فوری.`
             : rawDesc)
         : (rawDesc.length > 160 && nIn
-            ? `${fa(nIn)} مدل ${cat === "sweat" ? `دورس ${g} و هودی ${g}` : `${noun} ${g} ${NOUN[cat][1]}`}${sizeTxt ? ` (${sizeTxt})` : ""} از ${fa(min)} تومان؛ ارسال روز اول کاری.`
+            ? `${fa(nIn)} مدل ${cat === "sweat" ? `دورس ${g} و هودی ${g}` : `${noun} ${g} ${NOUN[cat][1]}`}${sizeTxt ? ` (${sizeTxt})` : ""} از ${fa(min)} تومان؛ جدول سایز سانتی‌متری و ارسال روز اول کاری از تبریز.`
             : rawDesc);
     const poloSiblings = cat === "polo"
       ? [

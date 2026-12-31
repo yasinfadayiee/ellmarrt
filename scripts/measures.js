@@ -4,7 +4,7 @@
 // written in the text; a table needs ≥2 sizes so a stray line is never shown as a chart.
 const LABELS = [
   ["عرض سینه", /^عرض\s*سینه$/], ["عرض شانه", /^((عرض\s*)?سر\s*شانه|عرض\s*شانه|سرشانه)$/], ["قد آستین", /^(قد\s*)?آستین$/],
-  ["قد", /^قد(\s*(لباس|کار|تیشرت|بلوز|شلوار))?$/], ["دور کمر", /^((دور\s*)?کمر(\s*کشی)?|کمر)$/], ["فاق", /^فاق$/],
+  ["قد", /^قد(\s*(لباس|کار|تیشرت|بلوز|شلوار))?$/], ["دور کمر", /^((دور|عرض)\s*)?کمر(\s*کشی)?$/], ["فاق", /^فاق$/],
   ["عرض ران", /^عرض\s*ران$/], ["عرض دمپا", /^عرض\s*دمپا$/], ["طول پا", /^طول\s*پا$/],];
 const FA = "؀-ۿ";
 const norm = (s) => String(s).toUpperCase().replace(/\s+/g, "").replace(/^XXXL$/, "3XL").replace(/^XXL$/, "2XL");
@@ -34,7 +34,7 @@ function parse(raw, want) {
   const re = new RegExp(`([${FA}][${FA}\\s]{0,14}?)\\s*[:：]?\\s*(\\d{2,3}(?:\\.\\d+)?)(?:\\s*تا\\s*(\\d{2,3}))?`, "g");
   for (let i = 0; i < hits.length; i++) {
     if (!hits[i].size) continue;
-    const seg = text.slice(hits[i].end, i + 1 < hits.length ? hits[i + 1].at : hits[i].end + 160).slice(0, 160);
+    const seg = text.slice(hits[i].end, i + 1 < hits.length ? hits[i + 1].at : hits[i].end + 380).slice(0, 380);
     const vals = {};
     for (let m; (m = re.exec(seg));) {
       const words = m[1].trim().split(/\s+/);
