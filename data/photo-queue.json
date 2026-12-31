@@ -1,16 +1,16 @@
 {
-  "updatedAt": "2026-12-31T06:22:47.260Z",
-  "pendingCount": 1,
+  "updatedAt": "2026-12-31T19:52:00.999Z",
+  "pendingCount": 2,
   "items": [
     {
       "id": 74295610,
-      "title": "ست بلوز و شلوار مردانه یقه پولو جنس مراکشی کلاریتی سایز بزرگ (XL تا 3XL)",
-      "cat": "pants",
+      "title": "ست بلوز و شلوار یقه پولو مراکشی مردانه | سایز بزرگ",
+      "cat": "sweat",
       "inStock": true,
       "origUrl": "https://statics.basalam.com/public-306/users/X6zxOW/12-30/771b8e49-dfe7-42a0-a520-9d6d49ccea36.jpg",
       "origPath": "src-images/orig/74295610-0.jpg",
       "targetPath": "src-images/gemini/74295610.webp",
-      "prompt": "Generate an image. Editorial waist-down 4:5 vertical menswear lookbook photograph of a sturdy, broad-shouldered realistic Iranian male model build so the big-size relaxed fit drapes authentically stepping naturally outdoors on minimalist warm architectural concrete outdoor stairs in soft morning daylight. He wears a clean plain warm cream/off-white top tucked or neatly layered at the waist and clean crisp white minimalist leather sneakers. The trousers from the attached reference photo are the central hero focus. CRITICAL GARMENT FIDELITY: Preserve 100% of the exact garment from the attached Basalam product photo — keep the exact color shade, fabric weave/texture, cut, waistband, drawstrings, pockets, zippers, cuffs, stripes, stitching, and any prints or logos completely faithful without inventing or removing details. Photorealistic 85mm editorial menswear photography, vertical 4:5 aspect ratio, warm natural daylight, shallow depth of field, no text, no watermark, no studio white backdrop.",
+      "prompt": "Generate an image. Editorial mid-thigh-up 4:5 vertical menswear lookbook portrait of a well-groomed sturdy, broad-shouldered realistic Iranian male model build so the big-size relaxed fit drapes authentically standing naturally outdoors on minimalist warm architectural concrete outdoor stairs in soft morning daylight, paired with clean dark charcoal trousers. The sweatshirt/hoodie from the attached reference photo is the central hero focus. CRITICAL GARMENT FIDELITY: Preserve 100% of the exact garment from the attached Basalam product photo — keep the exact color shade, fabric weave/texture, cut, waistband, drawstrings, pockets, zippers, cuffs, stripes, stitching, and any prints or logos completely faithful without inventing or removing details. Photorealistic 85mm editorial menswear photography, vertical 4:5 aspect ratio, warm natural daylight, shallow depth of field, no text, no watermark, no studio white backdrop.",
       "missingColors": [
         {
           "index": 0,
@@ -31,6 +31,38 @@
         {
           "index": 4,
           "color": "قهوه‌ای"
+        }
+      ]
+    },
+    {
+      "id": 74297891,
+      "title": "شلوار اسلش کارگو پسرانه کتان کشی قواره آزاد دمپا کشی",
+      "cat": "kids",
+      "inStock": true,
+      "origUrl": "https://statics.basalam.com/public-306/users/X6zxOW/12-30/101d752c-91ad-4cdb-ac07-5b942d25d3f4.jpg",
+      "origPath": "src-images/orig/74297891-0.jpg",
+      "targetPath": "src-images/gemini/74297891.webp",
+      "prompt": "Generate an image. Editorial 4:5 vertical outdoor daylight lookbook photograph of a natural, age-appropriate Iranian teenage boy outdoors on a sunlit wooden park boardwalk framed by soft out-of-focus green foliage, styled neatly with clean neutral basics. The garment from the attached reference photo is the central hero focus. CRITICAL GARMENT FIDELITY: Preserve 100% of the exact garment from the attached Basalam product photo — keep the exact color shade, fabric weave/texture, cut, waistband, drawstrings, pockets, zippers, cuffs, stripes, stitching, and any prints or logos completely faithful without inventing or removing details. Photorealistic 85mm editorial menswear photography, vertical 4:5 aspect ratio, warm natural daylight, shallow depth of field, no text, no watermark, no studio white backdrop.",
+      "missingColors": [
+        {
+          "index": 0,
+          "color": "مشکی"
+        },
+        {
+          "index": 1,
+          "color": "طوسی"
+        },
+        {
+          "index": 2,
+          "color": "سبز لجنی"
+        },
+        {
+          "index": 3,
+          "color": "نسکافه‌ای"
+        },
+        {
+          "index": 4,
+          "color": "استخوانی"
         }
       ]
     }
