@@ -253,6 +253,7 @@ smq.focus();
 }
 });
 $(".hdr-search-ico")?.addEventListener("click", (e) => { e.preventDefault(); openSearch(); });
+$$("[data-open-search]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); openSearch(); }));
 $(".hdr-search")?.addEventListener("click", (e) => { e.preventDefault(); openSearch($(".hdr-search input")?.value || ""); });
 $(".hdr-search input")?.addEventListener("focus", (e) => { const v = e.target.value; e.target.blur(); openSearch(v); });
 let sqt;
@@ -265,36 +266,71 @@ else if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.
 const shop = $("#shop");
 if (shop) {
 const grid = $("#shop-grid"), cnt = $("#shop-count"), q = $("#q"), sort = $("#sort");
+const fsheet = $("#filter-sheet"), openSheetBtn = $("#open-fsheet"), sortSheet = $("#sort-sheet");
 const params = new URLSearchParams(location.search);
-const state = { cat: params.get("cat") || shop.dataset.cat || "all", sizes: new Set((params.get("size") || "").split(",").filter(Boolean)), q: params.get("q") || "", sort: params.get("sort") || "featured", stock: params.get("stock") === "1", disc: params.get("disc") === "1", vid: params.get("video") === "1" };
+const state = {
+cat: params.get("cat") || shop.dataset.cat || "all",
+sizes: new Set((params.get("size") || "").split(",").filter(Boolean)),
+colors: new Set((params.get("color") || "").split(",").filter(Boolean)),
+maxp: +(params.get("maxp") || 0),
+q: params.get("q") || "",
+sort: params.get("sort") || "featured",
+stock: params.get("stock") === "1",
+disc: params.get("disc") === "1",
+vid: params.get("video") === "1",
+};
 q.value = state.q; sort.value = state.sort;
-const tbt = $(".tb-toggle");
+if (sortSheet) sortSheet.value = state.sort;
 const sync = () => {
 $$("[data-cat-f]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.catF === state.cat));
 $$("[data-size-f]").forEach((b) => b.setAttribute("aria-pressed", state.sizes.has(b.dataset.sizeF)));
+$$("[data-color-f]").forEach((b) => b.setAttribute("aria-pressed", state.colors.has(b.dataset.colorF)));
+$$("[data-maxp-f]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.maxpF === state.maxp));
+$$("[data-fweight]").forEach((b) => {
+const ws = b.dataset.fweight.split(",");
+b.setAttribute("aria-pressed", ws.length > 0 && ws.every((z) => state.sizes.has(z)));
+});
 $("#stock-f")?.setAttribute("aria-pressed", state.stock);
 $("#disc-f")?.setAttribute("aria-pressed", state.disc);
 $$("[data-vid-f]").forEach((b) => b.setAttribute("aria-pressed", state.vid));
-if (tbt) {
-const activeN = state.sizes.size + (state.stock ? 1 : 0) + (state.disc ? 1 : 0) + (state.vid ? 1 : 0) + (state.sort !== "featured" ? 1 : 0);
-tbt.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 14-14 4 4L7 21z"/><path d="m7 9 2 2M10 6l2 2M13 13l2 2M4 14l2 2"/></svg> سایز و فیلتر${activeN ? ` (${fa(activeN)})` : ""}`;
+$$("[data-flag-f=\"stock\"]").forEach((b) => b.setAttribute("aria-pressed", state.stock));
+$$("[data-flag-f=\"disc\"]").forEach((b) => b.setAttribute("aria-pressed", state.disc));
+$$("[data-flag-f=\"vid\"]").forEach((b) => b.setAttribute("aria-pressed", state.vid));
+sort.value = state.sort;
+if (sortSheet) sortSheet.value = state.sort;
+if (openSheetBtn) {
+const activeN = state.sizes.size + state.colors.size + (state.maxp ? 1 : 0) + (state.stock ? 1 : 0) + (state.disc ? 1 : 0) + (state.vid ? 1 : 0) + (state.sort !== "featured" ? 1 : 0);
+openSheetBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 14-14 4 4L7 21z"/><path d="m7 9 2 2M10 6l2 2M13 13l2 2M4 14l2 2"/></svg> فیلتر پیشرفته${activeN ? ` (${fa(activeN)})` : ""}`;
 }
 };
 const run = async (push = true) => {
 await catReady();
-let list = CAT.filter((p) => (state.cat === "all" || p.c === state.cat) && (!state.stock || p.st) && (!state.disc || (p.st && (p.dp || 0) > 0)) && (!state.vid || (p.st && p.vid)) && (!state.sizes.size || (p.s || []).some((s) => state.sizes.has(s))) && (!state.q || matchesQ(p, state.q)));
+let list = CAT.filter((p) =>
+(state.cat === "all" || p.c === state.cat) &&
+(!state.stock || p.st) &&
+(!state.disc || (p.st && (p.dp || 0) > 0)) &&
+(!state.vid || (p.st && p.vid)) &&
+(!state.maxp || p.p <= state.maxp) &&
+(!state.sizes.size || (p.s || []).some((s) => state.sizes.has(s))) &&
+(!state.colors.size || (p.cols || []).some((c) => state.colors.has(c))) &&
+(!state.q || matchesQ(p, state.q))
+);
 if (state.sort === "low") list.sort((a, b) => a.p - b.p);
 else if (state.sort === "high") list.sort((a, b) => b.p - a.p);
 else if (state.sort === "new") list.sort((a, b) => (b.d || "").localeCompare(a.d || ""));
 else if (state.sort === "best") list.sort((a, b) => (b.sw || 0) - (a.sw || 0) || b.sales - a.sales);
 grid.innerHTML = list.length ? list.map(card).join("") : `<div class="empty" style="grid-column:1/-1"><p>محصولی با این فیلترها پیدا نشد.</p><button class="btn btn-ghost" id="reset">پاک کردن فیلترها</button></div>`;
 cnt.textContent = `${fa(list.length)} محصول`;
+const applyBtn = $("#fsheet-apply");
+if (applyBtn) applyBtn.textContent = `نمایش ${fa(list.length)} محصول`;
 reveal(grid); hydrateImgs(grid); paintFavs(); sync();
-$("#reset")?.addEventListener("click", () => { state.cat = shop.dataset.cat || "all"; state.sizes.clear(); state.q = ""; q.value = ""; state.stock = false; state.disc = false; state.vid = false; run(); });
+$("#reset")?.addEventListener("click", () => resetAll());
 if (push && !shop.dataset.cat) {
 const u = new URLSearchParams();
 if (state.cat !== "all") u.set("cat", state.cat);
 if (state.sizes.size) u.set("size", [...state.sizes].join(","));
+if (state.colors.size) u.set("color", [...state.colors].join(","));
+if (state.maxp) u.set("maxp", String(state.maxp));
 if (state.q) u.set("q", state.q);
 if (state.sort !== "featured") u.set("sort", state.sort);
 if (state.stock) u.set("stock", "1");
@@ -303,22 +339,61 @@ if (state.vid) u.set("video", "1");
 history.replaceState(null, "", location.pathname + (u.toString() ? "?" + u : ""));
 }
 };
+const resetAll = () => {
+state.cat = shop.dataset.cat || "all";
+state.sizes.clear();
+state.colors.clear();
+state.maxp = 0;
+state.q = ""; q.value = "";
+state.sort = "featured";
+state.stock = false; state.disc = false; state.vid = false;
+run();
+};
 $$("[data-cat-f]").forEach((b) => b.addEventListener("click", () => { if (shop.dataset.cat) return (location.href = b.dataset.href); state.cat = b.dataset.catF; run(); }));
 $$("[data-size-f]").forEach((b) => b.addEventListener("click", () => { const s = b.dataset.sizeF; state.sizes.has(s) ? state.sizes.delete(s) : state.sizes.add(s); run(); }));
+$$("[data-color-f]").forEach((b) => b.addEventListener("click", () => { const c = b.dataset.colorF; state.colors.has(c) ? state.colors.delete(c) : state.colors.add(c); run(); }));
+$$("[data-maxp-f]").forEach((b) => b.addEventListener("click", () => { state.maxp = +b.dataset.maxpF || 0; run(); }));
+$$("[data-fweight]").forEach((b) => b.addEventListener("click", () => {
+const ws = b.dataset.fweight.split(",");
+const allOn = ws.every((z) => state.sizes.has(z));
+ws.forEach((z) => (allOn ? state.sizes.delete(z) : state.sizes.add(z)));
+run();
+}));
 $("#stock-f")?.addEventListener("click", () => { state.stock = !state.stock; run(); });
 $("#disc-f")?.addEventListener("click", () => { state.disc = !state.disc; run(); });
 $$("[data-vid-f]").forEach((b) => b.addEventListener("click", () => { state.vid = !state.vid; run(); }));
+$$("[data-flag-f]").forEach((b) => b.addEventListener("click", () => {
+const k = b.dataset.flagF;
+if (k === "stock") state.stock = !state.stock;
+else if (k === "disc") state.disc = !state.disc;
+else if (k === "vid") state.vid = !state.vid;
+run();
+}));
 $$("[data-vid-jump]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); state.vid = true; run(); shop.scrollIntoView({ behavior: "smooth", block: "start" }); }));
 let qt; q.addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(() => { state.q = q.value.trim(); run(); }, 160); });
 sort.addEventListener("change", () => { state.sort = sort.value; run(); });
+sortSheet?.addEventListener("change", () => { state.sort = sortSheet.value; run(); });
+if (fsheet) {
+openSheetBtn?.addEventListener("click", () => fsheet.showModal());
+$(".fsheet-x", fsheet)?.addEventListener("click", () => fsheet.close());
+$("#fsheet-apply", fsheet)?.addEventListener("click", () => fsheet.close());
+$("#fsheet-reset", fsheet)?.addEventListener("click", () => resetAll());
+if (!("closedBy" in HTMLDialogElement.prototype)) {
+const outside = (e) => {
+const r = fsheet.getBoundingClientRect();
+return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+};
+let pressedOutside = false;
+fsheet.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+fsheet.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e)) fsheet.close(); });
+}
+}
 if (params.toString()) run(false); else sync();
-const tb = $(".toolbar");
-const openTb = (on) => { tb.classList.toggle("open", on); tbt.setAttribute("aria-expanded", on); };
-tbt?.addEventListener("click", () => openTb(!tb.classList.contains("open")));
-if (state.sizes.size || state.stock || state.disc || state.sort !== "featured") openTb(true);
 }
 const homeBest = $("#best");
 const hTabs = homeBest ? $$(".home-tabs button[data-htab]", homeBest) : [];
+const wChips = homeBest ? $$(".weight-bar button[data-wsize]", homeBest) : [];
+const wHint = homeBest ? $("#weight-hint", homeBest) : null;
 if (homeBest && hTabs.length) {
 const hGrid = $(".grid", homeBest);
 const bestHtml = hGrid ? hGrid.innerHTML : "";
@@ -326,6 +401,7 @@ const bestMore = $("#best-more", homeBest);
 const defMoreHref = bestMore?.getAttribute("href") || `${BASE}/shop/`;
 const defMoreTxt = bestMore?.textContent || "";
 const bigSet = new Set(["4XL", "5XL", "6XL"]);
+let activeTab = "best", activeWeight = "all", activeWeightBtn = null;
 const tabMatch = {
 offers: (p) => (p.dp || 0) > 0,
 video: (p) => !!p.vid,
@@ -335,32 +411,64 @@ sweat: (p) => p.c === "sweat",
 big: (p) => (p.s || []).some((s) => bigSet.has(s)),
 shoes: (p) => p.c === "shoes",
 };
-hTabs.forEach((btn) => btn.addEventListener("click", async () => {
-const k = btn.dataset.htab;
-hTabs.forEach((b) => b.setAttribute("aria-selected", b === btn));
+const paintHomeGrid = async () => {
 if (!hGrid) return;
-if (k === "best") {
+if (activeTab === "best" && activeWeight === "all") {
 hGrid.innerHTML = bestHtml;
 if (bestMore) { bestMore.setAttribute("href", defMoreHref); bestMore.textContent = defMoreTxt; }
+if (wHint) { wHint.hidden = true; wHint.innerHTML = ""; }
 reveal(hGrid); hydrateImgs(hGrid); paintFavs();
 return;
 }
 await catReady();
-const fn = tabMatch[k] || (() => true);
-const allMatches = CAT.filter((p) => p.st && fn(p));
-const list = [...allMatches].sort(k === "offers"
+const tabFn = activeTab === "best" ? (() => true) : (tabMatch[activeTab] || (() => true));
+const wSet = activeWeight === "all" ? null : new Set(activeWeight.split(","));
+const allMatches = CAT.filter((p) => p.st && tabFn(p) && (!wSet || (p.s || []).some((s) => wSet.has(s))));
+const list = [...allMatches].sort(activeTab === "offers"
 ? (a, b) => (b.dp || 0) - (a.dp || 0) || (b.sw || 0) - (a.sw || 0) || (b.sales || 0) - (a.sales || 0)
-: k === "video"
+: activeTab === "video"
 ? (a, b) => (b.sw || 0) - (a.sw || 0) || (b.dp || 0) - (a.dp || 0) || (b.sales || 0) - (a.sales || 0)
 : (a, b) => (b.sw || 0) - (a.sw || 0) || (b.sales || 0) - (a.sales || 0)).slice(0, 8);
-if (!list.length) return;
-if (bestMore) {
-if (k === "video") { bestMore.setAttribute("href", `${BASE}/shop/?video=1`); bestMore.textContent = `همه ویدیودارها (${fa(allMatches.length)})`; }
-else if (k === "offers") { bestMore.setAttribute("href", `${BASE}/offers/`); bestMore.textContent = `همه تخفیف‌دارها (${fa(allMatches.length)})`; }
-else { bestMore.setAttribute("href", defMoreHref); bestMore.textContent = defMoreTxt; }
+if (wHint) {
+if (wSet && activeWeightBtn) {
+const whref = activeWeightBtn.dataset.whref || `${BASE}/shop/?size=${encodeURIComponent(activeWeight)}&stock=1`;
+wHint.innerHTML = `<span>نمایش <b>${fa(allMatches.length)} مدل</b> آماده ارسال مناسب <b>${escA(activeWeightBtn.textContent.trim())}</b></span><a href="${escA(whref)}">راهنما و همه مدل‌های این سایز ←</a>`;
+wHint.hidden = false;
+} else {
+wHint.hidden = true;
+wHint.innerHTML = "";
 }
-hGrid.innerHTML = list.map(card).join("");
+}
+if (bestMore) {
+if (wSet) {
+bestMore.setAttribute("href", `${BASE}/shop/?size=${encodeURIComponent(activeWeight)}&stock=1`);
+bestMore.textContent = `همه سایز ${activeWeight.replace(",", "–")} (${fa(allMatches.length)})`;
+} else if (activeTab === "video") {
+bestMore.setAttribute("href", `${BASE}/shop/?video=1`);
+bestMore.textContent = `همه ویدیودارها (${fa(allMatches.length)})`;
+} else if (activeTab === "offers") {
+bestMore.setAttribute("href", `${BASE}/offers/`);
+bestMore.textContent = `همه تخفیف‌دارها (${fa(allMatches.length)})`;
+} else {
+bestMore.setAttribute("href", defMoreHref);
+bestMore.textContent = defMoreTxt;
+}
+}
+hGrid.innerHTML = list.length
+? list.map(card).join("")
+: `<div class="empty" style="grid-column:1/-1"><p>مدلی با این ترکیب دسته و وزن موجود نیست؛ تب را روی «همه» بگذارید.</p></div>`;
 reveal(hGrid); hydrateImgs(hGrid); paintFavs();
+};
+hTabs.forEach((btn) => btn.addEventListener("click", () => {
+activeTab = btn.dataset.htab;
+hTabs.forEach((b) => b.setAttribute("aria-selected", b === btn));
+paintHomeGrid();
+}));
+wChips.forEach((btn) => btn.addEventListener("click", () => {
+activeWeight = btn.dataset.wsize;
+activeWeightBtn = activeWeight === "all" ? null : btn;
+wChips.forEach((b) => b.setAttribute("aria-pressed", b === btn));
+paintHomeGrid();
 }));
 }
 const offersTabs = $("#offers-tabs"), offersGrid = $("#offers-grid");
@@ -895,7 +1003,7 @@ const save = p.dp && p.op > p.p ? p.op - p.p : 0;
 const discPart = p.dp ? ` (${fa(p.dp)}٪ تخفیف${save ? ` — ${fa(save)} تومان سود` : ""})` : "";
 return `${fa(k + 1)}) ${p.t}${m.badge ? ` [${m.badge}]` : ""} — ${fa(p.p)} تومان${discPart}\n${origin}${p.url.replace(BASE, "")}`;
 }).join("\n");
-gfLastText = `🎁 پیشنهاد کادوی شب یلدا و روز پدر (۲ دی ۱۴۰۵) از المارت\nدسته: ${catLabels[gfCat] || "پوشاک مردانه"} | مناسب ${headSize}\n\n${lines}\n\nارسال روز اول کاری از بازار سرپوشیده تبریز و پیک فوری تبریز\nسایزیاب آنلاین: ${shareUrl}`;
+gfLastText = `🎁 پیشنهاد ست و هدیه مردانه از المارت تبریز\nدسته: ${catLabels[gfCat] || "پوشاک مردانه"} | مناسب ${headSize}\n\n${lines}\n\nارسال روز اول کاری از بازار سرپوشیده تبریز و پیک فوری تبریز\nسایزیاب آنلاین: ${shareUrl}`;
 if (gfTg) gfTg.href = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(gfLastText)}`;
 if (gfWa) gfWa.href = `https://wa.me/?text=${encodeURIComponent(gfLastText)}`;
 };
@@ -1625,6 +1733,23 @@ const txt = tpl ? (tpl.content ? tpl.content.textContent : tpl.textContent).trim
 if (txt) navigator.clipboard?.writeText(txt).then(() => toast("لیست قیمت و موجودی کپی شد — آماده ارسال در روبیکا و تلگرام")).catch(() => {});
 }
 });
+if (!Object.hasOwn(HTMLMediaElement.prototype, "loading")) {
+const lazyVids = $$('video[loading="lazy"]');
+if (lazyVids.length && "IntersectionObserver" in window) {
+const vIo = new IntersectionObserver((entries, obs) => {
+for (const entry of entries) {
+if (!entry.isIntersecting) continue;
+const v = entry.target;
+if (v.dataset.poster) { v.poster = v.dataset.poster; delete v.dataset.poster; }
+obs.unobserve(v);
+}
+}, { rootMargin: "200px 0px" });
+lazyVids.forEach((v) => {
+if (v.hasAttribute("poster")) { v.dataset.poster = v.getAttribute("poster"); v.removeAttribute("poster"); }
+vIo.observe(v);
+});
+}
+}
 const ANALYTICS_URL = (window.__STORE__ && window.__STORE__.analyticsUrl) || document.documentElement.dataset.analytics || "";
 if (ANALYTICS_URL && location.protocol.startsWith("http")) {
 const detectSrc = () => {
