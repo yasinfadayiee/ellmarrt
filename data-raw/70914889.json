@@ -853,7 +853,7 @@
   },
   {
    "id": 102019634,
-   "price": 37500000,
+   "price": 30750000,
    "primary_price": 37500000,
    "stock": 0,
    "order": null,
@@ -873,11 +873,15 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-29T23:59:00+03:30",
+    "created_at": "2026-12-30T23:58:02+03:30"
+   }
   },
   {
    "id": 102019635,
-   "price": 37500000,
+   "price": 30750000,
    "primary_price": 37500000,
    "stock": 0,
    "order": null,
@@ -897,7 +901,11 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 18,
+    "rollback_at": "2027-01-29T23:59:00+03:30",
+    "created_at": "2026-12-30T23:58:02+03:30"
+   }
   }
  ],
  "variants_selected_index": 0,

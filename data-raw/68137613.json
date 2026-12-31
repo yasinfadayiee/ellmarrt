@@ -101,11 +101,11 @@
    "slug": "هودی-مردانه"
   }
  ],
- "inventory": 14,
+ "inventory": 7,
  "net_weight": 800,
  "net_weight_decimal": 800,
  "created_at": "2026-11-23T23:47:52+03:30",
- "updated_at": "2026-12-09T03:17:06+03:30",
+ "updated_at": "2026-12-31T00:03:43+03:30",
  "description": "اگه دنبال یه بلوز بافت مردونه شیک، گرم و خوش‌فرم برای فصل‌های سرد هستید، این مدل می‌تونه انتخاب خوبی براتون باشه.\n\nاین بلوز بافت ریز، متراکم و سفتی داره و در عین حال از کشسانی خوبی برخورداره. به همین دلیل روی تن خوش‌فرم می‌ایسته و ظاهر مرتب و شیکی داره.\n\nیقه اسکی 5 سانتی این مدل هم ظاهر زیبایی به لباس داده و هم برای هوای سرد پاییز و زمستون مناسبه.\n\nیکی از ویژگی‌های مهم این کار، تراکم بالای بافت و مقاومت در برابر پرزدهیه. این مدل از بافت‌های سبک و شل نیست و برای استفاده روزمره انتخاب مناسبیه.\n\nبه‌راحتی می‌تونید با شلوار جین، کتان یا پارچه‌ای ستش کنید و برای استفاده روزانه، محل کار و مهمونی بپوشید.\n\nمشخصات محصول:\nنوع بافت: ریزبافت، متراکم و سفت‌بافت\nیقه: اسکی 5 سانتی\nویژگی: کشسانی مناسب و ایستایی خوب\nرنگ‌بندی: 5 رنگ\nسایزبندی: 65، 70 و 75\nمناسب فصل: پاییز و زمستان\n\nبرای انتخاب سایز مناسب می‌تونید قبل از ثبت سفارش از ما راهنمایی بگیرید.\n\nفروشگاه پوشاک مردانه المارت، تبریز\n\nتمام سفارش‌ها قبل از ارسال از نظر سلامت ظاهری، سایز و رنگ بررسی می‌شن تا خرید مطمئن‌تری داشته باشید.",
  "is_saleable": true,
  "is_showable": true,
@@ -238,54 +238,6 @@
  "rating": 0,
  "variants": [
   {
-   "id": 95126190,
-   "price": 28000000,
-   "primary_price": 28000000,
-   "stock": 1,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 53,
-      "title": "سایز و رنگ",
-      "type": "text"
-     },
-     "value": {
-      "id": 1856109,
-      "title": "زیتونی دودی 65",
-      "value": "زیتونی دودی 65",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": null
-  },
-  {
-   "id": 95126191,
-   "price": 28000000,
-   "primary_price": 28000000,
-   "stock": 1,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 53,
-      "title": "سایز و رنگ",
-      "type": "text"
-     },
-     "value": {
-      "id": 1856110,
-      "title": "خاکستری گرافیتی65",
-      "value": "خاکستری گرافیتی65",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": null
-  },
-  {
    "id": 95126192,
    "price": 28000000,
    "primary_price": 28000000,
@@ -302,78 +254,6 @@
       "id": 1856111,
       "title": "سرمه‌ای نیمه‌شب 65",
       "value": "سرمه‌ای نیمه‌شب 65",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": null
-  },
-  {
-   "id": 95126193,
-   "price": 28000000,
-   "primary_price": 28000000,
-   "stock": 1,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 53,
-      "title": "سایز و رنگ",
-      "type": "text"
-     },
-     "value": {
-      "id": 1856112,
-      "title": "بژ شنی 65",
-      "value": "بژ شنی 65",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": null
-  },
-  {
-   "id": 95126194,
-   "price": 28000000,
-   "primary_price": 28000000,
-   "stock": 1,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 53,
-      "title": "سایز و رنگ",
-      "type": "text"
-     },
-     "value": {
-      "id": 1856113,
-      "title": "آبی سیج65",
-      "value": "آبی سیج65",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": null
-  },
-  {
-   "id": 95126195,
-   "price": 28000000,
-   "primary_price": 28000000,
-   "stock": 1,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 53,
-      "title": "سایز و رنگ",
-      "type": "text"
-     },
-     "value": {
-      "id": 1856114,
-      "title": "زیتونی دودی70",
-      "value": "زیتونی دودی70",
       "order": null
      }
     }
@@ -454,30 +334,6 @@
    "discount": null
   },
   {
-   "id": 95126199,
-   "price": 28000000,
-   "primary_price": 28000000,
-   "stock": 1,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 53,
-      "title": "سایز و رنگ",
-      "type": "text"
-     },
-     "value": {
-      "id": 1856118,
-      "title": "آبی سیج70",
-      "value": "آبی سیج70",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": null
-  },
-  {
    "id": 95126200,
    "price": 28000000,
    "primary_price": 28000000,
@@ -526,30 +382,6 @@
    "discount": null
   },
   {
-   "id": 95126203,
-   "price": 28000000,
-   "primary_price": 28000000,
-   "stock": 1,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 53,
-      "title": "سایز و رنگ",
-      "type": "text"
-     },
-     "value": {
-      "id": 1856122,
-      "title": "بژ شنی75",
-      "value": "بژ شنی75",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": null
-  },
-  {
    "id": 95126204,
    "price": 28000000,
    "primary_price": 28000000,
@@ -574,6 +406,150 @@
    "discount": null
   },
   {
+   "id": 95126190,
+   "price": 28000000,
+   "primary_price": 28000000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 53,
+      "title": "سایز و رنگ",
+      "type": "text"
+     },
+     "value": {
+      "id": 1856109,
+      "title": "زیتونی دودی 65",
+      "value": "زیتونی دودی 65",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": null
+  },
+  {
+   "id": 95126191,
+   "price": 28000000,
+   "primary_price": 28000000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 53,
+      "title": "سایز و رنگ",
+      "type": "text"
+     },
+     "value": {
+      "id": 1856110,
+      "title": "خاکستری گرافیتی65",
+      "value": "خاکستری گرافیتی65",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": null
+  },
+  {
+   "id": 95126193,
+   "price": 28000000,
+   "primary_price": 28000000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 53,
+      "title": "سایز و رنگ",
+      "type": "text"
+     },
+     "value": {
+      "id": 1856112,
+      "title": "بژ شنی 65",
+      "value": "بژ شنی 65",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": null
+  },
+  {
+   "id": 95126194,
+   "price": 28000000,
+   "primary_price": 28000000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 53,
+      "title": "سایز و رنگ",
+      "type": "text"
+     },
+     "value": {
+      "id": 1856113,
+      "title": "آبی سیج65",
+      "value": "آبی سیج65",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": null
+  },
+  {
+   "id": 95126195,
+   "price": 28000000,
+   "primary_price": 28000000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 53,
+      "title": "سایز و رنگ",
+      "type": "text"
+     },
+     "value": {
+      "id": 1856114,
+      "title": "زیتونی دودی70",
+      "value": "زیتونی دودی70",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": null
+  },
+  {
+   "id": 95126199,
+   "price": 28000000,
+   "primary_price": 28000000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 53,
+      "title": "سایز و رنگ",
+      "type": "text"
+     },
+     "value": {
+      "id": 1856118,
+      "title": "آبی سیج70",
+      "value": "آبی سیج70",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": null
+  },
+  {
    "id": 95126201,
    "price": 28000000,
    "primary_price": 28000000,
@@ -590,6 +566,30 @@
       "id": 1856120,
       "title": "خاکستری گرافیت75",
       "value": "خاکستری گرافیت75",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": null
+  },
+  {
+   "id": 95126203,
+   "price": 28000000,
+   "primary_price": 28000000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 53,
+      "title": "سایز و رنگ",
+      "type": "text"
+     },
+     "value": {
+      "id": 1856122,
+      "title": "بژ شنی75",
+      "value": "بژ شنی75",
       "order": null
      }
     }

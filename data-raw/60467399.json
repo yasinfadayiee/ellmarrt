@@ -128,11 +128,11 @@
    "slug": "تیشرت-یقه-دار-مردانه"
   }
  ],
- "inventory": 15,
+ "inventory": 11,
  "net_weight": 600,
  "net_weight_decimal": 600,
  "created_at": "2026-09-27T23:00:07+03:30",
- "updated_at": "2026-12-26T03:19:42+03:30",
+ "updated_at": "2026-12-31T00:03:04+03:30",
  "description": "\nترند جدید المارت 😍\n\nاگه دنبال یه پولو شرت شیک و متفاوت برا\nی استایل روزمره هستید، این مدل می‌تونه انتخاب خیلی خوبی باشه.\n\nپولو شرت آستین بلند با جنس مراکشی کبریتی؛ بافت پارچه ظاهر خاص و شیکی به کار داده و در عین حال تن‌خور راحت و خوش‌فرمی داره. \nمدل آستین بلندش باعث میشه هم برای استفاده روزمره مناسب باشه و هم برای استایل‌های پاییزی و لایه‌پوشی خیلی خوب بشینه.\n\nدوخت تمیز و فرم کار طوریه که روی تن مرتب و شیک دیده میشه و به‌راحتی می‌تونید با شلوار جین، کتان یا اسلش ستش کنید.\n\n6 رنگ جذاب و کاربردی موجوده 🌈\n\nسایزبندی:\nXL | 2XL | 3XL\n\nفروش\n عمده و خرده\nارسال به سراسر کشور\n\nاگر برای خرید عمده تعداد بالا می‌خواید، پیام بدید تا قیمت همکاری رو خدمتتون اعلام کنیم.\n\nفروشگاه المارت\n",
  "is_saleable": true,
  "is_showable": true,
@@ -252,62 +252,6 @@
  "rating": 5,
  "variants": [
   {
-   "id": 83881015,
-   "price": 18560000,
-   "primary_price": 32000000,
-   "stock": 1,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 53,
-      "title": "سایز و رنگ",
-      "type": "text"
-     },
-     "value": {
-      "id": 27558,
-      "title": "مشکی 2xl",
-      "value": "مشکی 2xl",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": {
-    "discount_percent": 42,
-    "rollback_at": "2027-01-18T23:59:00+03:30",
-    "created_at": "2026-10-20T22:07:02+03:30"
-   }
-  },
-  {
-   "id": 83881017,
-   "price": 18560000,
-   "primary_price": 32000000,
-   "stock": 2,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 53,
-      "title": "سایز و رنگ",
-      "type": "text"
-     },
-     "value": {
-      "id": 161791,
-      "title": "یشمی xl",
-      "value": "یشمی xl",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": {
-    "discount_percent": 42,
-    "rollback_at": "2027-01-18T23:59:00+03:30",
-    "created_at": "2026-10-20T22:07:02+03:30"
-   }
-  },
-  {
    "id": 83881018,
    "price": 18560000,
    "primary_price": 32000000,
@@ -380,34 +324,6 @@
       "id": 33183,
       "title": "سفید 2xl",
       "value": "سفید 2xl",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": {
-    "discount_percent": 42,
-    "rollback_at": "2027-01-18T23:59:00+03:30",
-    "created_at": "2026-10-20T22:07:02+03:30"
-   }
-  },
-  {
-   "id": 83881022,
-   "price": 18560000,
-   "primary_price": 32000000,
-   "stock": 1,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 53,
-      "title": "سایز و رنگ",
-      "type": "text"
-     },
-     "value": {
-      "id": 61425,
-      "title": "سفید 3xl",
-      "value": "سفید 3xl",
       "order": null
      }
     }
@@ -532,6 +448,34 @@
    }
   },
   {
+   "id": 83881015,
+   "price": 18560000,
+   "primary_price": 32000000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 53,
+      "title": "سایز و رنگ",
+      "type": "text"
+     },
+     "value": {
+      "id": 27558,
+      "title": "مشکی 2xl",
+      "value": "مشکی 2xl",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 42,
+    "rollback_at": "2027-01-18T23:59:00+03:30",
+    "created_at": "2026-10-20T22:07:02+03:30"
+   }
+  },
+  {
    "id": 83881016,
    "price": 18560000,
    "primary_price": 32000000,
@@ -560,6 +504,34 @@
    }
   },
   {
+   "id": 83881017,
+   "price": 18560000,
+   "primary_price": 32000000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 53,
+      "title": "سایز و رنگ",
+      "type": "text"
+     },
+     "value": {
+      "id": 161791,
+      "title": "یشمی xl",
+      "value": "یشمی xl",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 42,
+    "rollback_at": "2027-01-18T23:59:00+03:30",
+    "created_at": "2026-10-20T22:07:02+03:30"
+   }
+  },
+  {
    "id": 83881019,
    "price": 18560000,
    "primary_price": 32000000,
@@ -576,6 +548,34 @@
       "id": 467834,
       "title": "یشمی 3xl",
       "value": "یشمی 3xl",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 42,
+    "rollback_at": "2027-01-18T23:59:00+03:30",
+    "created_at": "2026-10-20T22:07:02+03:30"
+   }
+  },
+  {
+   "id": 83881022,
+   "price": 18560000,
+   "primary_price": 32000000,
+   "stock": 0,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 53,
+      "title": "سایز و رنگ",
+      "type": "text"
+     },
+     "value": {
+      "id": 61425,
+      "title": "سفید 3xl",
+      "value": "سفید 3xl",
       "order": null
      }
     }

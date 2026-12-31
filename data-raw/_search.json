@@ -7,9 +7,9 @@
   "sales_count": 1,
   "sales_count_week": 0,
   "rating": {
+   "signals": 1,
    "average": 5,
-   "count": 1,
-   "signals": 1
+   "count": 1
   },
   "categoryTitle": "تیشرت و پولوشرت مردانه",
   "video": null
@@ -71,9 +71,9 @@
   "sales_count": 2,
   "sales_count_week": 0,
   "rating": {
+   "signals": 0,
    "average": 0,
-   "count": 0,
-   "signals": 0
+   "count": 0
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": null
@@ -86,9 +86,9 @@
   "sales_count": 1,
   "sales_count_week": 0,
   "rating": {
+   "signals": 0,
    "average": 0,
-   "count": 0,
-   "signals": 0
+   "count": 0
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": null
@@ -101,9 +101,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
-   "signals": 0,
    "average": 0,
-   "count": 0
+   "count": 0,
+   "signals": 0
   },
   "categoryTitle": "شلوار، شلوارک و سرهمی پسرانه",
   "video": {
@@ -118,14 +118,29 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
-   "average": 0,
    "count": 0,
-   "signals": 0
+   "signals": 0,
+   "average": 0
   },
   "categoryTitle": "تیشرت و پولوشرت مردانه",
   "video": {
    "PRIMARY": "https://statics.basalam.com/public-233/video/product/X6zxOW/08-10/b3HjKvkvH4Y23jMtrcWArgQadnsNkjOXATCUaQccndhYKn7DfZ.mov"
   }
+ },
+ {
+  "id": 74295610,
+  "name": "ست بلوز و شلوار مردانه یقه پولو جنس مراکشی کلاریتی سایز بزرگ (XL تا 3XL)",
+  "price": 32560000,
+  "stock": 28,
+  "sales_count": 0,
+  "sales_count_week": 0,
+  "rating": {
+   "average": 0,
+   "count": 0,
+   "signals": 0
+  },
+  "categoryTitle": "لباس راحتی مردانه",
+  "video": null
  },
  {
   "id": 70925545,
@@ -180,9 +195,9 @@
   "sales_count": 1,
   "sales_count_week": 0,
   "rating": {
+   "signals": 1,
    "average": 5,
-   "count": 1,
-   "signals": 1
+   "count": 1
   },
   "categoryTitle": "بلوز و پیراهن مردانه",
   "video": null
@@ -195,9 +210,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
-   "signals": 0,
    "average": 0,
-   "count": 0
+   "count": 0,
+   "signals": 0
   },
   "categoryTitle": "بلوز، پیراهن و شومیز زنانه",
   "video": null
@@ -244,9 +259,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
+   "count": 0,
    "signals": 0,
-   "average": 0,
-   "count": 0
+   "average": 0
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": null
@@ -286,10 +301,10 @@
  {
   "id": 68948864,
   "name": "شلوار اسلش مردانه مازراتی دبل کمر کشی بنددار سایز بزرگ",
-  "price": 33000000,
+  "price": 29040000,
   "stock": 29,
-  "sales_count": 5,
-  "sales_count_week": 3,
+  "sales_count": 6,
+  "sales_count_week": 4,
   "rating": {
    "average": 4,
    "count": 2,
@@ -323,9 +338,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
-   "signals": 0,
    "average": 0,
-   "count": 0
+   "count": 0,
+   "signals": 0
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": {
@@ -336,13 +351,13 @@
   "id": 68137613,
   "name": "بلوز بافت یقه اسکی مردانه ریزبافت ضخیم و کشی، 5 رنگ",
   "price": 28000000,
-  "stock": 14,
-  "sales_count": 0,
-  "sales_count_week": 0,
+  "stock": 7,
+  "sales_count": 1,
+  "sales_count_week": 1,
   "rating": {
-   "signals": 0,
    "average": 0,
-   "count": 0
+   "count": 0,
+   "signals": 0
   },
   "categoryTitle": "سویشرت ، هودی و ژاکت مردانه",
   "video": null
@@ -355,9 +370,9 @@
   "sales_count": 1,
   "sales_count_week": 0,
   "rating": {
+   "average": 0,
    "count": 0,
-   "signals": 0,
-   "average": 0
+   "signals": 0
   },
   "categoryTitle": "لباس ورزشی مردانه و پسرانه",
   "video": {
@@ -404,9 +419,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
-   "signals": 0,
    "average": 0,
-   "count": 0
+   "count": 0,
+   "signals": 0
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": null
@@ -415,13 +430,13 @@
   "id": 65848172,
   "name": "شلوار اسلش نایک کتان کشی",
   "price": 17500000,
-  "stock": 14,
+  "stock": 7,
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
-   "average": 0,
    "count": 0,
-   "signals": 0
+   "signals": 0,
+   "average": 0
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": null
@@ -444,8 +459,8 @@
  {
   "id": 62560754,
   "name": "هودی بیسیک توکرک",
-  "price": 22000000,
-  "stock": 4,
+  "price": 17600000,
+  "stock": 7,
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
@@ -464,9 +479,9 @@
   "sales_count": 13,
   "sales_count_week": 0,
   "rating": {
+   "signals": 6,
    "average": 4,
-   "count": 6,
-   "signals": 6
+   "count": 6
   },
   "categoryTitle": "سویشرت ، هودی و ژاکت مردانه",
   "video": null
@@ -475,7 +490,7 @@
   "id": 60467399,
   "name": "پولوشرت کبریتی یقه سفید ترند ",
   "price": 18560000,
-  "stock": 15,
+  "stock": 11,
   "sales_count": 4,
   "sales_count_week": 1,
   "rating": {
@@ -513,9 +528,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
+   "signals": 0,
    "average": 0,
-   "count": 0,
-   "signals": 0
+   "count": 0
   },
   "categoryTitle": "بلوز و پیراهن مردانه",
   "video": null
@@ -575,9 +590,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
-   "average": 0,
    "count": 0,
-   "signals": 0
+   "signals": 0,
+   "average": 0
   },
   "categoryTitle": "سویشرت ، هودی و ژاکت مردانه",
   "video": {
@@ -607,9 +622,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
+   "average": 0,
    "count": 0,
-   "signals": 0,
-   "average": 0
+   "signals": 0
   },
   "categoryTitle": "سویشرت، هودی و ژاکت پسرانه",
   "video": null
@@ -622,9 +637,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
-   "average": 0,
    "count": 0,
-   "signals": 0
+   "signals": 0,
+   "average": 0
   },
   "categoryTitle": "شلوار، شلوارک و سرهمی پسرانه",
   "video": {
@@ -690,9 +705,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
+   "signals": 0,
    "average": 0,
-   "count": 0,
-   "signals": 0
+   "count": 0
   },
   "categoryTitle": "تیشرت و پولوشرت مردانه",
   "video": {
@@ -701,7 +716,7 @@
  },
  {
   "id": 53762676,
-  "name": "شلوار بک کتان کشی بغل نوار سه خط ",
+  "name": "شلوار بگ کتان کشی بغل نوار سه خط ",
   "price": 16500000,
   "stock": 16,
   "sales_count": 1,
@@ -741,9 +756,9 @@
   "sales_count": 3,
   "sales_count_week": 0,
   "rating": {
-   "average": 3,
    "count": 2,
-   "signals": 2
+   "signals": 2,
+   "average": 3
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": {
@@ -788,9 +803,9 @@
   "sales_count": 3,
   "sales_count_week": 0,
   "rating": {
+   "signals": 1,
    "average": 5,
-   "count": 1,
-   "signals": 1
+   "count": 1
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": null

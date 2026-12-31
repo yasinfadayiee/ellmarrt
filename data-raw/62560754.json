@@ -1,7 +1,7 @@
 {
  "id": 62560754,
  "title": "هودی بیسیک توکرک",
- "price": 22000000,
+ "price": 17600000,
  "photo": {
   "id": 449297120,
   "original": "https://statics.basalam.com/public-264/users/X6zxOW/10-15/5ugbaAHJuOvNwRqlD1PaWGDkHfS2ue7DV3w03ZIwLlDhMiZWQ7.jpg",
@@ -84,11 +84,11 @@
    "slug": "هودی-مردانه"
   }
  ],
- "inventory": 4,
+ "inventory": 7,
  "net_weight": 700,
  "net_weight_decimal": 700,
  "created_at": "2026-10-15T20:56:20+03:30",
- "updated_at": "2026-12-25T00:48:41+03:30",
+ "updated_at": "2026-12-31T00:05:52+03:30",
  "description": "\n\n🔥 هودی بیسیک توکرک | گرم و خوش‌استایل 🔥\n\nبچه‌هاا 😍 اگه دنبال یه هودی گرم و راحت برای روزای سردین، این مدل رو از دست ندین! 🖤👌🏻\n\nیه مدل ساده و شیک که با کلی استایل می‌تونین ستش کنین؛ هم برای دخترا مناسبه، هم پسرا 😎🍂\n\n✨ **مشخصات محصول:**\n\n✔️ جنس دورس لاکرادار حوله‌ای توکرک\n✔️ داخل گرم و نرم، مناسب روزای سرد\n✔️ مدل بیسیک و ساده، بدون طرح\n✔️ کلاه بنددار و کاربردی\n✔️ پارچه نرم، کشسان و ضدحساسیت\n✔️ تن‌خور راحت و اسپرت\n✔️ مناسب استایل پاییزی و زمستونی\n✔️ مدل یونیسکس؛ مناسب دخترونه و پسرونه\n\n📏 **سایزبندی:** XL | XXL | XXXL\n\n💰 **قیمت: 1,950**\n\n📩 برای قیمت عمده بهمون پیام بدین 💌\n\n📍 **فروشگاه المارت**\nراسته بازار، بازار سرپوشیده تبریز، روبروی بانک سپه\n\n",
  "is_saleable": true,
  "is_showable": true,
@@ -209,7 +209,7 @@
  "variants": [
   {
    "id": 82454790,
-   "price": 22000000,
+   "price": 17600000,
    "primary_price": 22000000,
    "stock": 2,
    "order": null,
@@ -229,11 +229,15 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 20,
+    "rollback_at": "2027-01-30T23:59:00+03:30",
+    "created_at": "2026-12-31T00:05:15+03:30"
+   }
   },
   {
    "id": 82454792,
-   "price": 22000000,
+   "price": 17600000,
    "primary_price": 22000000,
    "stock": 2,
    "order": null,
@@ -253,11 +257,95 @@
     }
    ],
    "sku": null,
+   "discount": {
+    "discount_percent": 20,
+    "rollback_at": "2027-01-30T23:59:00+03:30",
+    "created_at": "2026-12-31T00:05:15+03:30"
+   }
+  },
+  {
+   "id": 82454796,
+   "price": 17600000,
+   "primary_price": 22000000,
+   "stock": 1,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 117701,
+      "title": "قهوه ایxl",
+      "value": "قهوه ایxl",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 20,
+    "rollback_at": "2027-01-30T23:59:00+03:30",
+    "created_at": "2026-12-31T00:05:15+03:30"
+   }
+  },
+  {
+   "id": 82454797,
+   "price": 17600000,
+   "primary_price": 22000000,
+   "stock": 1,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 729552,
+      "title": "قهوه ایxxl",
+      "value": "قهوه ایxxl",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
+   "discount": {
+    "discount_percent": 20,
+    "rollback_at": "2027-01-30T23:59:00+03:30",
+    "created_at": "2026-12-31T00:05:15+03:30"
+   }
+  },
+  {
+   "id": 82454798,
+   "price": 22000000,
+   "primary_price": 22000000,
+   "stock": 1,
+   "order": null,
+   "properties": [
+    {
+     "property": {
+      "id": 59,
+      "title": "رنگ و سایز",
+      "type": "text"
+     },
+     "value": {
+      "id": 999913,
+      "title": "قهوه ایxxxl",
+      "value": "قهوه ایxxxl",
+      "order": null
+     }
+    }
+   ],
+   "sku": null,
    "discount": null
   },
   {
    "id": 82454784,
-   "price": 22000000,
+   "price": 17600000,
    "primary_price": 22000000,
    "stock": 0,
    "order": null,
@@ -277,11 +365,15 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 20,
+    "rollback_at": "2027-01-30T23:59:00+03:30",
+    "created_at": "2026-12-31T00:05:15+03:30"
+   }
   },
   {
    "id": 82454785,
-   "price": 22000000,
+   "price": 17600000,
    "primary_price": 22000000,
    "stock": 0,
    "order": null,
@@ -301,11 +393,15 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 20,
+    "rollback_at": "2027-01-30T23:59:00+03:30",
+    "created_at": "2026-12-31T00:05:15+03:30"
+   }
   },
   {
    "id": 82454786,
-   "price": 22000000,
+   "price": 17600000,
    "primary_price": 22000000,
    "stock": 0,
    "order": null,
@@ -325,11 +421,15 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 20,
+    "rollback_at": "2027-01-30T23:59:00+03:30",
+    "created_at": "2026-12-31T00:05:15+03:30"
+   }
   },
   {
    "id": 82454787,
-   "price": 22000000,
+   "price": 17600000,
    "primary_price": 22000000,
    "stock": 0,
    "order": null,
@@ -349,11 +449,15 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 20,
+    "rollback_at": "2027-01-30T23:59:00+03:30",
+    "created_at": "2026-12-31T00:05:15+03:30"
+   }
   },
   {
    "id": 82454788,
-   "price": 22000000,
+   "price": 17600000,
    "primary_price": 22000000,
    "stock": 0,
    "order": null,
@@ -373,11 +477,15 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 20,
+    "rollback_at": "2027-01-30T23:59:00+03:30",
+    "created_at": "2026-12-31T00:05:15+03:30"
+   }
   },
   {
    "id": 82454789,
-   "price": 22000000,
+   "price": 17600000,
    "primary_price": 22000000,
    "stock": 0,
    "order": null,
@@ -397,7 +505,11 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 20,
+    "rollback_at": "2027-01-30T23:59:00+03:30",
+    "created_at": "2026-12-31T00:05:15+03:30"
+   }
   },
   {
    "id": 82454791,
@@ -425,7 +537,7 @@
   },
   {
    "id": 82454793,
-   "price": 22000000,
+   "price": 17600000,
    "primary_price": 22000000,
    "stock": 0,
    "order": null,
@@ -445,11 +557,15 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 20,
+    "rollback_at": "2027-01-30T23:59:00+03:30",
+    "created_at": "2026-12-31T00:05:15+03:30"
+   }
   },
   {
    "id": 82454794,
-   "price": 22000000,
+   "price": 17600000,
    "primary_price": 22000000,
    "stock": 0,
    "order": null,
@@ -469,11 +585,15 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 20,
+    "rollback_at": "2027-01-30T23:59:00+03:30",
+    "created_at": "2026-12-31T00:05:15+03:30"
+   }
   },
   {
    "id": 82454795,
-   "price": 22000000,
+   "price": 17600000,
    "primary_price": 22000000,
    "stock": 0,
    "order": null,
@@ -493,83 +613,15 @@
     }
    ],
    "sku": null,
-   "discount": null
-  },
-  {
-   "id": 82454796,
-   "price": 22000000,
-   "primary_price": 22000000,
-   "stock": 0,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 59,
-      "title": "رنگ و سایز",
-      "type": "text"
-     },
-     "value": {
-      "id": 117701,
-      "title": "قهوه ایxl",
-      "value": "قهوه ایxl",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": null
-  },
-  {
-   "id": 82454797,
-   "price": 22000000,
-   "primary_price": 22000000,
-   "stock": 0,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 59,
-      "title": "رنگ و سایز",
-      "type": "text"
-     },
-     "value": {
-      "id": 729552,
-      "title": "قهوه ایxxl",
-      "value": "قهوه ایxxl",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": null
-  },
-  {
-   "id": 82454798,
-   "price": 22000000,
-   "primary_price": 22000000,
-   "stock": 0,
-   "order": null,
-   "properties": [
-    {
-     "property": {
-      "id": 59,
-      "title": "رنگ و سایز",
-      "type": "text"
-     },
-     "value": {
-      "id": 999913,
-      "title": "قهوه ایxxxl",
-      "value": "قهوه ایxxxl",
-      "order": null
-     }
-    }
-   ],
-   "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 20,
+    "rollback_at": "2027-01-30T23:59:00+03:30",
+    "created_at": "2026-12-31T00:05:15+03:30"
+   }
   },
   {
    "id": 82454799,
-   "price": 22000000,
+   "price": 17600000,
    "primary_price": 22000000,
    "stock": 0,
    "order": null,
@@ -589,11 +641,15 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 20,
+    "rollback_at": "2027-01-30T23:59:00+03:30",
+    "created_at": "2026-12-31T00:05:15+03:30"
+   }
   },
   {
    "id": 82454800,
-   "price": 22000000,
+   "price": 17600000,
    "primary_price": 22000000,
    "stock": 0,
    "order": null,
@@ -613,11 +669,15 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 20,
+    "rollback_at": "2027-01-30T23:59:00+03:30",
+    "created_at": "2026-12-31T00:05:15+03:30"
+   }
   },
   {
    "id": 82454801,
-   "price": 22000000,
+   "price": 17600000,
    "primary_price": 22000000,
    "stock": 0,
    "order": null,
@@ -637,7 +697,11 @@
     }
    ],
    "sku": null,
-   "discount": null
+   "discount": {
+    "discount_percent": 20,
+    "rollback_at": "2027-01-30T23:59:00+03:30",
+    "created_at": "2026-12-31T00:05:15+03:30"
+   }
   }
  ],
  "variants_selected_index": 0,
