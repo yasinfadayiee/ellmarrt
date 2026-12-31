@@ -181,7 +181,7 @@ ${schemas.map((s) => `<script type="application/ld+json">${json(s)}</script>`).j
 </head>
 <body${o.bodyClass ? ` class="${o.bodyClass}"` : ""}>
 <a class="skip" href="#main">رفتن به محتوای اصلی</a>
-<div class="topbar" aria-label="مزایای خرید"><div class="wrap topbar-in">${topItems.map((t) => `<span>${esc(t)}</span>`).join("")}</div></div>
+<div class="topbar" role="region" aria-label="مزایای خرید"><div class="wrap topbar-in">${topItems.map((t) => `<span>${esc(t)}</span>`).join("")}</div></div>
 <header class="hdr">
   <div class="wrap hdr-in">
     <button type="button" class="ibtn menu-btn" aria-label="منو">${I.menu}</button>
@@ -327,7 +327,7 @@ const isUnisexProduct = (p) => [58203280, 70923642, 70908714].includes(p.id);
 const dotsHtml = (ctx, p) => {
   const sw = p.colors.map((c, i) => ({ c, i })).filter((x) => p.colorInStock.includes(x.i));
   if (sw.length <= 1) return "";
-  return `<div class="dots" aria-label="رنگ‌های موجود">${sw.slice(0, 5).map(({ c, i }) => {
+  return `<div class="dots" role="group" aria-label="رنگ‌های موجود">${sw.slice(0, 5).map(({ c, i }) => {
     const hasImg = (p.colorImages || []).includes(i);
     const active = i === p.mainColor ? " on" : "";
     return hasImg
@@ -335,7 +335,7 @@ const dotsHtml = (ctx, p) => {
       : `<i class="dot" title="${esc(c)}" style="background:${HEX[c] || "#bbb"}"></i>`;
   }).join("")}${sw.length > 5 ? `<small>+${sw.length - 5}</small>` : ""}</div>`;
 };
-const stars = (n) => `<span class="rstars" aria-label="${n} از ۵">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= Math.round(n) ? "on" : ""}">★</i>`).join("")}</span>`;
+const stars = (n) => `<span class="rstars" role="img" aria-label="${n} از ۵">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= Math.round(n) ? "on" : ""}">★</i>`).join("")}</span>`;
 const faDate = (d) => { try { return new Intl.DateTimeFormat("fa-IR", { year: "numeric", month: "long" }).format(new Date(d)); } catch { return ""; } };
 const reviewCard = (ctx, r, withProduct) => {
   const p = withProduct && ctx.products.find((x) => x.id === r.productId);
@@ -614,7 +614,7 @@ const orgSchema = (ctx) => ({
 });
 const faqSchema = (qa) => ({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: qa.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
 
-const sizer = (title = "سایزیاب هوشمند المارت") => `<div class="sizer" aria-label="${title}">
+const sizer = (title = "سایزیاب هوشمند المارت") => `<div class="sizer" role="region" aria-label="${title}">
 <div class="sizer-row"><div><label for="sz-h">قد <small>(سانتی‌متر)</small></label><div class="field"><input id="sz-h" name="h" type="number" inputmode="numeric" min="140" max="215" placeholder="مثلاً ۱۷۸"></div></div>
 <div><label for="sz-w">وزن <small>(کیلوگرم)</small></label><div class="field"><input id="sz-w" name="w" type="number" inputmode="numeric" min="40" max="190" placeholder="مثلاً ۹۵"></div></div></div>
 <label>مدل تن‌خور دلخواه:</label>
@@ -2124,7 +2124,7 @@ function product(ctx, p) {
     ${pdpVideoCard}
     <div class="pbox">
       <details open><summary>توضیحات محصول</summary><div class="copy"><p class="lead">${esc(p.copy.lead)}</p><p>${esc(p.copy.paragraph)}</p>${p.copy.bullets.length ? `<ul class="ticks">${p.copy.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}</div></details>
-      <details><summary>ارسال و خرید</summary><div class="desc"><div class="order-steps" aria-label="مراحل خرید از المارت"><div class="order-step"><i>۱</i><div><b>انتخاب سایز دقیق</b><span>جدول سانتی‌متری هر مدل بالای همین بخش</span></div></div><div class="order-step"><i>۲</i><div><b>باسلام یا کد پیگیری EL-XXXX</b><span>پرداخت امن باسلام یا سفارش مستقیم تلفنی و پیامکی</span></div></div><div class="order-step"><i>۳</i><div><b>ارسال روز اول از تبریز</b><span>بررسی کیفیت بسته در بازار تبریز و تحویل به پست</span></div></div></div><p>سفارش از طریق غرفه رسمی المارت در باسلام ثبت و پرداخت می‌شود و ارسال با پست پیشتاز یا سفارشی به سراسر کشور و در تبریز با پیک انجام می‌گیرد. <a href="${BASE}/shipping-returns/">جزئیات ارسال و تعویض سایز</a></p></div></details>
+      <details><summary>ارسال و خرید</summary><div class="desc"><div class="order-steps" role="region" aria-label="مراحل خرید از المارت"><div class="order-step"><i>۱</i><div><b>انتخاب سایز دقیق</b><span>جدول سانتی‌متری هر مدل بالای همین بخش</span></div></div><div class="order-step"><i>۲</i><div><b>باسلام یا کد پیگیری EL-XXXX</b><span>پرداخت امن باسلام یا سفارش مستقیم تلفنی و پیامکی</span></div></div><div class="order-step"><i>۳</i><div><b>ارسال روز اول از تبریز</b><span>بررسی کیفیت بسته در بازار تبریز و تحویل به پست</span></div></div></div><p>سفارش از طریق غرفه رسمی المارت در باسلام ثبت و پرداخت می‌شود و ارسال با پست پیشتاز یا سفارشی به سراسر کشور و در تبریز با پیک انجام می‌گیرد. <a href="${BASE}/shipping-returns/">جزئیات ارسال و تعویض سایز</a></p></div></details>
     </div>
   </div>
 </div>
@@ -2597,7 +2597,7 @@ function guideModelTable(ctx, { id, heading, col2 = "جنس و ویژگی", spec
 }
 
 function yaldaShippingSteps(ctx, postDetail) {
-  return `<div class="order-steps" aria-label="مهلت ارسال پستی شهرستان و پیک فوری تبریز">
+  return `<div class="order-steps" role="region" aria-label="مهلت ارسال پستی شهرستان و پیک فوری تبریز">
   <div class="order-step"><i>۱</i><div><b>مهلت ارسال پستی شهرستان‌ها</b><span>${postDetail}</span></div></div>
   <div class="order-step"><i>۲</i><div><b>پیک موتوری فوری و خرید حضوری تبریز</b><span>هماهنگی تلفنی ارسال با پیک در شهر تبریز یا مراجعه حضوری به <a href="${ctx.BASE}/tabriz-bazaar/">حجره بازار سرپوشیده تبریز</a> (${esc(STORE.address)}).</span></div></div>
   <div class="order-step"><i>۳</i><div><b>خرید امن باسلام یا مستقیم با کد <bdi dir="ltr">EL-XXXX</bdi></b><span>پرداخت امن در باسلام یا ثبت تلفنی و پیامکی (<span class="num">${STORE.phones.map(fa0).join(" و ")}</span>) و روبیکا (<bdi dir="ltr">@aliegbal</bdi>) همراه با کنترل سایز و دوخت پیش از ارسال.</span></div></div>

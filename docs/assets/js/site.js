@@ -37,17 +37,12 @@ const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => e
 if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
 }), { rootMargin: "140px 0px 140px 0px" }) : null;
 const reveal = (root = document) => {
-$$(".rv:not(.in)", root).forEach((el) => {
-const rect = el.getBoundingClientRect();
-if (!io || rect.top < innerHeight + 140) { el.classList.add("in"); }
-else { io.observe(el); }
-});
+const els = $$(".rv:not(.in)", root);
+if (!els.length) return;
+if (!io) { els.forEach((el) => el.classList.add("in")); return; }
+els.forEach((el) => io.observe(el));
 };
 reveal();
-setTimeout(() => $$(".rv:not(.in)").forEach((el) => {
-const r = el.getBoundingClientRect();
-if (r.top < innerHeight * 1.35) el.classList.add("in");
-}), 700);
 const imgIo = "IntersectionObserver" in window ? new IntersectionObserver((es) => {
 for (const e of es) {
 if (!e.isIntersecting) continue;
@@ -58,7 +53,7 @@ imgIo.unobserve(img);
 }, { rootMargin: "300px 0px 300px 0px" }) : null;
 const hydrateImgs = (root = document) => {
 $$('img[loading="lazy"]', root).forEach((img) => {
-if (img.closest(".qcats, .story-cats, .hero-floats, #pdp .thumbs")) {
+if (img.closest(".qcats, .story-cats, .hero-floats")) {
 img.loading = "eager";
 } else if (imgIo) {
 imgIo.observe(img);

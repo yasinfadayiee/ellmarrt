@@ -21,7 +21,7 @@
   --accent:#1D4ED8;
   --accent-2:#1E40AF;
   --accent-soft:#EAF1FF;
-  --disc:#DC2626;
+  --disc:#B91C1C;
   --disc-soft:#FEF2F2;
   --ok:#047857;
   --ok-soft:#ECFDF5;
@@ -447,7 +447,7 @@ body.is-home .hdr:not(.scrolled) .hdr-search svg{color:rgba(255,255,255,.8)}
 .real-tg svg{width:13px;height:13px;flex-shrink:0}
 .real-tg[aria-pressed=true],.card.show-real .real-tg{background:var(--ok);color:#FFFFFF}
 .card[hidden]{display:none!important}
-.vid-pill{position:absolute;bottom:10px;inset-inline-end:10px;z-index:2;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:6px;background:rgba(11,19,36,.84);color:#FFFFFF;font-size:13px;font-weight:700;line-height:1.25;transition:background-color .18s var(--ease)}
+.vid-pill{position:absolute;bottom:10px;inset-inline-end:10px;z-index:2;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:26px;padding:4px 9px;border-radius:6px;background:rgba(11,19,36,.84);color:#FFFFFF;font-size:13px;font-weight:700;line-height:1.25;transition:background-color .18s var(--ease)}
 .vid-pill:hover{background:var(--brand)}
 .vid-pill svg{width:11px;height:11px;color:#FBBF24;flex-shrink:0}
 .vid-pill-dur{font-style:normal}
