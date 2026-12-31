@@ -1093,6 +1093,7 @@ button.qans-pill:hover,a.qans-pill:hover,.prose a.qans-pill:hover{border-color:v
 .social a:hover{background:var(--brand);color:#FFFFFF;border-color:var(--brand)}
 .social svg{width:18px;height:18px}
 .ftr-wordmark{margin-top:34px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);font-weight:900;font-size:clamp(44px,12vw,148px);line-height:.9;letter-spacing:.08em;text-align:center;color:rgba(255,255,255,.07);user-select:none;direction:ltr;overflow:hidden}
+.ftr-wordmark::after{content:"ELLMARRT"}
 .ftr-enamad{display:flex;justify-content:center;margin:24px 0 6px}
 .ftr-enamad a{display:block;min-width:108px;min-height:108px;padding:6px;line-height:0}
 .ftr-enamad img{width:96px;min-width:96px;height:auto;min-height:96px}
