@@ -7,9 +7,9 @@
   "sales_count": 1,
   "sales_count_week": 0,
   "rating": {
+   "average": 5,
    "count": 1,
-   "signals": 1,
-   "average": 5
+   "signals": 1
   },
   "categoryTitle": "تیشرت و پولوشرت مردانه",
   "video": null
@@ -22,9 +22,9 @@
   "sales_count": 1,
   "sales_count_week": 0,
   "rating": {
-   "signals": 1,
    "average": 4,
-   "count": 1
+   "count": 1,
+   "signals": 1
   },
   "categoryTitle": "تیشرت و پولوشرت مردانه",
   "video": {
@@ -86,9 +86,9 @@
   "sales_count": 1,
   "sales_count_week": 0,
   "rating": {
+   "signals": 0,
    "average": 0,
-   "count": 0,
-   "signals": 0
+   "count": 0
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": null
@@ -152,9 +152,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
+   "average": 0,
    "count": 0,
-   "signals": 0,
-   "average": 0
+   "signals": 0
   },
   "categoryTitle": "لباس راحتی مردانه",
   "video": null
@@ -182,9 +182,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
-   "signals": 0,
    "average": 0,
-   "count": 0
+   "count": 0,
+   "signals": 0
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": null
@@ -242,9 +242,9 @@
   "sales_count": 2,
   "sales_count_week": 0,
   "rating": {
+   "signals": 1,
    "average": 1,
-   "count": 1,
-   "signals": 1
+   "count": 1
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": {
@@ -259,9 +259,9 @@
   "sales_count": 1,
   "sales_count_week": 0,
   "rating": {
-   "average": 0,
    "count": 0,
-   "signals": 0
+   "signals": 0,
+   "average": 0
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": {
@@ -291,9 +291,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
+   "signals": 0,
    "average": 0,
-   "count": 0,
-   "signals": 0
+   "count": 0
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": null
@@ -419,9 +419,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
+   "average": 4,
    "count": 1,
-   "signals": 1,
-   "average": 4
+   "signals": 1
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": {
@@ -451,9 +451,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
-   "average": 0,
    "count": 0,
-   "signals": 0
+   "signals": 0,
+   "average": 0
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": null
@@ -528,9 +528,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
-   "average": 0,
    "count": 0,
-   "signals": 0
+   "signals": 0,
+   "average": 0
   },
   "categoryTitle": "بلوز، پیراهن و تیشرت پسرانه",
   "video": {
@@ -560,9 +560,9 @@
   "sales_count": 3,
   "sales_count_week": 0,
   "rating": {
-   "count": 1,
    "signals": 1,
-   "average": 5
+   "average": 5,
+   "count": 1
   },
   "categoryTitle": "تیشرت و پولوشرت مردانه",
   "video": null
@@ -590,9 +590,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
-   "average": 0,
    "count": 0,
-   "signals": 0
+   "signals": 0,
+   "average": 0
   },
   "categoryTitle": "سویشرت ، هودی و ژاکت مردانه",
   "video": {
@@ -654,9 +654,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
+   "count": 0,
    "signals": 0,
-   "average": 0,
-   "count": 0
+   "average": 0
   },
   "categoryTitle": "شلوار، شلوارک و سرهمی پسرانه",
   "video": {
@@ -671,9 +671,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
+   "signals": 0,
    "average": 0,
-   "count": 0,
-   "signals": 0
+   "count": 0
   },
   "categoryTitle": "کفش، دمپایی مردانه",
   "video": {
@@ -688,9 +688,9 @@
   "sales_count": 4,
   "sales_count_week": 0,
   "rating": {
-   "signals": 1,
    "average": 4,
-   "count": 1
+   "count": 1,
+   "signals": 1
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": {
@@ -705,9 +705,9 @@
   "sales_count": 1,
   "sales_count_week": 0,
   "rating": {
-   "average": 0,
    "count": 0,
-   "signals": 0
+   "signals": 0,
+   "average": 0
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": {
@@ -756,9 +756,9 @@
   "sales_count": 11,
   "sales_count_week": 0,
   "rating": {
+   "signals": 5,
    "average": 4.6,
-   "count": 5,
-   "signals": 5
+   "count": 5
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": {
@@ -805,9 +805,9 @@
   "sales_count": 1,
   "sales_count_week": 0,
   "rating": {
-   "average": 0,
    "count": 0,
-   "signals": 0
+   "signals": 0,
+   "average": 0
   },
   "categoryTitle": "کفش، دمپایی مردانه",
   "video": null
@@ -835,9 +835,9 @@
   "sales_count": 0,
   "sales_count_week": 0,
   "rating": {
+   "count": 0,
    "signals": 0,
-   "average": 0,
-   "count": 0
+   "average": 0
   },
   "categoryTitle": "شلوار و شلوارک مردانه",
   "video": null
